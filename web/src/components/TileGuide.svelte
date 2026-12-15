@@ -3,7 +3,10 @@
     front   an example tile front (banner format) with numbered marks;
     back    an example tile back, one numbered mark per section;
     badges  every time badge: the days alone, then each moment of today
-            with its hours (lib/periods.ts `timeLegend`, from periods.yaml).
+            with its hours (lib/periods.ts `timeLegend`, from periods.yaml);
+    certified  the rosette of certified tiles beside its label, then the
+            official scale of the first certified KPI with a `scale` display
+            (number in the colour of the level, its name), as on its tiles.
   The marks are explained by the numbered paragraphs of the next section of
   the page. Static: nothing here is interactive, the drawings are images for
   screen readers (one label), the badge list is a real list.
@@ -15,10 +18,11 @@
   import { tileTitle, timeLegend } from '../lib/periods';
   import TimeBadge from '../tiles/TimeBadge.svelte';
   import BannerArt from './BannerArt.svelte';
+  import CertifiedBadge from './CertifiedBadge.svelte';
   import ConfidenceDots from './ConfidenceDots.svelte';
   import Icon from './Icon.svelte';
 
-  let { part }: { part: 'front' | 'back' | 'badges' } = $props();
+  let { part }: { part: 'front' | 'back' | 'badges' | 'certified' } = $props();
 
   const legend = timeLegend();
   /** The example: the snow tile, this morning. */
@@ -32,6 +36,9 @@
     ['Gourette', '14', 'medium', 0.78],
     ['Peyragudes', '9', 'medium', 0.5],
   ];
+  /** The certified example: the first certified KPI with an official scale (avalanche danger). */
+  const certifiedKpi = kpis.find((k) => k.enabled !== false && k.certified && k.display?.kind === 'scale');
+  const certifiedSteps = certifiedKpi?.display?.steps ?? [];
   const BACK_SECTIONS: MessageKey[] = [
     'back.what',
     'back.when',
@@ -109,6 +116,21 @@
       {/each}
     </div>
   </figure>
+{:else if part === 'certified'}
+  <div class="certified">
+    <p class="certified-label"><CertifiedBadge size={28} /><strong>{i18n.t('tile.certified')}</strong></p>
+    {#if certifiedKpi && certifiedSteps.length}
+      <p class="scale-name">{i18n.pick(certifiedKpi.name)}</p>
+      <ol class="scale">
+        {#each certifiedSteps as step (step.value)}
+          <li>
+            <span class="step-value" data-scale={step.tone}>{step.value}</span>
+            <span class="step-label">{i18n.pick(step.label)}</span>
+          </li>
+        {/each}
+      </ol>
+    {/if}
+  </div>
 {:else}
   <div class="legend">
     <ul>
@@ -405,6 +427,71 @@
 
   .pin.low {
     top: -6px;
+  }
+
+  /* Certified tiles: the rosette, then the official scale in its colours
+     (the level tokens of styles/base.css [data-scale], as on the odds buttons). */
+  .certified {
+    display: grid;
+    gap: 10px;
+  }
+
+  .certified-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    font-size: 0.9375rem;
+  }
+
+  .scale-name {
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .scale {
+    display: grid;
+    grid-auto-columns: auto;
+    grid-auto-flow: column;
+    justify-content: space-between;
+    gap: 6px;
+    max-width: 358px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .scale li {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .step-value {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 8px;
+    border: 1px solid var(--scale-edge, color-mix(in srgb, var(--scale-bg) 70%, #000000));
+    background: var(--scale-fill, var(--scale-bg));
+    color: var(--scale-ink);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: var(--display-weight);
+    text-shadow: var(--scale-number-shadow, none);
+  }
+
+  /* Columns as wide as their label: a long one ("Considerable") is never cut. */
+  .step-label {
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+    line-height: 1.3;
   }
 
   /* Badge legend */

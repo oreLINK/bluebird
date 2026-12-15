@@ -625,7 +625,8 @@ the mean of the three best resorts of your place.
   small links to **About**, **Reading a tile** (an example tile, front and
   back, with numbered marks explaining every part: the time badge and its
   colours, the LIVE badge, the values and reliability dots, the ranking, and
-  each section of the back), **Service status**, **Legal notice** and
+  each section of the back; then what the blue rosette of certified tiles
+  means, with the five colours of the avalanche danger scale), **Service status**, **Legal notice** and
   **Privacy** (which lists the settings kept on your device and can delete
   them). Each opens as
   a full-screen page over a blurred background, sliding up from the bottom;

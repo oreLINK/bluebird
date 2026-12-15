@@ -158,6 +158,7 @@ and shown with the "data from HH:MM" badge.
 | Styled title `danger_sign` (full only): the title on a yellow mountain danger sign tilted by −4°, Oswald capitals on two lines ("RISQUE D'" / "AVALANCHE", `splitSignTitle`), two bolts, a white glint sliding over the sheet every 4 s; paused off screen and while turned, no glint with reduced motion; the standard Sora title until Oswald has loaded (3 s at most) | `StyledTitle.svelte`, `lib/titleStyles.ts`, `@fontsource/oswald` (latin 700, ~13 KB), `--title-sign-*` tokens |
 | Back, "Sources": Météo-France alone (`source_ids` of the KPI in the payload, derived from the aggregator's `required_datasets`; `kpiSources` in `lib/kpiView.ts`) | `diamond/_payload.py` (`kpi_source_ids`), `KpiBack.svelte` |
 | Back: "Certifié" box with the link to the official bulletin (new tab), "Que faire selon le niveau ?" (the five steps and their advice), reliability text about the bulletin's freshness (no scenarios line) | `KpiBack.svelte`, strings `back.certified*`, `back.scale`, `back.reliabilityHelpOfficial`, `back.newTab` |
+| Page "Lire une tuile", section "Les tuiles certifiées": the rosette and the five levels in their colours with their names, read from this KPI's `steps` (the first certified KPI with a `scale` display) | `components/TileGuide.svelte` (part `certified`), block `certified` in `config/pages.yaml` |
 | Screen readers: "1. Gourette, niveau 4 sur 5, fort" | `tiles/summary.ts` (`a11y.scale`) |
 | Home page: level of the top 3 of the place vs floor 3 / strong 4; level ≥ 4 is an alert, shown right after the bluebird day | `lib/homeFeed.ts`, `visibility` in `kpis.yaml` |
 
@@ -249,6 +250,6 @@ uv run bluebird demo                      # synthetic bulletins (demo.py), no ke
 | Gold | `gold/aggregator_avalanche_risk.py`, `gold/base.py` (`empty_ok`, `result(confidence=…)`) |
 | Status | `runner.py` (`run_gold_kpi`), `diamond/_status.py` |
 | Demo | `demo.py` (`demo_bulletins`) |
-| Site | `web/src/lib/kpiView.ts`, `web/src/lib/photos.ts`, `web/src/tiles/KpiBack.svelte`, `TileFull.svelte`, `OddsRow.svelte`, `StationRow.svelte`, `web/src/components/CertifiedBadge.svelte`, `ValuePill.svelte`, `web/src/styles/tokens.css`, `base.css` |
+| Site | `web/src/lib/kpiView.ts`, `web/src/lib/photos.ts`, `web/src/tiles/KpiBack.svelte`, `TileFull.svelte`, `OddsRow.svelte`, `StationRow.svelte`, `web/src/components/CertifiedBadge.svelte`, `TileGuide.svelte`, `ValuePill.svelte`, `web/src/styles/tokens.css`, `base.css` |
 | Tests | `pipeline/tests/bronze/test_extractor_meteofrance_bra.py`, `tests/silver/test_transformer_meteofrance_bra.py` (+ `fixtures/meteofrance_bra_66.xml`), `tests/gold/test_avalanche_risk.py` |
 | CI | `.github/workflows/refresh.yml` (secret on the bronze job of this source) |

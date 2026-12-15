@@ -512,7 +512,7 @@ User-facing labels are `{fr, en, es}` objects; every language is required.
 | `layout.yaml` | Home page and tile order | `home` (`mode` `scored` / `fixed`, `limit` (50), `top` (3), `pinned[] {tile, period}`, `fallback[] {tile, period}`, `relevance {slots, today, tomorrow, early_alerts}`, `reliability`, `diversity`; see [Home page visibility score](#home-page-visibility-score)), `default[]`, `overrides {massif: [tiles]}` |
 | `sources.yaml` | Data sources | `id`, `extractor`, `transformer`, `schedule` (`daily` / `on_demand` / `reference` / `season`), `params`, `attribution` |
 | `rewinds.yaml` | Rewinds (closed seasons) | `id` (e.g. `2025-26`), `name`, `start`, `end` (local days, included), `massifs[]`, `kpis[]` (historical), `filter` (level-1 filter without levels) |
-| `pages.yaml` | Footer and full-window pages | `footer {repository, pages[]}`, `pages[]`: `id` (URL hash), `title`, `sections[]`: `id`, `title`, `paragraphs[]`, `links[] {label, url}`, `block?` (`data_sources` / `photo_credits` / `local_data` / `tile_front` / `tile_back` / `time_badges` / `service_summary` / `service_sources` / `service_transforms` / `service_kpis` / `service_tiles`) |
+| `pages.yaml` | Footer and full-window pages | `footer {repository, pages[]}`, `pages[]`: `id` (URL hash), `title`, `sections[]`: `id`, `title`, `paragraphs[]`, `links[] {label, url}`, `block?` (`data_sources` / `photo_credits` / `local_data` / `tile_front` / `tile_back` / `time_badges` / `certified` / `service_summary` / `service_sources` / `service_transforms` / `service_kpis` / `service_tiles`) |
 
 > [!IMPORTANT]
 > Validation is strict: unknown keys, wrong types, duplicate ids or YAML keys,
@@ -1153,14 +1153,17 @@ the data is unavailable.
   pages can be linked to and the phone back gesture closes them.
   `components/InfoPage.svelte` renders each page of `config/pages.yaml` with
   the built-in blocks `data_sources`, `photo_credits`, `local_data`,
-  `tile_front` / `tile_back` / `time_badges` and `service_*`. The page
-  "Lire une tuile" (`#guide`) uses the middle three
+  `tile_front` / `tile_back` / `time_badges` / `certified` and `service_*`.
+  The page "Lire une tuile" (`#guide`) uses the middle four
   (`components/TileGuide.svelte`): an example front and back of a tile with
   numbered marks (built from the real `TimeBadge`, `ConfidenceDots`,
   `BannerArt`, the snow tile title and the back section labels, so they
   follow the site), explained by the numbered paragraphs of the next
   section, and the list of every time badge (`timeLegend` in
-  `lib/periods.ts`, from `config/periods.yaml`). A new mark on the drawing
+  `lib/periods.ts`, from `config/periods.yaml`); its last section, "Les
+  tuiles certifiées", draws the rosette and the official scale of the first
+  certified KPI with a `scale` display (the avalanche danger 1–5 in its
+  colours, `[data-scale]`), so it follows `config/kpis.yaml`. A new mark on the drawing
   needs its numbered paragraph in all three languages (checked by
   `test_tile_guide_page_explains_every_mark`). `local_data` (`components/LocalData.svelte`, on the privacy
   page) lists the settings kept in `localStorage` (`bluebird:locale`,

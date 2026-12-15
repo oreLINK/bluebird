@@ -1141,6 +1141,7 @@ class PageSection(StrictModel):
             "tile_front",
             "tile_back",
             "time_badges",
+            "certified",
             "service_summary",
             "service_sources",
             "service_transforms",
@@ -1157,7 +1158,8 @@ class PageSection(StrictModel):
             "local_data lists the settings stored on the device and a button to delete them; "
             "tile_front and tile_back draw an example tile (front, back) with numbered marks "
             "that the paragraphs of the next section explain; time_badges lists every time "
-            "badge (days and moments, from config/periods.yaml); "
+            "badge (days and moments, from config/periods.yaml); certified shows the rosette "
+            "of certified tiles and the official scale of the first certified KPI; "
             "service_* show the status of the last refresh (diamond/status.json): "
             "summary, data sources, transformations, KPIs, tiles of the current massif."
         ),
