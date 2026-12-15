@@ -366,6 +366,38 @@ pages:
               Con el filtro rojo Rewind, las tarjetas hacen balance de una
               temporada terminada: valores medidos (4,43 m de nieve, 46 h de
               nevada), en rojo, sin etiqueta de tiempo ni puntos de fiabilidad.
+      - id: certified
+        title:
+          fr: Les tuiles certifiées
+          en: Certified tiles
+          es: Las tarjetas certificadas
+        paragraphs:
+          - fr: >-
+              La rosette bleue, à côté de la pastille temporelle, signale une donnée
+              officielle : Bluebird ne la calcule pas, il la reprend telle quelle
+              d'une source officielle, comme le risque d'avalanche du bulletin de
+              Météo-France.
+            en: >-
+              The blue rosette, next to the time badge, marks official data:
+              Bluebird does not compute it, it relays it as is from an official
+              source, like the avalanche danger of the Météo-France bulletin.
+            es: >-
+              La roseta azul, junto a la etiqueta de tiempo, señala un dato oficial:
+              Bluebird no lo calcula, lo reproduce tal cual de una fuente oficial,
+              como el riesgo de aludes del boletín de Météo-France.
+          - fr: >-
+              Le chiffre de chaque station est un niveau de l'échelle officielle,
+              dans sa couleur. Au verso, l'encadré « Donnée officielle » mène au
+              bulletin complet, et chaque niveau est expliqué avec un conseil.
+            en: >-
+              Each resort's number is a level of the official scale, in its
+              colour. On the back, the "Official data" box leads to the full
+              bulletin, and each level is explained with a piece of advice.
+            es: >-
+              La cifra de cada estación es un nivel de la escala oficial, en su
+              color. En el reverso, el recuadro «Dato oficial» lleva al boletín
+              completo, y cada nivel se explica con un consejo.
+        block: certified
 
   - id: legal
     title:

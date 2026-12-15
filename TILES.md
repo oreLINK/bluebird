@@ -247,7 +247,10 @@ the card like anywhere else on it. The back explains it in a "Certifié" box
 ("Donnée officielle"), with a link to the source itself when the KPI has an
 `official_link` ("Lire le bulletin officiel", new tab, brand colours); the
 reliability text then speaks of the bulletin's freshness and the scenarios
-line is hidden.
+line is hidden. The page "Lire une tuile" explains the rosette in its own
+section, "Les tuiles certifiées" (block `certified` of `TileGuide.svelte`:
+the rosette and the official scale in its colours), rather than on the
+example tile, which is a snow tile and not certified.
 
 </td>
 </tr>

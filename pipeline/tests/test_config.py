@@ -504,6 +504,7 @@ def test_tile_guide_page_explains_every_mark(repo_config: Config) -> None:
         "tile_front",
         "time_badges",
         "tile_back",
+        "certified",
     ]
     # One numbered paragraph per mark drawn by web/src/components/TileGuide.svelte.
     for section_id, marks in (("front-marks", 8), ("back-marks", 9)):
