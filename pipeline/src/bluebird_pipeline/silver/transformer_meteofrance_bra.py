@@ -1,6 +1,8 @@
-"""Météo-France avalanche bulletins (BRA XML) → silver ``avalanche_bulletin``.
+"""Météo-France avalanche bulletins (BRA XML) → silver ``avalanche_bulletin`` and ``snow_cover``.
 
-The dataset contract (columns, meaning) lives in :mod:`._avalanche`. Fields
+The dataset contracts (columns, meaning) live in :mod:`._avalanche` and
+:mod:`._snow_cover` (the snow on the ground, an extra dataset of the same
+bronze batch). Fields
 read, after the "Descriptif technique des informations du bulletin
 avalanche" of Météo-France:
 
@@ -12,7 +14,11 @@ avalanche" of Météo-France:
   ("<2100", "E" or "S"), ``LOC2`` (">2100", "O" or "N"), ``ALTITUDE`` (the
   limit of an elevation split), ``EVOLURISQUE1/2`` (the level later in the
   day), ``RISQUEMAXI``, ``RISQUEMAXIJ2`` and ``DATE_RISQUE_J2`` (the trend of
-  the day after).
+  the day after);
+- ``ENNEIGEMENT`` (the morning of the issue day) and ``ENNEIGEMENTS/ENNEIGEMENT``
+  (the seven days before): ``DATE``, ``LimiteNord``/``LimiteSud`` and one
+  ``NIVEAU`` per elevation (``ALTI``) with the depth in cm on north (``N``) and
+  south (``S``) facing slopes; empty values are skipped.
 
 Records without payload (no bulletin for the massif) are skipped: out of
 season the table is empty, which is not an error.
@@ -31,6 +37,7 @@ import polars as pl
 from ..bronze.base import BronzeBatch
 from ..context import RunContext
 from ._avalanche import AVALANCHE_DATASET, AVALANCHE_SCHEMA
+from ._snow_cover import SNOW_COVER_DATASET, SNOW_COVER_SCHEMA
 from .base import Transformer, register_transformer
 
 log = logging.getLogger(__name__)
@@ -125,12 +132,79 @@ def parse_bulletin(xml: str, tz: ZoneInfo = PARIS) -> list[dict[str, Any]]:
     return rows
 
 
+def _depth(value: str | None) -> float | None:
+    text = (value or "").strip()
+    try:
+        depth = float(text)
+    except ValueError:
+        return None
+    return depth if depth >= 0 else None
+
+
+def parse_snow_cover(xml: str) -> list[dict[str, Any]]:
+    """Rows of the snow cover of one BRA XML bulletin: the issue day and the seven before."""
+    root = ET.fromstring(xml.encode("utf-8"))
+    number = _number(root.get("ID"))
+    issued = _utc(root.get("DATEBULLETIN"))
+    if number is None or issued is None:
+        return []
+    rows: dict[tuple[date, int, str], dict[str, Any]] = {}
+    for block in root.iter("ENNEIGEMENT"):
+        day_text = (block.get("DATE") or "").strip()
+        if not day_text:
+            continue
+        day = date.fromisoformat(day_text[:10])
+        limits = {"N": _number(block.get("LimiteNord")), "S": _number(block.get("LimiteSud"))}
+        for level in block.findall("NIVEAU"):
+            elevation = _number(level.get("ALTI"))
+            if elevation is None:
+                continue
+            for aspect in ("N", "S"):
+                depth = _depth(level.get(aspect))
+                if depth is None:
+                    continue
+                limit = limits[aspect]
+                rows[(day, elevation, aspect)] = {
+                    "massif_number": number,
+                    "day": day,
+                    "elevation_m": elevation,
+                    "aspect": aspect,
+                    "depth_cm": depth,
+                    # "0" means no limit given (no snow at all, or unknown).
+                    "limit_m": limit if limit else None,
+                    "issued_at": issued,
+                }
+    return list(rows.values())
+
+
 @register_transformer("meteofrance_bra")
 class TransformerMeteofranceBra(Transformer):
-    """One row per massif, bulletin and day (the bulletin and its day-after trend)."""
+    """One row per massif, bulletin and day (the bulletin and its day-after trend),
+    and the snow cover of the same bulletins as the extra dataset ``snow_cover``."""
 
     dataset: ClassVar[str] = AVALANCHE_DATASET
     schema: ClassVar[dict[str, Any]] = AVALANCHE_SCHEMA
+    extra_datasets: ClassVar[dict[str, dict[str, Any]]] = {SNOW_COVER_DATASET: SNOW_COVER_SCHEMA}
+
+    def transform_extra(self, batch: BronzeBatch, ctx: RunContext) -> dict[str, pl.DataFrame]:
+        rows: list[dict[str, Any]] = []
+        for record in batch.records:
+            if not record.payload:
+                continue
+            try:
+                rows.extend(parse_snow_cover(record.payload))
+            except ET.ParseError:
+                continue  # already reported by transform()
+        frame = (
+            pl.DataFrame(rows, schema=SNOW_COVER_SCHEMA)
+            if rows
+            else pl.DataFrame(schema=SNOW_COVER_SCHEMA)
+        )
+        # A later bulletin may revise a day: keep its values.
+        frame = frame.sort("issued_at").unique(
+            ["massif_number", "day", "elevation_m", "aspect"], keep="last", maintain_order=True
+        )
+        return {SNOW_COVER_DATASET: self.conform(frame, SNOW_COVER_SCHEMA)}
 
     def transform(self, batch: BronzeBatch, ctx: RunContext) -> pl.DataFrame:
         zones = {

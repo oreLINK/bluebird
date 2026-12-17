@@ -22,6 +22,12 @@ def test_live_kpis_cite_the_source_of_their_dataset(repo_config: Config) -> None
     ]
     # The avalanche danger relays the bulletin only: no Open-Meteo source.
     assert kpi_source_ids(repo_config, repo_config.kpi("avalanche_risk")) == ["meteofrance_bra"]
+    # Snow on the ground: the bulletin's snow cover (an extra dataset) plus the ensemble.
+    for kpi_id in ("snow_depth_base", "snow_depth_summit"):
+        assert kpi_source_ids(repo_config, repo_config.kpi(kpi_id)) == [
+            "open_meteo_ensemble",
+            "meteofrance_bra",
+        ]
 
 
 def test_every_enabled_kpi_has_a_source(repo_config: Config) -> None:

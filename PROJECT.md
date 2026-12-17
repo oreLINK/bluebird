@@ -44,15 +44,20 @@ it from the list, with its flag and its département.
   letters, its country's flag (several for a ski area across a border),
   and its lowest and highest points (↓ 1,850 m ↑ 2,415 m).
 - Then one tile per indicator, like a weather widget, all the same size:
-  snow, bluebird day, sunshine, wind chill, summit wind and avalanche
-  danger. Each shows its name with the time badge of the slot in its top
+  snow, snow at the bottom and the top of the slopes, bluebird day, sunshine, wind chill, summit
+  wind and avalanche danger. Each shows its name with the time badge of the slot in its top
   right corner, the resort's own value, a short sentence of two lines at
   most ("Une belle couche de fraîche.") and the three reliability dots.
   The sunshine tile shows the hours of sun, but its sentence and its sky
   follow the share of the slot that is sunny: two sunny hours over the
   two hours of lunchtime is full sun.
   Swipe a tile to the left for the next time slots, to the right to come
-  back; small arrows halfway down its sides show when there is more.
+  back; small arrows on its sides show when there is more. When an
+  indicator has time slots, the tile works in two halves: swipe its top
+  half to jump straight to tomorrow, or back to today (the time slots in
+  between are never shown on the way); swipe its bottom
+  half to go through the time slots one by one. Small double arrows on the
+  top half and single ones on the bottom half do the same.
 - Behind the value, an animated sky that follows the forecast, as in a
   weather app: no snow for 0 cm, a few flurries, then steady snow, heavy
   snow, up to a slanted snowstorm; for the sunshine, a sky less and less
@@ -64,7 +69,11 @@ it from the list, with its flag and its département.
   out and whipping in a storm, while the clouds race by and the snow
   blows off the crest;
   for the felt cold, a window pane that freezes more and more, its frost
-  growing in from the edges. It stays still
+  growing in from the edges; for the snow at the bottom and the top of the
+  slopes, a red and white snow stake that sinks into realistic snow
+  centimetre by centimetre: whole when there is no snow (stones and dry
+  grass show), only its tip from 2 m; at the top it stands before a crest
+  in a stronger wind, covered in rime and icicles. It stays still
   for visitors who turn animations off.
 - The avalanche tile has the codes of the official danger scale: the colour
   of the level fills it, with the level in large figures out of five and
@@ -301,7 +310,7 @@ simple question, whatever your level or activity:
 
 | Category | The question it answers | Sub-categories on the site |
 |---|---|---|
-| ❄️ **Snow** | Will it snow, how much, and is there enough snow on the ground? | Snowfall (snow, snow alert) · Snow cannons |
+| ❄️ **Snow** | Will it snow, how much, and is there enough snow on the ground? | Snowfall (snow, snow alert) · Snow cannons · On the ground (snow at the bottom and the top of the slopes) |
 | 🎿 **Snow quality** | What will the snow be like under your skis or snowshoes: powder, spring snow, ice? | Powder (on piste, off-piste) · Snow condition (spring, hard, heavy) · Beginners (easy conditions) |
 | ☀️ **Sky** | What will you see: sun, cloud, a white day, a sunset? | Sun (bluebird day, full sun) · Visibility (white day) · Sky show (sunset, starry night) |
 | 🧣 **Comfort** | How will it feel: cold, wind, strong sun, a mild day? | Cold (wind chill) · Mild weather (mild day) |
@@ -339,6 +348,8 @@ of resorts ("See all").
 |---|---|---|---|---|---|
 | ❄️ Snow | **Snow** | cm of snow (median) | whole day, morning, lunchtime, afternoon, evening, night | How much snow will fall during the slot (for the whole day: between 08:00 and 17:00), at mid-mountain? | Bring goggles for flat light; fresh snow may build up. |
 | ❄️ Snow | **Snow alert** | cm in 36 h (median), with light / good / alert | today, tomorrow (whole day) | How much snow will fall at mid-mountain within 36 hours from 06:00? "Alert" from 30 cm. | A big dump is coming: plan a powder day, and check the roads. |
+| ❄️ Snow | **Snow at the bottom of the slopes** | cm of snow (median), not official | today, tomorrow (whole day) | How deep is the snow on the ground in the morning at the lowest point of the slopes (average of north- and south-facing slopes)? Bluebird starts from the snow depth measured for Météo-France's avalanche bulletin of the resort's massif, then adds the snow forecast since (rain adds nothing) and removes the melt (more on south-facing slopes). An estimate, rounded to 5 cm: no rosette. | Can you ski back down to the car? Under 20 cm stones show through; from 50 cm a good base. |
+| ❄️ Snow | **Snow at the top of the slopes** | cm of snow (median), not official | today, tomorrow (whole day) | The same, at the highest point of the slopes. Above 2,500 m the bulletin's 2,500 m value is used; crests are often scoured by the wind. | Above 100 cm, plenty of snow everywhere up there. |
 | ❄️ Snow | **Snow cannons** | hours of snowmaking weather (median) | tonight, tomorrow night (also as the night slot) | How many hours of the night (20:00–06:00) will be cold and dry enough to make snow at mid-mountain (wet-bulb temperature of −2.5 °C or less)? A useful night has 6 or more. | The resort can make snow overnight: better-covered pistes in the morning, especially early season. |
 | 🎿 Snow quality | **Powder on piste** | cm since grooming (median) | whole day (at lift opening), morning, lunchtime, afternoon | How much snow will have fallen on the pistes since the grooming machines finished, by the start of the slot (at lift opening for the morning)? Powder from 5 cm. | The pistes will be covered with fresh, ungroomed snow. |
 | 🎿 Snow quality | **Off-piste powder** | % | whole day (at lift opening), morning, lunchtime, afternoon | Has at least 15 cm fallen in the 36 hours before the start of the slot near the summit, without strong wind or a thaw spoiling it? | Good chances of light, untracked powder off-piste. Always check the avalanche bulletin first. |
@@ -412,7 +423,6 @@ before it is built.
 | Indicator | When | For | Question |
 |---|---|---|---|
 | **Rain at the resort** ⭐ | 6 h | Everyone | Chance of rain up to the summit, making a wet day and heavy snow. |
-| **Snow on the ground** ⭐ | 6 h | Everyone | How deep the snow is on the slopes today, and whether it is building up or melting. |
 | **Snow in the village** | 6 h | Village | Chance that the resort village wakes up white tomorrow (sledging, postcard views). |
 | **Rain-snow line** ⭐ | 6 h | Everyone | At which altitude snow turns to rain today and tomorrow, estimated from the temperatures at mid-altitude and at the summit. |
 | **Snow that lasts** | 6 h | Everyone | Will the fresh snow survive the next 24 hours, with no thaw or rain right after it? |
@@ -540,6 +550,20 @@ altitude. When the level changes during the day, or differs between the two
 sides of the massif, Bluebird keeps the higher one. Out of season there is no
 bulletin and no avalanche tile. Source: Météo-France, Licence Ouverte.
 
+The **snow on the ground** (at the bottom and at the top of the slopes)
+mixes two sources, so it carries no rosette. The
+same bulletin gives the snow depth measured that morning at 1,500, 2,000
+and 2,500 m on north- and south-facing slopes, for the last seven days.
+Bluebird brings it to the elevation of the bottom or the top of the
+resort's slopes, then, in each of the 91
+forecast scenarios, adds the snow that falls after that morning (not the rain) and removes
+the melt of the mild hours (more on south-facing slopes). The weights were
+fitted on the 2025/26 season against the published bulletins: on days when
+the depth changed, the mix was about a third closer to the next bulletin
+than the last bulletin alone (7 cm off on average instead of 10 for today,
+9 instead of 14 for tomorrow). It is an estimate for the slopes as a
+whole, not the resort's own snow report.
+
 ### How the home page is chosen
 
 With no filter chosen, Bluebird picks the tiles itself. You never see a
@@ -589,8 +613,10 @@ while you are looking at it.
 | Hard snow | Possible | Oui | — |
 | Wind chill | −15 °C | −30 °C | −28 °C |
 | Heavy snow | 40 % | 80 % | — |
+| Snow at the bottom of the slopes | 30 cm | 100 cm | — |
 | Easy conditions | 50 % | 90 % | — |
 | Mild day | 50 % | 90 % | — |
+| Snow at the top of the slopes | 60 cm | 180 cm | — |
 | Sunset | 50 % | 90 % | — |
 | Snow cannons | 3 cold hours | 8 cold hours | — |
 | Starry night | 50 % | 90 % | — |
@@ -609,10 +635,11 @@ the mean of the three best resorts of your place.
 ### Available now
 
 - Pyrenees: 18 French resorts, from La Pierre Saint-Martin to Formiguères.
-- 20 indicators in six categories, for each time slot or day of today and
+- 22 indicators in six categories, for each time slot or day of today and
   tomorrow (see [Available indicators](#available-indicators)), each shown
   as an amount (cm, hours, °C, km/h), a Yes / Possible / No, a level of an
-  official scale or a percentage: snow, snow alert, snow cannons; powder on
+  official scale or a percentage: snow, snow alert, snow cannons, snow at
+  the bottom and the top of the slopes; powder on
   piste and off-piste, spring snow, hard snow, heavy snow, easy conditions;
   white day, bluebird day, sunset, starry night, full sun; mild day, wind
   chill; chains needed, lifts in the wind; avalanche danger (the official

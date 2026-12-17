@@ -97,3 +97,30 @@ def test_a_failing_massif_is_skipped_but_not_all(ctx: RunContext) -> None:
 
     with pytest.raises(RuntimeError, match="no avalanche bulletin fetched"):
         _extractor(ctx, lambda request: httpx.Response(503)).extract(ctx)
+
+
+def test_the_silver_step_also_writes_the_snow_cover(ctx: RunContext) -> None:
+    from pathlib import Path
+
+    from bluebird_pipeline.runner import run_pipeline
+    from bluebird_pipeline.silver._snow_cover import SNOW_COVER_DATASET
+
+    fixture = Path(__file__).parents[1] / "silver" / "fixtures" / "meteofrance_bra_66.xml"
+    real = fixture.read_text(encoding="utf-8")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        number = parse_qs(request.url.query.decode())["id-massif"][0]
+        return httpx.Response(200, text=real) if number == "66" else httpx.Response(404)
+
+    source = next(s for s in ctx.config.sources if s.id == "meteofrance_bra")
+    source = source.model_copy(update={"params": {**source.params, "min_interval_s": 0}})
+    report = run_pipeline(
+        ctx,
+        ["bronze", "silver"],
+        [source],
+        http=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+
+    assert report.errors == []
+    assert ctx.storage.list(f"silver/{SNOW_COVER_DATASET}/")  # written next to the bulletins
+    assert ctx.storage.list("silver/avalanche_bulletin/")

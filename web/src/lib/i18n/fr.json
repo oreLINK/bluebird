@@ -116,6 +116,8 @@
   "station.forecast": "Prévisions de la station",
   "solo.prev": "Période précédente",
   "solo.next": "Période suivante",
+  "solo.prevDay": "Jour précédent",
+  "solo.nextDay": "Jour suivant",
   "solo.noValue": "Pas de donnée",
   "solo.noPeriod": "Aucune prévision à venir pour cette station.",
   "solo.panel": "{title}, {period} : {value}. {verdict}",

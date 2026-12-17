@@ -123,6 +123,37 @@ export function bandOf(kpi: Kpi, item: RankItem | undefined): Band | undefined {
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 
 /**
+ * Whether a solo tile splits its gestures in two: some day has several
+ * panels (a whole day and its time slots). Its top half then jumps from day
+ * to day (`dayStep`), its bottom half goes through every panel. A KPI shown
+ * by whole days only keeps one gesture.
+ */
+export function splitsDays(panels: readonly SoloPanel[]): boolean {
+  return new Set(panels.map((p) => p.slot.skiDay)).size < panels.length;
+}
+
+/**
+ * The panel a day jump lands on from panel `index`, or `null` when there is
+ * none that way. Forward: the first panel of the next day (its whole day,
+ * "Dem."). Back: the first panel of the day shown, unless it is already
+ * there, then the first panel of the day before (like "previous" on a
+ * music player). Panels come day by day (`soloPanels`).
+ */
+export function dayStep(panels: readonly SoloPanel[], index: number, direction: -1 | 1): number | null {
+  const day = panels[index]?.slot.skiDay;
+  if (day === undefined) return null;
+  const start = panels.findIndex((p) => p.slot.skiDay === day);
+  if (direction === 1) {
+    const next = panels.findIndex((p, i) => i > index && p.slot.skiDay !== day);
+    return next < 0 ? null : next;
+  }
+  if (start < index) return start;
+  const before = panels[start - 1]?.slot.skiDay;
+  if (before === undefined) return null;
+  return panels.findIndex((p) => p.slot.skiDay === before);
+}
+
+/**
  * Effects whose strength grows towards the lowest band: the cold, whose
  * extreme is the lowest felt temperature. The others grow with the value.
  */
@@ -131,9 +162,11 @@ const LOW_IS_STRONG = new Set(['cold']);
 /**
  * Effects that follow the value itself, between the bounds of the verdict
  * bands: the windsock of the wind rises with the speed shown (0 km/h hangs,
- * the top band's lower bound is fully out). The others move band by band.
+ * the top band's lower bound is fully out), the snow stakes sink with the
+ * depth shown (0 cm whole, the top band's lower bound only the tip). The
+ * others move band by band.
  */
-const FOLLOWS_VALUE = new Set(['wind']);
+const FOLLOWS_VALUE = new Set(['wind', 'stake', 'summit_stake']);
 
 /**
  * Strength of a solo tile's effect, 0 (nothing drawn) to 1 (the strongest

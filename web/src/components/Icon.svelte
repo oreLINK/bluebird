@@ -129,6 +129,10 @@
     <path d="m15 6-6 6 6 6" />
   {:else if name === 'chevron-right'}
     <path d="m9 6 6 6-6 6" />
+  {:else if name === 'chevrons-left'}
+    <path d="m12 6-6 6 6 6M18 6l-6 6 6 6" />
+  {:else if name === 'chevrons-right'}
+    <path d="m6 6 6 6-6 6M12 6l6 6-6 6" />
   {:else}
     <circle cx="12" cy="12" r="3" />
   {/if}

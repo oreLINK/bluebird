@@ -74,6 +74,8 @@ default:
   - whiteout
   - powder_alert
   - snowmaking
+  - snow_depth_base
+  - snow_depth_summit
   - spring_snow
   - hard_snow
   - heavy_snow
@@ -103,6 +105,8 @@ overrides: {}
 # `station`, config/tiles.yaml), top to bottom, the same for every station.
 station:
   - station_snow
+  - station_snow_depth_base
+  - station_snow_depth_summit
   - station_bluebird
   - station_sun
   - station_wind_chill

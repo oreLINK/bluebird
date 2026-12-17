@@ -4,11 +4,13 @@ import type { MassifDaily } from './data';
 import type { RankItem } from './kpiView';
 import {
   bandOf,
+  dayStep,
   effectStrength,
   searchKey,
   searchStations,
   soloPanels,
   soloTiles,
+  splitsDays,
   verdictOf,
 } from './stationPage';
 
@@ -80,6 +82,25 @@ describe('station page', () => {
     expect(panels[0]).toMatchObject({ rank: 2, count: 2, verdict: text('un peu') });
     expect(panels[0]?.time.offset).toBe(0);
     expect(panels[3]?.time.offset).toBe(1);
+  });
+
+  it('jumps from day to day in the head, back to the start of the day first', () => {
+    const now = Date.parse('2026-12-16T07:00:00Z');
+    // Auj., Auj. matin, Auj. aprèm, Dem., Dem. matin.
+    const panels = soloPanels(tile, snow, payload, 'a', now);
+    expect(splitsDays(panels)).toBe(true);
+    expect([0, 1, 2].map((i) => dayStep(panels, i, 1))).toEqual([3, 3, 3]);
+    expect(dayStep(panels, 3, 1)).toBeNull();
+    expect(dayStep(panels, 4, 1)).toBeNull();
+    // Back: the whole day shown first, then the day before.
+    expect(dayStep(panels, 2, -1)).toBe(0);
+    expect(dayStep(panels, 4, -1)).toBe(3);
+    expect(dayStep(panels, 3, -1)).toBe(0);
+    expect(dayStep(panels, 0, -1)).toBeNull();
+    expect(dayStep([], 0, 1)).toBeNull();
+    // Whole days only: one gesture.
+    const dayOnly = { ...(tile as object), periods: ['day'] } as never;
+    expect(splitsDays(soloPanels(dayOnly, snow, payload, 'a', now))).toBe(false);
   });
 
   it('drops the periods that are over and the stations without a value', () => {
@@ -177,6 +198,9 @@ describe('station page', () => {
     // Rising with every km/h; other effects stay band by band.
     expect(strength(31)!).toBeGreaterThan(strength(30)!);
     expect(effectStrength('snow', bandOf(wind, item(40)))).toBeCloseTo(1 / 3);
+    // The snow stakes sink with the depth shown too.
+    expect(effectStrength('stake', bandOf(wind, item(56)))).toBeCloseTo((2 + 12 / 25) / 3);
+    expect(effectStrength('summit_stake', bandOf(wind, item(14.6)))).toBeCloseTo(15 / 29 / 3);
     // Bounds below zero (the felt cold) give no position.
     const cold: Kpi = { ...wind, verdicts: [{ max: -15, text: text('a') }, { text: text('b') }] };
     expect(bandOf(cold, item(-20))?.at).toBeUndefined();

@@ -107,6 +107,9 @@ filters:
       - id: snowmaking
         name: { fr: Canons, en: Snow cannons, es: Cañones }
         kpis: [snowmaking_chance]
+      - id: on-the-ground
+        name: { fr: Au sol, en: On the ground, es: En el suelo }
+        kpis: [snow_depth_base, snow_depth_summit]
 
   # What will the snow be like under the skis: powder, spring snow, ice?
   - id: snow-quality

@@ -37,7 +37,7 @@ def plugin_errors(config: Config) -> list[str]:
                 f"'{source.transformer}' does not produce reference files"
             )
         if source.enabled and source.schedule == "daily":
-            datasets["live"].add(transformer.dataset)
+            datasets["live"].update(transformer.datasets())
         if source.enabled and source.schedule == "season":
             datasets["historical"].add(transformer.dataset)
 

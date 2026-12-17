@@ -116,6 +116,8 @@
   "station.forecast": "Previsión de la estación",
   "solo.prev": "Periodo anterior",
   "solo.next": "Periodo siguiente",
+  "solo.prevDay": "Día anterior",
+  "solo.nextDay": "Día siguiente",
   "solo.noValue": "Sin datos",
   "solo.noPeriod": "No hay previsiones próximas para esta estación.",
   "solo.panel": "{title}, {period}: {value}. {verdict}",

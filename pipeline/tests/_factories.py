@@ -116,17 +116,28 @@ def open_meteo_transport(values: ValueFn = default_values) -> httpx.MockTranspor
 
 
 def without_avalanche_source(config_dir: Path) -> None:
-    """Disable the Météo-France avalanche source and its KPI in a config copy.
+    """Disable the Météo-France avalanche source and its KPIs in a config copy.
 
     The source needs the Météo-France API key (and the network), so the
-    weather pipeline tests run without it; the source and the KPI have their
-    own tests (tests/bronze, tests/silver and tests/gold/test_avalanche_risk.py).
+    weather pipeline tests run without it; the source and the KPIs have their
+    own tests (tests/bronze, tests/silver, tests/gold/test_avalanche_risk.py
+    and tests/gold/test_snow_depth.py).
     """
     for name, old, new in [
         (
             "kpis.yaml",
             "    aggregator: avalanche_risk\n",
             "    aggregator: avalanche_risk\n    enabled: false\n",
+        ),
+        (
+            "kpis.yaml",
+            "  - id: snow_depth_base\n",
+            "  - id: snow_depth_base\n    enabled: false\n",
+        ),
+        (
+            "kpis.yaml",
+            "  - id: snow_depth_summit\n",
+            "  - id: snow_depth_summit\n    enabled: false\n",
         ),
         (
             "sources.yaml",

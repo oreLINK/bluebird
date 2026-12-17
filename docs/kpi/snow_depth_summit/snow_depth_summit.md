@@ -1,0 +1,58 @@
+# KPI `snow_depth_summit` — Snow at the top of the slopes
+
+> Neige en haut des pistes · Snow at the top · Nieve en la cima
+
+How deep the snow on the ground is in the morning at the highest point of
+the resort's slopes (`elevation.summit` of the station, mean of north- and
+south-facing slopes), today and tomorrow. An estimate from the Météo-France
+avalanche bulletin's snow depth plus the ensemble's snowfall and melt since:
+**not certified** (no rosette).
+
+It is the twin of [`snow_depth_base`](../snow_depth_base/snow_depth_base.md):
+same sources, silver dataset, aggregator, calibration, display, verdicts,
+failures and code. Read that page for the whole journey; this one lists what
+differs.
+
+## At a glance
+
+| | |
+|---|---|
+| Kind | `live`, refreshed every 6 hours, November to May |
+| Category / filter | Snow (Neige) → group On the ground (Au sol) |
+| Periods | `day` only (today, tomorrow) |
+| Display | `value`: median depth in cm (`depth_cm_p50`), likely range p10–p90, tolerance 15 cm |
+| Tiles | `snow_depth_summit` (format `compact`, icon `mountain`, top 3); `station_snow_depth_summit` (station page, `solo`, `effect: summit_stake`, `chart: columns`) |
+| Home page | priority 0.55, shown from 60 cm, full strength at 180 cm, no alert |
+| Sources | Météo-France API *DonneesPubliquesBRA* (snow depth) + Open-Meteo ensemble (snowfall, temperature) |
+| Certified | no |
+
+## What differs from the base
+
+| | Base | Top |
+|---|---|---|
+| `level` | `base` (`elevation.base`) | `summit` (`elevation.summit`) |
+| `band` of the ensemble | `mid` (no base band), brought down with the lapse rate | `summit`, brought to the summit elevation |
+| Bulletin elevation used | often below 1500 m: extrapolated down to the snow limit | above 2500 m (Piau 2600, Saint-Lary 2515 m): the 2500 m value |
+| Rain | frequent: hours warmer than `snow_max_c` add no snow | rare |
+| `enough_cm` (probability) | 40 cm | 80 cm |
+| Visibility | 0.6, 30 → 100 cm | 0.55, 60 → 180 cm |
+| Main error | extrapolation below the bulletin | crests scoured by the wind (the value is rather optimistic) |
+| Solo effect | `stake`: the snow stake in the snow | `summit_stake`: the same stake before a crest, colder snow, a stronger wind (faster spindrift, slanted flakes), rimed with ice: feathers grown into the wind, a cap of ice, a few icicles, a shine sliding down (`rime` 0.75, a little less than the iciest drawing) |
+
+The demo ranks the summits 150 cm at the top and Ascou 55 cm at the bottom of
+the list.
+
+## Visuals
+
+Screenshots at 390 px (demo data). The formats it can take are the same as
+the base one ([`snow_depth_base`](../snow_depth_base/snow_depth_base.md#tiles-that-can-show-this-kpi-by-size)).
+
+| ✅ `compact` (fr, light) | ✅ `solo` (fr, dark) | ✅ `solo` (es, light) | ✅ enlarged tile (en, dark) |
+|---|---|---|---|
+| <img src="screenshots/format-compact.jpg" width="240" alt="Compact tile: Neige en haut des pistes, three odds buttons"> | <img src="screenshots/station-solo-dark-fr.jpg" width="220" alt="Solo tile of Cauterets: Neige en haut des pistes, 140 cm, the rimed stake deep in the snow"> | <img src="screenshots/station-solo-light-es.jpg" width="220" alt="Solo tile in Spanish, light mode, with its rimed stake"> | <img src="screenshots/station-zoom-dark-en.jpg" width="200" alt="Enlarged tile in English: Snow at the top, value, rank, sentence and one column per day"> |
+
+## Run and test
+
+See [`snow_depth_base`](../snow_depth_base/snow_depth_base.md#run-and-test);
+`tests/gold/test_snow_depth.py` checks the summit value and that the summit
+keeps its snow when the base gets rain.
