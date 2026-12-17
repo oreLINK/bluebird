@@ -40,18 +40,22 @@
           "type": "string"
         },
         "scope": {
-          "const": "ranking",
           "default": "ranking",
-          "description": "`ranking`: every station ranked on one KPI (`station`: planned).",
+          "description": "`ranking`: every station ranked on one KPI; `station`: one resort, on its station page (format `solo`, order in `station` of config/layout.yaml).",
+          "enum": [
+            "ranking",
+            "station"
+          ],
           "title": "Scope",
           "type": "string"
         },
         "format": {
-          "description": "`full`: the image fills the card; `banner`: image band on top; `compact`: no image, half the height of a banner tile.",
+          "description": "`full`: the image fills the card; `banner`: image band on top; `compact`: no image, half the height of a banner tile; `solo`: one value of one resort, swiped through its periods (scope `station` only).",
           "enum": [
             "full",
             "banner",
-            "compact"
+            "compact",
+            "solo"
           ],
           "title": "Format",
           "type": "string"

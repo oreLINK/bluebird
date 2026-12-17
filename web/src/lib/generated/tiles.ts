@@ -2,13 +2,13 @@
 
 export type Id = string;
 /**
- * `ranking`: every station ranked on one KPI (`station`: planned).
+ * `ranking`: every station ranked on one KPI; `station`: one resort, on its station page (format `solo`, order in `station` of config/layout.yaml).
  */
-export type Scope = 'ranking';
+export type Scope = 'ranking' | 'station';
 /**
- * `full`: the image fills the card; `banner`: image band on top; `compact`: no image, half the height of a banner tile.
+ * `full`: the image fills the card; `banner`: image band on top; `compact`: no image, half the height of a banner tile; `solo`: one value of one resort, swiped through its periods (scope `station` only).
  */
-export type Format = 'full' | 'banner' | 'compact';
+export type Format = 'full' | 'banner' | 'compact' | 'solo';
 /**
  * Image of a `full` or `banner` tile: `scene` (illustration, option `scene`) or `photo` (photo of the leading station, else the illustration).
  */

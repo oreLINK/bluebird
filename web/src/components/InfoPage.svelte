@@ -7,13 +7,13 @@
     tile_front, tile_back, time_badges, certified
                    examples of the page "Lire une tuile" (TileGuide.svelte)
     service_*      status of the last refresh (ServiceStatus.svelte)
-  Open while `#<page id>` is in the URL (lib/sheets.svelte.ts).
+  Open while the address names the page (`/<page id>/`, lib/router.svelte.ts).
 -->
 <script lang="ts">
   import { attributions, stationNames, type Page } from '../lib/config';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import { photoCredits } from '../lib/photos';
-  import { sheets } from '../lib/sheets.svelte';
+  import { sheets } from '../lib/router.svelte';
   import LocalData from './LocalData.svelte';
   import ServiceStatus, { type ServiceBlock, type ServiceContext } from './ServiceStatus.svelte';
   import Sheet from './Sheet.svelte';

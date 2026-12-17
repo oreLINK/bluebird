@@ -19,9 +19,11 @@ It is built for your phone, in French, English or Spanish.
 
 ## What you see
 
-At the top, the Bluebird logo sits on the left and, on the right, a button
-with the flag of the current language opens a small window to choose
-another language. The site starts in your phone's or computer's language
+At the top, the Bluebird logo sits on the left (it always leads back to
+the indicators) and, on the right, a magnifier to find a resort (see
+[A page per resort](#a-page-per-resort)), a button for light or dark mode,
+and a button with the flag of the current language, which opens a small
+window to choose another language. The site starts in your phone's or computer's language
 when it is French, English or Spanish, in French otherwise. Below the name, a first row of buttons
 lets you choose **where** (see [Places](#places)), and a second row of the
 same buttons narrows the page step by step (see [Filters](#filters)). Just
@@ -30,6 +32,63 @@ their last update), with the update time on a small line below it. Each
 tile then answers one question for one **time slot** (see [Available
 indicators](#available-indicators)) and presents the resorts like the odds of
 a match on a betting site.
+
+### A page per resort
+
+Every resort has its own page (for example `…/bluebird/stations/pyrenees/cauterets/`),
+reached by tapping a resort in any ranking or by the magnifier at the top:
+type a few letters of its name (accents and hyphens don't matter) and pick
+it from the list, with its flag and its département.
+
+- At the top, a photo of the resort fading into the page, its name in large
+  letters, its country's flag (several for a ski area across a border),
+  and its lowest and highest points (↓ 1,850 m ↑ 2,415 m).
+- Then one tile per indicator, like a weather widget, all the same size:
+  snow, bluebird day, sunshine, wind chill, summit wind and avalanche
+  danger. Each shows its name with the time badge of the slot in its top
+  right corner, the resort's own value, a short sentence of two lines at
+  most ("Une belle couche de fraîche.") and the three reliability dots.
+  The sunshine tile shows the hours of sun, but its sentence and its sky
+  follow the share of the slot that is sunny: two sunny hours over the
+  two hours of lunchtime is full sun.
+  Swipe a tile to the left for the next time slots, to the right to come
+  back; small arrows halfway down its sides show when there is more.
+- Behind the value, an animated sky that follows the forecast, as in a
+  weather app: no snow for 0 cm, a few flurries, then steady snow, heavy
+  snow, up to a slanted snowstorm; for the sunshine, a sky less and less
+  cloudy: gloomy grey under heavy clouds, then the sun piercing big clouds
+  with beams of light, then sunny spells, up to a clear blue sky and a
+  dazzling sun; for the bluebird day, the same sky over snowy peaks that
+  sparkle in full sun; for the summit wind, a windsock on a summit that
+  rises with the speed shown, km/h by km/h, from hanging limp to straight
+  out and whipping in a storm, while the clouds race by and the snow
+  blows off the crest;
+  for the felt cold, a window pane that freezes more and more, its frost
+  growing in from the edges. It stays still
+  for visitors who turn animations off.
+- The avalanche tile has the codes of the official danger scale: the colour
+  of the level fills it, with the level in large figures out of five and
+  its name beside it ("4/5 FORT"), a short sentence that sums up the
+  official advice of the level ("Hors-piste très déconseillé : restez sur
+  les pistes."); at level 5 the official red and black chequer rises from
+  a corner of the red tile; a soft band of light crosses the tile once
+  when it appears or another day is shown (nothing for visitors who turn
+  animations off); the enlarged tile adds the five levels of the scale with
+  the current one raised and the whole advice; its text stays readable
+  on every colour.
+- Tap a tile to enlarge it: what the indicator measures, the value of the
+  period chosen with where the resort ranks among those of its massif
+  ("1 / 18"), its sentence, then the whole forecast as a chart: snow and
+  summit wind in columns with their likely range, wind chill as ranges
+  with the risk thresholds, sunshine as a strip of the day filled by the
+  sunny share of each slot, bluebird as one ring per day with fresh snow
+  and sunny hours, avalanche danger as the resort's mountain split at the
+  bulletin's elevation in the official colours. Tap a bar, a point or a
+  day to show it on top. Its **?** explains how the
+  indicator is computed.
+- The sentences are written in advance by the Bluebird team, in French,
+  English and Spanish, one per range of values: nothing is generated on
+  the fly.
 
 ### Time slots
 
@@ -58,7 +117,7 @@ a light one, from dawn to night, so you recognise them at a glance:
 | | | | Night | deep indigo |
 
 An icon (sun rising, sun high, sun setting, moon) repeats the colour of the
-moment. The title of the tile stays short ("Snow", "Bluebird") since the
+moment. The title of the tile stays short ("Snowfall", "Bluebird") since the
 badge already says when, and the back of the tile repeats the badge with the
 exact date and hours ("Saturday 16 January, 06:00 to 12:00"). Later, the
 week-end and next week will get their own colours too.
@@ -621,6 +680,9 @@ the mean of the three best resorts of your place.
   Ascou-Pailhères and Le Mourtis show an illustration until a free winter
   photo is found. Each photo is credited on the back of its tile and in the
   legal notice.
+- A page per resort (see [A page per resort](#a-page-per-resort)): six
+  indicator tiles for the resort alone, swiped through the time slots, and
+  a search by name at the top of every page.
 - A short footer: the GitHub logo (link to the project's source code) and
   small links to **About**, **Reading a tile** (an example tile, front and
   back, with numbered marks explaining every part: the time badge and its
@@ -631,6 +693,9 @@ the mean of the three best resorts of your place.
   them). Each opens as
   a full-screen page over a blurred background, sliding up from the bottom;
   close it with the **×**, the Escape key or your phone's back gesture.
+  Each page has its own web address (for example `…/bluebird/guide/`), so it
+  can be shared or bookmarked; the Bluebird logo always leads back to the
+  indicators.
 - Works on any modern phone browser; add it to your home screen for an
   app-like experience.
 - Respects "reduce motion" and "reduce transparency" accessibility settings.
@@ -649,9 +714,10 @@ the mean of the three best resorts of your place.
   camera's position suits (the summit camera for a bluebird day first).
   It needs the agreement of the webcam's owner: until then, the tile only
   links to the webcam.
-- **A page per resort**: the same tiles for a single resort, with its own
-  values instead of a ranking, topped by one sentence summing up its day
-  ("Demain, grand beau après 20 cm").
+- **More on the resort pages**: more indicators, a different order or
+  filters per resort, and something to sum up its day at the top (the
+  first idea, one sentence such as "Demain, grand beau après 20 cm", is set
+  aside for now).
 - **Warmer texts**: every indicator explained like a friend would, without
   losing any information: the question it answers ("Demain, neige fraîche
   et grand ciel bleu ?"), a practical tip, a verdict in words next to the

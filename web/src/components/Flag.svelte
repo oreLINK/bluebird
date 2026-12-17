@@ -1,6 +1,7 @@
 <!--
   Small national flag for a language (LOCALE_FLAGS in lib/i18n/core.ts:
-  France, United Kingdom, Spain),
+  France, United Kingdom, Spain) or a resort's country (CountryFlag.svelte,
+  which also draws Andorra's civil flag),
   drawn in SVG rather than with emoji: emoji flags show as two letters on
   Windows. Colours are the --flag-* tokens of styles/tokens.css (set with
   `style`, since var() does not work in SVG presentation attributes).
@@ -9,7 +10,7 @@
 <script lang="ts">
   import type { FlagCountry } from '../lib/i18n/core';
 
-  let { country, width = 26 }: { country: FlagCountry; width?: number } = $props();
+  let { country, width = 26 }: { country: FlagCountry | 'ad'; width?: number } = $props();
 </script>
 
 <span class="flag" style="width: {width}px; height: {Math.round((width * 2) / 3)}px">
@@ -24,6 +25,13 @@
     <svg viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <rect width="3" height="2" style="fill: var(--flag-es-red)" />
       <rect y="0.5" width="3" height="1" style="fill: var(--flag-es-yellow)" />
+    </svg>
+  {:else if country === 'ad'}
+    <!-- Civil flag (no coat of arms): blue, yellow a little wider, red. -->
+    <svg viewBox="0 0 25 2" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <rect width="8" height="2" style="fill: var(--flag-ad-blue)" />
+      <rect x="8" width="9" height="2" style="fill: var(--flag-ad-yellow)" />
+      <rect x="17" width="8" height="2" style="fill: var(--flag-ad-red)" />
     </svg>
   {:else}
     <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">

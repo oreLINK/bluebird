@@ -6,8 +6,8 @@
   `compact`: shorter boxes (one line of name, smaller value) for the compact
   tiles, so two of them stack beside a banner tile.
   `details`: when true, each box is a button that shows the station details
-  (tile option `details`); when false (the default for now) the boxes are
-  static and a tap on them does nothing (not even a flip).
+  (tile option `details`); when false (the default for now) each box is a
+  link to the station page (lib/routes.ts), which never flips the tile.
   `scale` display (avalanche danger): each box and its bar take the colour of
   the level (`data-scale`, tokens in styles/base.css), on the card as on an
   image; the box shows the number only, the level names are on the back.
@@ -15,6 +15,8 @@
 <script lang="ts">
   import ConfidenceDots from '../components/ConfidenceDots.svelte';
   import { formatOdds } from '../lib/format';
+  import { router } from '../lib/router.svelte';
+  import type { Route } from '../lib/routes';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import { type KpiView, type RankItem, fullName, itemLabel, shortName } from '../lib/kpiView';
   import { itemSummary } from './summary';
@@ -45,6 +47,7 @@
 
   const summary = (item: RankItem, index: number) =>
     itemSummary(view, item, index + 1, fullName(view, item.stationId), i18n);
+  const stationRoute = (stationId: string): Route => ({ kind: 'station', massif: view.massifId, station: stationId });
 </script>
 
 {#snippet face(item: RankItem)}
@@ -78,10 +81,15 @@
           {@render face(item)}
         </button>
       {:else}
-        <div class="odd-button static" data-scale={item.step?.tone} data-no-flip>
-          <span class="visually-hidden">{summary(item, index)}</span>
+        <a
+          class="odd-button static"
+          data-scale={item.step?.tone}
+          href={router.href(stationRoute(item.stationId))}
+          onclick={(event) => router.follow(event, stationRoute(item.stationId))}
+        >
+          <span class="visually-hidden">{summary(item, index)}. {i18n.t('ranking.openStation', { station: fullName(view, item.stationId) })}</span>
           {@render face(item)}
-        </div>
+        </a>
       {/if}
       <span class="odd-bar" aria-hidden="true"><span style="--p: {item.share}"></span></span>
     </div>
@@ -132,7 +140,12 @@
   }
 
   .odd-button.static {
-    cursor: default;
+    text-decoration: none;
+  }
+
+  .odd-button.static:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
   }
 
   .odd-button[aria-pressed='true'] {

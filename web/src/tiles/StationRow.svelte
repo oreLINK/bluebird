@@ -2,14 +2,16 @@
   One ranked station: rank, name (with reliability dots for live KPIs), bar
   and value pill. Shared by every tile type and both KPI kinds (lib/kpiView.ts).
   With `details` (live only), the row is a button that toggles its
-  StationDetails; without (the default for now), it is a static row and a tap
-  on it does nothing (not even a flip).
+  StationDetails; without (the default for now), the row is a link to the
+  station page (lib/routes.ts), which never flips the tile.
 -->
 <script lang="ts">
   import ConfidenceDots from '../components/ConfidenceDots.svelte';
   import Icon from '../components/Icon.svelte';
   import ValuePill from '../components/ValuePill.svelte';
   import { formatOdds } from '../lib/format';
+  import { router } from '../lib/router.svelte';
+  import type { Route } from '../lib/routes';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import { type KpiView, type RankItem, fullName, itemLabel, itemNote, shortName } from '../lib/kpiView';
   import StationDetails from './StationDetails.svelte';
@@ -39,6 +41,7 @@
 
   const summary = $derived(itemSummary(view, item, rank, fullName(view, item.stationId), i18n));
   const interactive = $derived(details && !!item.entry);
+  const stationRoute = $derived<Route>({ kind: 'station', massif: view.massifId, station: item.stationId });
 </script>
 
 {#snippet cells()}
@@ -74,10 +77,10 @@
       <Icon name="chevron" size={18} class="chevron" />
     </button>
   {:else}
-    <div class="row static" data-no-flip>
-      <span class="visually-hidden">{summary}</span>
+    <a class="row static" href={router.href(stationRoute)} onclick={(event) => router.follow(event, stationRoute)}>
+      <span class="visually-hidden">{summary}. {i18n.t('ranking.openStation', { station: fullName(view, item.stationId) })}</span>
       {@render cells()}
-    </div>
+    </a>
   {/if}
   {#if interactive && open && item.entry}
     <div class="details-wrap">
@@ -119,7 +122,13 @@
 
   .row.static {
     grid-template-columns: 1.5rem minmax(0, 1fr) auto;
-    cursor: default;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .row.static:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
   }
 
   .rank {

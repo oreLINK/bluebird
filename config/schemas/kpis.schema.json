@@ -216,6 +216,27 @@
           ],
           "default": null,
           "description": "Live KPIs: priority and significance thresholds of the home page visibility score; without it the KPI is never ranked on the home page."
+        },
+        "verdicts": {
+          "description": "Live KPIs on the station page (`solo` tiles): one sentence per band of the value shown (the median of a `value` display, else the probability, 0..1), by increasing `max`, the last one without. A `scale` display uses its step names.",
+          "items": {
+            "$ref": "#/$defs/Verdict"
+          },
+          "title": "Verdicts",
+          "type": "array"
+        },
+        "verdict_driver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A driver of the KPI whose value, rounded to a whole number, picks the `verdicts` band (and the effect level) instead of the value shown: e.g. the sunny share of the slot, when the hours shown depend on the length of the slot.",
+          "title": "Verdict Driver"
         }
       },
       "required": [
@@ -485,6 +506,18 @@
           ],
           "default": null,
           "description": "What to do at this level, shown on the tile back."
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sentence of the level on the station page (`solo` tile), under the level: the advice condensed to `VERDICT_MAX_CHARS` characters (two lines). Needed on every step of a KPI shown by a station tile."
         }
       },
       "required": [
@@ -583,6 +616,32 @@
         "unit"
       ],
       "title": "ValueSpec",
+      "type": "object"
+    },
+    "Verdict": {
+      "additionalProperties": false,
+      "description": "A sentence of the station page (`solo` tiles) for the values up to `max` (none: above).\n\nWritten in advance, never generated: the site picks the band the shown value falls in.\nThe band also sets the strength of the tile's effect (TILES.md §2). At most\n`VERDICT_MAX_CHARS` characters in every language, so it holds in two lines.",
+      "properties": {
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "text": {
+          "$ref": "#/$defs/Localized"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "Verdict",
       "type": "object"
     }
   },

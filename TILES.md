@@ -6,8 +6,8 @@ axes. Three are set on the tile, the fourth comes from its KPI:
 
 | Axis | Key | Values | Set in |
 |---|---|---|---|
-| [Scope](#1-scope) | `scope` | `ranking` · `station` *(planned)* | `tiles.yaml` |
-| [Format](#2-format) | `format` | `full` · `banner` · `compact` | `tiles.yaml` |
+| [Scope](#1-scope) | `scope` | `ranking` · `station` | `tiles.yaml` |
+| [Format](#2-format) | `format` | `full` · `banner` · `compact` · `solo` | `tiles.yaml` |
 | [Visual](#3-visual) | `visual` | `scene` · `photo` · `webcam` *(planned)* | `tiles.yaml` |
 | [Kind](#4-kind) | `kind` | `live` · `historical` | `kpis.yaml` (KPI) |
 
@@ -21,7 +21,7 @@ Every picture below is the same mockup with the same example data (the
 bluebird day of a January morning in the Pyrenees: Cauterets 82 %, Gourette
 64 %, Peyragudes 41 %), so two pictures differ only by the value they show;
 only the scale pictures of §4 use the avalanche danger, whose values are
-levels (5, 4, 3).
+levels (5, 4, 3); the `solo` pictures show Cauterets on its station page.
 The texts are the French UI, as on the site. The pictures are generated:
 edit [`docs/tiles/render.mjs`](docs/tiles/render.mjs), then run
 `node docs/tiles/render.mjs`; never edit the SVG files by hand.
@@ -44,7 +44,7 @@ How many stations the tile shows.
 <table>
 <tr>
 <td width="50%"><img src="docs/tiles/banner.svg" width="300" alt="Ranking tile: the three best stations as odds buttons"></td>
-<td width="50%"><img src="docs/tiles/scope-station.svg" width="300" alt="Station tile (planned): one resort and its own value"></td>
+<td width="50%"><img src="docs/tiles/scope-station.svg" width="300" alt="Station tile: one resort and its own value, on its station page"></td>
 </tr>
 <tr>
 <td valign="top">
@@ -56,8 +56,10 @@ place chosen in the massif bar.
 </td>
 <td valign="top">
 
-**`station`** *(planned)* — one resort and its own value, for a future
-station view. Not accepted by `bluebird validate` yet.
+**`station`** — one resort and its own value, on the station page
+(`/stations/<massif>/<station>/`). Format `solo` only; the order of these
+tiles is `station` in `config/layout.yaml`, the same for every resort. They
+never appear on the home page or under a filter.
 
 </td>
 </tr>
@@ -101,9 +103,124 @@ then the title. For the KPIs lower on the page.
 </tr>
 </table>
 
-All formats share the same front parts (`OddsRow`, `RankingMore`), the same
+All ranking formats share the same front parts (`OddsRow`, `RankingMore`), the same
 back (`KpiBack`, turned with the "?" button) and the same sizes per format
-(`--tile-*` tokens in `web/src/styles/base.css`).
+(`--tile-*` tokens in `web/src/styles/base.css`). On a ranking tile, each
+odds button and each row of the full ranking is a link to the station page
+of its resort (while the option `details` is off).
+
+### `solo` (scope `station`)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/tiles/scope-station.svg" width="300" alt="Solo tile: snow at Cauterets today, its sentence and reliability"></td>
+<td width="50%"><img src="docs/tiles/solo-scale.svg" width="300" alt="Solo tile of a scale KPI: the tile takes the colour of the avalanche danger level"></td>
+</tr>
+</table>
+
+**`solo`** — `TileSolo.svelte`, drawn by the station page (`StationPage.svelte`),
+not by the registry (`STATION_FORMATS` in `registry.ts`). One KPI of one
+resort, in the manner of a weather widget:
+
+- every solo tile has the **same height** (`--tile-solo-h`), whatever its
+  text;
+- the **head**: the title on the left, larger (icon, Sora 1.0625rem 700),
+  and on the right the time badge of the period shown (the badge of the
+  ranking tiles, same names and colours), which fades to the next one as
+  the tile slides;
+- then one **panel** per period of the KPI not over yet (`soloPanels` in
+  `web/src/lib/stationPage.ts`): day by day, the whole day first ("Auj."),
+  then its time slots;
+- each panel: the value as on the odds buttons ("12 cm", "18 %"), a
+  **sentence** written in advance in `config/kpis.yaml` (`verdicts`: one per
+  band of the value, or of the KPI's `verdict_driver` when the value shown
+  does not compare across periods: the sunshine tile shows hours of sun
+  but its bands are the sunny share of the slot (0 %, up to 35 %, up to
+  70 %, above), so a sunny 2-hour lunchtime reads "Grand soleil"; a
+  `scale` KPI uses the `verdict` of its step: the official advice
+  condensed; never generated at runtime), **two lines at most** (56 characters, checked by `bluebird
+  validate`), and the three **reliability dots** alone, at the bottom;
+- the panels slide sideways, each tile on its own (CSS scroll snap): to the
+  left for later periods, to the right for earlier ones. Thin arrows,
+  centred on the height of the tile, fade in on a side only while there is
+  a period that way; no pager dots (they would read as reliability dots);
+- option `effect` draws an animated background behind the text
+  (`SoloEffect.svelte`, scenes in `soloScene.ts`), in the manner of a
+  weather app. Its **level** is the band of the value among the verdicts
+  (`effectStrength` in `lib/stationPage.ts`, the value as shown: a
+  percentage is rounded to a whole percent first, so "51 %" never reads
+  the sentence of 50 %; the first band draws the calmest scene, the last one the strongest; for `cold` the lowest felt
+  temperature is the strongest). The `wind` follows the **value itself**
+  between the bounds of the verdicts (`Band.at`): 0 km/h is the calmest
+  scene, each verdict `max` the next level, the lower bound of the last
+  band the strongest, so the windsock rises with every km/h shown:
+
+  | Effect | Levels, calmest → strongest |
+  |---|---|
+  | `snow` | nothing (0 cm) · a few flurries under a faint veil · steady snow under an overcast sky · heavy snow, gusts, low clouds drifting along the top and a haze at the bottom · snowstorm: dense flakes slanted by the wind, stretched by their speed. Irregular flakes turn and tumble on three depths, a few big blurred ones pass close to the eye (more with the snow), the wind gusts in time and with the height |
+  | `sun` | less and less cloudy, without snow: gloomy overcast (a low grey sky, a deck of dark-based clouds on three depths, the sun only guessed behind, a grey haze at the bottom) · mostly cloudy: big cumulus hide the sun and light up around it, beams of light fall through the gaps, blue breaks through · sunny spells: a blue sky, the sun clear between a few cumulus passing below it · clear sky: deep blue, not a cloud, a photographic sun: its core blown out to white, fine glare streaks flickering around it (`glare`), spikes, soft rays and a lens flare. Same painted sky, clouds and position of the sun as `bluebird`, no ridge, no glints |
+  | `bluebird` | gloomy overcast: a low grey sky, a deck of dark-based clouds drifting on three depths, the sun only guessed behind, the ridges lost in the haze · the sun pierces: big cumulus across the top hide it and light up around it, beams of light fall through the gaps, blue breaks through, the rest of the grey deck · sunny spells: a blue sky, the sun clear with its corona, medium cumulus passing below it, first rays and glints · full sun: deep blue sky, the sun with corona, spikes and rays, lens-flare ghosts (dots and hexagons) along the line from the sun to the centre, one small far cloud, glints all over the snow. The whole sky is painted on the canvas (the tile's glass is covered): the sun sits between the title and the time badge, a far and a near snowy ridge run along the bottom under the sentence (faded out under the reliability dots), clouds are soft sprites lit as one mass (bright top, dark base, billows). Over this sky the text gets a soft shadow (`--solo-text-shadow`) and the dots the colour of the text (`paintsSky`) |
+  | `wind` | a windsock (five orange and white stripes, a hoop on a short bracket, a metal pole standing on the near ridge, right of the value and under the time badge), on the painted sky and snowy ridges of `bluebird`: light wind, the sock hangs along its pole under a blue sky with a few small cumulus drifting slowly · it fills from the hoop stripe by stripe, the tail still hanging, a first streak of wind · strong wind, nearly straight out, the cloth rippling, more cumulus racing to the left · lifts closing, straight out and beating fast, the sky greys, snow starts to blow off the crest · storm, rigid and horizontal, the tail whipping, a grey sky racing by, many streaks and snow torn from the crest. The cloth is simulated (weight, wind, inertia): the gusts lift and drop it smoothly, it swings slowly towards and away from the eye (shorter, its hoop opening), the slack tail flutters, a soft ripple runs down it, faster with the wind; even calm air sways it a little; clouds, streaks and blown snow move to the left. Painted sky: text shadow and dots in the text colour (`paintsSky`) |
+  | `cold` | a window pane seen from inside, without a frame, colder and colder: mild, clear glass with two still reflections and a soft sweep of light now and then · chilly, the glass turns blue, fog and ice grain in the corners, the first frost ferns grow from the right corners · biting, ferns grow in from the edges (long from the right edge, short along the top and bottom, none above the title or around the dots, tiny on the left), thicker fog, a few sparkles at the tips · intense, icy blue glass, dense frost and grain along the edges, a milky film, sparkles at every tip. The frost grows or melts in about two seconds when the level changes (a still frame shows it grown). The pane is painted on the canvas: the text gets its soft shadow and the dots the colour of the text (`paintsSky`) |
+
+  Particles, the sun and wind scenes and the frozen pane are drawn on a canvas
+  (seeded: the same drawing at every load), the sky and clouds of the snow
+  in CSS; a swipe eases from one scene to the next
+  in about half a second. Paused off screen, a still frame with reduced
+  motion;
+- a `scale` KPI (avalanche danger) is a **special solo tile** with the codes
+  of the official scale, and no effect: the colour of the level fills the
+  whole tile (`data-scale`), the title in normal case like the other solo
+  tiles, the level number at the size of the other values (2.75rem) followed
+  by a small "/5" (the top of the scale), its step name ("FORT", 1.25rem
+  capitals) on its right, centred on the figures, the sentence of the level
+  below (its step `verdict`, "Hors-piste très déconseillé : restez sur les
+  pistes."), on the plain colour (no picture, no effect). Text uses the
+  ink of the level (dark on 1–3, white on 4–5, ≥ 4.5:1); on the chequered
+  level 5 the tile stays red and the official red and black chequer rises
+  from the bottom right corner, fading into the red away from the text
+  (`--scale-solo-fill`, also the fill of the enlarged box; no plates: white
+  on red and on black both read ≥ 4.5:1); the time badge keeps its
+  opaque cells, readable on every colour. Its only motion, sober for a
+  certified value: a **sheen**, one band of light crossing the tile under
+  the text (1.7 s) when it comes into view and again when another day is
+  swiped in (`--scale-sheen`, `--scale-sheen-tail`); none with reduced
+  motion;
+- a tap opens the **enlarged tile** (`TileSoloZoom.svelte`, "TuileSoloZoom"):
+  it grows from the tile to almost the whole window, shows the period chosen
+  (value, sentence; for a scale level "4/5", its name, the gauge of the
+  five colours with the current one raised (`--scale-swatch`) and the
+  advice; reliability, **rank** of the
+  resort among those of its massif, shown nowhere else) and the whole
+  forecast. Order from the top: the KPI `description`; the value block of
+  the chosen period (time badge, value, scale level and gauge, reliability,
+  rank); its sentence (and a scale's advice); then **"Toute la prévision"**,
+  drawn after the tile option **`chart`** (`lib/zoomChart.ts`,
+  `tiles/zoom/`, checked against the KPI by `bluebird validate`):
+
+  | `chart` | Needs | Draws | Tiles |
+  |---|---|---|---|
+  | *(none)* / `list` | — | one row per period (time badge, value, rank) | — |
+  | `columns` | `value` display | per time slot, grouped by day, the median as a column (≤ 24px, 4px rounded end) and the likely range (p10–p90) as a whisker | snow, summit wind |
+  | `range` | `value` display | the likely range as a rounded bar, the median as a dot (2px surface ring) | wind chill |
+  | `timeline` | `value` display + `verdict_driver` (%) | each day along the hours of its slots, every slot filled from its start by the driver's share, its value below | sunshine |
+  | `rings` | `percent` display | one ring per day around the probability, the drivers with a unit below | bluebird |
+  | `{kind: profile, low, high, limit}` | `scale` display, the three drivers | the resort's mountain from base to summit (stations `elevation`), split at the `limit` elevation, each part in the official colour of its level (level 5 chequered) | avalanche |
+
+  Charts plot the time slots of the KPI, or its days when it has none.
+  Thresholds of `display.bands` are dashed reference lines, named in a
+  legend below the chart after the band on their notable side (`>` when
+  `visibility.strong` is above `floor`, `≤` otherwise); the axis always
+  reaches the next threshold beyond the data. The chosen period sits on a
+  tinted band (`--chart-chosen`, never a fade: it would alter the official
+  colours); every mark is a button (a tap shows its period on top), every
+  day caption too (the whole day), hover or keyboard focus gives a
+  tooltip. Its "?" blurs it and lays the explanation of
+  the KPI on top (`KpiBack`, the back of the ranking tiles).
+
+A solo tile has exactly one KPI, live, with `verdicts` (or a `scale`
+display); no `visual`, no `webcam`. Height: `--tile-solo-h` (10.75rem) for
+every solo tile; the sentence holds in two lines (clamped as a last resort).
 
 ## 3. Visual
 
@@ -322,8 +439,8 @@ because the KPI could not be recomputed (`StaleBadge.svelte`).
 
 ```yaml
 - id: bluebird_day                 # unique; DOM id <id>--<period>-<ski_day>
-  scope: ranking                   # optional, default ranking
-  format: full                     # full | banner | compact
+  scope: ranking                   # optional, default ranking; station = solo only
+  format: full                     # full | banner | compact | solo
   visual: photo                    # optional, scene (default) | photo; not on compact
   webcam: { positions: [summit], min_probability: 0.6 }   # optional, live full/banner only
   kpis: [bluebird_day_chance]      # the tile shows the first KPI
@@ -337,10 +454,15 @@ because the KPI could not be recomputed (`StaleBadge.svelte`).
     details: false                 # tap a station for its details (off for now)
     scene: mountain                # illustration of the `scene` visual
     theme: default                 # default | rewind (overrides the theme)
+    # effect: snow                 # solo only: snow | sun | bluebird | wind | cold | none
 ```
 
 Refused by `bluebird validate`: an unknown `format` or `scope`, `visual` or
-`webcam` on a `compact` tile, `webcam` on a historical tile, an empty
+`webcam` on a `compact` or `solo` tile, `scope: station` without `format:
+solo` (and the reverse), a solo tile with more than one KPI, a historical
+KPI or a KPI without `verdicts` (unless `scale`), an unknown `effect`, a
+station tile in `default` / `overrides` / `home` of `config/layout.yaml` or
+a ranking tile in its `station` list, `webcam` on a historical tile, an empty
 `positions`, the old option `photo` (use `visual: photo`), `{period}` in a
 title (the time badge shows the period).
 
@@ -351,7 +473,8 @@ the horizon, with its day tone), `badge_tonight`, and per period a short
 ## 7. Inventory
 
 Every tile of `config/tiles.yaml`, in the order of `config/layout.yaml`
-(`default`, the order under a filter). Titles, filters and periods are in
+(`default`, the order under a filter, then `station`, the order of the
+station page). Titles, filters and periods are in
 README.md "Tiles on the site". Checked by `web/src/lib/tilesDoc.test.ts`.
 
 The home page does not follow this order: the bluebird day is pinned first,
@@ -389,8 +512,14 @@ without pin and without hiding any. Nothing about it is drawn on a tile.
 | `rewind_2025_26_offpiste_snowfall` | `season_offpiste_snowfall` | ranking | banner | photo | historical | — |
 | `rewind_2025_26_deep_snow_days` | `season_deep_snow_days` | ranking | banner | photo | historical | — |
 | `rewind_2025_26_white_days` | `season_white_days` | ranking | banner | photo | historical | — |
+| `station_snow` | `snowfall_chance` | station | solo | — | live | — |
+| `station_bluebird` | `bluebird_day_chance` | station | solo | — | live | — |
+| `station_sun` | `sunny_slot_chance` | station | solo | — | live | — |
+| `station_wind_chill` | `wind_chill_chance` | station | solo | — | live | — |
+| `station_lift_wind` | `lift_wind_chance` | station | solo | — | live | — |
+| `station_avalanche` | `avalanche_risk` | station | solo | — | live | — |
 
-Totals: 26 tiles — 4 `full`, 7 `banner`, 15 `compact`; 20 live, 6 historical;
+Totals: 32 tiles — 4 `full`, 7 `banner`, 15 `compact`, 6 `solo`; 26 live, 6 historical;
 1 with a webcam rule.
 
 ## 8. Changing tiles
@@ -400,6 +529,7 @@ Totals: 26 tiles — 4 `full`, 7 `banner`, 15 `compact`; 20 live, 6 historical;
 | Add or change a tile | `config/tiles.yaml`, `config/layout.yaml`, this file (§7), README.md "Tiles on the site"; a tile of a new live KPI needs the KPI `visibility` block to reach the home page |
 | Add a format | `TileFormat` in `pipeline/src/bluebird_pipeline/config.py`, `web/src/tiles/Tile<Xyz>.svelte`, `registry.ts`, this file (§2 + a picture in `render.mjs`) |
 | Add a visual or a scope | the `Tile*` literal in `config.py`, the components, this file (§1/§3 + a picture) |
+| Add or reorder a station page tile | a `scope: station`, `format: solo` tile in `config/tiles.yaml` (one live KPI, option `effect`), its id in `station` of `config/layout.yaml`, the KPI `verdicts` in `config/kpis.yaml` (three languages; none for a `scale` display), this file (§7), README.md "Station page" |
 | Link a station webcam | `webcams` in `config/stations/<massif>.yaml`, tile `webcam` rule, this file (§5, §7) |
 | Change what a tile shows (a badge, the odds, a back section) | the components, then the page "Lire une tuile" for users: `TileGuide.svelte` (example front and back with numbered marks) and the numbered paragraphs of the page `guide` in `config/pages.yaml` (`front-marks`, `back-marks`, same count as the marks) |
 | Show a KPI on an official scale, or as certified | `display: scale` with its `steps`, `certified`, `official_link` in `config/kpis.yaml`; colours `--danger-*` / `--verified-*` in `tokens.css`, `[data-scale]` in `base.css`; this file (§4) and `render.mjs` (`display: 'scale'`) |
@@ -455,6 +585,19 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 | Certified rosette | `--verified-bg` / `--verified-ink` | `#1d6ff2` / white | `#3b82f6` / white |
 | Styled title `danger_sign` (on the image) | `--title-sign-bg` / `--title-sign-ink`, `--title-sign-bolt` / `-bolt-hi`, `--title-sign-glint`, `--title-sign-shade` | `#ffd400` / `#111111` (≥ 12:1); bolts `#3a3f47` · `#9aa4b2`; glint white 75 % | same |
 | Styled title `sunrise` (on the image) | `--title-sunrise-1…3`, `--title-sun-core` / `-glow` / `-halo` | `#ffb703` · `#fb8500` · `#e85d04`; sun `#fffbe6` · `#ffd166` · amber 30 % | same |
+| Effects of `solo` tiles (snow, wind streaks, clouds and overcast sky of the snow) | `--solo-snow` · `--solo-wind` · `--solo-cloud` · `--solo-overcast` | slate blue 90 % (flakes read grey against a bright sky) · white 60 % (on the painted sky) · slate 30 % · slate 20 % | white 85 % · ice 55 % · ice 20 % · ice 24 % |
+| Windsock of `solo` tiles (wind): stripes, shade of the folds and inside, light, pole | `--solo-sock-1` · `--solo-sock-2` · `--solo-sock-shade` · `--solo-sock-light` · `--solo-pole` | `#ec5a24` (airfield orange) · `#f6f7f9` · `#3b4352` · white · `#8b96a6` | `#cf5223` · `#c3ccd8` · `#0e131c` · `#e6edf6` · `#66717f` |
+| Frozen pane of `solo` tiles (cold): ice, fog of the edges, glass mild and frozen, reflection | `--solo-frost` · `--solo-frost-fog` · `--solo-pane-1` · `--solo-pane-2` · `--solo-sheen` | white 95 % · white 60 % · `#dbe3ec` · `#a8c3e3` · white 45 % | ice 58 % · ice 24 % · `#172338` · `#183457` · ice 7 % |
+| Sun scene of `solo` tiles: painted sky (grey top, foot; blue top, foot) | `--solo-sky-grey-1` · `-2` · `--solo-sky-blue-1` · `-2` | `#8f9aa8` · `#c4cbd3` · `#3d86e0` · `#b9dbfb` | `#262d39` · `#3b4350` · `#0f3a80` · `#2c68b4` |
+| Sun scene: clouds, lit top · body · base (grey deck; sunlit cumulus) | `--solo-cloud-grey-1…3`; `--solo-cloud-white-1…3` | `#d5dae1` · `#aab3bf` · `#7c8796`; white · `#eaf0f7` · `#a9b8cc` | `#5a6372` · `#424a57` · `#2a3039`; `#7486a8` · `#536688` · `#364462` (kept dim: the white text stays readable over them) |
+| Sun scene: snowy ridges (far, crest, foot) | `--solo-ridge-1…3` | `#a9c3e2` · `#f5f9fe` · `#bccde3` | `#34507c` · `#9fb6d8` · `#4d6896` |
+| Sun scene: light (bloom, core, rays and beams, lens-flare tint, glints) and text shadow | `--solo-sun` · `--solo-sun-core` · `--solo-sun-ray` · `--solo-flare` · `--solo-glint` · `--solo-text-shadow` | warm 85 % · warm white · warm white 50 % · ice 60 % · deep amber 95 % (white would vanish on the white snow) · white shadow 55 % | warm 60 % · warm white · warm 32 % · ice 40 % · white 95 % · midnight shadow 60 % |
+| Charts of the enlarged solo tile: marks, sunshine fill, chosen period | `--chart-mark` · `--chart-sun` · `--chart-chosen` | `--prob-high` (`#1d4ed8`) · `#c77700` · blue 9 % | `#4f8cff` · `#cc8714` · blue 14 % |
+| Gauge of a `scale` level in the enlarged solo tile | `--scale-swatch` (set by every `data-scale` level) | level colours; level 5 chequered at 6px | same |
+| Sheen of a `scale` solo tile (once when it comes into view or another day is shown) | `--scale-sheen` · `--scale-sheen-tail` | white 34 % · white 10 % | same |
+| Fill of a patterned `scale` level on a solo tile and its enlarged box | `--scale-solo-fill` (level 5 only) | red, the red and black chequer (22px) rising from the bottom right corner | same |
+| Station page hero (text on the photo) | `--hero-ink` · `--hero-soft` · `--hero-scrim` · `--hero-shade` | white · white 74 % (elevations) · midnight 62 % · black 45 % | same |
+| Flags of Andorra (civil) | `--flag-ad-blue` · `--flag-ad-yellow` · `--flag-ad-red` | `#10069f` · `#fedd00` · `#d50032` | same |
 | Scale levels (avalanche danger, European colours) | `--danger-1-bg` … `--danger-5-bg` / `-ink` | `#3fa34d` · `#ffe11a` · `#ff9317` · `#dc0712` · `#dc0712` with `#120a0a` checkerboard / dark ink on 1–3, white on 4–5 | same (official colours) |
 
 **Day colours** (`--when-<tone>`, the day cell of the time badge): dark, with
@@ -525,6 +668,7 @@ Sora Variable, self-hosted (`@fontsource-variable/sora`, `--font-sans`,
 | Front of `compact` | `--tile-compact-h` = (front − more − frame − gap) / 2 = 151px: badge row (17px from the top, centred on "?"), title, odds |
 | Card frame | `--tile-frame-h` 2px (top and bottom borders) |
 | Odds button | `--odds-button-h` 5.25rem (`compact`: 3.625rem) |
+| `solo` tile | `--tile-solo-h` 10.75rem for every solo tile; head: title 1.0625rem 700 left, time badge right; padding 26px on the sides (room for the edge arrows, centred on the height); value 2.75rem (a scale level too, with "/5" at 0.45em and its step name 1.25rem beside it), sentence 0.9375rem 600 on two lines at most, dots 7px; one column, two from 768px, three from 1100px |
 | Inner padding | 14px |
 | Corner badge slot | top 17px (time badge centred on "?"), left 12px, right 56px (clear of "?"); badges stacked, 6px apart |
 | "?" / "×" button | 2.25rem round, top and right 10px |
@@ -566,10 +710,13 @@ A theme may make the buttons solid: the Rewind theme sets `--odds-glass:
   (card edge-on), so text is never seen reversed; none with
   `prefers-reduced-motion`.
 - Tiles arrive and leave with the `arrive` / `leave` transitions; nothing else
-  moves, and never the page background. Planned: tile effects, a layer
-  between the background and the text, permanent (falling snow) or flash
-  (a sun glint, once per view), always inside the tile and off with reduced
-  motion (README.md "Roadmap").
+  moves, and never the page background. `solo` tiles have the first tile
+  effects (`SoloEffect.svelte`): an animated background between the
+  background and the text, its level set by the value, inside the tile,
+  paused off screen, a still frame with reduced motion; their panels slide with native scroll snap, and the enlarged tile
+  grows from the tile in 0.32s (none with reduced motion). Planned: effects
+  on ranking tiles, permanent or flash (a sun glint, once per view; README.md
+  "Roadmap").
 - Chosen odds button: `--pill-active-bg` / `--pill-active-ink`, solid.
 - Focus: 3px `--focus` ring, 2px offset.
 

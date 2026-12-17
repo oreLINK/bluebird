@@ -61,7 +61,7 @@
       "description": "A full-window page opened over the site (about, legal notice…).",
       "properties": {
         "id": {
-          "description": "Also the URL hash that opens the page (#<id>).",
+          "description": "Also the address of the page (/<id>/). Not one of the paths the site keeps: stations, data, assets.",
           "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
           "title": "Id",
           "type": "string"

@@ -23,8 +23,8 @@ const token = (name: string) => tokens.match(new RegExp(`--${name}:\\s*(#[0-9a-f
 
 describe('brand icons', () => {
   it('are linked from the page and exist', () => {
-    expect(indexHtml).toContain('rel="icon" href="./favicon.svg"');
-    expect(indexHtml).toContain('rel="apple-touch-icon" href="./apple-touch-icon.png"');
+    expect(indexHtml).toContain('rel="icon" href="/favicon.svg"');
+    expect(indexHtml).toContain('rel="apple-touch-icon" href="/apple-touch-icon.png"');
     expect(exists('../../public/favicon.svg')).toBe(true);
     expect(exists('../../public/apple-touch-icon.png')).toBe(true);
   });

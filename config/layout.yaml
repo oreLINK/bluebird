@@ -98,3 +98,13 @@ overrides: {}
 # Example:
 # overrides:
 #   alpes-du-nord: [offpiste_powder, snowfall_today, onpiste_powder]
+
+# Station page (/stations/<massif>/<station>/): its `solo` tiles (scope
+# `station`, config/tiles.yaml), top to bottom, the same for every station.
+station:
+  - station_snow
+  - station_bluebird
+  - station_sun
+  - station_wind_chill
+  - station_lift_wind
+  - station_avalanche

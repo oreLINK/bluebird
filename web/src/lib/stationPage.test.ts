@@ -1,0 +1,233 @@
+import { describe, expect, it } from 'vitest';
+import { type Kpi, type SiteStation, kpis, stationFlags, stationTiles, tiles } from './config';
+import type { MassifDaily } from './data';
+import type { RankItem } from './kpiView';
+import {
+  bandOf,
+  effectStrength,
+  searchKey,
+  searchStations,
+  soloPanels,
+  soloTiles,
+  verdictOf,
+} from './stationPage';
+
+const name = { fr: 'x', en: 'x', es: 'x' };
+const text = (fr: string) => ({ fr, en: fr, es: fr });
+const snow: Kpi = {
+  id: 'snow',
+  aggregator: 'a',
+  name,
+  description: name,
+  periods: ['day', 'morning', 'afternoon'],
+  display: { kind: 'value', driver: 'cm', range: ['lo', 'hi'], tolerance: 3 },
+  value: { unit: 'cm', decimals: 0 },
+  verdicts: [
+    { max: 0, text: text('rien') },
+    { max: 4, text: text('un peu') },
+    { text: text('beaucoup') },
+  ],
+};
+const tile = { id: 'station_snow', scope: 'station', format: 'solo', kpis: ['snow'] } as never;
+
+const entry = (station_id: string, cm: number) => ({
+  station_id,
+  probability: 0.5,
+  confidence: 'high',
+  drivers: { cm },
+});
+const period = (period_id: string, ski_day: string, start: string, end: string) => ({
+  key: `${period_id}@${ski_day}`,
+  period_id,
+  ski_day,
+  start,
+  end,
+  generated_at: '2026-12-16T05:00:00Z',
+  ranking: [entry('a', 12), entry('b', 3.4)],
+});
+const payload = {
+  massif_id: 'pyrenees',
+  timezone: 'Europe/Paris',
+  forecast_date: '2026-12-16',
+  generated_at: '2026-12-16T05:00:00Z',
+  stations: { a: { id: 'a', name: 'A' }, b: { id: 'b', name: 'B' } },
+  sources: [],
+  kpis: {
+    snow: {
+      kpi_id: 'snow',
+      periods: [
+        period('afternoon', '2026-12-16', '2026-12-16T11:00:00Z', '2026-12-16T17:00:00Z'),
+        period('day', '2026-12-17', '2026-12-17T05:00:00Z', '2026-12-18T05:00:00Z'),
+        period('morning', '2026-12-16', '2026-12-16T05:00:00Z', '2026-12-16T11:00:00Z'),
+        period('day', '2026-12-16', '2026-12-16T05:00:00Z', '2026-12-17T05:00:00Z'),
+        period('morning', '2026-12-17', '2026-12-17T05:00:00Z', '2026-12-17T11:00:00Z'),
+      ],
+    },
+  },
+} as unknown as MassifDaily;
+
+describe('station page', () => {
+  it('lists the periods of a solo tile day by day, the whole day first', () => {
+    const now = Date.parse('2026-12-16T07:00:00Z');
+    const panels = soloPanels(tile, snow, payload, 'b', now);
+    expect(panels.map((p) => p.key)).toEqual([
+      'day@2026-12-16',
+      'morning@2026-12-16',
+      'afternoon@2026-12-16',
+      'day@2026-12-17',
+      'morning@2026-12-17',
+    ]);
+    expect(panels[0]).toMatchObject({ rank: 2, count: 2, verdict: text('un peu') });
+    expect(panels[0]?.time.offset).toBe(0);
+    expect(panels[3]?.time.offset).toBe(1);
+  });
+
+  it('drops the periods that are over and the stations without a value', () => {
+    const noon = Date.parse('2026-12-16T11:30:00Z');
+    expect(soloPanels(tile, snow, payload, 'a', noon).map((p) => p.key)[1]).toBe('afternoon@2026-12-16');
+    const missing = soloPanels(tile, snow, payload, 'zz', noon)[0];
+    expect(missing).toMatchObject({ item: undefined, rank: null, verdict: undefined });
+  });
+
+  it('keeps only the periods the tile shows', () => {
+    const dayOnly = { ...(tile as object), periods: ['day'] } as never;
+    const keys = soloPanels(dayOnly, snow, payload, 'a', Date.parse('2026-12-16T07:00:00Z')).map((p) => p.key);
+    expect(keys).toEqual(['day@2026-12-16', 'day@2026-12-17']);
+  });
+
+  it('picks the verdict of the shown value, or the sentence of the scale step', () => {
+    const item = (value: number) => ({ stationId: 'a', value, share: 0 });
+    expect(verdictOf(snow, item(0.4))).toEqual(text('rien')); // shown "0 cm"
+    expect(verdictOf(snow, item(4.4))).toEqual(text('un peu'));
+    expect(verdictOf(snow, item(30))).toEqual(text('beaucoup'));
+    expect(verdictOf(snow, item(Number.NaN))).toBeUndefined();
+    const scale: Kpi = { ...snow, display: { kind: 'scale', driver: 'level' } };
+    const step = { value: 3, tone: 'danger-3' as const, label: text('marqué') };
+    // A step without a sentence falls back to its name; with one, the sentence.
+    expect(verdictOf(scale, { ...item(3), step })).toEqual(text('marqué'));
+    const told = { ...step, verdict: text('un seul skieur suffit') };
+    expect(verdictOf(scale, { ...item(3), step: told })).toEqual(text('un seul skieur suffit'));
+    const percent: Kpi = { ...snow, display: { kind: 'percent' }, verdicts: [{ max: 0.5, text: text('bof') }, { text: text('oui') }] };
+    expect(verdictOf(percent, item(0.82))).toEqual(text('oui'));
+    // Shown "50 %": the band of 0.50, not of the raw 0.5049.
+    expect(verdictOf(percent, item(0.5049))).toEqual(text('bof'));
+    expect(verdictOf(percent, item(0.506))).toEqual(text('oui'));
+  });
+
+  it('picks the verdict from the verdict driver when the KPI sets one', () => {
+    // Sunny hours shown, sentence from the sunny share of the slot: 2 h of a
+    // 2-hour slot is full sun.
+    const sun: Kpi = {
+      ...snow,
+      verdict_driver: 'pct',
+      verdicts: [{ max: 0, text: text('non') }, { max: 35, text: text('un peu') }, { text: text('grand') }],
+    };
+    const item = (hours: number, pct?: number): RankItem => ({
+      stationId: 'a',
+      value: hours,
+      share: 0,
+      entry: { drivers: pct === undefined ? {} : { pct } } as unknown as RankItem['entry'],
+    });
+    expect(verdictOf(sun, item(2, 100))).toEqual(text('grand'));
+    expect(verdictOf(sun, item(2, 25))).toEqual(text('un peu'));
+    expect(bandOf(sun, item(0, 0))).toMatchObject({ index: 0, count: 3 });
+    expect(bandOf(sun, item(1, 35.4))).toMatchObject({ index: 1, count: 3 });
+    expect(verdictOf(sun, item(3))).toBeUndefined();
+  });
+
+  it('gives the band of the value, which sets the strength of the effect', () => {
+    const item = (value: number) => ({ stationId: 'a', value, share: 0 });
+    expect(bandOf(snow, item(0.4))).toEqual({ index: 0, count: 3 });
+    expect(bandOf(snow, item(30))).toEqual({ index: 2, count: 3, at: 2 });
+    expect(bandOf(snow, item(Number.NaN))).toBeUndefined();
+    const tones = ['danger-1', 'danger-2', 'danger-3', 'danger-4', 'danger-5'] as const;
+    const steps = tones.map((tone, i) => ({ value: i + 1, tone, label: text(tone) }));
+    const scale: Kpi = { ...snow, display: { kind: 'scale', driver: 'level', steps } };
+    expect(bandOf(scale, { ...item(3), step: steps[2] })).toEqual({ index: 2, count: 5 });
+    // No snow draws nothing, the last band the strongest scene; the cold grows downwards.
+    expect(effectStrength('snow', { index: 0, count: 3 })).toBe(0);
+    expect(effectStrength('snow', { index: 1, count: 3 })).toBe(0.5);
+    expect(effectStrength('snow', { index: 2, count: 3 })).toBe(1);
+    expect(effectStrength('cold', { index: 0, count: 4 })).toBe(1);
+    expect(effectStrength('cold', { index: 3, count: 4 })).toBe(0);
+    expect(effectStrength('sun', undefined)).toBeNull();
+  });
+
+  it('lets the windsock follow the speed shown between the verdict bounds', () => {
+    // Bands of the summit wind: up to 29, 44, 69 km/h, then a storm.
+    const wind: Kpi = {
+      ...snow,
+      verdicts: [
+        { max: 29, text: text('faible') },
+        { max: 44, text: text('soutenu') },
+        { max: 69, text: text('fermetures') },
+        { text: text('tempête') },
+      ],
+    };
+    const item = (value: number) => ({ stationId: 'a', value, share: 0 });
+    const strength = (kmh: number) => effectStrength('wind', bandOf(wind, item(kmh)));
+    expect(strength(0)).toBe(0);
+    // The value shown (rounded like the tile): 14.6 km/h reads 15.
+    expect(strength(14.6)).toBeCloseTo(15 / 29 / 3);
+    expect(strength(29)).toBeCloseTo(1 / 3);
+    expect(strength(44)).toBeCloseTo(2 / 3);
+    expect(strength(56)).toBeCloseTo((2 + 12 / 25) / 3);
+    expect(strength(69)).toBe(1);
+    expect(strength(110)).toBe(1);
+    // Rising with every km/h; other effects stay band by band.
+    expect(strength(31)!).toBeGreaterThan(strength(30)!);
+    expect(effectStrength('snow', bandOf(wind, item(40)))).toBeCloseTo(1 / 3);
+    // Bounds below zero (the felt cold) give no position.
+    const cold: Kpi = { ...wind, verdicts: [{ max: -15, text: text('a') }, { text: text('b') }] };
+    expect(bandOf(cold, item(-20))?.at).toBeUndefined();
+  });
+
+  it('builds every solo tile of config/layout.yaml, even before the data arrive', () => {
+    const resolved = stationTiles();
+    expect(resolved.map((r) => r.tile.id)[0]).toBe('station_snow');
+    expect(resolved.every((r) => r.tile.format === 'solo')).toBe(true);
+    expect(soloTiles(resolved, null, 'a', 0).every((s) => s.panels.length === 0)).toBe(true);
+  });
+
+  it('writes a verdict for every value of every KPI on the station page', () => {
+    const kpiIds = stationTiles().map((r) => r.kpis[0]!.id);
+    for (const id of kpiIds) {
+      const kpi = kpis.find((k) => k.id === id)!;
+      expect(kpi.verdicts?.length || kpi.display?.kind === 'scale', id).toBeTruthy();
+      for (const verdict of kpi.verdicts ?? []) {
+        expect(verdict.text.fr && verdict.text.en && verdict.text.es, id).toBeTruthy();
+      }
+    }
+    expect(tiles.filter((t) => t.format === 'solo').every((t) => t.scope === 'station')).toBe(true);
+  });
+});
+
+describe('station search', () => {
+  const stations: SiteStation[] = [
+    { id: 'saint-lary', massifId: 'p', shortName: 'Saint-Lary', name: 'Saint-Lary-Soulan' },
+    { id: 'la-pierre', massifId: 'p', shortName: 'La Pierre St-Martin', name: 'Arette La Pierre Saint-Martin' },
+    { id: 'piau', massifId: 'p', shortName: 'Piau', name: 'Piau-Engaly' },
+    { id: 'les-angles', massifId: 'p', shortName: 'Les Angles', name: 'Les Angles' },
+  ];
+
+  it('ignores accents, case and hyphens', () => {
+    expect(searchKey('Pégase-Saint  Lary!')).toBe('pegase saint lary');
+  });
+
+  it('ranks short names starting with the query first', () => {
+    expect(searchStations('pi', stations).map((s) => s.id)).toEqual(['piau', 'la-pierre']);
+    expect(searchStations('ENGALY', stations).map((s) => s.id)).toEqual(['piau']);
+    expect(searchStations('saint', stations).map((s) => s.id)).toEqual(['saint-lary', 'la-pierre']);
+    expect(searchStations('zzz', stations)).toEqual([]);
+  });
+
+  it('lists every resort alphabetically without a query', () => {
+    expect(searchStations('  ', stations).map((s) => s.id)).toEqual(['la-pierre', 'les-angles', 'piau', 'saint-lary']);
+  });
+
+  it('gives a resort the flag of its zone, then those of a cross-border area', () => {
+    const countries = new Map([['x', 'AD']]);
+    expect(stationFlags({ id: 'x', massifId: 'p', countries: ['ES', 'AD'] }, countries)).toEqual(['AD', 'ES']);
+    expect(stationFlags({ id: 'y', massifId: 'p' }, countries)).toEqual(['FR']);
+  });
+});

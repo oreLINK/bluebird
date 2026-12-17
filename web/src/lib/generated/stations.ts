@@ -64,6 +64,10 @@ export type Url = string;
  */
 export type Webcams = Webcam[];
 /**
+ * Other countries a cross-border ski area reaches (ISO 3166-1 alpha-2), shown as extra flags on the station page and in the search; the zone gives the first one.
+ */
+export type Countries = string[];
+/**
  * Number of the Météo-France avalanche massif the station belongs to (its avalanche bulletin, KPI `avalanche_risk`); none for a resort without a French bulletin.
  */
 export type AvalancheMassif = number | null;
@@ -110,6 +114,7 @@ export interface Station {
   zone?: Zone;
   domain?: Domain1;
   webcams?: Webcams;
+  countries?: Countries;
   avalanche_massif?: AvalancheMassif;
 }
 /**

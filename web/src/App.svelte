@@ -7,6 +7,10 @@
   import Icon from './components/Icon.svelte';
   import InfoPage from './components/InfoPage.svelte';
   import MessageCard from './components/MessageCard.svelte';
+  import StationPage from './components/StationPage.svelte';
+  import StationSearch from './components/StationSearch.svelte';
+  import TileSoloZoom from './tiles/TileSoloZoom.svelte';
+  import { soloTiles } from './lib/stationPage';
   import {
     filters,
     layout,
@@ -16,6 +20,7 @@
     rewinds,
     siteDomains,
     siteStations,
+    stationTiles,
     stationWebcams,
     tilesForMassif,
   } from './lib/config';
@@ -23,7 +28,8 @@
   import { type MassifDaily, type ServiceStatus, loadMassif, loadStatus } from './lib/data';
   import { i18n } from './lib/i18n/i18n.svelte';
   import { readPref, writePref } from './lib/prefs';
-  import { sheets } from './lib/sheets.svelte';
+  import { router, sheets } from './lib/router.svelte';
+  import { HOME } from './lib/routes';
   import { arrive, leave, motion } from './lib/transitions';
   import { flip } from 'svelte/animate';
   import { filterState, nextPath, readFilterPath, writeFilterPath } from './lib/filterLevels';
@@ -48,6 +54,9 @@
   let filterPath = $state<string[]>(readFilterPath(readPref('filter')));
   let languageOpen = $state(false);
   let themeOpen = $state(false);
+  let searchOpen = $state(false);
+  /** The enlarged solo tile of the station page (TileSoloZoom.svelte), if open. */
+  let zoom = $state<{ tile: number; panel: number; from: DOMRect } | null>(null);
   let status = $state<Status>('loading');
   let payload = $state<MassifDaily | null>(null);
   let serviceStatus = $state<ServiceStatus | null>(null);
@@ -62,7 +71,7 @@
   let rankAt = $state(Date.now());
 
   const resolvedTiles = $derived(tilesForMassif(massifId));
-  /** A full-window page is open (`#<page id>` in the URL): the page behind is inert. */
+  /** A full-window page is open (`/<page id>/` in the address): the page behind is inert. */
   const sheetOpen = $derived(pages.some((p) => p.id === sheets.current));
   /** Chips of the filter bar and tiles of the page for the chosen filters (home: lib/homeFeed.ts). */
   const filtered = $derived(
@@ -88,7 +97,7 @@
   });
 
   $effect(() => {
-    const id = massifId;
+    const id = dataMassif;
     void attempt; // re-run on retry
     let cancelled = false;
     status = 'loading';
@@ -149,6 +158,43 @@
     document.documentElement.lang = i18n.locale;
   });
 
+  /** The station or page the address names, if the configuration knows it. */
+  const routeStation = $derived.by(() => {
+    const view = router.view;
+    return view.kind === 'station'
+      ? siteStations.find((s) => s.id === view.station && s.massifId === view.massif)
+      : undefined;
+  });
+  const routePage = $derived.by(() => {
+    const route = router.route;
+    return route.kind === 'page' ? pages.find((p) => p.id === route.page) : undefined;
+  });
+
+  /** The station page: the massif of its resort is the one loaded. */
+  const onStation = $derived(router.view.kind === 'station' && !!routeStation);
+  const dataMassif = $derived(routeStation?.massifId ?? massifId);
+  const stationTileList = stationTiles();
+  const solos = $derived(routeStation ? soloTiles(stationTileList, payload, routeStation.id, now) : []);
+  const zoomed = $derived(zoom ? solos[zoom.tile] : undefined);
+
+  // Another view: the enlarged tile closes.
+  $effect(() => {
+    void router.view;
+    zoom = null;
+  });
+
+  // An address naming a station or a page the site does not have: the home page.
+  $effect(() => {
+    if (router.view.kind === 'station' && !routeStation) router.replace(HOME);
+    else if (router.route.kind === 'page' && !routePage) router.replace(router.view);
+  });
+
+  // The tab title follows the address (the prerendered pages start with the same one).
+  $effect(() => {
+    const name = routePage ? i18n.pick(routePage.title) : routeStation?.shortName;
+    document.title = name ? `${name} · Bluebird` : 'Bluebird';
+  });
+
   function selectPlace(key: string) {
     const chip = place.chips.find((c) => c.key === key);
     if (!chip) return;
@@ -166,7 +212,7 @@
 
 </script>
 
-<div class="page" inert={languageOpen || themeOpen || sheetOpen}>
+<div class="page" inert={languageOpen || themeOpen || searchOpen || sheetOpen || !!zoomed}>
   <AppHeader
     places={place.chips}
     onselectplace={selectPlace}
@@ -176,8 +222,20 @@
     onlanguage={() => (languageOpen = true)}
     {themeOpen}
     ontheme={() => (themeOpen = true)}
+    {searchOpen}
+    onsearch={() => (searchOpen = true)}
+    bars={!onStation}
   />
 
+  {#if onStation && routeStation}
+    <StationPage
+      station={routeStation}
+      {solos}
+      {status}
+      onretry={() => attempt++}
+      onopen={(tile, panel, from) => (zoom = { tile, panel, from })}
+    />
+  {:else}
   <main class="container main">
     {#if activeRewind}
       <ForecastStatus rewind={activeRewind} />
@@ -260,12 +318,24 @@
       </div>
     {/if}
   </main>
+  {/if}
 
-  <AppFooter status={serviceStatus} {massifId} {now} />
+  <AppFooter status={serviceStatus} massifId={dataMassif} {now} />
 </div>
 
 <LanguagePicker open={languageOpen} onclose={() => (languageOpen = false)} />
 <ThemePicker open={themeOpen} onclose={() => (themeOpen = false)} />
+<StationSearch open={searchOpen} onclose={() => (searchOpen = false)} stations={siteStations} />
+
+{#if zoom && zoomed && routeStation}
+  <TileSoloZoom
+    solo={zoomed}
+    start={zoom.panel}
+    from={zoom.from}
+    stationName={routeStation.shortName ?? routeStation.id}
+    onclose={() => (zoom = null)}
+  />
+{/if}
 
 {#each pages as page (page.id)}
   <InfoPage {page} service={serviceContext} />

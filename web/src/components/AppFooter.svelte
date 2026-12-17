@@ -2,14 +2,14 @@
   Site footer (config/pages.yaml `footer`), two short centred lines:
     1. the GitHub logo, linking to the project repository;
     2. small links to the pages (about, legal notice, privacy), each opening
-       a full-window sheet (InfoPage) through `#<page id>`.
+       a full-window sheet (InfoPage) at its own address (`/<page id>/`).
   Long texts (method, disclaimer, sources) live in those pages.
 -->
 <script lang="ts">
   import { footer, footerLinks } from '../lib/config';
   import type { ServiceStatus as Status } from '../lib/data';
   import { i18n } from '../lib/i18n/i18n.svelte';
-  import { sheets } from '../lib/sheets.svelte';
+  import { router } from '../lib/router.svelte';
   import Icon from './Icon.svelte';
   import { STATE_ICON, statusView } from '../lib/status';
 
@@ -21,11 +21,6 @@
 
   const state = $derived(status ? statusView(status, massifId, now).state : 'down');
 
-  function openPage(event: MouseEvent, id: string) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey) return; // new tab or window
-    event.preventDefault();
-    sheets.open(id);
-  }
 </script>
 
 <footer class="container footer">
@@ -43,7 +38,10 @@
       <ul>
         {#each footerLinks as page (page.id)}
           <li>
-            <a href="#{page.id}" onclick={(event) => openPage(event, page.id)}>
+            <a
+              href={router.href({ kind: 'page', page: page.id })}
+              onclick={(event) => router.follow(event, { kind: 'page', page: page.id })}
+            >
               {#if page.id === STATUS_PAGE}
                 <span class="state" data-state={state}><Icon name={STATE_ICON[state]} size={10} /></span
                 ><span class="visually-hidden">{i18n.t(`state.${state}`)} · </span>

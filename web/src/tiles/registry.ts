@@ -7,6 +7,9 @@
  * PascalCase form: `full` → `TileFull.svelte`, `compact` →
  * `TileCompact.svelte` (checked by a test).
  *
+ * The `solo` format (scope `station`) is not in this registry: TileSolo.svelte
+ * is drawn by the station page with its own props (`STATION_FORMATS`).
+ *
  * Every format renders any KPI, live or historical: it receives a KpiView
  * (lib/kpiView.ts) built by App.svelte, and its look comes from TileModel
  * (tileModel.ts), including the colour theme (e.g. Rewind red).
@@ -44,6 +47,12 @@ export const TILE_COMPONENTS: Record<string, Component<TileProps>> = {
   banner: TileBanner,
   compact: TileCompact,
 };
+
+/**
+ * Formats of the station page (scope `station`): drawn by StationPage.svelte
+ * with their own props (lib/stationPage.ts), never by the ranking grid.
+ */
+export const STATION_FORMATS = ['solo'] as const;
 
 export function tileComponent(format: string): Component<TileProps> | undefined {
   return TILE_COMPONENTS[format];

@@ -161,6 +161,7 @@ and shown with the "data from HH:MM" badge.
 | Page "Lire une tuile", section "Les tuiles certifiées": the rosette and the five levels in their colours with their names, read from this KPI's `steps` (the first certified KPI with a `scale` display) | `components/TileGuide.svelte` (part `certified`), block `certified` in `config/pages.yaml` |
 | Screen readers: "1. Gourette, niveau 4 sur 5, fort" | `tiles/summary.ts` (`a11y.scale`) |
 | Home page: level of the top 3 of the place vs floor 3 / strong 4; level ≥ 4 is an alert, shown right after the bluebird day | `lib/homeFeed.ts`, `visibility` in `kpis.yaml` |
+| Station page: solo tile `station_avalanche` (last of `station` in `layout.yaml`), one panel per day (today, tomorrow); a special solo tile with the codes of the scale: the whole tile takes the colour of the level (`data-scale`, no `effect`; level 5 stays red with the official checkerboard rising from the bottom right corner, `--scale-solo-fill`, also in the enlarged box; as its only motion a sheen crosses it once when it comes into view or another day is swiped in, `--scale-sheen`, none with reduced motion), the title in normal case, the level number at the size of the other solo values with a small "/5", its step name beside it ("4/5 FORT"; no `verdicts`: each step of `display.steps` has its `verdict`, the official advice condensed to two lines, validated on every step), the sentence of the level below, on the plain colour of the level (no picture), the time badge in the top right corner; the enlarged tile adds the five levels as a gauge (the current one raised, `--scale-swatch`), the step advice and the rank of the resort in the massif | `tiles/TileSolo.svelte`, `TileSoloZoom.svelte`, `lib/stationPage.ts` (`verdictOf`) |
 
 ## What the visitor sees during a day
 
@@ -199,6 +200,14 @@ one large tile)
 |---|
 | <img src="screenshots/format-compact.jpg" width="260" alt="Compact tile: time badge and rosette on one row, title, three smaller red odds buttons"> |
 | No `visual`, no `webcam` rule and no styled title (refused by `bluebird validate`); rosette 20 px beside the time badge |
+
+**Station page — `solo`** (one resort; `--tile-solo-h`, the height of
+every solo tile)
+
+| ✅ `solo` — the level colour fills the tile | ✅ enlarged tile (tap) |
+|---|---|
+| <img src="screenshots/station-solo-dark-fr.jpg" width="260" alt="Solo tile of Cauterets at level 5: red tile, the red and black checkerboard rising from the bottom right corner, title with the rosette, Auj. badge in the top right corner, 5/5 TRÈS FORT, the sentence of the level, reliability dots"> | <img src="screenshots/station-zoom-light-fr.jpg" width="200" alt="Enlarged tile in light mode: the description, 4/5 Fort, the gauge of the five levels with level 4 raised, reliability and rank, the sentence and advice, then the mountain profiles of today (2 below 2,000 m, 3 above) and tomorrow (3 below 2,200 m, 4 above)"> |
+| Tile `station_avalanche` at level 5: the tile stays red and the official checkerboard rises from the bottom right corner, away from the text (`--scale-solo-fill`; levels 1–4 are their plain colour) | The KPI description, then the level out of 5 with its name, the gauge of the scale, reliability and rank among the massif's resorts, the sentence and advice of the level, and "Toute la prévision": per day the resort's mountain (base to summit) split at the bulletin's elevation limit, each part in the colour of its level (tile option `chart: {kind: profile, low: level_low, high: level_high, limit: altitude_limit_m}`); "?" for the back |
 
 ### Front and back
 
@@ -250,6 +259,6 @@ uv run bluebird demo                      # synthetic bulletins (demo.py), no ke
 | Gold | `gold/aggregator_avalanche_risk.py`, `gold/base.py` (`empty_ok`, `result(confidence=…)`) |
 | Status | `runner.py` (`run_gold_kpi`), `diamond/_status.py` |
 | Demo | `demo.py` (`demo_bulletins`) |
-| Site | `web/src/lib/kpiView.ts`, `web/src/lib/photos.ts`, `web/src/tiles/KpiBack.svelte`, `TileFull.svelte`, `OddsRow.svelte`, `StationRow.svelte`, `web/src/components/CertifiedBadge.svelte`, `TileGuide.svelte`, `ValuePill.svelte`, `web/src/styles/tokens.css`, `base.css` |
+| Site | `web/src/lib/kpiView.ts`, `web/src/lib/photos.ts`, `web/src/lib/stationPage.ts`, `web/src/tiles/KpiBack.svelte`, `TileFull.svelte`, `TileSolo.svelte`, `TileSoloZoom.svelte`, `OddsRow.svelte`, `StationRow.svelte`, `web/src/components/CertifiedBadge.svelte`, `TileGuide.svelte`, `ValuePill.svelte`, `web/src/styles/tokens.css`, `base.css` |
 | Tests | `pipeline/tests/bronze/test_extractor_meteofrance_bra.py`, `tests/silver/test_transformer_meteofrance_bra.py` (+ `fixtures/meteofrance_bra_66.xml`), `tests/gold/test_avalanche_risk.py` |
 | CI | `.github/workflows/refresh.yml` (secret on the bronze job of this source) |
