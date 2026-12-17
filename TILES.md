@@ -245,6 +245,12 @@ A solo tile has exactly one KPI, live, with `verdicts` (or a `scale`
 display); no `visual`, no `webcam`. Height: `--tile-solo-h` (10.75rem) for
 every solo tile; the sentence holds in two lines (clamped as a last resort).
 
+Planned (README.md "Roadmap"): a share button in the bottom right corner
+of every solo tile, a real `<button>` beside the panels, clear of the dots
+and of the slot arrow (75 % of the height), that makes an image of the
+panel shown (still frame of the effect, value, sentence, time badge with
+the date, resort, logo) for the phone's share sheet.
+
 ## 3. Visual
 
 The image of `full` and `banner` tiles. `compact` tiles have no image and

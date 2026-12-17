@@ -426,9 +426,15 @@ before it is built.
 | **Snow in the village** | 6 h | Village | Chance that the resort village wakes up white tomorrow (sledging, postcard views). |
 | **Rain-snow line** ⭐ | 6 h | Everyone | At which altitude snow turns to rain today and tomorrow, estimated from the temperatures at mid-altitude and at the summit. |
 | **Snow that lasts** | 6 h | Everyone | Will the fresh snow survive the next 24 hours, with no thaw or rain right after it? |
+| **Fresh snow in the bulletin** ⭐ | 6 h | Everyone | The new snow of the last 24 hours observed by Météo-France and written in the avalanche bulletin: an official figure (certified), already received with the bulletin. |
+| **Skis on down to the base** ⭐ | 6 h | Alpine skiing | Chance that the bottom of the slopes has enough snow to ski all the way down, from the snow at the base of the slopes. |
+| **Snow melting at the base** | 6 h | Everyone | How many centimetres the bottom of the slopes loses per day: will it still be white tomorrow? |
+| **Orange snow** ⭐ | 6 h | Everyone | Will Saharan dust fall on the snow? It turns it orange, makes it melt faster and veils the sky, a common sight in the Pyrenees (dust forecast of the Open-Meteo air quality service, no key). |
+| **Did it really snow?** | 6 h | Everyone | The snow that really fell according to the weather radar, against what we forecast; it would also feed "Yesterday's verdict" and make the percentages better (RainViewer radar, no key). |
 | **Powder days** ⭐ | Season | Alpine skiing, snowshoeing | Days with 20 cm or more of new snow in 24 hours. |
 | **Biggest storm** | Season | Everyone | The largest snowfall over 72 hours, with its dates. |
 | **Natural snow season** | Season | Everyone | First and last day with at least 30 cm of snow on the ground, and the number of days in between. |
+| **Skis-on days** | Season | Alpine skiing | Days when you could ski down to the base of the slopes. |
 | **Peak snowpack** | Season | Everyone | The deepest snow on the ground and its date. |
 | **Rain days at the resort** | Season | Everyone | Days of rain up to the summit in mid-season. |
 | **Snow cannon nights** | Season | Alpine skiing | Nights cold and dry enough to make snow. |
@@ -452,6 +458,7 @@ before it is built.
 | **Wax of the day** | 6 h | Cross-country skiing | Snow temperature and humidity on the tracks, to choose the right wax. |
 | **Off-piste crust** | 6 h | Off-piste, touring | Rain or a thaw then a refreeze: a breakable crust off-piste ("Hard snow" only covers the groomed slopes). |
 | **Supportive snow** | 6 h | Snowshoeing, touring | Snow that carries your weight, or snow you sink into. |
+| **Wind-packed snow** | 6 h | Off-piste, touring | Strong wind during or after a snowfall: hard, crusty snow off-piste (a matter of snow quality, apart from the wind slabs of Safety). |
 | **Coldest morning and freeze-thaw days** | Season | Everyone | The season's coldest morning and the number of spring-snow days. |
 
 #### ☀️ Sky
@@ -460,6 +467,10 @@ before it is built.
 |---|---|---|---|
 | **Sea of clouds** ⭐ | 6 h | Everyone | Chance that the top of the resort is in the sun above a sea of clouds while the valley stays grey. |
 | **Best time slot** | 6 h | Everyone | The best hours of the day per resort, combining visibility, sun and wind. |
+| **Goggles or sunglasses?** | 6 h | Everyone | The light of the day in one answer: flat light (goggles) or bright sun (sunglasses), from the white day and the sunshine. |
+| **Photochromic goggles?** | 6 h | Everyone | Yes when sun and clouds take turns during the day (a lens that adapts by itself is worth it), no when it stays all sun or all cloud. |
+| **Astro night at the summit** | 6 h | Everyone | A sky steady and clear enough for astrophotography, finer than "Starry night", which only looks at the clouds (7Timer! astronomy forecast, no key). |
+| **The space station over the slopes** | 6 h | Everyone | Will the International Space Station pass visibly over the resort tonight, under a clear sky? (Satellite orbits, computed by Bluebird, no key.) |
 | **Summit in the clouds** ⭐ | 6 h | Alpine skiing | The top of the ski area is in the cloud while mid-altitude is clear: better stay on the lower slopes. |
 | **Full moon night** | 6 h | Snowshoeing, touring | Full moon and a clear sky for a night outing. |
 | **Sunrise** | 6 h | Touring, snowshoeing | A visible sunrise from the top, for dawn outings. |
@@ -475,6 +486,11 @@ before it is built.
 |---|---|---|---|
 | **UV and sunburn** | 6 h | Everyone | Peak UV at altitude, made stronger by the snow's reflection. |
 | **Village weather tonight** | 6 h | Village | Rain, snow and temperature in the resort village this evening. |
+| **Lunch on a sunny terrace** ⭐ | 6 h | Everyone | Sun, mild air and little wind at lunchtime, for eating outside. |
+| **South wind (foehn)** | 6 h | Everyone | A warm, dry wind from Spain that melts the snow then crusts it, typical of the Pyrenees (needs the wind direction, one more forecast variable). |
+| **A breath of fresh air** | 6 h | Everyone | Polluted air down in the cities (Toulouse, Pau) under a temperature inversion while the air is clean up high: go up and breathe; at the end of the season, pollen too (alder, birch) for people with allergies (Open-Meteo air quality service, no key). |
+| **Terrace days** | Season | Everyone | How many lunchtimes of the season were sunny, mild and calm. |
+| **Foehn days** | Season | Everyone | How many days the south wind blew over the resort. |
 
 #### 🚗 Getting there
 
@@ -483,6 +499,11 @@ before it is built.
 | **Expected crowds** | 6 h | Everyone | Crowd index from school holidays by zone, weekends and good weather. |
 | **Chains on the way back** | 6 h | Everyone | Snow on the access road at the end of the day, for the drive home ("Chains needed" looks at the morning). |
 | **Black ice** ⭐ | 6 h | Everyone | Rain falling on frozen ground: slippery roads and slopes. |
+| **Fog on the access road** | 6 h | Everyone | Fog in the valley on the way up (needs forecasts down at valley level, not fetched yet). |
+| **Spanish rush** ⭐ | 6 h | Everyone | Will Spanish, Catalan and Andorran school holidays and long weekends fill the resorts near the border? (OpenHolidays and Nager.Date calendars, no key.) |
+| **Without a car** | 6 h | Everyone | Can you arrive before 10:00 by train then shuttle (the Train jaune to Font-Romeu, the night train to Latour-de-Carol…)? (Navitia timetables, free key.) |
+| **Skiing by electric car** | 6 h | Everyone | Charging points near the resort and the range lost to the cold forecast (Open Charge Map, free key, refreshed once a season). |
+| **Flight disrupted?** | 6 h | Everyone | Fog or snow forecast at the arrival airport (Tarbes-Lourdes, Pau, Toulouse, Perpignan), from the official airport forecasts and observations (AviationWeather, no key). |
 | **Lifts stopped by wind** | Season | Alpine skiing | Days when the wind would have closed the top lifts. |
 | **Chain days** | Season | Everyone | Mornings when chains would have been needed on the access road. |
 | **Holiday luck** | Season | Everyone | Which school-holiday zone (A, B or C) had the best conditions. |
@@ -495,6 +516,8 @@ Never a replacement for the official avalanche bulletin (BERA).
 | Indicator | When | For | Question |
 |---|---|---|---|
 | **Ski touring and snowshoe start time** | 6 h | Touring, snowshoeing | Best start and return times for an outing (night freeze, warming, avalanche risk). |
+| **Spring thunderstorms** | 6 h | Touring, snowshoeing | Chance of storms in the afternoon at the end of the season (to check: the storm energy is not given by every forecast model). |
+| **Avalanche danger on the Spanish side** ⭐ | 6 h | Off-piste, touring, snowshoeing | The official danger level for the Spanish resorts, which the Météo-France bulletin does not cover (AEMET avalanche bulletin of the Navarrese and Aragonese Pyrenees, free key; its exact service to check). |
 | **High avalanche risk days** | Season | Off-piste, touring, snowshoeing | Days with an avalanche danger level of 4 or 5. |
 
 ## Where the numbers come from
@@ -765,6 +788,15 @@ the mean of the three best resorts of your place.
   device, and a "Mes stations" button in the place line.
 - **Share a tile**: send a tile as an image, or a link that reopens the
   same place and filters.
+- **Share a resort tile**: on a resort's page, a share button in the
+  bottom right corner of each tile makes a picture of what it shows (the
+  value, its sentence, the moment and the date, the resort's name) to send
+  to a friend through your phone's usual share menu, with a link to the
+  resort's page. The picture is made on your phone.
+- **A menu bar at the bottom**: a floating glass bar at the bottom of the
+  screen, like on the latest iPhones, to go from the rankings to the resort
+  pages, to the search, and to everything now at the bottom of the page
+  (about, legal notice, privacy, service status, language and appearance).
 - **Offline mode**: install the site on your phone; it keeps the last update
   for when there is no network in the mountains.
 - **Yesterday's verdict**: what we forecast against what really happened
