@@ -693,6 +693,11 @@ npm run dev
   Change it in Settings → General or with
   `gh repo edit <owner>/<repo> --default-branch main` (`setup-github.sh` does it).
 
+- **iCloud conflict copies.** Files that vanish and come back quickly
+  (switching branches, then pulling a merge that adds them) come back
+  twice: iCloud keeps a byte-identical `<name> 2.<ext>` copy, untracked.
+  Seen after merging PR #21 (20 copies). Compare with `cmp` and delete
+  them; a `test_x 2.py` would otherwise run twice under pytest.
 - **Skaping webcam pages hide the provider.** Resort sites embed the
   Skaping player in an `<iframe>`; a text/markdown fetch of the page shows no
   webcam at all. Read the raw HTML for `skaping.com/<resort>/<cam>/<view>`
@@ -877,9 +882,23 @@ quota (every location weighs) and the payload size of large massifs
 (README.md "Future features").
 Indicators are grouped into six categories (Snow, Snow quality, Sky,
 Comfort, Getting there, Safety; PROJECT.md "Categories" and "Future
-indicators"), the level-1 filters today. Every live KPI feasible with the
-fetched data is built; the remaining future ones need new data (UV index,
-a base band in the ensemble, gusts, school holidays, nordic sites); the
+indicators"), the level-1 filters today. Future live KPIs that the
+fetched data already allow (PROJECT.md "Future indicators", 2026-12-17
+ideas): fresh snow from the bulletin (`NEIGEFRAICHE`, certified), skis on
+down to the base and the snow melting at the base (from
+`snow_depth_base`), wind-packed snow, goggles or sunglasses, photochromic
+goggles (yes when sunny and cloudy hours take turns in the ski day, no
+when all sun or all cloud: a `levels` display), lunch on a sunny terrace;
+the others need new data (UV index, a base band in the ensemble, gusts,
+wind direction for the foehn, storm energy, school holidays, nordic
+sites). Ideas from free public APIs (publicapis.dev, 2026-12-17; quotas and
+endpoints not checked yet): without a key, Saharan dust and air quality or
+pollen (Open-Meteo air quality), radar snowfall (RainViewer), astronomy
+seeing (7Timer!), ISS passes (orbits computed in the pipeline), airport
+forecasts (AviationWeather), Spanish school holidays (OpenHolidays,
+Nager.Date); with a free key (owner's approval first, AGENTS.md §4):
+Spanish avalanche bulletin (AEMET OpenData), train access (Navitia), EV
+chargers (Open Charge Map); the
 avalanche danger relays the Météo-France bulletin (BRA), whose observed snow
 depth feeds the snow on the ground (`snow_depth_base`, `snow_depth_summit`; their solo tiles show a snow stake buried to the depth, rimed with ice at the top; coefficients to refit each
 season against the archive, the live error to follow); its fresh snow
@@ -909,6 +928,14 @@ reduced motion; photos stay the first choice (Openverse, CC licences).
 The station page v1 is built (eight solo tiles, search, links from the
 rankings); next for it: more solo tiles and their sizes, an order or
 filters per resort, a phrase of the day replacement, sharing a resort.
+Planned next (README.md "Roadmap"): a share button in the bottom right
+corner of each solo tile (canvas image of the panel shown, drawn by hand
+with a still frame of its effect; Web Share API with files, else the link,
+else a download; made on the device) and a Liquid Glass tab bar fixed at
+the bottom (rankings, station view, search, "Plus" = the footer pages,
+language and appearance), the header then keeping only the logo and the
+chip bars; mind the safe area and that the bar never covers the share
+button or a "see all" bar.
 Tile axis ready for what comes next: `visual: webcam`
 (the leading station's live webcam image as the tile background, today only,
 once Skaping or the resort agrees; README.md "Roadmap" has the image URL
