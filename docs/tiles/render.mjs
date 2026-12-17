@@ -311,7 +311,7 @@ ${body}
 
 // ------------------------------------------------------------- tiles
 /**
- * One mockup. `format`: full | banner | compact; `scope`: ranking | station;
+ * One mockup. `format`: full | banner | compact | solo; `scope`: ranking | station;
  * `visual`: scene | photo | webcam; `kind`: live | historical; `badge`:
  * webcam | stale | undefined; `planned`: grey caption tag.
  */
@@ -329,9 +329,52 @@ function sunriseTitle(y, title) {
   ${layer(3, '#e85d04')}${layer(2, '#fb8500')}${layer(1, '#ffb703')}${layer(0, '#ffffff')}`;
 }
 
-function tile({ format = 'banner', scope = 'ranking', visual = 'scene', kind = 'live', badge: corner, time = TODAY, planned = false, display = 'percent', titleStyle = null }) {
+/**
+ * A `solo` tile of the station page (TileSolo.svelte), the same height for
+ * all: title on the left and time badge on the right, the resort's value,
+ * its sentence (`verdicts`, two lines at most), the reliability dots alone
+ * and the thin arrow of the next period, centred on the height. Effect
+ * `snow` at steady snow: flakes on three depths. `scale`: the special tile
+ * of an official scale: level colour, number with "/5" and step name
+ * beside it, sentence (the gauge is in the enlarged tile).
+ */
+function solo(scale) {
+  const h = 172;
+  const [bg, ink] = scale ? C.danger[4] : [C.surface, C.ink];
+  let body = card(h);
+  if (scale) {
+    body += `<rect x="${X}" y="${Y}" width="${CW}" height="${h}" rx="${R}" fill="${bg}"/>`;
+  } else {
+    // Effect `snow`: flakes on three depths (far ones small and faint).
+    body += [[120, 30, 1.2, 0.3], [220, 40, 2.6, 0.6], [252, 70, 1.4, 0.35], [196, 96, 3.6, 0.75], [270, 118, 1.6, 0.4], [238, 150, 2.8, 0.6], [284, 52, 3.8, 0.8], [212, 132, 1.3, 0.3], [160, 140, 2.2, 0.5], [150, 66, 1.2, 0.3]]
+      .map(([x, y, r, o]) => `<circle cx="${X + x - 16}" cy="${Y + y}" r="${r}" fill="#3876be" opacity="${o}"/>`)
+      .join('');
+  }
+  body += text(X + 22, Y + 30, scale ? "⚠  Risque d'avalanche" : '❄  Chutes de neige', { size: 13.5, weight: 700, fill: ink, anchor: 'start' });
+  if (scale) body += rosette(X + 180, Y + 26, 13);
+  body += ticket(X + CW - 16 - (12 + TODAY.day.length * 6), Y + 17, TODAY, false);
+  if (scale) {
+    // The level at the size of the other values, "/5" small after it, the
+    // step name on its right (the gauge of the scale is in the enlarged tile).
+    body += text(X + 22, Y + 84, '4', { size: 38, fill: ink, anchor: 'start', display: true });
+    body += text(X + 46, Y + 84, '/5', { size: 17, weight: 700, fill: ink, anchor: 'start' });
+    body += text(X + 68, Y + 77, 'FORT', { size: 17, weight: 700, fill: ink, anchor: 'start' });
+    // The sentence of the level (step `verdict`): the official advice condensed.
+    body += text(X + 22, Y + 108, 'Hors-piste très déconseillé : restez sur', { size: 12.5, weight: 650, fill: ink, anchor: 'start' });
+    body += text(X + 22, Y + 124, 'les pistes.', { size: 12.5, weight: 650, fill: ink, anchor: 'start' });
+  } else {
+    body += text(X + 22, Y + 84, '12 cm', { size: 38, fill: ink, anchor: 'start', display: true });
+    body += text(X + 22, Y + 108, 'Une belle couche de fraîche.', { size: 12.5, weight: 650, fill: ink, anchor: 'start' });
+  }
+  body += [0, 1, 2].map((d) => `<circle cx="${X + 25 + d * 9}" cy="${Y + 150}" r="3" fill="${scale ? ink : C.probHigh}"/>`).join('');
+  body += `<path d="M${X + CW - 16},${Y + h / 2 - 6} l6,6 -6,6" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>`;
+  return body;
+}
+
+function tile({ format = 'banner', visual = 'scene', kind = 'live', badge: corner, time = TODAY, planned = false, display = 'percent', titleStyle = null }) {
   const rewind = kind === 'historical';
   const scale = display === 'scale'; // avalanche danger: certified, levels in colour
+  if (format === 'solo') return solo(scale);
   const items = rewind ? REWIND : scale ? AVALANCHE : LIVE;
   const title = rewind ? 'Le plus de neige' : scale ? AVALANCHE_TITLE : TITLE;
   const titleInk = rewind ? C.rewindInk : C.ink;
@@ -390,16 +433,8 @@ function tile({ format = 'banner', scope = 'ranking', visual = 'scene', kind = '
     body += IMAGES[visual](Y, imageH, clip);
     body += helpButton(X + CW - 24, Y + 24, true) + corners(true);
     body += text(X + CW / 2, Y + 178, title, { size: 16, fill: titleInk, display: true });
-    if (scope === 'station') {
-      body += text(X + CW / 2, Y + 200, 'Cauterets', { size: 12, weight: 600, fill: C.ink });
-      body += text(X + CW / 2, Y + 234, '82 %', { size: 32, fill: C.brand, display: true });
-      body += [0, 1, 2].map((d) => `<circle cx="${X + CW / 2 - 6 + d * 6}" cy="${Y + 246}" r="2.2" fill="${C.brand}"/>`).join('');
-      body += `<line x1="${X}" y1="${Y + 258}" x2="${X + CW}" y2="${Y + 258}" stroke="${C.line}"/>`;
-      body += text(X + CW / 2, Y + 279, 'Ce matin 82 % · Demain 71 %', { size: 11, weight: 600, fill: C.inkFaint });
-    } else {
-      body += odds(Y + 188, items, { rewind });
-      body += seeAll(Y + 258);
-    }
+    body += odds(Y + 188, items, { rewind });
+    body += seeAll(Y + 258);
   }
   return body;
 }
@@ -411,7 +446,8 @@ const FILES = {
   compact: [{ format: 'compact' }, 'format: compact (no image)'],
   'visual-photo': [{ visual: 'photo' }, 'visual: photo'],
   'visual-webcam': [{ visual: 'webcam', planned: true }, 'visual: webcam', true],
-  'scope-station': [{ scope: 'station', planned: true }, 'scope: station', true],
+  'scope-station': [{ scope: 'station', format: 'solo' }, 'scope: station · format: solo'],
+  'solo-scale': [{ scope: 'station', format: 'solo', display: 'scale' }, 'format: solo · display: scale'],
   rewind: [{ kind: 'historical' }, 'kind: historical (Rewind)'],
   'badge-time': [{ time: TOMORROW }, 'time badge: tomorrow (its colour)'],
   'badge-webcam': [{ visual: 'photo', badge: 'webcam' }, 'webcam rule: LIVE badge'],

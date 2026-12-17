@@ -1,0 +1,62 @@
+// Give every address of the site its own index.html after `vite build`
+// (`npm run build` runs it). GitHub Pages only serves files, so without them a
+// shared link or a refresh on /stations/pyrenees/cauterets/ would answer 404.
+// Each copy is the built index.html with its own <title> and description;
+// the app reads the path (src/lib/routes.ts) and shows the right view.
+//
+//   dist/stations/<massif>/<station>/index.html   every station of an enabled massif
+//   dist/<page>/index.html                        every page of config/pages.yaml
+//   dist/404.html                                 any other path: the app sends it home
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import yaml from 'js-yaml';
+
+const configDir = fileURLToPath(new URL('../../config/', import.meta.url));
+const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
+
+const readYaml = async (name) => yaml.load(await readFile(configDir + name, 'utf8'));
+const escape = (text) =>
+  String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+/** The built page with another title and description (French: the default language). */
+function withHead(html, title, description) {
+  const out = html
+    .replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`)
+    .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${escape(description)}$2`);
+  if (!out.includes(`<title>${escape(title)}</title>`)) throw new Error('index.html has no <title>');
+  return out;
+}
+
+async function write(path, html) {
+  await mkdir(distDir + path, { recursive: true });
+  await writeFile(`${distDir}${path}/index.html`, html);
+}
+
+const index = await readFile(distDir + 'index.html', 'utf8');
+const { massifs } = await readYaml('massifs.yaml');
+const { pages } = await readYaml('pages.yaml');
+let count = 0;
+
+for (const massif of massifs.filter((m) => m.enabled !== false)) {
+  const { stations } = await readYaml(`stations/${massif.id}.yaml`);
+  for (const station of stations.filter((s) => s.enabled !== false)) {
+    const name = station.short_name ?? station.name;
+    await write(
+      `stations/${massif.id}/${station.id}`,
+      withHead(
+        index,
+        `${name} · Bluebird`,
+        `${station.name} : neige, soleil, vent et risque d'avalanche, aujourd'hui et demain.`,
+      ),
+    );
+    count++;
+  }
+}
+
+for (const page of pages) {
+  await write(page.id, withHead(index, `${page.title.fr} · Bluebird`, page.title.fr));
+  count++;
+}
+
+await writeFile(distDir + '404.html', index);
+console.log(`prerender-routes: ${count} pages + 404.html`);

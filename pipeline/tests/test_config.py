@@ -364,6 +364,7 @@ def test_time_slots_must_tile_the_day(tmp_path: Path, old: str, new: str, messag
         ("        block: data_sources\n", "", "needs paragraphs, links or a block"),
         ("  repository: https://", "  repository: http://", "String should match"),
         ("  - id: legal\n", "  - id: about\n", "duplicate page id 'about'"),
+        ("  - id: legal\n", "  - id: stations\n", "page id 'stations' is a path the site keeps"),
     ],
 )
 def test_invalid_pages_are_rejected(tmp_path: Path, old: str, new: str, message: str) -> None:
@@ -386,7 +387,7 @@ def test_kpi_and_tile_periods_must_exist(tmp_path: Path) -> None:
 
 def test_tile_titles_cannot_use_the_period_placeholder(tmp_path: Path) -> None:
     config_dir = tiny_config_dir(tmp_path)
-    _edit(config_dir, "tiles.yaml", "en: Snow,", 'en: "Snow {period}",')
+    _edit(config_dir, "tiles.yaml", "en: Snowfall,", 'en: "Snowfall {period}",')
     with pytest.raises(ConfigError, match=r"title \(en\) cannot use '\{period\}'"):
         load_config(config_dir)
 
@@ -595,8 +596,10 @@ def test_invalid_webcams_are_rejected(tmp_path: Path, webcam: str, message: str)
 
 def test_tiles_are_classified_by_scope_format_and_visual(repo_config: Config) -> None:
     tiles = {t.id: t for t in repo_config.tiles}
-    assert {t.scope for t in tiles.values()} == {"ranking"}
-    assert {t.format for t in tiles.values()} == {"full", "banner", "compact"}
+    assert {t.scope for t in tiles.values()} == {"ranking", "station"}
+    assert {t.format for t in tiles.values()} == {"full", "banner", "compact", "solo"}
+    solos = [t for t in tiles.values() if t.format == "solo"]
+    assert solos and all(t.scope == "station" for t in solos)
     assert tiles["offpiste_powder"].visual == "scene"  # default, compact tiles have no image
     assert tiles["bluebird_day"].visual == "photo"
     rule = tiles["bluebird_day"].webcam
@@ -615,7 +618,7 @@ def test_tiles_are_classified_by_scope_format_and_visual(repo_config: Config) ->
             "has no image",
         ),
         ("      scene: piste\n", "      scene: piste\n      photo: leader\n", "visual: photo"),
-        ("    scope: ranking\n", "    scope: station\n", "Input should be 'ranking'"),
+        ("    scope: ranking\n", "    scope: station\n", "`solo` and scope `station` go together"),
         (
             "    kpis: [season_total_snowfall]\n",
             "    kpis: [season_total_snowfall]\n    webcam: { positions: [summit] }\n",
@@ -720,3 +723,157 @@ def test_a_styled_title_is_for_full_tiles_only() -> None:
     assert Tile.model_validate({**base, "format": "full"}).title_style == "sunrise"
     with pytest.raises(ValueError, match="`title_style` is for tiles of format `full` only"):
         Tile.model_validate({**base, "format": "banner"})
+
+
+def test_station_page_tiles_are_solo_tiles_in_the_station_layout(repo_config: Config) -> None:
+    """The station page shows `solo` tiles only, in `station` order, never on the home page."""
+    tiles = {t.id: t for t in repo_config.tiles}
+    station = repo_config.layout.station
+    assert station[0] == "station_snow" and "station_avalanche" in station
+    assert all(tiles[t].scope == "station" for t in station)
+    assert not set(station) & set(repo_config.layout.default)
+    kpis = {k.id: k for k in repo_config.kpis}
+    for tile_id in station:
+        kpi = kpis[tiles[tile_id].kpis[0]]
+        assert kpi.kind == "live"
+        if kpi.display.kind == "scale":
+            assert all(step.verdict for step in kpi.display.steps or []), tile_id
+        else:
+            assert kpi.verdicts, tile_id
+
+
+SOLO = {
+    "id": "s",
+    "scope": "station",
+    "format": "solo",
+    "kpis": ["k"],
+    "title": {"fr": "x", "en": "x", "es": "x"},
+}
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"scope": "ranking"}, "go together"),
+        ({"format": "compact"}, "go together"),
+        ({"visual": "photo"}, "has no image"),
+        ({"kpis": ["a", "b"]}, "exactly one KPI"),
+        ({"options": {"effect": "rain"}}, "unknown solo effect 'rain'"),
+        ({"options": {"chart": "pie"}}, "option `chart`"),
+        ({"options": {"chart": {"kind": "profile", "low": "a"}}}, "needs the drivers"),
+        ({"options": {"chart": {"kind": "columns", "low": "a"}}}, "takes no `low`"),
+        ({"scope": "ranking", "format": "full", "options": {"chart": "columns"}}, "solo tiles"),
+    ],
+)
+def test_invalid_solo_tiles_are_rejected(change: dict[str, object], message: str) -> None:
+    from bluebird_pipeline.config import Tile
+
+    assert Tile.model_validate({**SOLO, "options": {"effect": "snow"}}).format == "solo"
+    with pytest.raises(ValueError, match=message):
+        Tile.model_validate({**SOLO, **change})
+
+
+@pytest.mark.parametrize(
+    ("name", "old", "new", "message"),
+    [
+        (
+            "layout.yaml",
+            "  - station_bluebird\n",
+            "  - station_bluebird\n  - snowfall_today\n",
+            "tile 'snowfall_today' is not a station tile",
+        ),
+        (
+            "layout.yaml",
+            "  - station_bluebird\n",
+            "  - station_bluebird\n  - nope\n",
+            "layout 'station' references unknown tile 'nope'",
+        ),
+        (
+            "layout.yaml",
+            "default:\n",
+            "default:\n  - station_sun\n",
+            "station tile 'station_sun' goes in `station`",
+        ),
+        (
+            "kpis.yaml",
+            "      - { max: 0, text: { fr: Pas de soleil attendu.",
+            "      - { max: 99, text: { fr: Pas de soleil attendu.",
+            "`verdicts` need increasing `max`",
+        ),
+        (
+            "kpis.yaml",
+            "    verdict_driver: sunny_pct_p50\n",
+            "    verdict_driver: nope\n",
+            "verdict driver 'nope' is not in `drivers`",
+        ),
+        (
+            "tiles.yaml",
+            "    kpis: [lift_wind_chance]\n    title: { fr: Vent en altitude",
+            "    kpis: [chains_chance]\n    title: { fr: Vent en altitude",
+            "KPI 'chains_chance' has no `verdicts`",
+        ),
+        (
+            "kpis.yaml",
+            '          verdict: { fr: "Restez sur les pistes : grandes avalanches attendues.",'
+            ' en: "Stay on open pistes: large avalanches expected.",'
+            ' es: "No salgas de las pistas: se esperan grandes aludes." }\n',
+            "",
+            r"KPI 'avalanche_risk' has scale steps without `verdict`: \[5\]",
+        ),
+        (
+            "tiles.yaml",
+            "options: { effect: sun, chart: timeline }",
+            "options: { effect: sun, chart: rings }",
+            "chart `rings` needs a `percent` display",
+        ),
+        (
+            "tiles.yaml",
+            "options: { effect: cold, chart: range }",
+            "options: { effect: cold, chart: timeline }",
+            "chart `timeline` needs the KPI `verdict_driver`",
+        ),
+        (
+            "tiles.yaml",
+            "low: level_low, high: level_high",
+            "low: level_min, high: level_high",
+            "driver 'level_min' is not in KPI 'avalanche_risk'",
+        ),
+    ],
+)
+def test_invalid_station_pages_are_rejected(
+    tmp_path: Path, name: str, old: str, new: str, message: str
+) -> None:
+    config_dir = tiny_config_dir(tmp_path)
+    _edit(config_dir, name, old, new)
+    with pytest.raises(ConfigError, match=message):
+        load_config(config_dir)
+
+
+def test_a_station_can_reach_other_countries() -> None:
+    from bluebird_pipeline.config import Station
+
+    base = {"id": "s", "name": "S", "lat": 42.5, "lon": 1.5, "elevation": {"base": 1, "summit": 2}}
+    assert Station.model_validate({**base, "countries": ["ES"]}).countries == ["ES"]
+    with pytest.raises(ValueError, match="pattern"):
+        Station.model_validate({**base, "countries": ["es"]})
+
+
+def test_verdicts_hold_in_two_lines() -> None:
+    from bluebird_pipeline.config import VERDICT_MAX_CHARS, Verdict
+
+    short = {"fr": "Court.", "en": "Short.", "es": "Corto."}
+    assert Verdict.model_validate({"text": short}).max is None
+    with pytest.raises(ValueError, match="two lines"):
+        Verdict.model_validate({"text": {**short, "es": "x" * (VERDICT_MAX_CHARS + 1)}})
+
+
+def test_scale_step_sentences_hold_in_two_lines() -> None:
+    from bluebird_pipeline.config import VERDICT_MAX_CHARS, ScaleStep
+
+    short = {"fr": "Court.", "en": "Short.", "es": "Corto."}
+    step = {"value": 4, "tone": "danger-4", "label": short}
+    assert ScaleStep.model_validate({**step, "verdict": short}).verdict is not None
+    with pytest.raises(ValueError, match="two lines"):
+        ScaleStep.model_validate(
+            {**step, "verdict": {**short, "fr": "x" * (VERDICT_MAX_CHARS + 1)}}
+        )

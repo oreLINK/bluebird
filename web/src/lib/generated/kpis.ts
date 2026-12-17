@@ -108,6 +108,15 @@ export type Floor1 = number;
  * At or beyond it the impact is full (1).
  */
 export type Strong1 = number;
+export type Max2 = number | null;
+/**
+ * Live KPIs on the station page (`solo` tiles): one sentence per band of the value shown (the median of a `value` display, else the probability, 0..1), by increasing `max`, the last one without. A `scale` display uses its step names.
+ */
+export type Verdicts = Verdict[];
+/**
+ * A driver of the KPI whose value, rounded to a whole number, picks the `verdicts` band (and the effect level) instead of the value shown: e.g. the sunny share of the slot, when the hours shown depend on the length of the slot.
+ */
+export type VerdictDriver = string | null;
 export type Kpis = Kpi[];
 
 /**
@@ -149,6 +158,8 @@ export interface Kpi {
    * Live KPIs: priority and significance thresholds of the home page visibility score; without it the KPI is never ranked on the home page.
    */
   visibility?: KpiVisibility | null;
+  verdicts?: Verdicts;
+  verdict_driver?: VerdictDriver;
 }
 /**
  * Unit of the value of a historical KPI, as published and displayed (e.g. 4.43 m).
@@ -213,6 +224,10 @@ export interface ScaleStep {
    * What to do at this level, shown on the tile back.
    */
   advice?: Localized | null;
+  /**
+   * Sentence of the level on the station page (`solo` tile), under the level: the advice condensed to `VERDICT_MAX_CHARS` characters (two lines). Needed on every step of a KPI shown by a station tile.
+   */
+  verdict?: Localized | null;
 }
 /**
  * A user-facing string in every supported UI language.
@@ -277,4 +292,15 @@ export interface KpiVisibility {
 export interface SlotThresholds {
   floor: Floor1;
   strong: Strong1;
+}
+/**
+ * A sentence of the station page (`solo` tiles) for the values up to `max` (none: above).
+ *
+ * Written in advance, never generated: the site picks the band the shown value falls in.
+ * The band also sets the strength of the tile's effect (TILES.md §2). At most
+ * `VERDICT_MAX_CHARS` characters in every language, so it holds in two lines.
+ */
+export interface Verdict {
+  max?: Max2;
+  text: Localized;
 }

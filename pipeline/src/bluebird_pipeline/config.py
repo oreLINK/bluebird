@@ -15,7 +15,7 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, get_args
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import yaml
@@ -62,16 +62,21 @@ HttpUrl = Annotated[str, StringConstraints(pattern=r"^https://\S+$")]
 WebcamPosition = Literal["summit", "slopes", "village", "nordic"]
 """Where a webcam looks: top of the ski area, the slopes, the resort village, a nordic site."""
 
-TileScope = Literal["ranking"]
-"""How many stations a tile shows: `ranking` = every station on one KPI (`station` is planned)."""
+TileScope = Literal["ranking", "station"]
+"""How many stations a tile shows: `ranking` = every station on one KPI; `station` = one resort,
+on its station page (format `solo`)."""
 
-TileFormat = Literal["full", "banner", "compact"]
+TileFormat = Literal["full", "banner", "compact", "solo"]
 """Size and layout of a tile (web/src/tiles/registry.ts)."""
 
 TileVisual = Literal["scene", "photo"]
 # Styled titles of `full` tiles (TILES.md §3): a WordArt-like title proper to one
 # KPI, in a free self-hosted font, with the standard title as fallback.
 TitleStyle = Literal["sunrise", "danger_sign"]
+# Effects of `solo` tiles (TILES.md §2): a minimal animated layer behind the value.
+SoloEffect = Literal["snow", "sun", "bluebird", "wind", "cold", "none"]
+# Charts of the enlarged solo tile (TILES.md §2): the whole forecast of its KPI.
+SoloChartKind = Literal["list", "columns", "range", "rings", "timeline", "profile"]
 """Background of the image of `full` and `banner` tiles (`webcam` is planned)."""
 
 TimeTone = Literal["morning", "midday", "afternoon", "evening", "night"]
@@ -235,6 +240,13 @@ class Station(StrictModel):
     webcams: list[Webcam] = Field(
         default_factory=list, description="Live webcams, linked from the tiles (`webcam` rule)."
     )
+    countries: list[Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")]] = Field(
+        default_factory=list,
+        description=(
+            "Other countries a cross-border ski area reaches (ISO 3166-1 alpha-2), shown as "
+            "extra flags on the station page and in the search; the zone gives the first one."
+        ),
+    )
     avalanche_massif: int | None = Field(
         default=None,
         ge=1,
@@ -346,6 +358,43 @@ class DisplayBand(StrictModel):
     label: Localized
 
 
+VERDICT_MAX_CHARS = 56
+"""Longest verdict sentence: it must hold in the two lines a `solo` tile gives it."""
+
+
+class Verdict(StrictModel):
+    """A sentence of the station page (`solo` tiles) for the values up to `max` (none: above).
+
+    Written in advance, never generated: the site picks the band the shown value falls in.
+    The band also sets the strength of the tile's effect (TILES.md §2). At most
+    `VERDICT_MAX_CHARS` characters in every language, so it holds in two lines.
+    """
+
+    max: float | None = None
+    text: Localized
+
+    @model_validator(mode="after")
+    def _short(self) -> Verdict:
+        _check_verdict_length(self.text)
+        return self
+
+
+def _check_verdict_length(text: Localized) -> None:
+    """Refuses a verdict sentence longer than `VERDICT_MAX_CHARS` in any language."""
+    for lang, value in text.model_dump().items():
+        if len(value) > VERDICT_MAX_CHARS:
+            raise ValueError(
+                f"verdict '{value}' ({lang}) is longer than {VERDICT_MAX_CHARS} characters:"
+                " a solo tile shows two lines"
+            )
+
+
+def _bands_error(maxima: list[float | None]) -> bool:
+    """Whether bands (by `max`) are badly ordered: increasing `max`, the last one without."""
+    known = [m for m in maxima[:-1] if m is not None]
+    return maxima[-1] is not None or len(known) != len(maxima) - 1 or known != sorted(known)
+
+
 class OfficialLink(StrictModel):
     """Link from the back of a `certified` KPI's tiles to the official source itself."""
 
@@ -364,6 +413,20 @@ class ScaleStep(StrictModel):
     advice: Localized | None = Field(
         default=None, description="What to do at this level, shown on the tile back."
     )
+    verdict: Localized | None = Field(
+        default=None,
+        description=(
+            "Sentence of the level on the station page (`solo` tile), under the level: the "
+            "advice condensed to `VERDICT_MAX_CHARS` characters (two lines). Needed on every "
+            "step of a KPI shown by a station tile."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def _short(self) -> ScaleStep:
+        if self.verdict is not None:
+            _check_verdict_length(self.verdict)
+        return self
 
 
 class KpiDisplay(StrictModel):
@@ -413,11 +476,8 @@ class KpiDisplay(StrictModel):
             mins = [level.min for level in self.levels]
             if len(mins) < 2 or mins != sorted(mins, reverse=True) or mins[-1] != 0:
                 raise ValueError("`levels` need 2+ levels by decreasing `min`, the last at 0")
-        if self.bands:
-            maxima = [band.max for band in self.bands]
-            known = [m for m in maxima[:-1] if m is not None]
-            if maxima[-1] is not None or len(known) != len(maxima) - 1 or known != sorted(known):
-                raise ValueError("`bands` need increasing `max`, the last one without `max`")
+        if self.bands and _bands_error([band.max for band in self.bands]):
+            raise ValueError("`bands` need increasing `max`, the last one without `max`")
         return self
 
     @property
@@ -543,6 +603,37 @@ class Kpi(StrictModel):
             "score; without it the KPI is never ranked on the home page."
         ),
     )
+    verdicts: list[Verdict] = Field(
+        default_factory=list,
+        description=(
+            "Live KPIs on the station page (`solo` tiles): one sentence per band of the value "
+            "shown (the median of a `value` display, else the probability, 0..1), by "
+            "increasing `max`, the last one without. A `scale` display uses its step names."
+        ),
+    )
+    verdict_driver: str | None = Field(
+        default=None,
+        description=(
+            "A driver of the KPI whose value, rounded to a whole number, picks the `verdicts` "
+            "band (and the effect level) instead of the value shown: e.g. the sunny share of "
+            "the slot, when the hours shown depend on the length of the slot."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def _verdicts(self) -> Kpi:
+        if self.verdicts and _bands_error([v.max for v in self.verdicts]):
+            raise ValueError(
+                f"KPI '{self.id}': `verdicts` need increasing `max`, the last one without `max`"
+            )
+        if self.verdict_driver is not None:
+            if not self.verdicts:
+                raise ValueError(f"KPI '{self.id}': `verdict_driver` needs `verdicts`")
+            if self.verdict_driver not in self.drivers:
+                raise ValueError(
+                    f"KPI '{self.id}': verdict driver '{self.verdict_driver}' is not in `drivers`"
+                )
+        return self
 
     @property
     def visibility_measure(self) -> Literal["value", "probability"]:
@@ -746,6 +837,40 @@ class TileWebcam(StrictModel):
     )
 
 
+class SoloChart(StrictModel):
+    """Chart of the whole forecast in the enlarged solo tile (tile option `chart`).
+
+    ``list`` (default) lists the periods; ``columns`` (median as a column, likely
+    range as a whisker) and ``range`` (likely range as a bar, median as a dot)
+    need a ``value`` display with a ``range``; ``timeline`` (each slot along the
+    day, filled by the KPI's ``verdict_driver``, a percentage) a ``value``
+    display; ``rings`` (one ring per day) a ``percent`` display; ``profile``
+    (the resort's mountain split at an elevation) a ``scale`` display and the
+    drivers of the level below (``low``) and above (``high``) the elevation
+    ``limit`` (in m).
+    """
+
+    kind: SoloChartKind
+    low: str | None = None
+    high: str | None = None
+    limit: str | None = None
+
+    @model_validator(mode="after")
+    def _split(self) -> SoloChart:
+        split = [self.low, self.high, self.limit]
+        if self.kind == "profile" and None in split:
+            raise ValueError("chart `profile` needs the drivers `low`, `high` and `limit`")
+        if self.kind != "profile" and any(split):
+            raise ValueError(f"chart `{self.kind}` takes no `low`, `high` or `limit`")
+        return self
+
+
+def solo_chart(options: dict[str, Any]) -> SoloChart:
+    """The `chart` option of a solo tile: a kind (``columns``) or a ``{kind: profile…}`` object."""
+    raw = options.get("chart", "list")
+    return SoloChart(kind=raw) if isinstance(raw, str) else SoloChart.model_validate(raw)
+
+
 class Tile(StrictModel):
     """A KPI container displayed on the page.
 
@@ -757,12 +882,16 @@ class Tile(StrictModel):
     id: Slug
     scope: TileScope = Field(
         default="ranking",
-        description="`ranking`: every station ranked on one KPI (`station`: planned).",
+        description=(
+            "`ranking`: every station ranked on one KPI; `station`: one resort, on its station "
+            "page (format `solo`, order in `station` of config/layout.yaml)."
+        ),
     )
     format: TileFormat = Field(
         description=(
             "`full`: the image fills the card; `banner`: image band on top; `compact`: "
-            "no image, half the height of a banner tile."
+            "no image, half the height of a banner tile; `solo`: one value of one resort, "
+            "swiped through its periods (scope `station` only)."
         )
     )
     visual: TileVisual = Field(
@@ -816,6 +945,22 @@ class Tile(StrictModel):
                 raise ValueError("a compact tile has no image: remove `webcam`")
         if "photo" in self.options:
             raise ValueError("option `photo` is replaced by `visual: photo`")
+        if (self.scope == "station") != (self.format == "solo"):
+            raise ValueError("format `solo` and scope `station` go together")
+        if self.format == "solo":
+            if "visual" in self.model_fields_set or self.webcam is not None:
+                raise ValueError("a solo tile has no image: remove `visual` and `webcam`")
+            if len(self.kpis) != 1:
+                raise ValueError("a solo tile shows exactly one KPI")
+            effect = self.options.get("effect", "none")
+            if effect not in get_args(SoloEffect):
+                raise ValueError(f"unknown solo effect '{effect}'")
+            try:
+                solo_chart(self.options)
+            except ValidationError as error:
+                raise ValueError(f"option `chart`: {error.errors()[0]['msg']}") from None
+        elif "chart" in self.options:
+            raise ValueError("option `chart` is for solo tiles")
         return self
 
 
@@ -1041,6 +1186,10 @@ class LayoutFile(StrictModel):
     )
     default: list[Slug]
     overrides: dict[str, list[Slug]] = Field(default_factory=dict)
+    station: list[Slug] = Field(
+        default_factory=list,
+        description="Order of the `solo` tiles on every station page (scope `station`).",
+    )
 
 
 # ------------------------------------------------------------------------ sources
@@ -1172,10 +1321,20 @@ class PageSection(StrictModel):
         return self
 
 
+# First path segments of the site (web/src/lib/routes.ts `RESERVED_SEGMENTS`): never a page id.
+RESERVED_PATHS = ("stations", "data", "assets")
+
+
 class Page(StrictModel):
     """A full-window page opened over the site (about, legal notice…)."""
 
-    id: Slug = Field(description="Also the URL hash that opens the page (#<id>).")
+    id: Slug = Field(
+        description=(
+            "Also the address of the page (/<id>/). Not one of the paths the site keeps: "
+            + ", ".join(RESERVED_PATHS)
+            + "."
+        )
+    )
     title: Localized
     sections: list[PageSection] = Field(min_length=1)
 
@@ -1447,6 +1606,36 @@ class Config:
                 if tile_id not in tile_ids:
                     errors.append(f"layout '{name}' references unknown tile '{tile_id}'")
             duplicates(f"layout '{name}' tile", tile_list)
+        tile_scopes = {t.id: t.scope for t in self.tiles}
+        for name, tile_list in layouts.items():
+            for tile_id in tile_list:
+                if tile_scopes.get(tile_id) == "station":
+                    errors.append(f"layout '{name}': station tile '{tile_id}' goes in `station`")
+        duplicates("layout 'station' tile", self.layout.station)
+        kpis_of = {k.id: k for k in self.kpis}
+        for tile_id in self.layout.station:
+            if tile_id not in tile_ids:
+                errors.append(f"layout 'station' references unknown tile '{tile_id}'")
+            elif tile_scopes[tile_id] != "station":
+                errors.append(f"layout 'station': tile '{tile_id}' is not a station tile")
+        for tile in self.tiles:
+            if tile.scope != "station":
+                continue
+            kpi = kpis_of.get(tile.kpis[0])
+            if kpi is None:
+                continue
+            if kpi.kind != "live":
+                errors.append(f"station tile '{tile.id}' needs a live KPI")
+            elif kpi.display.kind != "scale" and not kpi.verdicts:
+                errors.append(f"station tile '{tile.id}': KPI '{kpi.id}' has no `verdicts`")
+            elif kpi.display.kind == "scale":
+                missing = [s.value for s in kpi.display.steps or [] if s.verdict is None]
+                if missing:
+                    errors.append(
+                        f"station tile '{tile.id}': KPI '{kpi.id}' has scale steps without"
+                        f" `verdict`: {missing}"
+                    )
+            errors.extend(self._chart_errors(tile, kpi))
         for massif_id in self.layout.overrides:
             if massif_id not in massif_ids:
                 errors.append(f"layout override for unknown massif '{massif_id}'")
@@ -1480,11 +1669,34 @@ class Config:
         duplicates("page", [p.id for p in self.pages.pages])
         for page in self.pages.pages:
             duplicates(f"page '{page.id}' section", [s.id for s in page.sections])
+            if page.id in RESERVED_PATHS:
+                errors.append(f"page id '{page.id}' is a path the site keeps for itself")
         for page_id in self.pages.footer.pages:
             if page_id not in page_ids:
                 errors.append(f"footer references unknown page '{page_id}'")
 
         return errors
+
+    @staticmethod
+    def _chart_errors(tile: Tile, kpi: Kpi) -> list[str]:
+        """The chart of a solo tile's enlarged view must suit its KPI's display and drivers."""
+        chart = solo_chart(tile.options)
+        needs = {
+            "columns": "value",
+            "range": "value",
+            "timeline": "value",
+            "rings": "percent",
+            "profile": "scale",
+        }.get(chart.kind)
+        where = f"station tile '{tile.id}': chart `{chart.kind}`"
+        if needs is None:
+            return []
+        if kpi.display.kind != needs:
+            return [f"{where} needs a `{needs}` display (KPI '{kpi.id}' is `{kpi.display.kind}`)"]
+        if chart.kind == "timeline" and kpi.verdict_driver is None:
+            return [f"{where} needs the KPI `verdict_driver` (a percentage)"]
+        missing = [d for d in (chart.low, chart.high, chart.limit) if d and d not in kpi.drivers]
+        return [f"{where}: driver '{d}' is not in KPI '{kpi.id}' `drivers`" for d in missing]
 
     def _home_errors(self, tiles_by_id: dict[str, Tile], filter_ids: set[str]) -> list[str]:
         """Inconsistencies of the home page (layout.yaml `home`) with tiles, periods, KPIs."""
@@ -1499,6 +1711,10 @@ class Config:
                 tile = tiles_by_id.get(entry.tile)
                 if tile is None:
                     errors.append(f"layout 'home.{kind}' references unknown tile '{entry.tile}'")
+                elif tile.scope == "station":
+                    errors.append(
+                        f"layout 'home.{kind}': station tile '{tile.id}' cannot be on the home page"
+                    )
                 elif not self.is_live_tile(tile):
                     errors.append(
                         f"layout 'home.{kind}': Rewind tile '{tile.id}' cannot be on the home page"

@@ -1,11 +1,13 @@
 <!--
-  Sticky app bar on frosted glass: logo on the left; on the right, the
+  Sticky app bar on frosted glass: logo on the left (a link to the home
+  page); on the right, the station search (magnifier, opens
+  StationSearch.svelte), the
   appearance button (icon of the current choice: system, light, dark; opens
   ThemePicker.svelte) then the flag of the current language (opens
   LanguagePicker.svelte), same look; below, the massif bar
   (place levels of lib/geoLevels.ts: massif, département, linked area), then
   the filter bar (filter levels of lib/filterLevels.ts), both with the same
-  chips.
+  chips. The station page has no chip bars (`bars` false).
 
   Compact mode (lib/compactHeader.ts): while the page scrolls down, the two
   chip bars fold away and one row recalls the chosen place and the chosen
@@ -25,6 +27,8 @@
   import Flag from './Flag.svelte';
   import Icon from './Icon.svelte';
   import Logo from './Logo.svelte';
+  import { router } from '../lib/router.svelte';
+  import { HOME } from '../lib/routes';
 
   let {
     places,
@@ -35,6 +39,9 @@
     onlanguage,
     themeOpen,
     ontheme,
+    searchOpen,
+    onsearch,
+    bars = true,
   }: {
     places: FilterChip[];
     /** Called with the chip `key`. */
@@ -46,6 +53,10 @@
     onlanguage: () => void;
     themeOpen: boolean;
     ontheme: () => void;
+    searchOpen: boolean;
+    onsearch: () => void;
+    /** Show the place and filter bars (the KPI pages); not on a station page. */
+    bars?: boolean;
   } = $props();
 
   const THEME_LABELS = { system: 'theme.system', light: 'theme.light', dark: 'theme.dark' } as const;
@@ -122,8 +133,25 @@
 <header class="header glass" class:collapsed>
   <div class="container inner">
     <div class="top">
-      <h1 class="brand"><Logo /></h1>
+      <h1 class="brand">
+        <a
+          class="home"
+          href={router.href(HOME)}
+          aria-label={i18n.t('header.home')}
+          onclick={(event) => router.follow(event, HOME)}><Logo /></a
+        >
+      </h1>
       <div class="actions">
+        <button
+          type="button"
+          class="header-button"
+          aria-label={i18n.t('header.search')}
+          aria-haspopup="dialog"
+          aria-expanded={searchOpen}
+          onclick={onsearch}
+        >
+          <Icon name="search" size={22} />
+        </button>
         <button
           type="button"
           class="header-button"
@@ -147,6 +175,7 @@
       </div>
     </div>
 
+    {#if bars}
     <div class="fold" class:closed={collapsed} inert={collapsed} id="{uid}-bars">
       <div class="clip">
         <div class="bars" bind:this={barsEl}>
@@ -195,6 +224,7 @@
         </div>
       </div>
     </div>
+    {/if}
   </div>
 </header>
 
@@ -222,6 +252,20 @@
   .brand {
     display: flex;
     min-width: 0;
+  }
+
+  /* The logo leads back to the home page (the KPIs). */
+  .home {
+    display: flex;
+    min-width: 0;
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .home:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
   }
 
   .actions {

@@ -57,7 +57,7 @@ tiles:
     format: full
     visual: photo
     kpis: [snowfall_chance]
-    title: { fr: Neige, en: Snow, es: Nieve }
+    title: { fr: Chutes de neige, en: Snowfall, es: Nevadas }
     icon: snowflake
     options:
       top: 3
@@ -291,3 +291,63 @@ tiles:
     icon: fog
     options:
       scene: mountain
+
+  # ── Station page: one resort, one value per tile (scope station, format solo).
+  # Each tile swipes through the periods of its KPI; a tap opens it enlarged
+  # with the whole forecast and the rank among the massif's resorts. Option
+  # `effect` (snow | sun | bluebird | wind | cold | none) draws a minimal animated layer
+  # behind the value; a `scale` KPI (avalanche danger) fills the tile with the
+  # colour of its level instead. The sentence under the value comes from the
+  # KPI `verdicts` (config/kpis.yaml), or from the scale step names. Option
+  # `chart` draws the whole forecast in the enlarged tile (TILES.md §2):
+  # columns | range | rings | timeline | {kind: profile, low, high, limit};
+  # none = the list of periods.
+  - id: station_snow
+    scope: station
+    format: solo
+    kpis: [snowfall_chance]
+    title: { fr: Chutes de neige, en: Snowfall, es: Nevadas }
+    icon: snowflake
+    options: { effect: snow, chart: columns }
+
+  - id: station_bluebird
+    scope: station
+    format: solo
+    kpis: [bluebird_day_chance]
+    title: { fr: Bluebird, en: Bluebird, es: Bluebird }
+    icon: sparkle
+    options: { effect: bluebird, chart: rings }
+
+  - id: station_sun
+    scope: station
+    format: solo
+    kpis: [sunny_slot_chance]
+    title: { fr: Soleil, en: Sunshine, es: Sol }
+    icon: sun
+    options: { effect: sun, chart: timeline }
+
+  - id: station_wind_chill
+    scope: station
+    format: solo
+    kpis: [wind_chill_chance]
+    title: { fr: Froid ressenti, en: Wind chill, es: Sensación térmica }
+    icon: thermometer
+    options: { effect: cold, chart: range }
+
+  - id: station_lift_wind
+    scope: station
+    format: solo
+    kpis: [lift_wind_chance]
+    title: { fr: Vent en altitude, en: Summit wind, es: Viento en altura }
+    icon: wind
+    options: { effect: wind, chart: columns }
+
+  - id: station_avalanche
+    scope: station
+    format: solo
+    kpis: [avalanche_risk]
+    title: { fr: Risque d'avalanche, en: Avalanche danger, es: Peligro de aludes }
+    icon: alert
+    options:
+      effect: none
+      chart: { kind: profile, low: level_low, high: level_high, limit: altitude_limit_m }

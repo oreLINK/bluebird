@@ -66,6 +66,10 @@ export type Coverage = number;
 export type First1 = number;
 export type PerCategory = number;
 export type Default = string[];
+/**
+ * Order of the `solo` tiles on every station page (scope `station`).
+ */
+export type Station = string[];
 
 /**
  * Schema of ``config/layout.yaml``: home page and tile order, optionally per massif.
@@ -74,6 +78,7 @@ export interface LayoutFile {
   home?: HomePage;
   default: Default;
   overrides?: Overrides;
+  station?: Station;
 }
 /**
  * Home page: pinned tiles, then tiles ranked by their visibility score.

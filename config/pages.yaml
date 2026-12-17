@@ -198,17 +198,17 @@ pages:
               5. Les trois meilleures stations, comme des boutons de cote : leur
               nom et leur valeur. Selon l'indicateur, la valeur est une
               probabilité (82 %), une quantité probable (18 cm, 9 h) ou un verdict
-              (Oui, Possible, Non).
+              (Oui, Possible, Non). Touchez une station pour ouvrir sa page.
             en: >-
               5. The three best resorts, as odds buttons: their name and their
               value. Depending on the indicator, the value is a probability
               (82 %), a likely amount (18 cm, 9 h) or a verdict (Yes, Possible,
-              No).
+              No). Tap a resort to open its page.
             es: >-
               5. Las tres mejores estaciones, como botones de cuota: su nombre y
               su valor. Según el indicador, el valor es una probabilidad (82 %),
               una cantidad probable (18 cm, 9 h) o un veredicto (Sí, Posible,
-              No).
+              No). Toca una estación para abrir su página.
           - fr: >-
               6. La fiabilité, en trois points : plus il y a de points pleins,
               plus les scénarios de prévision sont d'accord entre eux.

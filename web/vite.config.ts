@@ -10,8 +10,10 @@ import { defineConfig } from 'vite';
 const configDir = fileURLToPath(new URL('../config', import.meta.url));
 
 export default defineConfig({
-  // Relative base: the site works from any GitHub Pages sub-path.
-  base: './',
+  // Absolute base: real paths (`/stations/pyrenees/cauterets/`) need assets
+  // addressed from the site root. `BASE_PATH` is the GitHub Pages sub-path
+  // (`/bluebird/`, set by deploy.yml from the repository name); `/` locally.
+  base: process.env.BASE_PATH || '/',
   plugins: [svelte(), yaml()],
   resolve: {
     alias: { '@config': configDir },

@@ -363,6 +363,15 @@
       },
       "title": "Overrides",
       "type": "object"
+    },
+    "station": {
+      "description": "Order of the `solo` tiles on every station page (scope `station`).",
+      "items": {
+        "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+        "type": "string"
+      },
+      "title": "Station",
+      "type": "array"
     }
   },
   "required": [

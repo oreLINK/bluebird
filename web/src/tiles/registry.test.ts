@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { kpis, tiles } from '../lib/config';
-import { TILE_COMPONENTS, skeletonVariant, tileRows } from './registry';
+import { STATION_FORMATS, TILE_COMPONENTS, skeletonVariant, tileRows } from './registry';
 import { bannerScene, booleanOption, numberOption } from './options';
 
 describe('tile registry', () => {
-  it('has a component for every tile format used in config/tiles.yaml', () => {
-    for (const tile of tiles) expect(TILE_COMPONENTS, tile.id).toHaveProperty(tile.format);
+  it('has a component for every ranking tile format used in config/tiles.yaml', () => {
+    for (const tile of tiles.filter((t) => t.scope !== 'station')) {
+      expect(TILE_COMPONENTS, tile.id).toHaveProperty(tile.format);
+    }
+  });
+
+  it('draws station tiles on the station page only', () => {
+    for (const tile of tiles.filter((t) => t.scope === 'station')) {
+      expect(STATION_FORMATS as readonly string[], tile.id).toContain(tile.format);
+    }
   });
 
   it('has exactly the three formats full, banner and compact', () => {

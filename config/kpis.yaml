@@ -35,13 +35,26 @@
 #   alert     optional: at or beyond it the tile is an alert (right after the
 #             pinned tiles; Access alerts of tomorrow from noon)
 #   slots     optional `floor` / `strong` of the time slots (morning…)
+#
+# `verdicts` (live KPIs shown on the station page by a `solo` tile of
+# config/tiles.yaml): one sentence per band of the value shown, written here
+# in the three languages, never generated. Bands by increasing `max`, the
+# last one without; the value is the median of a `value` display (in its
+# unit, rounded like the tile), else the probability (0..1). A `scale`
+# display (avalanche danger) needs none: its step names are used.
 kpis:
   - id: snowfall_chance
     aggregator: snowfall_chance
     filters: [snow]
     periods: [day, morning, midday, afternoon, evening, night]
     visibility: { priority: 1.0, floor: 5, strong: 30, slots: { floor: 2, strong: 15 } }
-    name: { fr: Chute de neige, en: Snowfall, es: Nevada }
+    verdicts:
+      - { max: 0, text: { fr: Pas de neige attendue., en: No snow expected., es: No se espera nieve. } }
+      - { max: 4, text: { fr: "Quelques flocons, sans plus.", en: "A few flakes, no more.", es: "Algunos copos, poco más." } }
+      - { max: 14, text: { fr: Une belle couche de fraîche., en: A nice layer of fresh snow., es: Una buena capa de nieve fresca. } }
+      - { max: 29, text: { fr: Grosse chute de neige en vue., en: A big snowfall on the way., es: Se espera una gran nevada. } }
+      - { text: { fr: Chute de neige exceptionnelle., en: An exceptional snowfall., es: Una nevada excepcional. } }
+    name: { fr: Chutes de neige, en: Snowfall, es: Nevadas }
     description:
       fr: Neige attendue pendant le créneau affiché, à mi-altitude.
       en: Snow expected during the time slot shown, at mid-mountain.
@@ -227,6 +240,11 @@ kpis:
     filters: [sky]
     periods: [day]   # a bluebird *day*: today and tomorrow
     visibility: { priority: 1.0, floor: 0.25, strong: 0.7 }
+    verdicts:
+      - { max: 0.24, text: { fr: Peu de chances de grand beau sur neige fraîche., en: Little chance of blue sky on fresh snow., es: Pocas opciones de cielo azul sobre nieve fresca. } }
+      - { max: 0.49, text: { fr: Grand beau sur neige fraîche possible., en: Blue sky on fresh snow is possible., es: Es posible un día azul sobre nieve fresca. } }
+      - { max: 0.74, text: { fr: Une belle journée bluebird se profile., en: A fine bluebird day is shaping up., es: Se perfila un buen día bluebird. } }
+      - { text: { fr: "Journée bluebird quasi assurée !", en: "A bluebird day is all but certain!", es: "¡Día bluebird casi seguro!" } }
     name: { fr: Bluebird, en: Bluebird, es: Bluebird }
     description:
       fr: Probabilité d'une journée de grand beau juste après une chute de neige, à mi-altitude.
@@ -652,6 +670,14 @@ kpis:
     filters: [sky]
     periods: [day, morning, midday, afternoon]
     visibility: { priority: 0.75, measure: probability, floor: 0.5, strong: 0.9 }
+    # The sentence follows the sunny share of the slot's daylight hours, not
+    # the hours shown: a slot of 2 hours can be all sunny.
+    verdict_driver: sunny_pct_p50
+    verdicts:
+      - { max: 0, text: { fr: Pas de soleil attendu., en: No sunshine expected., es: No se espera sol. } }
+      - { max: 35, text: { fr: Quelques éclaircies., en: A few sunny spells., es: Algunos claros. } }
+      - { max: 70, text: { fr: Du soleil une bonne partie du temps., en: Sunshine for a good part of the time., es: Sol buena parte del tiempo. } }
+      - { text: { fr: Grand soleil presque tout du long., en: Bright sunshine almost throughout., es: Pleno sol casi todo el tiempo. } }
     name: { fr: Grand soleil, en: Full sun, es: Pleno sol }
     description:
       fr: Heures de soleil pendant le créneau, à mi-altitude.
@@ -704,6 +730,11 @@ kpis:
     filters: [comfort]
     periods: [day, morning, midday, afternoon]
     visibility: { priority: 0.7, floor: -15, strong: -30, alert: -28 }
+    verdicts:
+      - { max: -28, text: { fr: "Froid intense : couvrez chaque centimètre de peau.", en: "Intense cold: cover every inch of skin.", es: "Frío intenso: cubre cada centímetro de piel." } }
+      - { max: -15, text: { fr: "Ça pique : cagoule et masque conseillés.", en: "Biting cold: balaclava and goggles advised.", es: "Frío cortante: pasamontañas y máscara recomendados." } }
+      - { max: -5, text: { fr: "Frais : prévoyez une couche de plus.", en: "Chilly: bring an extra layer.", es: "Fresco: lleva una capa más." } }
+      - { text: { fr: Ressenti doux pour skier., en: Mild for skiing., es: Sensación suave para esquiar. } }
     name: { fr: Froid ressenti, en: Wind chill, es: Sensación térmica }
     description:
       fr: Température ressentie la plus froide au sommet pendant le créneau, à cause du vent.
@@ -868,6 +899,11 @@ kpis:
     filters: [access]
     periods: [day, morning, midday, afternoon]
     visibility: { priority: 0.85, floor: 45, strong: 70, alert: 60 }
+    verdicts:
+      - { max: 29, text: { fr: "Vent faible, remontées tranquilles.", en: "Light wind, lifts running smoothly.", es: "Viento flojo, remontes sin problema." } }
+      - { max: 44, text: { fr: Vent soutenu en altitude., en: Strong wind up high., es: Viento fuerte en altura. } }
+      - { max: 69, text: { fr: Fermetures de remontées possibles., en: Some lifts may close., es: Posibles cierres de remontes. } }
+      - { text: { fr: "Tempête : remontées d'altitude sans doute fermées.", en: "Storm: summit lifts likely closed.", es: "Temporal: remontes de altura probablemente cerrados." } }
     name: { fr: Remontées au vent, en: Lifts in the wind, es: Remontes y viento }
     description:
       fr: "Vent moyen le plus fort au sommet pendant le créneau : les remontées ralentissent ou s'arrêtent dans les fortes rafales."
@@ -1038,6 +1074,7 @@ kpis:
             fr: Conditions généralement favorables. Restez prudent sur les pentes extrêmes.
             en: Generally favourable conditions. Stay careful on extreme slopes.
             es: Condiciones generalmente favorables. Ten cuidado en las pendientes extremas.
+          verdict: { fr: "Conditions favorables, prudence sur les pentes extrêmes.", en: "Favourable conditions; take care on extreme slopes.", es: "Condiciones favorables, cuidado en pendientes extremas." }
         - value: 2
           tone: danger-2
           label: { fr: Limité, en: Moderate, es: Limitado }
@@ -1045,6 +1082,7 @@ kpis:
             fr: "Quelques pentes raides sont instables : évitez celles que signale le bulletin."
             en: A few steep slopes are unstable; avoid those named in the bulletin.
             es: "Algunas pendientes empinadas son inestables: evita las que señala el boletín."
+          verdict: { fr: "Quelques pentes raides instables : suivez le bulletin.", en: "A few steep slopes are unstable: follow the bulletin.", es: "Algunas pendientes inestables: sigue el boletín." }
         - value: 3
           tone: danger-3
           label: { fr: Marqué, en: Considerable, es: Notable }
@@ -1052,6 +1090,7 @@ kpis:
             fr: "Hors-piste réservé aux skieurs expérimentés et équipés : un seul skieur peut déclencher une avalanche. C'est le niveau des accidents les plus nombreux."
             en: Off-piste for experienced, equipped skiers only; a single skier can trigger an avalanche. Most accidents happen at this level.
             es: "Fuera de pista solo para esquiadores expertos y equipados: un solo esquiador puede desencadenar un alud. Es el nivel con más accidentes."
+          verdict: { fr: "Un seul skieur peut déclencher une avalanche hors-piste.", en: "Off-piste, a single skier can trigger an avalanche.", es: "Un solo esquiador puede provocar un alud fuera de pista." }
         - value: 4
           tone: danger-4
           label: { fr: Fort, en: High, es: Fuerte }
@@ -1059,6 +1098,7 @@ kpis:
             fr: Hors-piste fortement déconseillé. Restez sur les pistes ouvertes et balisées.
             en: Off-piste strongly discouraged. Stay on open, marked pistes.
             es: Fuera de pista muy desaconsejado. Quédate en las pistas abiertas y balizadas.
+          verdict: { fr: "Hors-piste très déconseillé : restez sur les pistes.", en: "Off-piste strongly discouraged: stay on the pistes.", es: "Fuera de pista muy desaconsejado: quédate en pista." }
         - value: 5
           tone: danger-5
           label: { fr: Très fort, en: Very high, es: Muy fuerte }
@@ -1066,6 +1106,7 @@ kpis:
             fr: Ne quittez pas les pistes ouvertes. De grandes avalanches spontanées sont attendues, parfois jusque dans des zones habituellement sûres.
             en: Do not leave the open pistes. Large natural avalanches are expected, sometimes reaching areas that are usually safe.
             es: No salgas de las pistas abiertas. Se esperan grandes aludes espontáneos, a veces hasta zonas normalmente seguras.
+          verdict: { fr: "Restez sur les pistes : grandes avalanches attendues.", en: "Stay on open pistes: large avalanches expected.", es: "No salgas de las pistas: se esperan grandes aludes." }
     drivers:
       level: { label: { fr: Niveau de danger, en: Danger level, es: Nivel de peligro } }
       level_low: { label: { fr: Niveau sous l'altitude limite, en: Level below the altitude limit, es: Nivel bajo la altitud límite } }

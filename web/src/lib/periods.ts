@@ -5,7 +5,7 @@
  *
  * The payload lists, for each KPI, the periods computed by the last refresh
  * (morning, evening… of today and tomorrow). The page turns every configured
- * tile into one tile per period: the title stays the tile's ("Neige") and the
+ * tile into one tile per period: the title stays the tile's ("Chutes de neige") and the
  * period goes on its time badge (`TileTime`: "Dem. | Matin", "Auj.",
  * "Cette nuit"), coloured by the day and by the moment. A period is hidden as soon as it ends, by the visitor's
  * clock: "ce matin" disappears at 12:00 even if the page stays open.
@@ -274,7 +274,7 @@ export function tileTitle(tile: Tile, kpis: Kpi[]): Localized {
 }
 
 /**
- * The title with the period written out ("Neige demain matin"), where no time
+ * The title with the period written out ("Chutes de neige demain matin"), where no time
  * badge is drawn: accessible names, the service status page.
  */
 export function instanceTitle(tile: Tile, kpis: Kpi[], label: Localized): Localized {

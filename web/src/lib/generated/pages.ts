@@ -6,7 +6,7 @@ export type Repository = string;
  */
 export type Pages = string[];
 /**
- * Also the URL hash that opens the page (#<id>).
+ * Also the address of the page (/<id>/). Not one of the paths the site keeps: stations, data, assets.
  */
 export type Id = string;
 export type Fr = string;

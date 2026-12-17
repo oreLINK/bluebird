@@ -215,6 +215,14 @@ export interface SiteStation {
   zone?: string | null;
   /** Linked ski area (`domains` of its stations file), if any. */
   domain?: string | null;
+  /** Name shown in titles and lists: `short_name`, else the official name. */
+  shortName?: string;
+  /** Official name. */
+  name?: string;
+  /** Base and summit elevations, in metres (station page). */
+  elevation?: { base: number; summit: number };
+  /** Other countries of a cross-border ski area (`countries`), after the zone's. */
+  countries?: string[];
 }
 
 /** A linked ski area of a massif (config/stations/<massif>.yaml `domains`). */
@@ -230,7 +238,16 @@ export function siteStationsOf(files: Record<string, StationsFile>): SiteStation
     const massifId = path.split('/').at(-1)?.replace(/\.yaml$/, '') ?? '';
     return file.stations
       .filter((s) => s.enabled !== false)
-      .map((s) => ({ id: s.id, massifId, zone: s.zone, domain: s.domain }));
+      .map((s) => ({
+        id: s.id,
+        massifId,
+        zone: s.zone,
+        domain: s.domain,
+        shortName: s.short_name ?? s.name,
+        name: s.name,
+        elevation: { base: s.elevation.base, summit: s.elevation.summit },
+        countries: s.countries ?? [],
+      }));
   });
 }
 
@@ -255,6 +272,16 @@ export function stationCountriesOf(list: SiteStation[], massifList: Massif[]): M
 }
 
 export const stationCountries: Map<string, string> = stationCountriesOf(siteStations, massifs);
+
+/** Every country of a station, the zone's first, then those of a cross-border area. */
+export function stationFlags(station: SiteStation, countries: Map<string, string> = stationCountries): string[] {
+  return [...new Set([countries.get(station.id) ?? 'FR', ...(station.countries ?? [])])];
+}
+
+/** The `solo` tiles of the station page, in `station` order of config/layout.yaml. */
+export function stationTiles(): ResolvedTile[] {
+  return resolveLayout('', { ...layout, default: layout.station ?? [], overrides: {} }, tiles, kpis);
+}
 export const siteDomains: SiteDomain[] = siteDomainsOf(stationFiles);
 
 export function tilesForMassif(massifId: string): ResolvedTile[] {

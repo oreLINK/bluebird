@@ -41,6 +41,9 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Build
         working-directory: web
+        env:
+          # Real paths need the GitHub Pages sub-path as the base (vite.config.ts).
+          BASE_PATH: /${{ github.event.repository.name }}/
         run: |
           npm ci
           npm run build

@@ -7,7 +7,7 @@
   While open, page scrolling is locked (lib/scrollLock.ts) and App.svelte
   makes the page inert. Closes with Escape or the close button; focus goes
   to the close button, then back to the element that opened it.
-  Open state usually comes from lib/sheets.svelte.ts (`#<id>` in the URL).
+  Open state usually comes from lib/router.svelte.ts (`sheets`: `/<id>/` in the address).
 
   <Sheet id="legal" title="Mentions légales" open={…} onclose={…}>…</Sheet>
 -->

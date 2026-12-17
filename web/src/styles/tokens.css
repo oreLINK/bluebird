@@ -52,6 +52,9 @@
   --flag-gb-red: #c8102e;
   --flag-es-red: #aa151b;
   --flag-es-yellow: #f1bf00;
+  --flag-ad-blue: #10069f;
+  --flag-ad-yellow: #fedd00;
+  --flag-ad-red: #d50032;
 
   /* Menu backdrop */
   --scrim: rgba(4, 14, 32, 0.32);
@@ -97,6 +100,10 @@
   /* Probability bars (graphics only, never text) */
   --prob-low: #a9bde6;
   --prob-high: #1d4ed8;
+  /* Charts of the enlarged solo tile (tiles/zoom/): marks, sunshine, the chosen period. */
+  --chart-mark: var(--prob-high);
+  --chart-sun: #c77700;
+  --chart-chosen: rgba(29, 78, 216, 0.09);
   --track: #dce4f2;
 
   /* Rewind (season review): Christmas red and white. Text pairs ≥ 4.5:1. */
@@ -122,6 +129,10 @@
   --danger-5-alt: #120a0a;
   --danger-5-ink: #ffffff;
   --danger-5-plate: rgba(18, 10, 10, 0.84);
+  /* Sheen of a scale solo tile (certified value): the band of light that
+     crosses it once when it comes into view, on every level colour. */
+  --scale-sheen: rgba(255, 255, 255, 0.34);
+  --scale-sheen-tail: rgba(255, 255, 255, 0.1);
   /* "Certified" rosette next to the title of a tile whose value comes as is
      from an official source (KPI `certified`); white check mark. */
   --verified-bg: #1d6ff2;
@@ -153,6 +164,53 @@
      Moment cell: one tone per moment of the ski day (`tone`), soft: -bg at
      24 % over the card with -text, or at 42 % over --ticket-glass on an
      image with white text and a -vivid icon. Text pairs ≥ 4.5:1. */
+  /* Station page (TILES.md §9): effects of the solo tiles (SoloEffect.svelte)
+     and the hero, whose text sits on a dark scrim over the photo in both modes. */
+  --solo-snow: rgba(70, 98, 138, 0.9);
+  --solo-wind: rgba(255, 255, 255, 0.6);
+  /* Frozen pane (cold): the glass, mild then frozen, its reflection, the
+     fog of the edges and the ice. The ink keeps ≥ 4.5:1 on the glass. */
+  --solo-frost: rgba(255, 255, 255, 0.95);
+  --solo-frost-fog: rgba(255, 255, 255, 0.6);
+  --solo-pane-1: #dbe3ec;
+  --solo-pane-2: #a8c3e3;
+  --solo-sheen: rgba(255, 255, 255, 0.45);
+  /* Windsock (wind): airfield orange and white stripes, the shade of its
+     folds and inside, its light, the metal pole. */
+  --solo-sock-1: #ec5a24;
+  --solo-sock-2: #f6f7f9;
+  --solo-sock-shade: #3b4352;
+  --solo-sock-light: #ffffff;
+  --solo-pole: #8b96a6;
+  --solo-cloud: rgba(96, 118, 150, 0.3);
+  --solo-overcast: rgba(84, 104, 134, 0.2);
+  /* Sun scene, painted on the canvas: sky (grey, blue: top, foot), clouds
+     (grey deck, sunlit cumulus: lit top, body, base), snowy ridges (far,
+     crest, foot), light of the sun. The ink keeps ≥ 4.5:1 on every sky and
+     cloud colour; a light text shadow lifts it over the clouds. */
+  --solo-sky-grey-1: #8f9aa8;
+  --solo-sky-grey-2: #c4cbd3;
+  --solo-sky-blue-1: #3d86e0;
+  --solo-sky-blue-2: #b9dbfb;
+  --solo-cloud-grey-1: #d5dae1;
+  --solo-cloud-grey-2: #aab3bf;
+  --solo-cloud-grey-3: #7c8796;
+  --solo-cloud-white-1: #ffffff;
+  --solo-cloud-white-2: #eaf0f7;
+  --solo-cloud-white-3: #a9b8cc;
+  --solo-ridge-1: #a9c3e2;
+  --solo-ridge-2: #f5f9fe;
+  --solo-ridge-3: #bccde3;
+  --solo-sun: rgba(255, 222, 150, 0.85);
+  --solo-sun-core: rgba(255, 253, 244, 1);
+  --solo-sun-ray: rgba(255, 246, 220, 0.5);
+  --solo-flare: rgba(170, 220, 255, 0.6);
+  --solo-glint: rgba(214, 150, 20, 0.95);
+  --solo-text-shadow: 0 1px 2px rgba(255, 255, 255, 0.55);
+  --hero-ink: #ffffff;
+  --hero-soft: rgba(255, 255, 255, 0.74);
+  --hero-scrim: rgba(6, 14, 30, 0.62);
+  --hero-shade: rgba(0, 0, 0, 0.45);
   --when-today: #0b3b66;
   --when-tonight: #2e1a6b;
   --when-tomorrow: #0f4c45;
@@ -257,6 +315,8 @@
     --pill-active-ink: #04122a;
     --prob-low: #2a4a92;
     --prob-high: #4f8cff;
+    --chart-sun: #cc8714;
+    --chart-chosen: rgba(79, 140, 255, 0.14);
     --track: #1a2850;
     --banner-sky-top: #030817;
     --banner-sky-bottom: #142c66;
@@ -275,6 +335,44 @@
     --live-bg: #d0021b;
     --on-live: #ffffff;
     --verified-bg: #3b82f6;
+    --solo-snow: rgba(255, 255, 255, 0.85);
+    --solo-wind: rgba(205, 228, 255, 0.55);
+    --solo-frost: rgba(214, 234, 255, 0.58);
+    --solo-frost-fog: rgba(170, 205, 245, 0.24);
+    --solo-pane-1: #172338;
+    --solo-pane-2: #183457;
+    --solo-sheen: rgba(200, 225, 255, 0.07);
+  --solo-sock-1: #cf5223;
+  --solo-sock-2: #c3ccd8;
+  --solo-sock-shade: #0e131c;
+  --solo-sock-light: #e6edf6;
+  --solo-pole: #66717f;
+    --solo-sock-1: #cf5223;
+    --solo-sock-2: #c3ccd8;
+    --solo-sock-shade: #0e131c;
+    --solo-sock-light: #e6edf6;
+    --solo-pole: #66717f;
+    --solo-cloud: rgba(186, 204, 232, 0.2);
+    --solo-overcast: rgba(132, 152, 190, 0.24);
+    --solo-sky-grey-1: #262d39;
+    --solo-sky-grey-2: #3b4350;
+    --solo-sky-blue-1: #0f3a80;
+    --solo-sky-blue-2: #2c68b4;
+    --solo-cloud-grey-1: #5a6372;
+    --solo-cloud-grey-2: #424a57;
+    --solo-cloud-grey-3: #2a3039;
+    --solo-cloud-white-1: #7486a8;
+    --solo-cloud-white-2: #536688;
+    --solo-cloud-white-3: #364462;
+    --solo-ridge-1: #34507c;
+    --solo-ridge-2: #9fb6d8;
+    --solo-ridge-3: #4d6896;
+    --solo-sun: rgba(255, 206, 120, 0.6);
+    --solo-sun-core: rgba(255, 248, 230, 1);
+    --solo-sun-ray: rgba(255, 228, 170, 0.32);
+    --solo-flare: rgba(140, 200, 255, 0.4);
+    --solo-glint: rgba(255, 255, 255, 0.95);
+    --solo-text-shadow: 0 1px 3px rgba(2, 8, 22, 0.6);
     --when-today: #1b5c99;
     --when-tonight: #4a3699;
     --when-tomorrow: #17706a;
@@ -336,6 +434,8 @@
   --pill-active-ink: #04122a;
   --prob-low: #2a4a92;
   --prob-high: #4f8cff;
+  --chart-sun: #cc8714;
+  --chart-chosen: rgba(79, 140, 255, 0.14);
   --track: #1a2850;
   --banner-sky-top: #030817;
   --banner-sky-bottom: #142c66;
@@ -354,6 +454,39 @@
   --live-bg: #d0021b;
   --on-live: #ffffff;
   --verified-bg: #3b82f6;
+  --solo-snow: rgba(255, 255, 255, 0.85);
+  --solo-wind: rgba(205, 228, 255, 0.55);
+  --solo-frost: rgba(214, 234, 255, 0.58);
+  --solo-frost-fog: rgba(170, 205, 245, 0.24);
+  --solo-pane-1: #172338;
+  --solo-pane-2: #183457;
+  --solo-sheen: rgba(200, 225, 255, 0.07);
+  --solo-sock-1: #cf5223;
+  --solo-sock-2: #c3ccd8;
+  --solo-sock-shade: #0e131c;
+  --solo-sock-light: #e6edf6;
+  --solo-pole: #66717f;
+  --solo-cloud: rgba(186, 204, 232, 0.2);
+  --solo-overcast: rgba(132, 152, 190, 0.24);
+  --solo-sky-grey-1: #262d39;
+  --solo-sky-grey-2: #3b4350;
+  --solo-sky-blue-1: #0f3a80;
+  --solo-sky-blue-2: #2c68b4;
+  --solo-cloud-grey-1: #5a6372;
+  --solo-cloud-grey-2: #424a57;
+  --solo-cloud-grey-3: #2a3039;
+  --solo-cloud-white-1: #7486a8;
+  --solo-cloud-white-2: #536688;
+  --solo-cloud-white-3: #364462;
+  --solo-ridge-1: #34507c;
+  --solo-ridge-2: #9fb6d8;
+  --solo-ridge-3: #4d6896;
+  --solo-sun: rgba(255, 206, 120, 0.6);
+  --solo-sun-core: rgba(255, 248, 230, 1);
+  --solo-sun-ray: rgba(255, 228, 170, 0.32);
+  --solo-flare: rgba(140, 200, 255, 0.4);
+  --solo-glint: rgba(255, 255, 255, 0.95);
+  --solo-text-shadow: 0 1px 3px rgba(2, 8, 22, 0.6);
   --when-today: #1b5c99;
   --when-tonight: #4a3699;
   --when-tomorrow: #17706a;

@@ -51,6 +51,10 @@ read [PROJECT.md](PROJECT.md); AI agents read [AGENTS.md](AGENTS.md) and
 - **18 Pyrenean resorts**, navigated by place (massif → département →
   linked ski area) and by filter levels (category → sub-category → day →
   time slot).
+- **A page per resort** (`/stations/<massif>/<station>/`), found with the
+  header search or from any ranking: its photo, flags and elevations, then
+  one "solo" tile per indicator, swiped through its periods, with a
+  sentence written in advance for each value.
 - **Configuration first**: massifs, stations, KPIs, labels, tiles and layout
   live in YAML; most changes need no code.
 - **One typed contract** between Python and TypeScript, generated from
@@ -220,8 +224,8 @@ bluebird/
 │   │   ├── App.svelte  main.ts
 │   │   ├── lib/               # config, data loading, periods, status, i18n, formatting
 │   │   │   └── generated/     # GENERATED TypeScript types (npm run gen:types)
-│   │   ├── tiles/             # registry, tileModel, TileFull, TileBanner, TileCompact, OddsRow…
-│   │   ├── components/        # Logo, LogoMark, AppHeader, ChoicePopup, LanguagePicker, ThemePicker, Flag, FilterBar, ConfidenceDots, BannerArt…
+│   │   ├── tiles/             # registry, tileModel, TileFull, TileBanner, TileCompact, TileSolo, TileSoloZoom, OddsRow…
+│   │   ├── components/        # Logo, LogoMark, AppHeader, ChoicePopup, LanguagePicker, ThemePicker, Flag, CountryFlag, FilterBar, StationPage, StationSearch, ConfidenceDots, BannerArt…
 │   │   ├── assets/photos/     # banner photos + credits.yaml (see its README)
 │   │   └── styles/            # tokens.css, glass.css, base.css
 │   ├── public/                # favicon.svg, apple-touch-icon.png; data/diamond/ = demo data for local development only
@@ -270,7 +274,7 @@ bluebird/
 | Command | What it does |
 |---|---|
 | `npm run dev` | Development server with hot reload. |
-| `npm run build` / `npm run preview` | Production build in `web/dist` / serve it locally. |
+| `npm run build` / `npm run preview` | Production build in `web/dist` (then one `index.html` per address, `scripts/prerender-routes.mjs`) / serve it locally. `BASE_PATH=/bluebird/ npm run build` builds for the GitHub Pages sub-path. |
 | `npm run check` | Type-check Svelte and TypeScript (`svelte-check`). |
 | `npm test` | Unit tests (Vitest). |
 | `npm run gen:types` | Regenerate `src/lib/generated/*.ts` from `config/schemas`. |
@@ -504,15 +508,15 @@ User-facing labels are `{fr, en, es}` objects; every language is required.
 | File | Purpose | Key fields |
 |---|---|---|
 | `massifs.yaml` | Mountain ranges of the massif bar (level 1) | `id`, `name {fr,en,es}`, `timezone`, `enabled`, `order`, `bbox`, `skyline`, `zones[]` (level 2: `id`, `name {fr,en,es}`, `country` ISO alpha-2, default FR, `code?` département number) |
-| `stations/<massif>.yaml` | Resorts of one massif | `defaults {grooming_end, lifts_open}`, `stations[]`: `id`, `name`, `short_name?` (≤ 20 chars, shown in tiles), `lat`, `lon`, `elevation {base, summit, mid?}`, `aspects`, `grooming_end?`, `lifts_open?`, `website?`, `enabled`, `zone` (required when the massif has zones), `domain?`, `webcams?[]` (`id`, `name`, `position` `summit` / `slopes` / `village` / `nordic`, `elevation?`, `provider` `skaping`, `url` of the official page); `domains[]` (linked ski areas, level 3: `id`, `name`) |
-| `kpis.yaml` | KPI registry | `id`, `aggregator`, `kind` (`live` / `historical`), `display` (live: `percent` default, optional `note` driver; `value` with `driver`, `range` [p10, p90], `tolerance`, `bands`; `levels` by probability; `scale` with `driver` and `steps {value, tone, label, advice?}`), `certified` (official value relayed as is: rosette), `official_link {url, label}` (certified only: link on the back, new tab), `order` (`desc` / `asc`: lowest value first, e.g. fewest white days, coldest felt temperature), `value {unit, unit_label, unit_label_one, decimals, scale, max}` (historical; `unit_label` when the unit depends on the language, e.g. jours / days / días, `unit_label_one` its singular, chosen with the language's plural rules; `scale` converts the aggregator's unit, e.g. `0.01` for cm → m; `max` is the value of a full bar, e.g. `100` for a percentage, default the best value), `name`, `description`, `method?` (`{param}` placeholders, shown on the tile back), `params`, `drivers {key: {label, unit, decimals}}`, `filters[]`, `periods[]` (live KPIs; default `[day]`), `visibility` (live, required by the scored home page: `priority`, `measure?`, `floor`, `strong`, `alert?`, `slots? {floor, strong}`; see [Home page visibility score](#home-page-visibility-score)), `enabled` |
+| `stations/<massif>.yaml` | Resorts of one massif | `defaults {grooming_end, lifts_open}`, `stations[]`: `id`, `name`, `short_name?` (≤ 20 chars, shown in tiles), `lat`, `lon`, `elevation {base, summit, mid?}`, `aspects`, `grooming_end?`, `lifts_open?`, `website?`, `enabled`, `zone` (required when the massif has zones), `domain?`, `webcams?[]` (`id`, `name`, `position` `summit` / `slopes` / `village` / `nordic`, `elevation?`, `provider` `skaping`, `url` of the official page), `countries?[]` (other countries of a cross-border area, ISO alpha-2: extra flags on the station page and in the search); `domains[]` (linked ski areas, level 3: `id`, `name`) |
+| `kpis.yaml` | KPI registry | `id`, `aggregator`, `kind` (`live` / `historical`), `display` (live: `percent` default, optional `note` driver; `value` with `driver`, `range` [p10, p90], `tolerance`, `bands`; `levels` by probability; `scale` with `driver` and `steps {value, tone, label, advice?, verdict?}`; `verdict` is the advice condensed to two lines for the station page, needed on every step of a KPI with a station tile), `certified` (official value relayed as is: rosette), `official_link {url, label}` (certified only: link on the back, new tab), `order` (`desc` / `asc`: lowest value first, e.g. fewest white days, coldest felt temperature), `value {unit, unit_label, unit_label_one, decimals, scale, max}` (historical; `unit_label` when the unit depends on the language, e.g. jours / days / días, `unit_label_one` its singular, chosen with the language's plural rules; `scale` converts the aggregator's unit, e.g. `0.01` for cm → m; `max` is the value of a full bar, e.g. `100` for a percentage, default the best value), `name`, `description`, `method?` (`{param}` placeholders, shown on the tile back), `params`, `drivers {key: {label, unit, decimals}}`, `filters[]`, `periods[]` (live KPIs; default `[day]`), `visibility` (live, required by the scored home page: `priority`, `measure?`, `floor`, `strong`, `alert?`, `slots? {floor, strong}`; see [Home page visibility score](#home-page-visibility-score)), `verdicts?[] {max?, text}` (live KPIs of the station page: one sentence per band of the value shown, increasing `max`, the last without; not needed with a `scale` display, whose steps carry their `verdict`), `verdict_driver?` (a driver of the KPI, rounded, that picks the verdict band instead of the value shown), `enabled` |
 | `periods.yaml` | Time slots of the ski day | `day_start`, `horizon_days`, `days[]` (chips of the `day` filter level: today, tomorrow), `badge_days[]` (day cell of the tile time badge, one per day: `tone` today / tomorrow and a short `label`, "Auj."), `badge_tonight` (replaces today + a night moment: "Cette nuit"), `periods[]` (time slots, and day-grain periods with `native_window`: `day`, `sunset`, `overnight`): `id`, `start`, `end`, `native_window?`, `labels[]` (one per day: today, tomorrow; the period written out on the tile back, for screen readers and on the status page), `chip` (chip of the `slot` filter level, required for time slots), `badge?` (short moment cell of the tile time badge, "Matin" / "AM" / "Mañ."; none for the whole day), `tone?` (`morning`, `midday`, `afternoon`, `evening`, `night`: colour of the moment cell, required with `badge`) |
 | `filters.yaml` | Level-1 chips of the filter bar, in order | `id`, `name`, `icon?`, `theme?` (`default` / `rewind` / `mood`: moving multicolour chip), `levels?[]` (next levels, at most 3: `group`, `day`, `slot`, or exactly `[mood_group, mood]`; live KPIs only), `groups?[]` (sub-categories: `id`, `name`, `kpis[]`), `moods?[]` (sub-moods: `id`, `name`, `icon?`, `tomorrow_only?`, `moods[] {id, name, icon?, kpis[]}`; see [Moods](#moods)) |
-| `tiles.yaml` | KPI containers; a live tile is shown once per period | `id`, `scope` (`ranking`, default), `format` (`full` / `banner` / `compact`), `visual` (`scene` default / `photo`; not on `compact`), `webcam?` (`positions[]`, `min_probability` default 0.6; live `full`/`banner` only), `kpis[]`, `title?` (never the period: `{period}` is refused; live tiles show a time badge), `title_style?` (`full` only: `sunrise` or `danger_sign`, a styled title with the standard title as fallback), `periods?[]` (live), `icon?`, `options` (`top`, `show_odds`, `scene`, `theme`; `details` turns station details on, off by default) |
-| `layout.yaml` | Home page and tile order | `home` (`mode` `scored` / `fixed`, `limit` (50), `top` (3), `pinned[] {tile, period}`, `fallback[] {tile, period}`, `relevance {slots, today, tomorrow, early_alerts}`, `reliability`, `diversity`; see [Home page visibility score](#home-page-visibility-score)), `default[]`, `overrides {massif: [tiles]}` |
+| `tiles.yaml` | KPI containers; a live tile is shown once per period | `id`, `scope` (`ranking`, default; `station`: the station page, with `format: solo`), `format` (`full` / `banner` / `compact` / `solo`), `visual` (`scene` default / `photo`; not on `compact` or `solo`), `webcam?` (`positions[]`, `min_probability` default 0.6; live `full`/`banner` only), `kpis[]`, `title?` (never the period: `{period}` is refused; live tiles show a time badge), `title_style?` (`full` only: `sunrise` or `danger_sign`, a styled title with the standard title as fallback), `periods?[]` (live), `icon?`, `options` (`top`, `show_odds`, `scene`, `theme`; `details` turns station details on, off by default; `effect` on `solo`: `snow` / `sun` / `wind` / `cold` / `none`) |
+| `layout.yaml` | Home page and tile order | `home` (`mode` `scored` / `fixed`, `limit` (50), `top` (3), `pinned[] {tile, period}`, `fallback[] {tile, period}`, `relevance {slots, today, tomorrow, early_alerts}`, `reliability`, `diversity`; see [Home page visibility score](#home-page-visibility-score)), `default[]`, `overrides {massif: [tiles]}`, `station[]` (solo tiles of every station page, in order) |
 | `sources.yaml` | Data sources | `id`, `extractor`, `transformer`, `schedule` (`daily` / `on_demand` / `reference` / `season`), `params`, `attribution` |
 | `rewinds.yaml` | Rewinds (closed seasons) | `id` (e.g. `2025-26`), `name`, `start`, `end` (local days, included), `massifs[]`, `kpis[]` (historical), `filter` (level-1 filter without levels) |
-| `pages.yaml` | Footer and full-window pages | `footer {repository, pages[]}`, `pages[]`: `id` (URL hash), `title`, `sections[]`: `id`, `title`, `paragraphs[]`, `links[] {label, url}`, `block?` (`data_sources` / `photo_credits` / `local_data` / `tile_front` / `tile_back` / `time_badges` / `certified` / `service_summary` / `service_sources` / `service_transforms` / `service_kpis` / `service_tiles`) |
+| `pages.yaml` | Footer and full-window pages | `footer {repository, pages[]}`, `pages[]`: `id` (its address `/<id>/`; not `stations`, `data` or `assets`), `title`, `sections[]`: `id`, `title`, `paragraphs[]`, `links[] {label, url}`, `block?` (`data_sources` / `photo_credits` / `local_data` / `tile_front` / `tile_back` / `time_badges` / `certified` / `service_summary` / `service_sources` / `service_transforms` / `service_kpis` / `service_tiles`) |
 
 > [!IMPORTANT]
 > Validation is strict: unknown keys, wrong types, duplicate ids or YAML keys,
@@ -846,18 +850,19 @@ Crêtes).
 
 ### Add a page (footer link)
 
-1. Add an entry under `pages:` in `config/pages.yaml`: `id` (also the URL
-   hash, `#<id>`), `title {fr, en, es}` and `sections`, each with
+1. Add an entry under `pages:` in `config/pages.yaml`: `id` (also its
+   address, `/<id>/`), `title {fr, en, es}` and `sections`, each with
    `paragraphs`, `links` and/or a built-in `block` (`data_sources`,
    `photo_credits`, `local_data`, `service_*`).
 2. List its id in `footer.pages` to link it from the footer.
-3. `uv run bluebird validate` (unknown footer pages, duplicate ids and empty
-   sections are errors).
+3. `uv run bluebird validate` (unknown footer pages, duplicate ids, empty
+   sections and ids the site keeps for its own paths are errors).
 
 No frontend change is needed: `InfoPage.svelte` renders every page in a
-full-window `Sheet`. To show something else in a sheet (a station page…),
+full-window `Sheet`, and `npm run build` gives it its own `index.html`
+(`scripts/prerender-routes.mjs`). To show something else in a sheet,
 render your own content in `components/Sheet.svelte` and drive it with
-`sheets.open(id)` / `sheets.close()` from `lib/sheets.svelte.ts`. A new
+`sheets.open(id)` / `sheets.close()` from `lib/router.svelte.ts`. A new
 built-in block is a new value of `PageSection.block` in `config.py` plus its
 rendering in `InfoPage.svelte`.
 
@@ -877,6 +882,16 @@ Edit `config/layout.yaml`:
   (`config/kpis.yaml`).
 - `default`: the order under a filter, after the time order of the periods;
   `overrides` replaces it for one massif.
+- `station`: the `solo` tiles of the station page, top to bottom, the same
+  for every resort. A new one is a `scope: station`, `format: solo` tile of
+  `config/tiles.yaml` with one live KPI and an `effect`; its KPI needs
+  `verdicts` in `config/kpis.yaml` (three languages, by value band), or a
+  `verdict` on every step of a `scale` display. When the value shown does not compare across
+  periods, `verdict_driver` names the driver that picks the band instead
+  (the sunshine tile shows hours but bands the sunny share of the slot: a
+  2-hour lunchtime slot can be all sunny); it must be one of the KPI's
+  `drivers`. `bluebird validate` refuses station tiles
+  elsewhere in the layout, ranking tiles in `station` and missing verdicts.
 
 Merging the change into `main` redeploys the site.
 
@@ -937,14 +952,107 @@ Implement `write_bytes`, `read_bytes`, `exists` and `list` of
 
 `src/lib/config.ts` imports `config/*.yaml` at build time through
 `@rollup/plugin-yaml`. `src/lib/data.ts` fetches
-`./data/diamond/<massif>/latest.json` and `./data/diamond/status.json` at
-runtime (relative URLs, so the site works under any GitHub Pages path). A 404
+`<base>data/diamond/<massif>/latest.json` and `<base>data/diamond/status.json`
+at runtime (`<base>` is `import.meta.env.BASE_URL`, see "Addresses" below). A 404
 shows an "upcoming data" state; a missing status only affects the service
 status page.
 
+### Addresses
+
+Every view has a real path, so it can be shared, bookmarked and refreshed:
+
+| Path | View |
+|---|---|
+| `<base>` | Home page: the KPIs (default) |
+| `<base>stations/<massif>/<station>/` | One resort: the [station page](#station-page) |
+| `<base><page>/` | A page of `config/pages.yaml` (`guide`, `status`, `legal`…), in a sheet over the view it was opened from |
+
+- `<base>` is the GitHub Pages sub-path: `/bluebird/` in production, `/`
+  locally. `vite.config.ts` reads it from `BASE_PATH` (set by `deploy.yml`
+  from the repository name) and code reads `import.meta.env.BASE_URL`;
+  never write `/bluebird/` in code.
+- `src/lib/routes.ts` (pure, tested) reads and writes the paths;
+  `src/lib/router.svelte.ts` keeps the view and the open page in step with
+  the address bar (`history.pushState`, back gesture, scroll restored on
+  back) and exports `sheets` for the pages. Links are real `<a href>`:
+  `href={router.href(route)}` and `onclick={(e) => router.follow(e, route)}`
+  (a middle click or Cmd-click still opens a new tab).
+- GitHub Pages only serves files: `npm run build` ends with
+  `scripts/prerender-routes.mjs`, which writes a copy of `index.html`
+  (with its own title and description) for every station of an enabled
+  massif and every page, plus `404.html`. Any other path lands on the home
+  page; a former `#<page>` link opens the page at its new address.
+
+### Station page
+
+`/stations/<massif>/<station>/` (`App.svelte` renders `components/StationPage.svelte`
+when `router.view` names a known resort; the payload loaded is that of the
+resort's massif, `dataMassif`). The chip bars are hidden (`AppHeader` `bars`).
+
+- **Hero**: a photo of the resort (its banner photos, `tilePhoto('leader', …)`
+  of `lib/photos.ts`, drawn once per page load; `BannerArt` without one, with
+  its credit), fading into the page; the short name large and centred; its
+  flags (`stationFlags` of `lib/config.ts`: the zone's country, then the
+  station `countries` of a cross-border area; `components/CountryFlag.svelte`,
+  SVG for FR, ES, GB and AD, emoji otherwise); base and summit elevations as
+  two arrows. Tokens `--hero-*`.
+- **Solo tiles** (`tiles/TileSolo.svelte`, scope `station`, format `solo`,
+  order `station` of `config/layout.yaml`, the same for every resort):
+  `lib/stationPage.ts` (pure, tested) builds one panel per period of the
+  KPI still to come (`soloPanels`: day by day, the whole day first), each
+  with its time badge, the value (`itemLabel`), the sentence (`verdictOf`:
+  KPI `verdicts` by value band, or the `verdict` of the `scale` step; a percentage is
+  rounded to the whole percent shown first; the KPI's `verdict_driver`,
+  rounded to a whole number, when it has one), its band
+  (`bandOf`), the reliability and the resort's rank in the massif. Every
+  solo tile has the same height (`--tile-solo-h`): title left, time badge
+  of the period shown right, value, sentence on two lines at most
+  (`VERDICT_MAX_CHARS`, 56, checked by `bluebird validate`), reliability
+  dots alone. Panels slide with CSS scroll snap; the edge arrows, centred on
+  the height, show only while there is a period that way. Option `effect`
+  draws `tiles/SoloEffect.svelte`: a scene (`tiles/soloScene.ts`: canvas
+  particles, the painted sky of the sun and the wind, the frozen pane of the cold,
+  CSS clouds of the snow) whose level is the band of the value (`effectStrength`: snow from
+  flurries to a snowstorm, sun from a gloomy grey deck through the sun
+  piercing cumulus with beams and sunny spells to a clear sky with a
+  photographic sun (blown-out core, glare streaks, spikes, lens flare),
+  bluebird the same sky over snowy ridges that sparkle in full sun,
+  wind a windsock that follows the speed shown itself (`Band.at`: from
+  hanging at 0 km/h, filling stripe by stripe, to straight out and whipping
+  from the storm band) under clouds racing faster and greyer, cold from a clear window pane to a frozen one, its frost ferns growing in from the edges); paused off screen, a still frame with reduced motion; tokens
+  `--solo-*`. A `scale` KPI is a special solo tile: level colour, number
+  with "/5" and step name beside it, sentence; level 5 red with the
+  chequer rising from a corner (`--scale-solo-fill`); a sheen crosses it
+  once when it comes into view or another day is swiped in
+  (`--scale-sheen`, none with reduced motion); the gauge of the scale (`--scale-swatch`) is in the
+  enlarged tile.
+- **Enlarged tile** (`tiles/TileSoloZoom.svelte`): a tap on a panel; it grows
+  from the tile (opening transition only: App drops it with its data) and
+  shows, from the top: the KPI description, the chosen period (value, scale
+  level and gauge, reliability, rank), its sentence (and a scale's advice),
+  then "Toute la prévision", a chart chosen by the tile option `chart`
+  (`config/tiles.yaml`; `lib/zoomChart.ts`, `tiles/zoom/`): `columns`
+  (median columns with a p10–p90 whisker: snow, summit wind), `range`
+  (p10–p90 bar and median dot: wind chill), `timeline` (each day along its
+  hours, slots filled by the `verdict_driver` share: sunshine), `rings`
+  (one ring per day with the drivers that have a unit: bluebird),
+  `profile` (the resort's mountain split at the bulletin's elevation limit,
+  in the official colours: avalanche); without the option, one row per
+  period. Thresholds of `display.bands` are dashed lines named in a legend
+  after their notable side (`visibility.strong`); a tap on a mark or a day
+  caption shows that period on top. "?" blurs it and lays `KpiBack` on top.
+  Drawn by `App.svelte` outside the inert page.
+- **Search** (`components/StationSearch.svelte`, the magnifier of the
+  header): every resort of every massif, `searchStations` (accents, case and
+  hyphens ignored, short names starting with the query first), flags and
+  zone, real links; Enter opens the first result.
+- **Links from the rankings**: with `details` off, each odds button
+  (`OddsRow`) and each row of the full ranking (`StationRow`) is an `<a>` to
+  the resort's page.
+
 `src/lib/periods.ts` expands every configured tile into one tile per period
 of the payload (`expandTiles`), ordered by start time then layout order. The
-title stays the tile's ("Neige"); each instance gets a `TileTime` (`slotTime`)
+title stays the tile's ("Chutes de neige"); each instance gets a `TileTime` (`slotTime`)
 for its time badge: the day (`badge_days`: "Auj.", "Dem.", or `badge_tonight`:
 "Cette nuit") and its colour, the moment (`badge`: "Matin", none for a whole
 day) and its `tone`, and the period written out
@@ -984,6 +1092,8 @@ the data is unavailable.
   the `theme-color` metas follow a forced mode; the choice is remembered
   (`localStorage` key `bluebird:theme`) and applied by a small inline script
   in `index.html` before the first paint, so a forced mode never flashes.
+- **Search**: the magnifier, first of the header buttons, opens
+  `components/StationSearch.svelte` (see [Station page](#station-page)).
 - **Header popups**: both use `components/ChoicePopup.svelte` (options with a
   leading flag or icon, a check on the current one). It locks page scrolling
   (`lib/scrollLock.ts`), makes the page inert, focuses the current option,
@@ -1085,8 +1195,9 @@ the data is unavailable.
     visually hidden part of the title for screen readers.
   - Station details (`StationDetails.svelte`: drivers, reliability,
     elevation) open on tap only with the tile option `details: true`. Off by
-    default: odds boxes and rows are then static (`data-no-flip`, full summary
-    in a visually hidden text).
+    default: odds boxes and rows are then links to the resort's
+    [station page](#station-page) (a link never flips the card; full
+    summary in a visually hidden text).
 - **One view for live and historical KPIs**: every tile receives a `KpiView`
   (`lib/kpiView.ts`), built by `viewFor()` in `App.svelte`:
   - `live`: probabilities from the daily payload, with confidence and
@@ -1149,12 +1260,13 @@ the data is unavailable.
   with reduced transparency), a title, a close button and scrollable content.
   It rises from the bottom (`rise` in `lib/transitions.ts`); scroll is locked,
   the page behind is inert, Escape closes it and focus returns to its opener.
-  `lib/sheets.svelte.ts` keeps the open sheet in the URL hash (`#legal`), so
-  pages can be linked to and the phone back gesture closes them.
+  `lib/router.svelte.ts` (`sheets`) keeps the open sheet in the address
+  (`/legal/`), so pages can be linked to and the phone back gesture closes
+  them.
   `components/InfoPage.svelte` renders each page of `config/pages.yaml` with
   the built-in blocks `data_sources`, `photo_credits`, `local_data`,
   `tile_front` / `tile_back` / `time_badges` / `certified` and `service_*`.
-  The page "Lire une tuile" (`#guide`) uses the middle four
+  The page "Lire une tuile" (`/guide/`) uses the middle four
   (`components/TileGuide.svelte`): an example front and back of a tile with
   numbered marks (built from the real `TimeBadge`, `ConfidenceDots`,
   `BannerArt`, the snow tile title and the back section labels, so they
@@ -1173,7 +1285,7 @@ the data is unavailable.
   page also says how long browsers keep them (no expiry; Safari clears them
   after 7 days without a visit unless the site is on the home screen;
   private browsing clears them on close).
-- **Service status** (`#status`): `components/ServiceStatus.svelte` renders
+- **Service status** (`/status/`): `components/ServiceStatus.svelte` renders
   `status.json` (`lib/status.ts`): overall state with the number of degraded
   items and the refresh time, then one line per data source, transformation,
   KPI and tile of the current massif (`--state-*` tokens). Periods already
@@ -1240,7 +1352,7 @@ of live KPIs shows it on its time badge ("Auj.", "Dem. | Matin", "Cette nuit", s
 
 | Tile id | Format | KPI (kind: periods) | Filter | Title (fr / en / es) | Visual and options |
 |---|---|---|---|---|---|
-| `snowfall_today` | `full` | `snowfall_chance` (live: day, morning, midday, afternoon, evening, night) | Snow | Neige / Snow / Nieve | `visual: photo`, `scene: snowfall` |
+| `snowfall_today` | `full` | `snowfall_chance` (live: day, morning, midday, afternoon, evening, night) | Snow | Chutes de neige / Snowfall / Nevadas | `visual: photo`, `scene: snowfall` |
 | `onpiste_powder` | `banner` | `onpiste_powder_chance` (live: day, morning, midday, afternoon) | Snow quality | Poudreuse sur piste / On-piste powder / Nieve polvo en pista | `visual: photo`, `scene: piste` |
 | `offpiste_powder` | `compact` | `offpiste_powder_chance` (live: day, morning, midday, afternoon) | Snow quality | Poudreuse hors-piste / Off-piste powder / Nieve polvo fuera de pista | — |
 | `bluebird_day` | `full` | `bluebird_day_chance` (live: day) | Sky | Bluebird / Bluebird / Bluebird | `visual: photo`, `title_style: sunrise`, `scene: mountain`, icon `sun`, `webcam` (summit, ≥ 60 %) |
@@ -1266,6 +1378,19 @@ of live KPIs shows it on its time badge ("Auj.", "Dem. | Matin", "Cette nuit", s
 | `rewind_2025_26_offpiste_snowfall` | `banner` | `season_offpiste_snowfall` (historical, m) | Rewind 25/26 | Le plus de neige hors-piste / Most off-piste snow / Más nieve fuera de pista | `visual: photo`, `scene: offpiste` |
 | `rewind_2025_26_deep_snow_days` | `banner` | `season_deep_snow_days` (historical, %, bars 0–100 %) | Rewind 25/26 | L'enneigement idéal / Ideal snow cover / Innivación ideal | `visual: photo`, `scene: piste` |
 | `rewind_2025_26_white_days` | `banner` | `season_white_days` (historical, days, fewest first) | Rewind 25/26 | Le moins de jours blancs / Fewest white days / Menos días blancos | `visual: photo`, `scene: mountain` |
+
+Station page tiles (`scope: station`, `format: solo`, order `station` of
+`config/layout.yaml`; every period of their KPI, never on the home page or
+under a filter):
+
+| Tile id | KPI | Title (fr / en / es) | Options |
+|---|---|---|---|
+| `station_snow` | `snowfall_chance` | Chutes de neige / Snowfall / Nevadas | `effect: snow`, icon `snowflake` |
+| `station_bluebird` | `bluebird_day_chance` | Bluebird / Bluebird / Bluebird | `effect: bluebird`, icon `sparkle` |
+| `station_sun` | `sunny_slot_chance` | Soleil / Sunshine / Sol | `effect: sun`, icon `sun` |
+| `station_wind_chill` | `wind_chill_chance` | Froid ressenti / Wind chill / Sensación térmica | `effect: cold`, icon `thermometer` |
+| `station_lift_wind` | `lift_wind_chance` | Vent en altitude / Summit wind / Viento en altura | `effect: wind`, icon `wind` |
+| `station_avalanche` | `avalanche_risk` | Risque d'avalanche / Avalanche danger / Peligro de aludes | `effect: none` (the level colour fills the tile), icon `alert`; certified rosette |
 
 The home page (no filter) shows `bluebird_day` first (pinned), then up to 49
 live tiles ranked by their [visibility score](#home-page-visibility-score);
@@ -1496,7 +1621,7 @@ short-lived branches created from `main` and merged back through a pull request.
 | Workflow | Trigger | Job |
 |---|---|---|
 | `ci.yml` | PR to `main`, push to `main` (after merge), manual | Python + web checks, actionlint; `CI result` is the required check |
-| `deploy.yml` | push to `main` (= merged PR), manual | build `web/`, publish to `gh-pages`, keep `data/` |
+| `deploy.yml` | push to `main` (= merged PR), manual | build `web/` with `BASE_PATH=/<repository>/`, publish to `gh-pages`, keep `data/` |
 | `refresh.yml` | 00:07, 06:07, 12:07 and 18:07 Paris time, 1 November – 31 May, manual | one pipeline per layer from `main` (below), publish gold + diamond + status to `gh-pages/data/` |
 | `reference.yml` | manual, once a season | refresh `config/reference/` from reference sources, open a PR to `main` |
 | `rewind.yml` | manual, the day after a season ends | build `config/rewind/<id>/` (input `rewind`, optional `no_fetch`), open a PR to `main` |
@@ -1694,16 +1819,16 @@ AGENTS.md §4; scraping must respect the site's terms).
 | School holidays | Crowd index, "holiday luck" Rewind | Open data school calendar (education.gouv) | 🟡 |
 | Probability calibration | "Our success rate" (Brier score, reliability diagram) | The day-to-day history per station per KPI (see "Yesterday's verdict") vs observed snow | 🟢/🟡 |
 | Human KPI texts | Warmer, more human texts for every KPI without losing their information: the description becomes the skier's question ("Demain, neige fraîche et grand ciel bleu ?"), a practical tip ("Partez après 11 h, quand le soleil a ramolli la piste"), a verdict in words next to the number by value band ("Foncez" / "Ça se tente" / "Pas cette fois"; "Quelques flocons" … "Grosse chute"), the method told in three plain steps ("91 versions possibles de la météo", "la valeur du milieu") with the technical text folded under "Détails techniques", reliability as a human confidence ("Les prévisions sont d'accord / hésitent / se contredisent"), friendlier tile-back labels ("En bref", "Quand ?", "Comment on le sait", "Peut-on s'y fier ?"), the skier's vocabulary ("au milieu du domaine", "en haut des pistes", "chances"), a tone that follows the stakes (light humour for pleasure KPIs, sober for safety ones), talking empty states, Rewind figures with telling comparisons; written natively in each language, not translated | New `{fr, en, es}` fields per KPI in `config/kpis.yaml` (`tagline`, `advice` and `verdicts` per value band, a plain `summary` of the method beside the technical `method`), validated like `method` placeholders so figures always match the params; new labels in `lib/i18n/*.json`; `KpiBack` with a folded technical section; a short voice guide (tu or vous, humour level, words to avoid) next to TILES.md §9. Open choices: tu or vous (the site says vous today), humour level, order (back labels, descriptions and verdicts first) | 🟢 |
-| Tile effects | A layer between the tile's background (photo or illustration) and its text. **Permanent** effects loop as long as the tile is shown, e.g. falling snow on the Snow tiles; **flash** effects play once, e.g. a sun glint across the Bluebird day tile, only when the visitor actually sees the tile on screen (and again on a later view) | A tile field `effect: { name, mode: permanent \| flash }` (or a default per KPI), one CSS/SVG or canvas component per effect in an effect registry, laid between `BannerMedia` and the content (`z-index`), pointer-events off. Flash effects start from an `IntersectionObserver` (e.g. 60 % of the tile visible), at most once per view; permanent ones pause off screen and when the card is turned over. Static or off with `prefers-reduced-motion`; transform/opacity only; text keeps ≥ 4.5:1 over the effect (TILES.md §9). Inside the tile only: the page background stays plain (CONTEXT.md invariant 14). Works with "Animated KPI banners", which replace the illustration itself | 🟢 |
+| Tile effects | The `solo` tiles of the station page already have permanent effects (`effect` option, `tiles/SoloEffect.svelte`); still to come on the ranking tiles: a layer between the tile's background (photo or illustration) and its text. **Permanent** effects loop as long as the tile is shown, e.g. falling snow on the Snow tiles; **flash** effects play once, e.g. a sun glint across the Bluebird day tile, only when the visitor actually sees the tile on screen (and again on a later view) | A tile field `effect: { name, mode: permanent \| flash }` (or a default per KPI), one CSS/SVG or canvas component per effect in an effect registry, laid between `BannerMedia` and the content (`z-index`), pointer-events off. Flash effects start from an `IntersectionObserver` (e.g. 60 % of the tile visible), at most once per view; permanent ones pause off screen and when the card is turned over. Static or off with `prefers-reduced-motion`; transform/opacity only; text keeps ≥ 4.5:1 over the effect (TILES.md §9). Inside the tile only: the page background stays plain (CONTEXT.md invariant 14). Works with "Animated KPI banners", which replace the illustration itself | 🟢 |
 | Odds that move | An arrow ↑ / ↓ on each odds button when the probability rose or fell since the previous refresh, like moving odds in betting apps | Values of the previous refresh of the same ski day, already restored by `scripts/ci/fetch-gh-pages-data.sh`; a `previous` probability (or a `delta`) per ranking entry in the diamond payload (`schema_version` bump) | 🟢 |
 | Calendar alerts | Subscribe in any calendar app to a station or KPI feed: an event "Journée bluebird probable demain à Cauterets (78 %)" when a probability passes a threshold | The `publish` job writes static `.ics` feeds on `gh-pages` (one per station, one per KPI), updated every refresh; no server, no push service | 🟢 |
 | Mood Côté village | A Sur place mood for those who stay in the village (spa, shops, terraces, bars): village weather, sunny terrace, sunset, the road | Village weather and rain in the village (a base band in the forecast); no shop, restaurant or hotel data (not weather, external sources need the owner's approval) | 🟢/🟡 |
 | Mood Je monte ce week-end | An En route mood for the coming weekend | Weekend periods and KPIs first (`horizon_days`, more forecast days) | 🟡 |
 | Mood-specific thresholds | A mood overrides the priority or thresholds of a few KPIs (−8 °C felt already counts for a child; a little snow is a party for Piou-Piou) | Optional overrides per mood in `config/filters.yaml`, applied by `moodFeed` | 🟢 |
 | My resorts | A star on stations, kept on the device, and a "Mes stations" chip in the place bar | Preference in `localStorage`; a place level kind narrowing every view like a zone (`viewFor(…, only)`) | 🟢 |
-| Share a tile | Send a tile as an image ("Neige demain : La Pierre 12 cm") through the phone's share sheet, plus a link that reopens the same place and filters | Canvas rendering of the tile front, Web Share API (fallback: copy the link); place and filter path in the URL hash, read at start | 🟢 |
+| Share a tile | Send a tile as an image ("Chutes de neige demain : La Pierre 12 cm") through the phone's share sheet, plus a link that reopens the same place and filters | Canvas rendering of the tile front, Web Share API (fallback: copy the link); place and filter path in the address (`lib/routes.ts`), read at start | 🟢 |
 | Offline mode | Installable site that keeps the last refresh, for mountains without network | Web app manifest and a service worker (allowed on GitHub Pages) caching the app and `latest.json`; the stale state says how old the data is | 🟢 |
-| Phrase of the day | At the top of the future station view (`scope: station`), one sentence summing up the resort's day ("Demain, grand beau après 20 cm"), in French, English and Spanish | Rule-based templates over the station's KPIs (no generated text), wording in config | 🟢 |
+| Phrase of the day | At the top of the station page, one sentence summing up the resort's day ("Demain, grand beau après 20 cm"), in French, English and Spanish | Rule-based templates over the station's KPIs (no generated text), wording in config | 🟢 |
 | Yesterday's verdict | "On annonçait 12 cm, il en est tombé 9": forecast against what happened, per resort and KPI, and the way to improve the probabilities over time | Keep a **day-to-day history per station per KPI**: for each period, the probability and median value of each refresh, written once the period is over, with the observed outcome; compact per-season files on `gh-pages`, append-only and never rewritten, the base of "Probability calibration". Observations: Météo-France open data (snow stations, nivôses) or a reanalysis | 🟡 |
 | AI connector (MCP) | Much later, not a priority: a connector so that assistants such as Claude can query Bluebird's forecasts and Rewinds. No open-data page is planned before it | An MCP server reading the published JSON; needs hosting outside GitHub Pages (owner's approval first, AGENTS.md §4) | 🔴 |
 | Indicator categories as level 2 | The categories (PROJECT.md "Categories"; today the six level-1 filters `snow`, `snow-quality`, `sky`, `comfort`, `access`, `safety`) move under the activity filter | KPI tags and a `category` filter level kind in `lib/filterLevels.ts` | 🟢 |

@@ -86,6 +86,7 @@ a {
   --tile-compact-h: calc(
     (var(--tile-front-h) - var(--tile-more-h) - var(--tile-frame-h) - var(--tile-gap)) / 2
   );
+  --tile-solo-h: 10.75rem; /* every `solo` tile (station page): head, value, two lines of sentence, dots */
   --odds-button-h: 5.25rem; /* odds button: name, percentage, reliability dots */
   --odds-button-compact-h: 3.625rem; /* same, one line of name (compact tiles) */
   /* Odds buttons: share of --pill-bg in their glass (100% = solid), and their
@@ -126,29 +127,43 @@ a {
  * on an odds button, a pill or a chip sets its fill and ink. A patterned level
  * (avalanche danger 5) also sets the outline of its number and a dark plate
  * under the station name and the dots, so they stay readable on the pattern.
+ * `--scale-solo-fill` is the fill of the solo tile and of its enlarged box,
+ * whose text is too long for plates: the plain colour of the level, the
+ * pattern rising from the bottom right corner, away from the text.
+ * `--scale-swatch` is the small sample of a level (gauge of the enlarged solo tile): set
+ * on every level, so a swatch never inherits the fill of its tile.
  */
 [data-scale='danger-1'] {
   --scale-bg: var(--danger-1-bg);
   --scale-ink: var(--danger-1-ink);
+  --scale-swatch: var(--danger-1-bg);
 }
 [data-scale='danger-2'] {
   --scale-bg: var(--danger-2-bg);
   --scale-ink: var(--danger-2-ink);
+  --scale-swatch: var(--danger-2-bg);
 }
 [data-scale='danger-3'] {
   --scale-bg: var(--danger-3-bg);
   --scale-ink: var(--danger-3-ink);
+  --scale-swatch: var(--danger-3-bg);
 }
 [data-scale='danger-4'] {
   --scale-bg: var(--danger-4-bg);
   --scale-ink: var(--danger-4-ink);
+  --scale-swatch: var(--danger-4-bg);
 }
 [data-scale='danger-5'] {
   --scale-bg: var(--danger-5-bg);
   --scale-ink: var(--danger-5-ink);
   --scale-fill: repeating-conic-gradient(var(--danger-5-bg) 0 25%, var(--danger-5-alt) 0 50%) 0 0 /
     16px 16px;
+  --scale-solo-fill:
+    radial-gradient(circle at 100% 100%, transparent 0 12%, var(--danger-5-bg) 32%),
+    repeating-conic-gradient(var(--danger-5-bg) 0 25%, var(--danger-5-alt) 0 50%) 0 0 / 22px 22px;
   --scale-edge: var(--danger-5-alt);
+  --scale-swatch: repeating-conic-gradient(var(--danger-5-bg) 0 25%, var(--danger-5-alt) 0 50%) 0 0 / 6px
+    6px;
   --scale-plate: var(--danger-5-plate);
   --scale-plate-pad: 1px 6px;
   --scale-dots-pad: 3px 5px;
