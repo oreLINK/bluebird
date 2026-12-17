@@ -104,6 +104,11 @@ def run_silver(ctx: RunContext, sources: list[Source], report: RunReport) -> Non
             out = silver_key(transformer.dataset, ctx.run_date, ctx.run_id)
             ctx.storage.write_parquet(out, frame)
             report.wrote(out)
+            # Extra datasets of the same batch (e.g. the snow cover of the bulletins).
+            for dataset, extra in transformer.transform_extra(batch, ctx).items():
+                key_extra = silver_key(dataset, ctx.run_date, ctx.run_id)
+                ctx.storage.write_parquet(key_extra, extra)
+                report.wrote(key_extra)
             ok = frame["station_id"].n_unique() if "station_id" in frame.columns else expected
             report.step(
                 "silver",

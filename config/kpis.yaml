@@ -94,6 +94,163 @@ kpis:
       deterministic_snow_cm: { label: { fr: Neige selon Météo-France, en: Snow per Météo-France, es: Nieve según Météo-France }, unit: cm, decimals: 1 }
       members: { label: { fr: Scénarios analysés, en: Scenarios analysed, es: Escenarios analizados } }
 
+  # Snow on the ground: not a forecast of snowfall but the depth already there,
+  # mixing the Météo-France bulletin (its morning depth per elevation and side)
+  # with the ensemble forecast since (snowfall and melt). Not certified: the
+  # bulletin is only its starting point.
+  - id: snow_depth_base
+    aggregator: snow_depth
+    filters: [snow]
+    periods: [day]
+    visibility: { priority: 0.6, floor: 30, strong: 100 }
+    verdicts:
+      - { max: 20, text: { fr: "Neige rare : les cailloux affleurent.", en: "Thin snow: rocks show through.", es: "Poca nieve: asoman las piedras." } }
+      - { max: 50, text: { fr: "Sous-couche fine : restez sur les pistes.", en: "Thin base: stay on the pistes.", es: "Base fina: quédate en las pistas." } }
+      - { max: 100, text: { fr: Bonne base pour skier., en: A good base for skiing., es: Buena base para esquiar. } }
+      - { max: 200, text: { fr: Bel enneigement partout., en: Plenty of snow everywhere., es: Buena innivación por todas partes. } }
+      - { text: { fr: Enneigement exceptionnel., en: Exceptional snow cover., es: Innivación excepcional. } }
+    name: { fr: Neige en bas des pistes, en: Snow at the base, es: Nieve en la base }
+    description:
+      fr: Hauteur de neige au sol en début de journée, en bas des pistes (estimation).
+      en: Snow depth on the ground at the start of the day, at the bottom of the slopes (an estimate).
+      es: Espesor de nieve en el suelo al empezar el día, en la base de las pistas (una estimación).
+    method:
+      fr: >-
+        Bluebird part de la hauteur de neige du dernier bulletin d'avalanche de
+        Météo-France pour le massif de la station (à 1500, 2000 et 2500 m, versants
+        nord et sud), ramenée à l'altitude du bas des pistes. Il y ajoute, dans chacun
+        des 91 scénarios des prévisions d'ensemble (ECMWF et DWD), la neige tombée depuis
+        ({snowfall_factor} cm au sol par cm de chute, seulement les heures à {snow_max_c} °C
+        ou moins à cette altitude) et retire la fonte : {melt_cm_per_degree_day} cm par
+        degré-jour au-dessus de 0 °C, {melt_south_extra_cm} cm de plus au versant sud.
+        Ces coefficients ont été réglés sur la saison 2025/26. La tuile affiche la médiane
+        (moyenne des deux versants), arrondie à {round_cm} cm ; ce n'est pas une donnée
+        officielle. La fiabilité est élevée quand 8 scénarios sur 10 tiennent dans un écart
+        de 15 cm.
+      en: >-
+        Bluebird starts from the snow depth of the latest Météo-France avalanche
+        bulletin for the resort's massif (at 1500, 2000 and 2500 m, north and south
+        facing), brought to the elevation of the bottom of the slopes. In each of the 91 ensemble
+        forecast scenarios (ECMWF and DWD), it then adds the snow fallen since
+        ({snowfall_factor} cm on the ground per cm of snowfall, only in hours at
+        {snow_max_c} °C or colder at that elevation) and removes the melt:
+        {melt_cm_per_degree_day} cm per degree-day above 0 °C, {melt_south_extra_cm} cm more on
+        south facing slopes. These coefficients were fitted on season 2025/26. The tile
+        shows the median (mean of both sides), rounded to {round_cm} cm; it is not an
+        official figure. Reliability is high when 8 scenarios out of 10 fall within 15 cm
+        of each other.
+      es: >-
+        Bluebird parte del espesor de nieve del último boletín de aludes de
+        Météo-France para el macizo de la estación (a 1500, 2000 y 2500 m, laderas norte
+        y sur), llevado a la altitud de la base de las pistas. En cada uno de los 91 escenarios de las
+        predicciones por conjuntos (ECMWF y DWD) le suma la nieve caída desde entonces
+        ({snowfall_factor} cm en el suelo por cm de nevada, solo las horas a {snow_max_c} °C
+        o menos a esa altitud) y le resta la fusión: {melt_cm_per_degree_day} cm por
+        grado-día por encima de 0 °C, {melt_south_extra_cm} cm más en la ladera sur. Estos
+        coeficientes se ajustaron con la temporada 2025/26. La tarjeta muestra la mediana
+        (media de ambas laderas), redondeada a {round_cm} cm; no es un dato oficial. La
+        fiabilidad es alta cuando 8 escenarios de cada 10 quedan dentro de un margen de
+        15 cm.
+    params:
+      level: base
+      band: mid
+      snowfall_factor: 1.4
+      melt_cm_per_degree_day: 0.7
+      melt_south_extra_cm: 0.4
+      lapse_c_per_km: 6.5
+      snow_max_c: 1.0
+      max_anchor_age_days: 3
+      round_cm: 5
+      enough_cm: 40
+    display: { kind: value, driver: depth_cm_p50, range: [depth_cm_p10, depth_cm_p90], tolerance: 15 }
+    value: { unit: cm, decimals: 0 }
+    drivers:
+      depth_cm_p10: { label: { fr: Neige au sol – scénario bas, en: Snow on the ground – low scenario, es: Nieve en el suelo – escenario bajo }, unit: cm }
+      depth_cm_p50: { label: { fr: Neige au sol (médiane), en: Snow on the ground (median), es: Nieve en el suelo (mediana) }, unit: cm }
+      depth_cm_p90: { label: { fr: Neige au sol – scénario haut, en: Snow on the ground – high scenario, es: Nieve en el suelo – escenario alto }, unit: cm }
+      north_cm: { label: { fr: Versant nord, en: North facing, es: Ladera norte }, unit: cm }
+      south_cm: { label: { fr: Versant sud, en: South facing, es: Ladera sur }, unit: cm }
+      bulletin_cm: { label: { fr: Selon le bulletin Météo-France, en: Per the Météo-France bulletin, es: Según el boletín de Météo-France }, unit: cm }
+      bulletin_day: { label: { fr: Matin du bulletin, en: Bulletin morning, es: Mañana del boletín } }
+      elevation_m: { label: { fr: Altitude retenue, en: Elevation used, es: Altitud considerada }, unit: m }
+      members: { label: { fr: Scénarios analysés, en: Scenarios analysed, es: Escenarios analizados } }
+  - id: snow_depth_summit
+    aggregator: snow_depth
+    filters: [snow]
+    periods: [day]
+    visibility: { priority: 0.55, floor: 60, strong: 180 }
+    verdicts:
+      - { max: 20, text: { fr: "Neige rare : les cailloux affleurent.", en: "Thin snow: rocks show through.", es: "Poca nieve: asoman las piedras." } }
+      - { max: 50, text: { fr: "Sous-couche fine : restez sur les pistes.", en: "Thin base: stay on the pistes.", es: "Base fina: quédate en las pistas." } }
+      - { max: 100, text: { fr: Bonne base pour skier., en: A good base for skiing., es: Buena base para esquiar. } }
+      - { max: 200, text: { fr: Bel enneigement partout., en: Plenty of snow everywhere., es: Buena innivación por todas partes. } }
+      - { text: { fr: Enneigement exceptionnel., en: Exceptional snow cover., es: Innivación excepcional. } }
+    name: { fr: Neige en haut des pistes, en: Snow at the top, es: Nieve en la cima }
+    description:
+      fr: Hauteur de neige au sol en début de journée, en haut des pistes (estimation).
+      en: Snow depth on the ground at the start of the day, at the top of the slopes (an estimate).
+      es: Espesor de nieve en el suelo al empezar el día, en lo alto de las pistas (una estimación).
+    method:
+      fr: >-
+        Bluebird part de la hauteur de neige du dernier bulletin d'avalanche de
+        Météo-France pour le massif de la station (à 1500, 2000 et 2500 m, versants
+        nord et sud), ramenée à l'altitude du haut des pistes. Il y ajoute, dans chacun
+        des 91 scénarios des prévisions d'ensemble (ECMWF et DWD), la neige tombée depuis
+        ({snowfall_factor} cm au sol par cm de chute, seulement les heures à {snow_max_c} °C
+        ou moins à cette altitude) et retire la fonte : {melt_cm_per_degree_day} cm par
+        degré-jour au-dessus de 0 °C, {melt_south_extra_cm} cm de plus au versant sud.
+        Ces coefficients ont été réglés sur la saison 2025/26. La tuile affiche la médiane
+        (moyenne des deux versants), arrondie à {round_cm} cm ; ce n'est pas une donnée
+        officielle. La fiabilité est élevée quand 8 scénarios sur 10 tiennent dans un écart
+        de 15 cm.
+      en: >-
+        Bluebird starts from the snow depth of the latest Météo-France avalanche
+        bulletin for the resort's massif (at 1500, 2000 and 2500 m, north and south
+        facing), brought to the elevation of the top of the slopes. In each of the 91 ensemble
+        forecast scenarios (ECMWF and DWD), it then adds the snow fallen since
+        ({snowfall_factor} cm on the ground per cm of snowfall, only in hours at
+        {snow_max_c} °C or colder at that elevation) and removes the melt:
+        {melt_cm_per_degree_day} cm per degree-day above 0 °C, {melt_south_extra_cm} cm more on
+        south facing slopes. These coefficients were fitted on season 2025/26. The tile
+        shows the median (mean of both sides), rounded to {round_cm} cm; it is not an
+        official figure. Reliability is high when 8 scenarios out of 10 fall within 15 cm
+        of each other.
+      es: >-
+        Bluebird parte del espesor de nieve del último boletín de aludes de
+        Météo-France para el macizo de la estación (a 1500, 2000 y 2500 m, laderas norte
+        y sur), llevado a la altitud de lo alto de las pistas. En cada uno de los 91 escenarios de las
+        predicciones por conjuntos (ECMWF y DWD) le suma la nieve caída desde entonces
+        ({snowfall_factor} cm en el suelo por cm de nevada, solo las horas a {snow_max_c} °C
+        o menos a esa altitud) y le resta la fusión: {melt_cm_per_degree_day} cm por
+        grado-día por encima de 0 °C, {melt_south_extra_cm} cm más en la ladera sur. Estos
+        coeficientes se ajustaron con la temporada 2025/26. La tarjeta muestra la mediana
+        (media de ambas laderas), redondeada a {round_cm} cm; no es un dato oficial. La
+        fiabilidad es alta cuando 8 escenarios de cada 10 quedan dentro de un margen de
+        15 cm.
+    params:
+      level: summit
+      band: summit
+      snowfall_factor: 1.4
+      melt_cm_per_degree_day: 0.7
+      melt_south_extra_cm: 0.4
+      lapse_c_per_km: 6.5
+      snow_max_c: 1.0
+      max_anchor_age_days: 3
+      round_cm: 5
+      enough_cm: 80
+    display: { kind: value, driver: depth_cm_p50, range: [depth_cm_p10, depth_cm_p90], tolerance: 15 }
+    value: { unit: cm, decimals: 0 }
+    drivers:
+      depth_cm_p10: { label: { fr: Neige au sol – scénario bas, en: Snow on the ground – low scenario, es: Nieve en el suelo – escenario bajo }, unit: cm }
+      depth_cm_p50: { label: { fr: Neige au sol (médiane), en: Snow on the ground (median), es: Nieve en el suelo (mediana) }, unit: cm }
+      depth_cm_p90: { label: { fr: Neige au sol – scénario haut, en: Snow on the ground – high scenario, es: Nieve en el suelo – escenario alto }, unit: cm }
+      north_cm: { label: { fr: Versant nord, en: North facing, es: Ladera norte }, unit: cm }
+      south_cm: { label: { fr: Versant sud, en: South facing, es: Ladera sur }, unit: cm }
+      bulletin_cm: { label: { fr: Selon le bulletin Météo-France, en: Per the Météo-France bulletin, es: Según el boletín de Météo-France }, unit: cm }
+      bulletin_day: { label: { fr: Matin du bulletin, en: Bulletin morning, es: Mañana del boletín } }
+      elevation_m: { label: { fr: Altitude retenue, en: Elevation used, es: Altitud considerada }, unit: m }
+      members: { label: { fr: Scénarios analysés, en: Scenarios analysed, es: Escenarios analizados } }
+
   - id: offpiste_powder_chance
     aggregator: offpiste_powder_chance
     filters: [snow-quality]

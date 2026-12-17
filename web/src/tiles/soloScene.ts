@@ -25,7 +25,11 @@
  *     with its reflection; fog and the first ferns of frost in the corners;
  *     frost ferns growing in from the edges; a frozen pane with ice grain,
  *     dense ferns and sparkles. The frost grows (or melts) in about two
- *     seconds when the level changes.
+ *     seconds when the level changes;
+ *   - stake, summit_stake: a red and white snow stake buried by the snow on
+ *     the ground, whole without snow, its tip alone in deep snow, a few
+ *     flakes falling; the summit's stands before a crest in a stronger wind,
+ *     rimed with ice (tiles/soloStake.ts).
  *
  * `sceneOf` (pure, tested) gives the amounts; `SoloCanvas` draws the
  * particles, the whole sun and wind scenes and the frozen pane on a canvas (the sky
@@ -34,7 +38,12 @@
  * reduced motion.
  */
 
-export type SceneKind = 'snow' | 'sun' | 'bluebird' | 'wind' | 'cold';
+import { fade, mix } from './soloColour';
+import { DEFAULT_STAKE_COLOURS, type StakeColours, StakeScene } from './soloStake';
+
+export { fade, mix, rgbaOf } from './soloColour';
+
+export type SceneKind = 'snow' | 'sun' | 'bluebird' | 'wind' | 'cold' | 'stake' | 'summit_stake';
 
 /** Amounts of a scene; counts are fractional while easing between two strengths. */
 export interface Scene {
@@ -84,6 +93,14 @@ export interface Scene {
    */
   sock: number;
   breeze: number;
+  /**
+   * Snow on the ground (tiles/soloStake.ts): opacity of the snow stake
+   * scene, the snow's depth at the stake (0 none .. 1 only its tip shows)
+   * and the ice of the summit (0 at the base .. 1 the iciest).
+   */
+  stake: number;
+  depth: number;
+  rime: number;
 }
 
 /** Most particles a scene can draw (pool sizes). */
@@ -125,6 +142,9 @@ const NONE: Scene = {
   chill: 0,
   sock: 0,
   breeze: 0,
+  stake: 0,
+  depth: 0,
+  rime: 0,
 };
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -144,7 +164,15 @@ export function across(s: number, values: readonly number[]): number {
 }
 
 export function isSceneKind(kind: string): kind is SceneKind {
-  return kind === 'snow' || kind === 'sun' || kind === 'bluebird' || kind === 'wind' || kind === 'cold';
+  return (
+    kind === 'snow' ||
+    kind === 'sun' ||
+    kind === 'bluebird' ||
+    kind === 'wind' ||
+    kind === 'cold' ||
+    kind === 'stake' ||
+    kind === 'summit_stake'
+  );
 }
 
 /** The scene of an effect at a strength (0..1); `null` (no value) draws nothing. */
@@ -231,6 +259,24 @@ export function sceneOf(kind: string, strength: number | null): Scene {
         frost: across(s, [0, 0.4, 0.72, 1]),
         sparkles: MAX.sparkles * across(s, [0, 0, 0.35, 1]),
       };
+    case 'stake':
+    case 'summit_stake': {
+      // A snow stake buried by the snow shown (the strength is the value's
+      // position along the bands): whole with no snow, its tip alone at the
+      // top band; a few flakes, slanted by a stronger wind at the summit,
+      // whose stake is rimed with ice.
+      const summit = kind === 'summit_stake';
+      return {
+        ...NONE,
+        stake: 1,
+        depth: s,
+        rime: summit ? 0.75 : 0,
+        flakes: summit ? 14 : 10,
+        fall: summit ? 26 : 20,
+        drift: summit ? -30 : -8,
+        turbulence: summit ? 16 : 8,
+      };
+    }
   }
 }
 
@@ -255,13 +301,14 @@ export function usesCanvas(scene: Scene): boolean {
     scene.sparkles > 0.01 ||
     scene.daylight > 0.01 ||
     scene.pane > 0.01 ||
-    scene.breeze > 0.01
+    scene.breeze > 0.01 ||
+    scene.stake > 0.01
   );
 }
 
 /** Whether an effect paints the whole tile (a sky), so the text needs its shadow and white dots. */
 export function paintsSky(kind: string): boolean {
-  return kind === 'sun' || kind === 'bluebird' || kind === 'cold' || kind === 'wind';
+  return kind === 'sun' || kind === 'bluebird' || kind === 'cold' || kind === 'wind' || kind === 'stake' || kind === 'summit_stake';
 }
 
 interface Flake {
@@ -280,33 +327,6 @@ interface Flake {
 
 /** Number of irregular flake shapes. */
 const SHAPES = 3;
-
-/**
- * `[r, g, b, a]` of an `rgb()` / `rgba()` colour or a `#rgb`, `#rgba`,
- * `#rrggbb` or `#rrggbbaa` one: the production build minifies the tokens'
- * `rgba(…)` into 8-digit hex (`#46628ae6`), which `getComputedStyle` returns
- * as written.
- */
-export function rgbaOf(colour: string): [number, number, number, number] {
-  const fn = colour.match(/rgba?\(([^)]+)\)/);
-  if (fn?.[1]) {
-    const [r = 255, g = 255, b = 255, a = 1] = fn[1].split(/[\s,/]+/).filter(Boolean).map(Number);
-    return [r, g, b, a];
-  }
-  const hex = colour.trim().match(/^#([0-9a-f]{3,8})$/i)?.[1];
-  if (hex && [3, 4, 6, 8].includes(hex.length)) {
-    const digits = hex.length <= 4 ? [...hex].map((d) => d + d) : (hex.match(/../g) ?? []);
-    const [r = 255, g = 255, b = 255, a = 255] = digits.map((d) => parseInt(d, 16));
-    return [r, g, b, +(a / 255).toFixed(3)];
-  }
-  return [255, 255, 255, 1];
-}
-
-/** The colour at `factor` of its own opacity. */
-export function fade(colour: string, factor: number): string {
-  const [r, g, b, a] = rgbaOf(colour);
-  return `rgba(${r}, ${g}, ${b}, ${+(a * factor).toFixed(3)})`;
-}
 
 interface Streak {
   x: number;
@@ -420,6 +440,8 @@ export interface SceneColours {
   shade: string;
   light: string;
   pole: string;
+  /** Snow stake: its bands, the snow, rocks and the ice of the summit. */
+  stake: StakeColours;
 }
 
 const WHITE = '#fff';
@@ -443,6 +465,7 @@ export const DEFAULT_COLOURS: SceneColours = {
   shade: WHITE,
   light: WHITE,
   pole: WHITE,
+  stake: DEFAULT_STAKE_COLOURS,
 };
 
 /**
@@ -479,15 +502,6 @@ interface SockPoint {
 /** A smooth wandering signal in about -1..1 (three slow waves out of step). */
 function noise(x: number, seed: number): number {
   return (Math.sin(x + seed) + 0.6 * Math.sin(x * 2.31 + 1.7 * seed) + 0.35 * Math.sin(x * 4.13 + 2.9 * seed)) / 1.95;
-}
-
-/** The colour `t` of the way from `a` to `b` (0 = a, 1 = b). */
-export function mix(a: string, b: string, t: number): string {
-  const x = rgbaOf(a);
-  const y = rgbaOf(b);
-  const k = clamp(t);
-  const at = (i: number) => x[i]! + (y[i]! - x[i]!) * k;
-  return `rgba(${Math.round(at(0))}, ${Math.round(at(1))}, ${Math.round(at(2))}, ${+at(3).toFixed(3)})`;
 }
 
 /** Sprite sizes (px) and number of shapes of the clouds. */
@@ -700,6 +714,7 @@ export class SoloCanvas {
   private ridgeKey = '';
   private sprites: HTMLCanvasElement[] = [];
   private spriteColour = '';
+  private stake = new StakeScene();
   scene: Scene = NONE;
   colours: SceneColours = DEFAULT_COLOURS;
 
@@ -1249,6 +1264,7 @@ export class SoloCanvas {
     if (s.daylight > 0.01) this.drawSky(c);
     if (s.pane > 0.01) this.drawPane(c);
     if (s.breeze > 0.01) this.drawSock(c);
+    if (s.stake > 0.01) this.stake.draw(c, w, h, this.time, s.depth, s.rime, this.colours.stake, s.stake);
 
     const sprites = s.flakes > 0.01 || s.bokeh > 0.01 ? this.flakeSprites() : [];
     const bokehSprite = sprites[SHAPES + 1];

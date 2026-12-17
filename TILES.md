@@ -142,18 +142,38 @@ resort, in the manner of a weather widget:
   validate`), and the three **reliability dots** alone, at the bottom;
 - the panels slide sideways, each tile on its own (CSS scroll snap): to the
   left for later periods, to the right for earlier ones. Thin arrows,
-  centred on the height of the tile, fade in on a side only while there is
-  a period that way; no pager dots (they would read as reliability dots);
+  centred on the height of the tile, fade in on a side only while there
+  is a period that way; no pager dots (they would read as reliability
+  dots);
+- when a day has several panels (a whole day and its time slots:
+  `splitsDays` in `lib/stationPage.ts`), the tile is **split in two
+  halves of its height**, each with its sideways gesture: the **top half**
+  (head, value) jumps a day (`dayStep`): forward to the whole day of the
+  next day, back to the start of the day shown, then to the day before
+  (like "previous" on a music player); the **bottom half** (sentence,
+  dots) goes through every time slot (Auj., Auj. Matin, …, Dem., Dem.
+  Matin…). Each half has its arrows, centred on it: thin **double arrows**
+  at a quarter of the height for the days ("Jour précédent", "Jour
+  suivant"), the single ones at three quarters. The top half is a pointer
+  layer over the panels (`touch-action: pan-y`: vertical moves still scroll
+  the page); a swipe there must be mostly sideways and at least 32 px
+  long, a tap opens the enlarged tile like a tap on the panel. A day jump
+  never shows the time slots it skips: the track moves there at once and
+  the content of the day's panel slides in from its side and fades in
+  (320 ms; nothing moves with reduced motion). No line divides the halves. A KPI shown by whole days only keeps one gesture and
+  single arrows centred on the tile;
 - option `effect` draws an animated background behind the text
   (`SoloEffect.svelte`, scenes in `soloScene.ts`), in the manner of a
   weather app. Its **level** is the band of the value among the verdicts
   (`effectStrength` in `lib/stationPage.ts`, the value as shown: a
   percentage is rounded to a whole percent first, so "51 %" never reads
   the sentence of 50 %; the first band draws the calmest scene, the last one the strongest; for `cold` the lowest felt
-  temperature is the strongest). The `wind` follows the **value itself**
-  between the bounds of the verdicts (`Band.at`): 0 km/h is the calmest
-  scene, each verdict `max` the next level, the lower bound of the last
-  band the strongest, so the windsock rises with every km/h shown:
+  temperature is the strongest). The `wind` and the snow stakes (`stake`,
+  `summit_stake`) follow the **value itself** between the bounds of the
+  verdicts (`Band.at`): 0 km/h (0 cm) is the calmest scene, each verdict
+  `max` the next level, the lower bound of the last band the strongest, so
+  the windsock rises with every km/h shown and the stake sinks with every
+  cm:
 
   | Effect | Levels, calmest → strongest |
   |---|---|
@@ -163,7 +183,10 @@ resort, in the manner of a weather widget:
   | `wind` | a windsock (five orange and white stripes, a hoop on a short bracket, a metal pole standing on the near ridge, right of the value and under the time badge), on the painted sky and snowy ridges of `bluebird`: light wind, the sock hangs along its pole under a blue sky with a few small cumulus drifting slowly · it fills from the hoop stripe by stripe, the tail still hanging, a first streak of wind · strong wind, nearly straight out, the cloth rippling, more cumulus racing to the left · lifts closing, straight out and beating fast, the sky greys, snow starts to blow off the crest · storm, rigid and horizontal, the tail whipping, a grey sky racing by, many streaks and snow torn from the crest. The cloth is simulated (weight, wind, inertia): the gusts lift and drop it smoothly, it swings slowly towards and away from the eye (shorter, its hoop opening), the slack tail flutters, a soft ripple runs down it, faster with the wind; even calm air sways it a little; clouds, streaks and blown snow move to the left. Painted sky: text shadow and dots in the text colour (`paintsSky`) |
   | `cold` | a window pane seen from inside, without a frame, colder and colder: mild, clear glass with two still reflections and a soft sweep of light now and then · chilly, the glass turns blue, fog and ice grain in the corners, the first frost ferns grow from the right corners · biting, ferns grow in from the edges (long from the right edge, short along the top and bottom, none above the title or around the dots, tiny on the left), thicker fog, a few sparkles at the tips · intense, icy blue glass, dense frost and grain along the edges, a milky film, sparkles at every tip. The frost grows or melts in about two seconds when the level changes (a still frame shows it grown). The pane is painted on the canvas: the text gets its soft shadow and the dots the colour of the text (`paintsSky`) |
 
-  Particles, the sun and wind scenes and the frozen pane are drawn on a canvas
+  | `stake` | a red and white snow stake without graduation, right of the text and under the time badge, leaning a little, its bands lit as a cylinder, buried by the depth shown: whole at 0 cm (bare ground: rocks with a cap of snow and dry grass) · a thin cover, one rock still showing · deeper and deeper · from the lower bound of the last band (200 cm) only its tip shows. Realistic snow: a lit crust (`--solo-drift-rim`), a grained body from white to a deep shade, wind ripples under the surface, a scour at the foot of the stake and its shadow cast to the left, snow plastered on its windward side, a farther layer behind; spindrift slides to the left over the crust, glints twinkle, a few flakes fall. The snow and the stake are painted on the canvas (`tiles/soloStake.ts`): the text gets its soft shadow and the dots the colour of the text (`paintsSky`) |
+  | `summit_stake` | the same stake at the top of the slopes: a snowy crest behind, colder snow, a stronger wind (faster spindrift, flakes slanted), and the stake rimed with ice: feathers grown into the wind (right) along its whole height above the snow, a light frost on the other side, a cap of ice with a few icicles, frost over its bands and a shine sliding down it, glints on the ice. A little less icy than the richest drawing (`rime` 0.75: shorter feathers, fewer icicles, a lighter frost) |
+
+  Particles, the sun and wind scenes, the frozen pane and the snow stakes are drawn on a canvas
   (seeded: the same drawing at every load), the sky and clouds of the snow
   in CSS; a swipe eases from one scene to the next
   in about half a second. Paused off screen, a still frame with reduced
@@ -201,7 +224,7 @@ resort, in the manner of a weather widget:
   | `chart` | Needs | Draws | Tiles |
   |---|---|---|---|
   | *(none)* / `list` | — | one row per period (time badge, value, rank) | — |
-  | `columns` | `value` display | per time slot, grouped by day, the median as a column (≤ 24px, 4px rounded end) and the likely range (p10–p90) as a whisker | snow, summit wind |
+  | `columns` | `value` display | per time slot, grouped by day, the median as a column (≤ 24px, 4px rounded end) and the likely range (p10–p90) as a whisker | snow, snow at the base and at the top (days), summit wind |
   | `range` | `value` display | the likely range as a rounded bar, the median as a dot (2px surface ring) | wind chill |
   | `timeline` | `value` display + `verdict_driver` (%) | each day along the hours of its slots, every slot filled from its start by the driver's share, its value below | sunshine |
   | `rings` | `percent` display | one ring per day around the probability, the drivers with a unit below | bluebird |
@@ -454,7 +477,7 @@ because the KPI could not be recomputed (`StaleBadge.svelte`).
     details: false                 # tap a station for its details (off for now)
     scene: mountain                # illustration of the `scene` visual
     theme: default                 # default | rewind (overrides the theme)
-    # effect: snow                 # solo only: snow | sun | bluebird | wind | cold | none
+    # effect: snow                 # solo only: snow | sun | bluebird | wind | cold | stake | summit_stake | none
 ```
 
 Refused by `bluebird validate`: an unknown `format` or `scope`, `visual` or
@@ -493,6 +516,8 @@ without pin and without hiding any. Nothing about it is drawn on a tile.
 | `whiteout` | `whiteout_chance` | ranking | compact | — | live | — |
 | `powder_alert` | `powder_alert_chance` | ranking | compact | — | live | — |
 | `snowmaking` | `snowmaking_chance` | ranking | compact | — | live | — |
+| `snow_depth_base` | `snow_depth_base` | ranking | compact | — | live | — |
+| `snow_depth_summit` | `snow_depth_summit` | ranking | compact | — | live | — |
 | `spring_snow` | `spring_snow_chance` | ranking | compact | — | live | — |
 | `hard_snow` | `hard_snow_chance` | ranking | compact | — | live | — |
 | `heavy_snow` | `heavy_snow_chance` | ranking | compact | — | live | — |
@@ -513,13 +538,15 @@ without pin and without hiding any. Nothing about it is drawn on a tile.
 | `rewind_2025_26_deep_snow_days` | `season_deep_snow_days` | ranking | banner | photo | historical | — |
 | `rewind_2025_26_white_days` | `season_white_days` | ranking | banner | photo | historical | — |
 | `station_snow` | `snowfall_chance` | station | solo | — | live | — |
+| `station_snow_depth_base` | `snow_depth_base` | station | solo | — | live | — |
+| `station_snow_depth_summit` | `snow_depth_summit` | station | solo | — | live | — |
 | `station_bluebird` | `bluebird_day_chance` | station | solo | — | live | — |
 | `station_sun` | `sunny_slot_chance` | station | solo | — | live | — |
 | `station_wind_chill` | `wind_chill_chance` | station | solo | — | live | — |
 | `station_lift_wind` | `lift_wind_chance` | station | solo | — | live | — |
 | `station_avalanche` | `avalanche_risk` | station | solo | — | live | — |
 
-Totals: 32 tiles — 4 `full`, 7 `banner`, 15 `compact`, 6 `solo`; 26 live, 6 historical;
+Totals: 36 tiles — 4 `full`, 7 `banner`, 17 `compact`, 8 `solo`; 30 live, 6 historical;
 1 with a webcam rule.
 
 ## 8. Changing tiles
@@ -592,6 +619,10 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 | Sun scene: clouds, lit top · body · base (grey deck; sunlit cumulus) | `--solo-cloud-grey-1…3`; `--solo-cloud-white-1…3` | `#d5dae1` · `#aab3bf` · `#7c8796`; white · `#eaf0f7` · `#a9b8cc` | `#5a6372` · `#424a57` · `#2a3039`; `#7486a8` · `#536688` · `#364462` (kept dim: the white text stays readable over them) |
 | Sun scene: snowy ridges (far, crest, foot) | `--solo-ridge-1…3` | `#a9c3e2` · `#f5f9fe` · `#bccde3` | `#34507c` · `#9fb6d8` · `#4d6896` |
 | Sun scene: light (bloom, core, rays and beams, lens-flare tint, glints) and text shadow | `--solo-sun` · `--solo-sun-core` · `--solo-sun-ray` · `--solo-flare` · `--solo-glint` · `--solo-text-shadow` | warm 85 % · warm white · warm white 50 % · ice 60 % · deep amber 95 % (white would vanish on the white snow) · white shadow 55 % | warm 60 % · warm white · warm 32 % · ice 40 % · white 95 % · midnight shadow 60 % |
+| Snow stake of `solo` tiles (`stake`, `summit_stake`): red and white bands, outline, cap | `--solo-stake-1` · `--solo-stake-2` · `--solo-stake-edge` · `--solo-stake-cap` | `#c63c33` · white · `#8d9bb3` · `#2b3447` | `#a8352f` · `#cdd6e6` · `#060c1a` · `#1a2236` |
+| Snow stake: snow (crust, body, deep shade; the summit's colder snow), farther snow, crest behind the summit | `--solo-drift-1…3`; `--solo-drift-summit-1…3`; `--solo-drift-far-1…2`; `--solo-crest-1…2` | white · `#f1f5fb` · `#c8d5ea`; white · `#ecf3fd` · `#b9cbe8`; `#dbe4f2` · `#cdd8ea`; `#dfe7f3` · `#9fb0c9` | `#9db2d6` · `#4a6290` · `#1f2f52`; `#b8ccef` · `#4f6a9e` · `#1b2c54`; `#2a3c62` · `#16233f`; `#3b5079` · `#16233f` |
+| Snow stake: rim of the crust, ripples, shadows, grain, spindrift, glints; rocks, dry grass | `--solo-drift-rim` · `-ripple` · `-shade` · `-grain` · `-spin` · `-glint`; `--solo-rock-1…2` · `--solo-grass` | white · `#a9bbd8` · `#8ea3c6` · white 35 % · white 85 % · `#7fa8ec`; `#6b707a` · `#8c929c` · `#9a8f63` | ice 75 % · `#132039` · `#0b1428` · white 22 % · ice 60 % · `#eef4ff`; `#3a414d` · `#59616e` · `#6c6a4e` |
+| Snow stake at the summit: rime ice, its outline, frost over the stake, glaze of the crust | `--solo-ice` · `--solo-ice-edge` · `--solo-ice-frost` · `--solo-ice-glaze` | `#f5faff` · `#8fb2dd` · white · white 95 % | `#dbe9ff` · ice 90 % · `#cfe0f5` · ice 55 % |
 | Charts of the enlarged solo tile: marks, sunshine fill, chosen period | `--chart-mark` · `--chart-sun` · `--chart-chosen` | `--prob-high` (`#1d4ed8`) · `#c77700` · blue 9 % | `#4f8cff` · `#cc8714` · blue 14 % |
 | Gauge of a `scale` level in the enlarged solo tile | `--scale-swatch` (set by every `data-scale` level) | level colours; level 5 chequered at 6px | same |
 | Sheen of a `scale` solo tile (once when it comes into view or another day is shown) | `--scale-sheen` · `--scale-sheen-tail` | white 34 % · white 10 % | same |

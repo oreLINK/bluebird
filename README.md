@@ -40,10 +40,12 @@ read [PROJECT.md](PROJECT.md); AI agents read [AGENTS.md](AGENTS.md) and
 
 ## Highlights
 
-- **20 live indicators** in six categories (snow, snow quality, sky, comfort,
+- **22 live indicators** in six categories (snow, snow quality, sky, comfort,
   getting there, safety), each computed for today and tomorrow, per time slot
   (morning, lunchtime, afternoon, evening, night) and for the whole day; the
-  avalanche danger is relayed as is from the Météo-France bulletin.
+  avalanche danger is relayed as is from the Météo-France bulletin, and the
+  snow on the ground at the bottom and the top of the slopes starts from the
+  bulletin's snow depth and adds the ensemble's snowfall and melt since.
 - **Rewinds**: historical indicators that review a closed season from
   archived forecasts. The first one, *Rewind 25/26* (1 December 2025 – 1 May
   2026, Pyrenees), ranks the resorts on season snowfall, longest snowfall,
@@ -474,6 +476,47 @@ heavy snow; the powder KPIs at lift opening), `overnight` for snowmaking and
 </details>
 
 <details>
+<summary><strong>Snow on the ground at the base and the top (bulletin + ensemble)</strong></summary>
+
+`snow_depth_base` and `snow_depth_summit` share one aggregator
+(`gold/aggregator_snow_depth.py`, param `level: base | summit`, the
+`elevation` of the station) and mix two sources, so they are **not
+certified**. The anchor is the snow depth of the latest avalanche bulletin
+of the station's massif (silver `snow_cover`, `silver/_snow_cover.py`: the
+state on the morning of `day`, at 1500, 2000 and 2500 m, north and south),
+at most `max_anchor_age_days` old, brought to the level's elevation
+(`depth_at`: linear between the bulletin elevations, the 2500 m value
+above, down to 0 at the snow limit below 1500 m). Then, per ensemble
+scenario at `band` (`mid` for the base, the ensemble has no base band;
+`summit` for the top), it adds `snowfall_factor` × the snowfall from that
+morning (06:00 local) to the morning of the period, counting only the hours
+at `snow_max_c` or colder at the level (rain at the base adds nothing), and
+removes `melt_cm_per_degree_day` × the degree-days above 0 °C, plus
+`melt_south_extra_cm` per degree-day on the south side (the temperature
+brought from the band to the level with `lapse_c_per_km`). The value is the
+median of the mean of both sides, rounded to `round_cm`; the probability is
+the share of scenarios with at least `enough_cm` (40 cm at the base, 80 cm
+at the top). On the bulletin's own morning there is nothing to add:
+no scenarios, reliability high.
+
+The coefficients were fitted on season 2025/26 against the public BRA
+archive (data.gouv.fr): from one morning's bulletin to the next ones, the
+mix cut the mean error from 10.3 to 7.4 cm on days where the depth changed
+(today) and from 13.9 to 9.4 cm (tomorrow), 18.8 → 12.8 cm and
+26.7 → 17.0 cm on big snowfalls. They were measured at the bulletin's own
+elevations on archived short-range forecasts, so live errors will be
+somewhat larger, more so at a base below 1500 m (Guzet 1100 m, extrapolated
+towards the snow limit) and at a summit above 2500 m (the 2500 m value, on
+crests often scoured by the wind).
+
+A transformer can write more than one dataset: `extra_datasets` (name →
+schema) and `transform_extra()` in `silver/base.py`, written by the same
+silver step (`run_silver`) and listed by `Transformer.datasets()` for the
+sources on the tile back and `bluebird validate`.
+
+</details>
+
+<details>
 <summary><strong>Rewind sampling</strong></summary>
 
 For each station the season source asks for the station point (mid
@@ -512,7 +555,7 @@ User-facing labels are `{fr, en, es}` objects; every language is required.
 | `kpis.yaml` | KPI registry | `id`, `aggregator`, `kind` (`live` / `historical`), `display` (live: `percent` default, optional `note` driver; `value` with `driver`, `range` [p10, p90], `tolerance`, `bands`; `levels` by probability; `scale` with `driver` and `steps {value, tone, label, advice?, verdict?}`; `verdict` is the advice condensed to two lines for the station page, needed on every step of a KPI with a station tile), `certified` (official value relayed as is: rosette), `official_link {url, label}` (certified only: link on the back, new tab), `order` (`desc` / `asc`: lowest value first, e.g. fewest white days, coldest felt temperature), `value {unit, unit_label, unit_label_one, decimals, scale, max}` (historical; `unit_label` when the unit depends on the language, e.g. jours / days / días, `unit_label_one` its singular, chosen with the language's plural rules; `scale` converts the aggregator's unit, e.g. `0.01` for cm → m; `max` is the value of a full bar, e.g. `100` for a percentage, default the best value), `name`, `description`, `method?` (`{param}` placeholders, shown on the tile back), `params`, `drivers {key: {label, unit, decimals}}`, `filters[]`, `periods[]` (live KPIs; default `[day]`), `visibility` (live, required by the scored home page: `priority`, `measure?`, `floor`, `strong`, `alert?`, `slots? {floor, strong}`; see [Home page visibility score](#home-page-visibility-score)), `verdicts?[] {max?, text}` (live KPIs of the station page: one sentence per band of the value shown, increasing `max`, the last without; not needed with a `scale` display, whose steps carry their `verdict`), `verdict_driver?` (a driver of the KPI, rounded, that picks the verdict band instead of the value shown), `enabled` |
 | `periods.yaml` | Time slots of the ski day | `day_start`, `horizon_days`, `days[]` (chips of the `day` filter level: today, tomorrow), `badge_days[]` (day cell of the tile time badge, one per day: `tone` today / tomorrow and a short `label`, "Auj."), `badge_tonight` (replaces today + a night moment: "Cette nuit"), `periods[]` (time slots, and day-grain periods with `native_window`: `day`, `sunset`, `overnight`): `id`, `start`, `end`, `native_window?`, `labels[]` (one per day: today, tomorrow; the period written out on the tile back, for screen readers and on the status page), `chip` (chip of the `slot` filter level, required for time slots), `badge?` (short moment cell of the tile time badge, "Matin" / "AM" / "Mañ."; none for the whole day), `tone?` (`morning`, `midday`, `afternoon`, `evening`, `night`: colour of the moment cell, required with `badge`) |
 | `filters.yaml` | Level-1 chips of the filter bar, in order | `id`, `name`, `icon?`, `theme?` (`default` / `rewind` / `mood`: moving multicolour chip), `levels?[]` (next levels, at most 3: `group`, `day`, `slot`, or exactly `[mood_group, mood]`; live KPIs only), `groups?[]` (sub-categories: `id`, `name`, `kpis[]`), `moods?[]` (sub-moods: `id`, `name`, `icon?`, `tomorrow_only?`, `moods[] {id, name, icon?, kpis[]}`; see [Moods](#moods)) |
-| `tiles.yaml` | KPI containers; a live tile is shown once per period | `id`, `scope` (`ranking`, default; `station`: the station page, with `format: solo`), `format` (`full` / `banner` / `compact` / `solo`), `visual` (`scene` default / `photo`; not on `compact` or `solo`), `webcam?` (`positions[]`, `min_probability` default 0.6; live `full`/`banner` only), `kpis[]`, `title?` (never the period: `{period}` is refused; live tiles show a time badge), `title_style?` (`full` only: `sunrise` or `danger_sign`, a styled title with the standard title as fallback), `periods?[]` (live), `icon?`, `options` (`top`, `show_odds`, `scene`, `theme`; `details` turns station details on, off by default; `effect` on `solo`: `snow` / `sun` / `wind` / `cold` / `none`) |
+| `tiles.yaml` | KPI containers; a live tile is shown once per period | `id`, `scope` (`ranking`, default; `station`: the station page, with `format: solo`), `format` (`full` / `banner` / `compact` / `solo`), `visual` (`scene` default / `photo`; not on `compact` or `solo`), `webcam?` (`positions[]`, `min_probability` default 0.6; live `full`/`banner` only), `kpis[]`, `title?` (never the period: `{period}` is refused; live tiles show a time badge), `title_style?` (`full` only: `sunrise` or `danger_sign`, a styled title with the standard title as fallback), `periods?[]` (live), `icon?`, `options` (`top`, `show_odds`, `scene`, `theme`; `details` turns station details on, off by default; `effect` on `solo`: `snow` / `sun` / `bluebird` / `wind` / `cold` / `stake` / `summit_stake` / `none`) |
 | `layout.yaml` | Home page and tile order | `home` (`mode` `scored` / `fixed`, `limit` (50), `top` (3), `pinned[] {tile, period}`, `fallback[] {tile, period}`, `relevance {slots, today, tomorrow, early_alerts}`, `reliability`, `diversity`; see [Home page visibility score](#home-page-visibility-score)), `default[]`, `overrides {massif: [tiles]}`, `station[]` (solo tiles of every station page, in order) |
 | `sources.yaml` | Data sources | `id`, `extractor`, `transformer`, `schedule` (`daily` / `on_demand` / `reference` / `season`), `params`, `attribution` |
 | `rewinds.yaml` | Rewinds (closed seasons) | `id` (e.g. `2025-26`), `name`, `start`, `end` (local days, included), `massifs[]`, `kpis[]` (historical), `filter` (level-1 filter without levels) |
@@ -1009,7 +1052,15 @@ resort's massif, `dataMassif`). The chip bars are hidden (`AppHeader` `bars`).
   of the period shown right, value, sentence on two lines at most
   (`VERDICT_MAX_CHARS`, 56, checked by `bluebird validate`), reliability
   dots alone. Panels slide with CSS scroll snap; the edge arrows, centred on
-  the height, show only while there is a period that way. Option `effect`
+  the tile, show only while there is a period that way. When a day has
+  several panels (`splitsDays` in `lib/stationPage.ts`), the tile is split
+  in two halves of its height: a sideways swipe in the top half jumps a day
+  (`dayStep`: the next day's whole day, or back to the start of the day
+  shown, then the day before; a pointer layer over the panels, a tap opens
+  the enlarged tile; the track moves there at once and only the content of
+  the landed panel slides in, so the skipped slots never scroll past), in
+  the bottom half it goes through every time slot;
+  double arrows centred on the top half, single ones on the bottom half. Option `effect`
   draws `tiles/SoloEffect.svelte`: a scene (`tiles/soloScene.ts`: canvas
   particles, the painted sky of the sun and the wind, the frozen pane of the cold,
   CSS clouds of the snow) whose level is the band of the value (`effectStrength`: snow from
@@ -1019,7 +1070,12 @@ resort's massif, `dataMassif`). The chip bars are hidden (`AppHeader` `bars`).
   bluebird the same sky over snowy ridges that sparkle in full sun,
   wind a windsock that follows the speed shown itself (`Band.at`: from
   hanging at 0 km/h, filling stripe by stripe, to straight out and whipping
-  from the storm band) under clouds racing faster and greyer, cold from a clear window pane to a frozen one, its frost ferns growing in from the edges); paused off screen, a still frame with reduced motion; tokens
+  from the storm band) under clouds racing faster and greyer, cold from a clear window pane to a frozen one, its frost ferns growing in from the edges,
+  stake a red and white snow stake buried by the depth shown itself
+  (`Band.at`: whole at 0 cm, its tip alone from 200 cm) in realistic snow
+  (`tiles/soloStake.ts`: crust, grain, ripples, scour and shadow,
+  spindrift, glints, rocks and grass through a thin cover), summit_stake
+  the same before a crest, in a stronger wind, rimed with ice); paused off screen, a still frame with reduced motion; tokens
   `--solo-*`. A `scale` KPI is a special solo tile: level colour, number
   with "/5" and step name beside it, sentence; level 5 red with the
   chequer rising from a corner (`--scale-solo-fill`); a sheen crosses it
@@ -1359,6 +1415,8 @@ of live KPIs shows it on its time badge ("Auj.", "Dem. | Matin", "Cette nuit", s
 | `whiteout` | `compact` | `whiteout_chance` (live: day) | Sky | Jour blanc / White day / Día blanco | `top: 3` |
 | `powder_alert` | `compact` | `powder_alert_chance` (live: day) | Snow | Alerte neige / Snow alert / Alerta de nieve | `top: 3` |
 | `snowmaking` | `compact` | `snowmaking_chance` (live: overnight, night) | Snow | Canons à neige / Snow cannons / Cañones de nieve | `top: 3` |
+| `snow_depth_base` | `compact` | `snow_depth_base` (live: day) | Snow | Neige en bas des pistes / Snow at the base / Nieve en la base | icon `mountain`, `top: 3`; not certified (bulletin + ensemble estimate) |
+| `snow_depth_summit` | `compact` | `snow_depth_summit` (live: day) | Snow | Neige en haut des pistes / Snow at the top / Nieve en la cima | icon `mountain`, `top: 3`; not certified |
 | `spring_snow` | `compact` | `spring_snow_chance` (live: day, morning, midday, afternoon) | Snow quality | Neige de printemps / Spring snow / Nieve primavera | `top: 3` |
 | `hard_snow` | `compact` | `hard_snow_chance` (live: day, morning) | Snow quality | Neige dure / Hard snow / Nieve dura | `top: 3` |
 | `heavy_snow` | `compact` | `heavy_snow_chance` (live: day, midday, afternoon) | Snow quality | Neige lourde / Heavy snow / Nieve pesada | `top: 3` |
@@ -1386,6 +1444,8 @@ under a filter):
 | Tile id | KPI | Title (fr / en / es) | Options |
 |---|---|---|---|
 | `station_snow` | `snowfall_chance` | Chutes de neige / Snowfall / Nevadas | `effect: snow`, icon `snowflake` |
+| `station_snow_depth_base` | `snow_depth_base` | Neige en bas des pistes / Snow at the base / Nieve en la base | `effect: stake` (a snow stake buried by the depth), `chart: columns` (today and tomorrow), icon `mountain` |
+| `station_snow_depth_summit` | `snow_depth_summit` | Neige en haut des pistes / Snow at the top / Nieve en la cima | `effect: summit_stake` (the same stake, rimed with ice, before a crest), `chart: columns`, icon `mountain` |
 | `station_bluebird` | `bluebird_day_chance` | Bluebird / Bluebird / Bluebird | `effect: bluebird`, icon `sparkle` |
 | `station_sun` | `sunny_slot_chance` | Soleil / Sunshine / Sol | `effect: sun`, icon `sun` |
 | `station_wind_chill` | `wind_chill_chance` | Froid ressenti / Wind chill / Sensación térmica | `effect: cold`, icon `thermometer` |
@@ -1482,11 +1542,13 @@ significant (but stays pinned first, see below).
 | 13 | `hard_snow_chance` | Hard snow | 0.7 | probability (levels) | 25 % (Possible) | 60 % (Oui) | — |
 | 14 | `wind_chill_chance` | Wind chill | 0.7 | °C felt (median), lower is stronger | −15 °C | −30 °C | ≤ −28 °C |
 | 15 | `heavy_snow_chance` | Heavy snow | 0.6 | probability | 40 % | 80 % | — |
-| 16 | `easy_conditions_chance` | Easy conditions | 0.55 | probability | 50 % | 90 % | — |
-| 17 | `mild_day_chance` | Mild day | 0.55 | probability | 50 % | 90 % | — |
-| 18 | `sunset_chance` | Sunset | 0.5 | probability | 50 % | 90 % | — |
-| 19 | `snowmaking_chance` | Snow cannons | 0.45 | cold hours (median) | 3 h | 8 h | — |
-| 20 | `starry_night_chance` | Starry night | 0.4 | probability | 50 % | 90 % | — |
+| 16 | `snow_depth_base` | Snow at the base | 0.6 | cm at the bottom of the slopes (median) | 30 cm | 100 cm | — |
+| 17 | `easy_conditions_chance` | Easy conditions | 0.55 | probability | 50 % | 90 % | — |
+| 18 | `mild_day_chance` | Mild day | 0.55 | probability | 50 % | 90 % | — |
+| 19 | `snow_depth_summit` | Snow at the top | 0.55 | cm at the top of the slopes (median) | 60 cm | 180 cm | — |
+| 20 | `sunset_chance` | Sunset | 0.5 | probability | 50 % | 90 % | — |
+| 21 | `snowmaking_chance` | Snow cannons | 0.45 | cold hours (median) | 3 h | 8 h | — |
+| 22 | `starry_night_chance` | Starry night | 0.4 | probability | 50 % | 90 % | — |
 
 In `kpis.yaml` probabilities are written between 0 and 1 (`floor: 0.25`).
 These are starting values, to be tuned with experience of the field.
@@ -1723,7 +1785,7 @@ Merging into `main` deploys the site.
 | Open-Meteo Historical Forecast API (Météo-France AROME HD 1.5 km, archived since late 2022) | Rewind historical KPIs (season snowfall, longest snowfall; sunshine, cloud cover and weather code kept for future KPIs) | CC BY 4.0; free API for non-commercial use |
 | Open-Meteo Historical Forecast API (Météo-France AROME: humidity, low cloud, radiation) | Rewind white days (`open_meteo_historical_light`, station and domain points) | CC BY 4.0; free API for non-commercial use |
 | Open-Meteo Historical Forecast API (DWD ICON, `icon_seamless`, ~7 km over the Pyrenees) | Rewind snow depth on the ground (AROME has none in the archive): ideal snow cover days | CC BY 4.0; free API for non-commercial use |
-| Météo-France API DonneesPubliquesBRA (avalanche bulletins, BRA XML) | Avalanche danger (`avalanche_risk`): one request per avalanche massif of the stations (9 in the Pyrenees) | Licence Ouverte Etalab 2.0, source "Météo-France"; free API key from the Météo-France portal |
+| Météo-France API DonneesPubliquesBRA (avalanche bulletins, BRA XML) | Avalanche danger (`avalanche_risk`) and the starting depth of the snow on the ground (`snow_depth_base`, `snow_depth_summit`, from the same answer): one request per avalanche massif of the stations (9 in the Pyrenees) | Licence Ouverte Etalab 2.0, source "Météo-France"; free API key from the Météo-France portal |
 
 - **Quota.** Open-Meteo weighs ensemble requests by member count and counts
   every location of a grouped request. The free tier allows roughly 600
@@ -1751,7 +1813,10 @@ Merging into `main` deploys the site.
   tile (`empty_ok` in `gold/base.py`). The field reference is Météo-France's
   "Descriptif technique des informations du bulletin avalanche"
   (data.gouv.fr); a real answer is kept in
-  `pipeline/tests/silver/fixtures/meteofrance_bra_66.xml`.
+  `pipeline/tests/silver/fixtures/meteofrance_bra_66.xml`. The same XML
+  carries the observed snow depth (`ENNEIGEMENT`: 1500/2000/2500 m, north
+  and south, snow limits, the last seven mornings), written by the same
+  silver step as a second dataset, `snow_cover`.
 - **Commercial use** requires an Open-Meteo API subscription.
 - **Attribution** from `sources.yaml` is shown on each tile back (only the
   sources that feed its KPI: the avalanche tile cites Météo-France alone, the

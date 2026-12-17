@@ -17,7 +17,8 @@ from bluebird_pipeline.config import Config
 from bluebird_pipeline.context import RunContext
 from bluebird_pipeline.silver import TRANSFORMERS
 from bluebird_pipeline.silver._avalanche import AVALANCHE_SCHEMA
-from bluebird_pipeline.silver.transformer_meteofrance_bra import parse_bulletin
+from bluebird_pipeline.silver._snow_cover import SNOW_COVER_DATASET, SNOW_COVER_SCHEMA
+from bluebird_pipeline.silver.transformer_meteofrance_bra import parse_bulletin, parse_snow_cover
 from bluebird_pipeline.storage import LocalStorage
 
 REAL = (Path(__file__).parent / "fixtures" / "meteofrance_bra_66.xml").read_text(encoding="utf-8")
@@ -108,3 +109,28 @@ def test_records_without_bulletin_or_invalid_are_skipped(repo_config: Config, tm
 
     empty = transformer.transform(batch([record(66, None, 404)]), ctx)
     assert empty.is_empty() and empty.schema == AVALANCHE_SCHEMA
+
+    # The same batch also gives the snow cover, as an extra dataset.
+    extra = transformer.transform_extra(
+        batch([record(66, REAL), record(65, None, 404), record(67, "<not xml")]), ctx
+    )
+    cover = extra[SNOW_COVER_DATASET]
+    assert cover.schema == SNOW_COVER_SCHEMA
+    assert set(cover["massif_number"].to_list()) == {66}
+    assert transformer.datasets() == ("avalanche_bulletin", SNOW_COVER_DATASET)
+
+
+def test_a_real_bulletin_gives_the_snow_cover_of_its_week() -> None:
+    rows = parse_snow_cover(REAL)
+    by_key = {(r["day"], r["elevation_m"], r["aspect"]): r for r in rows}
+    # 1 November has empty values: skipped; then six mornings, three elevations, two sides.
+    assert {r["day"] for r in rows} == {date(2026, 11, d) for d in range(2, 8)}
+    assert len(rows) == 6 * 3 * 2
+    first_snow = by_key[(date(2026, 11, 4), 2500, "N")]
+    assert first_snow["depth_cm"] == 4
+    assert first_snow["limit_m"] == 2000
+    assert first_snow["massif_number"] == 66
+    assert first_snow["issued_at"] == datetime(2026, 11, 7, 15, 0, tzinfo=UTC)
+    # "0" as a limit means none given.
+    assert by_key[(date(2026, 11, 2), 2000, "S")]["limit_m"] is None
+    assert by_key[(date(2026, 11, 7), 2500, "N")]["depth_cm"] == 2

@@ -20,6 +20,12 @@
       and its reflection, fog and the first frost ferns in the corners,
       ferns growing in from every edge, then a frozen, sparkling pane; the
       frost grows or melts in about two seconds;
+    - stake, summit_stake: a red and white snow stake buried by the snow
+      on the ground, following the depth shown (whole without snow, its tip
+      alone at the top band), realistic snow (crust, grain, wind ripples,
+      scour and shadow, spindrift, glints; rocks and dry grass through a
+      thin cover), a few flakes; at the summit a crest behind, a stronger
+      wind and the stake rimed with ice (tiles/soloStake.ts);
   Particles, the sun and wind scenes and the frozen pane are drawn on a canvas
   (tiles/soloScene.ts), the sky and clouds of the snow in CSS; a swipe to another period eases from one scene to the next.
   Inside the tile only (invariant 14); paused off screen; a still frame with
@@ -29,6 +35,7 @@
   import { untrack } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
   import { DEFAULT_COLOURS, SoloCanvas, easeScene, isSceneKind, sceneOf, usesCanvas } from './soloScene';
+  import { stakeColours } from './soloStake';
 
   let { kind, strength }: { kind: string; strength: number | null } = $props();
 
@@ -66,6 +73,7 @@
       shade: token('sock-shade'),
       light: token('sock-light'),
       pole: token('pole'),
+      stake: kind === 'stake' || kind === 'summit_stake' ? stakeColours(token) : DEFAULT_COLOURS.stake,
     };
   }
 

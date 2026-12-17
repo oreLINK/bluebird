@@ -116,6 +116,8 @@
   "station.forecast": "Resort forecast",
   "solo.prev": "Previous period",
   "solo.next": "Next period",
+  "solo.prevDay": "Previous day",
+  "solo.nextDay": "Next day",
   "solo.noValue": "No data",
   "solo.noPeriod": "No forecast to come for this resort.",
   "solo.panel": "{title}, {period}: {value}. {verdict}",

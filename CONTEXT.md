@@ -18,21 +18,25 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   tomorrow (morning, lunchtime, afternoon, evening, night, whole day).
 - A **Python data pipeline** that fetches weather forecasts, computes the
   probabilities, and writes small JSON files the website reads.
-- First massif: Pyrenees, 18 stations. 20 **live** KPIs (probabilities per
+- First massif: Pyrenees, 18 stations. 22 **live** KPIs (probabilities per
   period), one category filter each (the indicator categories of
   PROJECT.md): `snow` (Neige: `snowfall_chance`, `powder_alert_chance`,
-  `snowmaking_chance`), `snow-quality` (Glisse: `onpiste_powder_chance`,
+  `snowmaking_chance`, `snow_depth_base`, `snow_depth_summit`), `snow-quality` (Glisse: `onpiste_powder_chance`,
   `offpiste_powder_chance`, `spring_snow_chance`, `hard_snow_chance`,
   `heavy_snow_chance`, `easy_conditions_chance`), `sky` (Ciel:
   `whiteout_chance`, `bluebird_day_chance`, `sunset_chance`,
   `starry_night_chance`, `sunny_slot_chance`), `comfort` (Confort:
   `mild_day_chance`, `wind_chill_chance`), `access` (Accès: `chains_chance`,
   `lift_wind_chance`), `safety` (Sécurité: `avalanche_risk`,
-  `wind_slab_chance`). All but one use only the ensemble (mid/summit);
-  `avalanche_risk` relays the Météo-France avalanche bulletin (BRA, API key
+  `wind_slab_chance`). All but two use only the ensemble (mid/summit);
+  `snow_depth_base` / `snow_depth_summit` (Neige en bas / en haut des
+  pistes, not certified) start from the bulletin's snow depth
+  (`ENNEIGEMENT`) at the base or summit elevation and add the ensemble's
+  snowfall (cold hours only) and melt since, with coefficients fitted on
+  season 2025/26; `avalanche_risk` relays the Météo-France avalanche bulletin (BRA, API key
   in the secret `METEOFRANCE_BRA_API_KEY`), `certified` (blue rosette in the corner badges, "Donnée officielle" box on the back with its `official_link` to the bulletin), styled title `danger_sign` (a tilted yellow danger sign with a glint). Each is shown after its
   `display` (`kpis.yaml`): `value` (median of a driver: snow, snow alert,
-  snowmaking, on-piste powder, full sun, wind chill, lift wind), `levels`
+  snowmaking, snow at the base and the top, on-piste powder, full sun, wind chill, lift wind), `levels`
   (Oui / Possible / Non: chains, hard snow, wind slab), `scale` (a level of
   an official scale in its colour: avalanche danger 1–5) or `percent` (the
   others; sunset with its time as `note`).
@@ -113,12 +117,13 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   (thin edge arrows, no dots), a sentence per value band written in
   `kpis.yaml` (`verdicts`, two lines at most, or the scale step's `verdict`), an
   animated `effect` whose level follows the value's band (snow, sun,
-  cold; the wind's windsock follows the speed shown itself) or, for the avalanche scale, a special tile with the codes of the
+  cold; the wind's windsock follows the speed shown itself, the snow stake
+  of the snow on the ground the depth shown) or, for the avalanche scale, a special tile with the codes of the
   scale; all solo tiles the same height; a tap opens the enlarged tile
   (`TileSoloZoom`: KPI description, the chosen period with its rank in the
   massif, its sentence, then the whole forecast as the chart of the tile
-  option `chart`; "?" for the KPI explanation). v1: snow, bluebird, sunshine, wind chill, summit wind,
-  avalanche.
+  option `chart`; "?" for the KPI explanation). v1: snow, snow at the base
+  and the top, bluebird, sunshine, wind chill, summit wind, avalanche.
 - UI languages: French (default), English and Spanish (`LOCALES` in
   `web/src/lib/i18n/core.ts`). **All code, comments, docs and commit
   messages are in English.** User-facing strings exist in all three.
@@ -131,7 +136,7 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
 |---|---|
 | `AGENTS.md` | Mandatory rules for AI agents, applied on every prompt. |
 | `TILES.md`, `docs/tiles/render.mjs`, `docs/tiles/*.svg` | The tile axes (scope, format, visual, kind), corner badges, fields and the inventory of every tile, with one mockup per value. Kept up to date with every tile change (AGENTS.md §1); the inventory and totals are checked by `web/src/lib/tilesDoc.test.ts`. The SVGs are **generated** by `node docs/tiles/render.mjs` (same mockup and example data for all; edit the script, never the SVGs). |
-| `docs/kpi/<kpi_id>/<kpi_id>.md`, `docs/kpi/<kpi_id>/screenshots/` | One folder per KPI: its page, the data from source to screen (config, request, parsing, maths, display, back, home page, failures, code map), and its screenshots. Only `avalanche_risk` so far; kept up to date with the KPI (AGENTS.md §1). |
+| `docs/kpi/<kpi_id>/<kpi_id>.md`, `docs/kpi/<kpi_id>/screenshots/` | One folder per KPI: its page, the data from source to screen (config, request, parsing, maths, display, back, home page, failures, code map), and its screenshots. `avalanche_risk`, `snow_depth_base` and `snow_depth_summit` so far; kept up to date with the KPI (AGENTS.md §1). |
 | `CLAUDE.md` | Imports `AGENTS.md` and `CONTEXT.md` for Claude Code. |
 | `config/filters.yaml` | Level-1 chips of the filter bar, their `levels` (`group`, `day`, `slot`) and sub-categories `groups` (every KPI of a filter in exactly one); KPIs opt in with `filters: [id]` in `kpis.yaml`. The Mood filter instead has `levels: [mood_group, mood]` and a `moods` tree (sub-moods with `tomorrow_only`, moods with `kpis`; a KPI in several moods, no tag needed). Chip labels of the levels: `days` and period `chip` in `periods.yaml`. |
 | `config/periods.yaml` | `day_start` (06:00), `horizon_days`, `days` (day chips), `badge_days` / `badge_tonight` (day cell of the time badge: short label + day tone), periods (time slots covering the ski day + `day` with `native_window`) with their labels per day (the period written out), `chip`, `badge` (short moment cell of the time badge; none for the whole day) and `tone` (its colour). Day-grain periods (`native_window`): `day`, `sunset` (06:00–22:00), `overnight` (06:00 → 06:00). |
@@ -147,7 +152,7 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
 | `pipeline/src/bluebird_pipeline/runner.py` | Runs layers in order; isolates failures per source / KPI / massif; `RunReport` with step reports; `run_gold_kpi` (gold fallback); `finalize`. |
 | `pipeline/src/bluebird_pipeline/report.py` | `StepReport`, `ReportFile`, states `ok/partial/stale/down`, `worst()`. |
 | `pipeline/src/bluebird_pipeline/bronze/` | `base.py` (`Extractor`, `BronzeRecord`, `BronzeBatch`, HTTP retry/throttle) + `extractor_*.py`. |
-| `pipeline/src/bluebird_pipeline/silver/` | `base.py` (`Transformer`, `conform`) + `transformer_*.py` + `_open_meteo.py` parser. |
+| `pipeline/src/bluebird_pipeline/silver/` | `base.py` (`Transformer`, `conform(frame, schema)`, `extra_datasets` + `transform_extra()`: more datasets written by the same silver step, `datasets()` lists them all) + `transformer_*.py` + `_open_meteo.py` parser. |
 | `pipeline/src/bluebird_pipeline/gold/` | `base.py` (`Aggregator` with `compute(ctx, ref, period)`, `required_datasets` / `optional_datasets` and `uses_source` (season: `required_columns` and points), `KpiResult`, gold I/O, `read_gold`) + `aggregator_*.py` + `_ensemble.py` helpers. |
 | `pipeline/src/bluebird_pipeline/diamond/` | `base.py` (`Displayer`), `models.py` (**frontend contract**: massif payload v2, manifest, status; each KPI carries its `source_ids`), `displayer_*.py`, `_payload.py` (`kpi_source_ids`: the sources feeding a KPI, from its aggregator), `_status.py` (status.json, manifest, job summary). |
 | `pipeline/src/bluebird_pipeline/storage/` | `Storage` ABC, `LocalStorage`, key conventions in `keys.py`. |
@@ -158,6 +163,7 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
 | `pipeline/src/bluebird_pipeline/gold/_whiteout.py`, `aggregator_whiteout_chance.py`, `aggregator_season_white_days.py` | White days: `SkiHours` (ski hours params; also the day-grain window of the KPIs with time slots, `day_or_slot`), `WhiteoutRule` (params shared by both KPIs), clear-sky radiation (`clear_sky_expr`), white hour rule; live probability (period `day`: today and tomorrow) and season count. |
 | `pipeline/src/bluebird_pipeline/gold/_conditions.py`, `aggregator_{powder_alert,snowmaking,spring_snow,hard_snow,heavy_snow,easy_conditions,sunset,starry_night,sunny_slot,wind_chill,mild_day,chains,lift_wind,wind_slab}_chance.py` | Condition KPIs from the fetched ensemble: `member_table` + `share` (`_ensemble.py`); helpers wet bulb (snowmaking), wind chill, lapse-rate temperature (chains: road at the base elevation), `sunset_utc` (period `sunset`, native window 06:00–22:00). Tested in `tests/gold/test_live_conditions.py`. |
 | `pipeline/src/bluebird_pipeline/bronze/extractor_meteofrance_bra.py`, `silver/transformer_meteofrance_bra.py`, `silver/_avalanche.py`, `gold/aggregator_avalanche_risk.py` | Avalanche danger: one `GET /massif/BRA?id-massif=N&format=xml` per `avalanche_massif` of the stations, key in the `apikey` header (env `METEOFRANCE_BRA_API_KEY`, never stored; 404 = no bulletin, 401/403 fails the source); `parse_bulletin` (dates in UTC, `RISQUE1` lower band, `EVOLURISQUE` and geographic split keep the higher level, `RISQUEMAXIJ2` → a `trend` row for the day after); the aggregator takes the level at the summit, a bulletin beats a trend (`medium`), `empty_ok` (no bulletin out of season = `ok`, also in `diamond/_status.py`). Real answer in `tests/silver/fixtures/meteofrance_bra_66.xml`. |
+| `silver/_snow_cover.py`, `gold/aggregator_snow_depth.py` | Snow on the ground at the base and the top (`snow_depth_base`, `snow_depth_summit`, one aggregator, param `level`): the BRA transformer also writes `snow_cover` (`parse_snow_cover`: `ENNEIGEMENT` = the state on the morning of `DATE`, 1500/2000/2500 m × N/S, snow limits, seven mornings per bulletin; the latest bulletin wins per key); the aggregator takes the latest morning ≤ the ski day (≤ `max_anchor_age_days`), `depth_at` brings it to the level's elevation, then per ensemble member at `band` (mid for the base, summit for the top) adds `snowfall_factor` × the snowfall of hours at `snow_max_c` or colder at that elevation and removes degree-day melt (south more) up to the period's morning; median of both sides, rounded; no members (bulletin of that morning) = confidence high; `empty_ok`. Tested in `tests/gold/test_snow_depth.py`; demo rows from `demo_snow_cover` (`demo.py`). |
 | `pipeline/src/bluebird_pipeline/gold/aggregator_bluebird_day_chance.py` | Bluebird day: fresh snow over `lookback_hours` before `ski_start`, then ≥ `min_sunny_hours` sunny ski hours (`sunny_hour_expr`: total cloud and radiation vs clear sky). Period `day` only. |
 | `pipeline/src/bluebird_pipeline/gold/aggregator_season_snow_depth_days.py` | Share of days whose daily mean snow depth over `points` exceeds `threshold_cm` (needs `snow_depth_m` from the ICON season source). |
 | `pipeline/src/bluebird_pipeline/gold/_season.py`, `aggregator_season_*.py` | `SeasonAggregator`s (base in `gold/base.py`): season window, point totals, `longest_episode`. |
@@ -172,9 +178,9 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
 | `web/src/lib/i18n/` | `core.ts` (pure: `LOCALES`, `LOCALE_NAMES`, `LOCALE_FLAGS`, `localizedFrom`, `sameInAll`), `i18n.svelte.ts` (reactive store), `fr.json`, `en.json`, `es.json`. |
 | `web/src/lib/generated/` | **Generated** TS types (`npm run gen:types`). Never edit by hand. |
 | `web/src/tiles/registry.ts` | Tile `format` → Svelte component (`xyz` → `TileXyz.svelte`, tested), `skeletonVariant`, `tileRows`, `TileProps` (with the optional `webcam` and `time`); `STATION_FORMATS` (`solo`, drawn by the station page, not by the registry). |
-| `web/src/lib/stationPage.ts` | Pure, tested: the station page. `soloPanels(tile, kpi, payload, stationId, now)` (periods of the KPI not over, day by day, whole day first; per panel `TileTime`, massif `LiveView`, the resort's `RankItem`, rank, count, `verdictOf`, `bandOf` (a percentage rounded to the whole percent shown)), `effectStrength` (band → effect level 0..1, `cold` reversed; `wind` follows `Band.at`, the shown value's position between the verdict bounds, from 0), `verdict_driver` (a driver, rounded, picks the band instead of the value), `soloTiles`, `searchKey` / `searchStations` (accents, case, hyphens ignored). `stationTiles()` and `stationFlags()` are in `lib/config.ts` (`SiteStation` carries `name`, `elevation`, `countries`). |
+| `web/src/lib/stationPage.ts` | Pure, tested: the station page. `soloPanels(tile, kpi, payload, stationId, now)` (periods of the KPI not over, day by day, whole day first; per panel `TileTime`, massif `LiveView`, the resort's `RankItem`, rank, count, `verdictOf`, `bandOf` (a percentage rounded to the whole percent shown)), `effectStrength` (band → effect level 0..1, `cold` reversed; `wind`, `stake` and `summit_stake` follow `Band.at`, the shown value's position between the verdict bounds, from 0), `verdict_driver` (a driver, rounded, picks the band instead of the value), `soloTiles`, `splitsDays` / `dayStep` (day jumps of the top half: next day's whole day, back to the start of the day then the day before), `searchKey` / `searchStations` (accents, case, hyphens ignored). `stationTiles()` and `stationFlags()` are in `lib/config.ts` (`SiteStation` carries `name`, `elevation`, `countries`). |
 | `web/src/components/StationPage.svelte`, `StationSearch.svelte`, `CountryFlag.svelte` | Station page (hero: `tilePhoto('leader', …)` with credit, `--hero-*` tokens, flags, elevation arrows; grid of `TileSolo`); the header search popup (frame of `ChoicePopup`, real `<a>` results, Enter opens the first); a country flag (SVG FR/ES/GB/AD via `Flag.svelte`, emoji otherwise, named for screen readers). |
-| `web/src/tiles/TileSolo.svelte`, `SoloEffect.svelte`, `soloScene.ts`, `TileSoloZoom.svelte` | Format `solo`, one height for all (`--tile-solo-h`): head (title left, time badge of the period shown right), scroll-snap track of panels (one `<button>` each: value, verdict clamped to two lines, dots; opens the zoom), edge arrows centred on the height (`inert` when hidden), the special scale tile (`data-scale` fill, number with a small "/5" and the step name beside it, the step's sentence below; level 5 red with the chequer rising from the bottom right corner, `--scale-solo-fill`, also in the enlarged box; a sheen (`--scale-sheen`) crossing it once under the text when it comes into view (`IntersectionObserver`) or another day is swiped in, none with reduced motion; the gauge `--scale-swatch` is in the enlarged tile); the effect layer (`kind`, `strength` props; scenes per level from `sceneOf` (pure, tested), canvas particles drawn by `SoloCanvas`, seeded, eased between panels (snow: irregular flake sprites that turn and tumble, blurred flakes close to the eye, gusty `windAt`; sun and bluebird (`sun`: a sky less and less cloudy, photographic sun with `glare` streaks; `bluebird`: the same sky over snowy ridges with glints): `drawSky` paints the whole sky, grey to blue (`mix`), bloom and disc of the sun, snowy ridges (`ridgeLine`, drawn once per size), grey deck and cumulus sprites (`cloudSprites`, cached per palette, drawn at half size), beams, rays and spikes, lens-flare ghosts, haze, glints on the near ridge right of the dots; levels from per-band tables (`across`); `paintsSky` gives the text a shadow and white dots); colours read with `rgbaOf` (also 8-digit hex); cold: `drawPane` paints a frameless window pane (glass from `--solo-pane-1` to `-2`, reflections, a sweep of light) and the frost grown so far (`growFern` ferns, edge fog and ice grain, drawn once per `growth` step by `frostCanvas`; `growth` eases in about two seconds, a still frame shows it grown), sparkles at fern tips; wind: the bluebird sky (`drawSky`, clouds racing left at `breeze`) and `drawSock`, a windsock (`SOCK`: pole on the near ridge, hoop, five stripes lit as tubes along a Catmull-Rom line) whose cloth is simulated by `sockStep` (Verlet chain of `SOCK_POINTS` in 3D, fixed 1/120 s steps drawn interpolated (`sockPose`), symmetric bending of the filled part, weight, wind filling it from the hoop by `sock`, smooth `noise` gusts travelling down it, a slow swing towards the eye, tail flutter, straight filled part; `settleSock` for a still frame), streaks and snow blown off the crest moving left; CSS sky, clouds and haze of the snow; `IntersectionObserver` pause, a still frame with reduced motion, `--solo-*` tokens, colours re-read on a theme change); the enlarged tile (grows from the tile's rect, `in:` transitions only, rank, every period, "?" = `KpiBack` over a blur; drawn by `App.svelte` outside the inert page). |
+| `web/src/tiles/TileSolo.svelte`, `SoloEffect.svelte`, `soloScene.ts`, `soloStake.ts`, `soloColour.ts`, `TileSoloZoom.svelte` | Format `solo`, one height for all (`--tile-solo-h`): head (title left, time badge of the period shown right), scroll-snap track of panels (one `<button>` each: value, verdict clamped to two lines, dots; opens the zoom), edge arrows centred on the tile (`inert` when hidden); when a day has several panels the tile is split in two halves of its height (`.split`): the top half jumps days (`.days`, a pointer layer over the panels, `touch-action: pan-y`, listeners added in an `$effect` so it has no role; a tap opens the zoom of the panel shown; `jumpDay` scrolls there instantly and animates the landed panel's children, so no skipped slot scrolls past), the bottom half scrolls the track natively; double-arrow buttons `solo.prevDay` / `solo.nextDay` centred on the top half (25 %), single ones on the bottom half (75 %), the special scale tile (`data-scale` fill, number with a small "/5" and the step name beside it, the step's sentence below; level 5 red with the chequer rising from the bottom right corner, `--scale-solo-fill`, also in the enlarged box; a sheen (`--scale-sheen`) crossing it once under the text when it comes into view (`IntersectionObserver`) or another day is swiped in, none with reduced motion; the gauge `--scale-swatch` is in the enlarged tile); the effect layer (`kind`, `strength` props; scenes per level from `sceneOf` (pure, tested), canvas particles drawn by `SoloCanvas`, seeded, eased between panels (snow: irregular flake sprites that turn and tumble, blurred flakes close to the eye, gusty `windAt`; sun and bluebird (`sun`: a sky less and less cloudy, photographic sun with `glare` streaks; `bluebird`: the same sky over snowy ridges with glints): `drawSky` paints the whole sky, grey to blue (`mix`), bloom and disc of the sun, snowy ridges (`ridgeLine`, drawn once per size), grey deck and cumulus sprites (`cloudSprites`, cached per palette, drawn at half size), beams, rays and spikes, lens-flare ghosts, haze, glints on the near ridge right of the dots; levels from per-band tables (`across`); `paintsSky` gives the text a shadow and white dots); colours read with `rgbaOf` (also 8-digit hex); cold: `drawPane` paints a frameless window pane (glass from `--solo-pane-1` to `-2`, reflections, a sweep of light) and the frost grown so far (`growFern` ferns, edge fog and ice grain, drawn once per `growth` step by `frostCanvas`; `growth` eases in about two seconds, a still frame shows it grown), sparkles at fern tips; wind: the bluebird sky (`drawSky`, clouds racing left at `breeze`) and `drawSock`, a windsock (`SOCK`: pole on the near ridge, hoop, five stripes lit as tubes along a Catmull-Rom line) whose cloth is simulated by `sockStep` (Verlet chain of `SOCK_POINTS` in 3D, fixed 1/120 s steps drawn interpolated (`sockPose`), symmetric bending of the filled part, weight, wind filling it from the hoop by `sock`, smooth `noise` gusts travelling down it, a slow swing towards the eye, tail flutter, straight filled part; `settleSock` for a still frame), streaks and snow blown off the crest moving left; snow on the ground (`stake`, `summit_stake`; scene fields `stake`, `depth`, `rime`): `StakeScene` of `soloStake.ts` paints a red and white stake (`STAKE`: right of the text, clear of the swipe arrow, leaning about its foot) buried by `stakeDepth`, the snow surface `stakeSurface` (pure, tested: shallower on the left under the text, dunes, a scour at the stake, never above its tip; `surfaceAt`), crust, grain pattern, ripples, shadows as gradients (no canvas `filter`: Safari), spindrift, glints, rocks and grass through a thin cover; at the summit a crest, rime feathers, an ice cap, icicles and a sliding shine scaled by `rime`; colours from `stakeColours` (`--solo-stake-*`, `--solo-drift-*`, `--solo-crest-*`, `--solo-rock-*`, `--solo-grass`, `--solo-ice-*`); `rgbaOf`, `fade`, `mix` live in `soloColour.ts` (re-exported by `soloScene.ts`, no import cycle); CSS sky, clouds and haze of the snow; `IntersectionObserver` pause, a still frame with reduced motion, `--solo-*` tokens, colours re-read on a theme change); the enlarged tile (grows from the tile's rect, `in:` transitions only, rank, every period, "?" = `KpiBack` over a blur; drawn by `App.svelte` outside the inert page). |
 | `web/src/lib/zoomChart.ts`, `web/src/tiles/zoom/` | "Toute la prévision" of the enlarged solo tile, after the tile option `chart` (validated against the KPI display and drivers by `_chart_errors` in `config.py`). Pure, tested: `chartOf`, `chartPoints` (time slots, else days; p10–p90 range, `verdict_driver` share, local hours), `chartDays`, `chartRefs` (thresholds of `display.bands`, named after the notable side from `visibility`), `chartScale` (nice ticks, reaching the next threshold beyond the data), `profileDays` / `profileScale`, `chartFacts`, `layoutX`, `columnPath`. Components: `ZoomChart` (heading + dispatcher, list fallback), `ValueChart` (`columns`, `range`; tooltip, legend), `TimelineChart`, `RingsChart`, `ProfileChart` (elevations of `siteStations`); tokens `--chart-mark`, `--chart-sun`, `--chart-chosen`; marks and day captions are buttons that choose the period shown on top. |
 | `web/src/tiles/TimeBadge.svelte` | Time badge of live tiles (1.375rem): day cell (`--when-<tone>`, white) + soft moment cell (`--tone-<tone>-*`, icon `TONE_ICONS`; tinted glass on an image), or the day alone (whole day, "Cette nuit"); `aria-hidden` (the title carries the period in a visually hidden span). First in the corner stack of `full`/`banner`, on the badge row of `compact`, and in the "Quand ?" section of `KpiBack` (with the exact date from `slotDates`). |
 | `web/src/tiles/TileBanner.svelte` | Type `banner`: banner (photo or illustration), top stations as odds buttons, "see all". |
@@ -229,8 +235,9 @@ sources ──Extractor──▶ bronze ──Transformer──▶ silver ──
 | diamond | `Displayer` + status step | `diamond/` | minified JSON | `diamond/{massif}/latest.json`, `.../{ski_day}.json`, `diamond/manifest.json`, `diamond/status.json` |
 
 Silver datasets today: `ensemble_hourly` (station, band, model, member, hour),
-`forecast_hourly` (same schema, member 0), `domain_features` (OSM pistes/lifts
-with `coordinates`).
+`forecast_hourly` (same schema, member 0), `avalanche_bulletin` and
+`snow_cover` (both from the BRA transformer: one source, two datasets),
+`domain_features` (OSM pistes/lifts with `coordinates`).
 
 **Three kinds of data:**
 
@@ -812,6 +819,40 @@ npm run dev
   render the sprite at half size (`CLOUD_RES` in `tiles/soloScene.ts`).
   A painted blue sky also hides the blue reliability dots: tiles whose
   effect `paintsSky` use the text colour for them, as on photos.
+- **BRA snow depth dates.** `ENNEIGEMENT DATE="D"` is the snow cover
+  on the morning of D (the weather of day D moves it to D+1; checked
+  against the 2025/26 archive), and the oldest mornings of the seven-day
+  history are often empty (`""`): skip them, never read them as 0 cm.
+- **Room in the head of a solo tile.** Widening its right gutter by
+  10 px (for arrows beside the badge) cut "Viento en altura" next to the
+  "Mañana | Mediod." badge in Spanish. Keep the head's padding; measure
+  `.name` `scrollWidth` against `clientWidth` in the three languages after
+  any change to the head.
+- **Pointer handlers on a layer without a role.** `onpointerdown` or
+  `onclick` on a `<div>` makes svelte-check warn
+  `a11y_no_static_element_interactions`. The day swipe layer of a split
+  solo tile is a pointer shortcut whose keyboard path is the panels and
+  the double-arrow buttons, so `TileSolo` adds its listeners in an
+  `$effect` and the layer stays `aria-hidden`. A swipe on it is followed by
+  a `click`: `swiped` keeps that click from opening the zoom.
+- **Scroll snap follows a moving snap target.** A day jump of a solo
+  tile first used a smooth `scrollTo`, which showed every time slot it
+  skipped; an instant scroll plus a slide-in animation of the landed
+  panel then still showed the neighbouring slot, since the browser
+  re-snaps to the panel while it moves (`scroll-snap-type: x mandatory`).
+  Animate the panel's children, never a snap target itself (`jumpDay` in
+  `TileSolo.svelte`).
+- **Import cycles between the effect modules.** `soloScene.ts` builds
+  `DEFAULT_COLOURS` from `soloStake.ts`'s `DEFAULT_STAKE_COLOURS` when it
+  loads; had `soloStake.ts` imported `fade` from `soloScene.ts`, a module
+  (or test) loading `soloStake.ts` first would read that constant before
+  it exists. Shared colour helpers live in `soloColour.ts`, imported by
+  both; keep new effect modules free of imports from `soloScene.ts`.
+- **A KPI fed by the BRA source in pipeline tests.** The weather tests
+  disable the BRA source (no API key); every KPI reading one of its
+  datasets must be disabled with it in `without_avalanche_source`
+  (`tests/_factories.py`), or the CI plan test lists it and the run waits
+  for a dataset that never comes.
 
 ## 9. Definition of done
 
@@ -838,10 +879,11 @@ Indicators are grouped into six categories (Snow, Snow quality, Sky,
 Comfort, Getting there, Safety; PROJECT.md "Categories" and "Future
 indicators"), the level-1 filters today. Every live KPI feasible with the
 fetched data is built; the remaining future ones need new data (UV index,
-live snow depth, a base band in the ensemble, gusts, school holidays, nordic
-sites); the avalanche danger relays the Météo-France bulletin (BRA), whose
-XML also carries observed snow depth per elevation and aspect, fresh snow and
-wind, unused so far. The Mood filter (wish of the day) is built;
+a base band in the ensemble, gusts, school holidays, nordic sites); the
+avalanche danger relays the Météo-France bulletin (BRA), whose observed snow
+depth feeds the snow on the ground (`snow_depth_base`, `snow_depth_summit`; their solo tiles show a snow stake buried to the depth, rimed with ice at the top; coefficients to refit each
+season against the archive, the live error to follow); its fresh snow
+forecast (`NEIGEFRAICHE`) and wind are unused so far. The Mood filter (wish of the day) is built;
 planned moods: Côté village, Je monte ce week-end, mood-specific
 thresholds. Planned filter levels (PROJECT.md "Coming next", README.md
 "Future features"): activity (a feature apart from the moods) (level 1, next to the Rewind) → category →
@@ -864,7 +906,7 @@ free photo, `BannerArt.svelte` would animate a scene per KPI (falling snow,
 sun rays, fog, stars…) in SVG/CSS, inside the banner only (invariant 14:
 the page background stays plain), paused off screen and static with
 reduced motion; photos stay the first choice (Openverse, CC licences).
-The station page v1 is built (six solo tiles, search, links from the
+The station page v1 is built (eight solo tiles, search, links from the
 rankings); next for it: more solo tiles and their sizes, an order or
 filters per resort, a phrase of the day replacement, sharing a resort.
 Tile axis ready for what comes next: `visual: webcam`

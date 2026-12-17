@@ -14,6 +14,12 @@ are also serialised to committed files under ``config/reference/``: such a
 Transformer sets ``reference_suffix`` and implements :meth:`reference_file`
 and :meth:`read_reference`. See :mod:`bluebird_pipeline.reference`.
 
+A Transformer may also produce *extra datasets* from the same bronze batch
+(``extra_datasets``, :meth:`Transformer.transform_extra`), when one answer
+holds two kinds of data: the avalanche bulletins also give the snow on the
+ground. They are written next to the main dataset by the same silver step
+(no extra request) and read by gold like any dataset.
+
 Season datasets (sources with ``schedule: season``, used by Rewind) are also
 written once to committed files under ``config/rewind/``: such a Transformer
 sets ``season_suffix`` and implements :meth:`season_file` and
@@ -44,6 +50,9 @@ class Transformer(ABC):
     dataset: ClassVar[str]
     schema: ClassVar[dict[str, Any]]
 
+    #: Extra datasets made from the same bronze batch: name -> column schema.
+    extra_datasets: ClassVar[dict[str, dict[str, Any]]] = {}
+
     #: Extension of the committed reference file (e.g. ".geojson") when this
     #: dataset is reference data; ``None`` for daily data.
     reference_suffix: ClassVar[str | None] = None
@@ -57,6 +66,15 @@ class Transformer(ABC):
     @abstractmethod
     def transform(self, batch: BronzeBatch, ctx: RunContext) -> pl.DataFrame:
         """Return the silver table for ``batch``; call :meth:`conform` before returning."""
+
+    def transform_extra(self, batch: BronzeBatch, ctx: RunContext) -> dict[str, pl.DataFrame]:
+        """Tables of the ``extra_datasets`` for ``batch`` (none by default)."""
+        return {}
+
+    @classmethod
+    def datasets(cls) -> tuple[str, ...]:
+        """Every silver dataset this Transformer writes: the main one, then the extras."""
+        return (cls.dataset, *cls.extra_datasets)
 
     def reference_file(self, frame: pl.DataFrame, massif: Massif, ctx: RunContext) -> bytes | None:
         """Serialise the rows of ``massif`` as a reference file, or ``None`` if it has no rows.
@@ -84,12 +102,14 @@ class Transformer(ABC):
         """Parse one season file back into a table with :attr:`schema`."""
         raise NotImplementedError(f"{cls.__name__} does not produce season data")
 
-    def conform(self, frame: pl.DataFrame) -> pl.DataFrame:
-        """Add missing columns as nulls, cast every column, and order them as ``schema``."""
-        missing = [name for name in self.schema if name not in frame.columns]
+    def conform(self, frame: pl.DataFrame, schema: dict[str, Any] | None = None) -> pl.DataFrame:
+        """Add missing columns as nulls, cast every column, and order them as ``schema``
+        (the main dataset's, or an extra dataset's)."""
+        schema = self.schema if schema is None else schema
+        missing = [name for name in schema if name not in frame.columns]
         if missing:
             frame = frame.with_columns(pl.lit(None).alias(name) for name in missing)
-        return frame.select(pl.col(name).cast(dtype) for name, dtype in self.schema.items())
+        return frame.select(pl.col(name).cast(dtype) for name, dtype in schema.items())
 
 
 TRANSFORMERS: Registry[Transformer] = Registry("transformer")

@@ -42,7 +42,10 @@ def kpi_source_ids(config: Config, kpi: Kpi) -> list[str]:
             continue
         transformer = TRANSFORMERS.get(source.transformer)(source)
         columns = transformer.season_columns() if source.schedule == "season" else []
-        if aggregator.uses_source(source.schedule, transformer.dataset, columns):
+        if any(
+            aggregator.uses_source(source.schedule, dataset, columns)
+            for dataset in transformer.datasets()
+        ):
             ids.append(source.id)
     return ids
 

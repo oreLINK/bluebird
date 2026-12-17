@@ -56,6 +56,26 @@ describe('sceneOf', () => {
     expect(paintsSky('wind')).toBe(true);
   });
 
+  it('buries the snow stake with the depth shown, rimed with ice at the summit', () => {
+    const base = [0, 0.25, 0.5, 1].map((s) => sceneOf('stake', s));
+    // The depth follows the strength itself (the value's place along the bands).
+    base.forEach((scene, i) => expect(scene.depth).toBe([0, 0.25, 0.5, 1][i]));
+    // No snow still draws the whole stake; a few flakes, no ice at the base.
+    expect(usesCanvas(base[0]!)).toBe(true);
+    expect(base[0]!.stake).toBe(1);
+    expect(base[3]!.rime).toBe(0);
+    const summit = sceneOf('summit_stake', 0.5);
+    expect(summit.depth).toBe(0.5);
+    // At the top: rime ice (less than the iciest), a stronger wind.
+    expect(summit.rime).toBeGreaterThan(0.5);
+    expect(summit.rime).toBeLessThan(1);
+    expect(summit.drift).toBeLessThan(base[2]!.drift);
+    expect(summit.flakes).toBeGreaterThan(base[2]!.flakes);
+    expect(usesCanvas(sceneOf('stake', null))).toBe(false);
+    expect(paintsSky('stake')).toBe(true);
+    expect(paintsSky('summit_stake')).toBe(true);
+  });
+
   it('clears the sky band after band, from a grey deck to full sun over fresh snow', () => {
     const bands = [0, 1 / 3, 2 / 3, 1].map((s) => sceneOf('bluebird', s));
     const [overcast, pierced, spells, full] = bands as [Scene, Scene, Scene, Scene];

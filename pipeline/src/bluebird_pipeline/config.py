@@ -74,7 +74,7 @@ TileVisual = Literal["scene", "photo"]
 # KPI, in a free self-hosted font, with the standard title as fallback.
 TitleStyle = Literal["sunrise", "danger_sign"]
 # Effects of `solo` tiles (TILES.md §2): a minimal animated layer behind the value.
-SoloEffect = Literal["snow", "sun", "bluebird", "wind", "cold", "none"]
+SoloEffect = Literal["snow", "sun", "bluebird", "wind", "cold", "stake", "summit_stake", "none"]
 # Charts of the enlarged solo tile (TILES.md §2): the whole forecast of its KPI.
 SoloChartKind = Literal["list", "columns", "range", "rings", "timeline", "profile"]
 """Background of the image of `full` and `banner` tiles (`webcam` is planned)."""

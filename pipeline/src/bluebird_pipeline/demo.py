@@ -16,6 +16,8 @@ fetch them: :func:`write_demo_bulletins` writes synthetic ones to silver
 between the silver and gold layers (:func:`run_demo_pipeline`), issued at
 16:00 local the day before they are valid, each with its day-after trend, so
 tomorrow first shows the trend, then its own bulletin after the afternoon.
+The same step writes their snow cover (:func:`demo_snow_cover`, silver
+``snow_cover``): deeper on the Atlantic side and on north facing slopes.
 """
 
 from __future__ import annotations
@@ -36,6 +38,7 @@ from .config import Config, Source
 from .context import RunContext
 from .runner import RunReport, finalize, run_pipeline
 from .silver._avalanche import AVALANCHE_DATASET, AVALANCHE_SCHEMA
+from .silver._snow_cover import SNOW_COVER_DATASET, SNOW_COVER_SCHEMA
 from .storage import LocalStorage, silver_key
 
 DEMO_DATE = date(2027, 1, 15)
@@ -231,12 +234,46 @@ def write_demo_bulletins(ctx: RunContext) -> str:
     return key
 
 
+def demo_snow_cover(ctx: RunContext) -> pl.DataFrame:
+    """Snow on the ground of the bulletins already issued: the seven mornings before
+    the latest one, settling slowly, deeper in the west and on north facing slopes."""
+    tz = ctx.massifs()[0].tz
+    latest = ctx.run_date
+    issued = datetime.combine(latest, datetime.min.time(), tz) + timedelta(hours=16)
+    if issued.astimezone(UTC) > ctx.generated_at:
+        latest -= timedelta(days=1)
+        issued -= timedelta(days=1)
+    rows = []
+    for number in _DEMO_BULLETINS:
+        west = max(0, 74 - number) / 10  # 1.0 on the Atlantic side, 0 in the east
+        for back in range(8):
+            day = latest - timedelta(days=back)
+            for elevation, depth in ((1500, 30), (2000, 85), (2500, 150)):
+                for aspect, side in (("N", 1.0), ("S", 0.7)):
+                    value = depth * (0.6 + 0.6 * west) * side * (1 + 0.02 * back)
+                    rows.append(
+                        {
+                            "massif_number": number,
+                            "day": day,
+                            "elevation_m": elevation,
+                            "aspect": aspect,
+                            "depth_cm": round(value / 5) * 5,
+                            "limit_m": 1300 if aspect == "N" else 1500,
+                            "issued_at": issued.astimezone(UTC),
+                        }
+                    )
+    return pl.DataFrame(rows, schema=SNOW_COVER_SCHEMA)
+
+
 def run_demo_pipeline(
     ctx: RunContext, sources: list[Source], http: httpx.Client | None = None
 ) -> RunReport:
     """Every layer, with the demo avalanche bulletins written between silver and gold."""
     report = run_pipeline(ctx, ["bronze", "silver"], sources, http=http, final=False)
     report.wrote(write_demo_bulletins(ctx))
+    cover = silver_key(SNOW_COVER_DATASET, ctx.run_date, ctx.run_id)
+    ctx.storage.write_parquet(cover, demo_snow_cover(ctx))
+    report.wrote(cover)
     report.step("bronze", "meteofrance_bra", "ok", message="synthetic demo bulletins")
     report.step("silver", "meteofrance_bra", "ok", message="synthetic demo bulletins")
     later = run_pipeline(ctx, ["gold", "diamond"], [], final=False)

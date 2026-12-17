@@ -84,6 +84,24 @@ tiles:
       top: 3
       show_odds: false
 
+  # Snow on the ground at the bottom and the top of the slopes (an estimate from
+  # the avalanche bulletin and the forecast).
+  - id: snow_depth_base
+    format: compact
+    kpis: [snow_depth_base]
+    title: { fr: Neige en bas des pistes, en: Snow at the base, es: Nieve en la base }
+    icon: mountain
+    options:
+      top: 3
+
+  - id: snow_depth_summit
+    format: compact
+    kpis: [snow_depth_summit]
+    title: { fr: Neige en haut des pistes, en: Snow at the top, es: Nieve en la cima }
+    icon: mountain
+    options:
+      top: 3
+
   # Sky: white days today and tomorrow (live, filter "Ciel").
   - id: whiteout
     format: compact
@@ -295,9 +313,9 @@ tiles:
   # ── Station page: one resort, one value per tile (scope station, format solo).
   # Each tile swipes through the periods of its KPI; a tap opens it enlarged
   # with the whole forecast and the rank among the massif's resorts. Option
-  # `effect` (snow | sun | bluebird | wind | cold | none) draws a minimal animated layer
-  # behind the value; a `scale` KPI (avalanche danger) fills the tile with the
-  # colour of its level instead. The sentence under the value comes from the
+  # `effect` (snow | sun | bluebird | wind | cold | stake | summit_stake | none)
+  # draws a minimal animated layer behind the value; a `scale` KPI (avalanche
+  # danger) fills the tile with the colour of its level instead. The sentence under the value comes from the
   # KPI `verdicts` (config/kpis.yaml), or from the scale step names. Option
   # `chart` draws the whole forecast in the enlarged tile (TILES.md §2):
   # columns | range | rings | timeline | {kind: profile, low, high, limit};
@@ -309,6 +327,22 @@ tiles:
     title: { fr: Chutes de neige, en: Snowfall, es: Nevadas }
     icon: snowflake
     options: { effect: snow, chart: columns }
+
+  - id: station_snow_depth_base
+    scope: station
+    format: solo
+    kpis: [snow_depth_base]
+    title: { fr: Neige en bas des pistes, en: Snow at the base, es: Nieve en la base }
+    icon: mountain
+    options: { effect: stake, chart: columns }
+
+  - id: station_snow_depth_summit
+    scope: station
+    format: solo
+    kpis: [snow_depth_summit]
+    title: { fr: Neige en haut des pistes, en: Snow at the top, es: Nieve en la cima }
+    icon: mountain
+    options: { effect: summit_stake, chart: columns }
 
   - id: station_bluebird
     scope: station
