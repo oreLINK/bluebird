@@ -34,8 +34,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
-  import { DEFAULT_COLOURS, SoloCanvas, easeScene, isSceneKind, sceneOf, usesCanvas } from './soloScene';
-  import { stakeColours } from './soloStake';
+  import { SoloCanvas, easeScene, isSceneKind, sceneColours, sceneOf, usesCanvas } from './soloScene';
 
   let { kind, strength }: { kind: string; strength: number | null } = $props();
 
@@ -50,31 +49,7 @@
   function readColours(p: SoloCanvas) {
     if (!layer) return;
     const style = getComputedStyle(layer);
-    const token = (name: string) => style.getPropertyValue(`--solo-${name}`).trim() || '#fff';
-    const three = (name: string) => [token(`${name}-1`), token(`${name}-2`), token(`${name}-3`)] as const;
-    p.colours = {
-      ...DEFAULT_COLOURS,
-      snow: token('snow'),
-      wind: token('wind'),
-      frost: token('frost'),
-      sun: token('sun'),
-      core: token('sun-core'),
-      ray: token('sun-ray'),
-      flare: token('flare'),
-      glint: token('glint'),
-      sky: [token('sky-grey-1'), token('sky-grey-2'), token('sky-blue-1'), token('sky-blue-2')],
-      deck: three('cloud-grey'),
-      cumulus: three('cloud-white'),
-      ridge: three('ridge'),
-      pane: [token('pane-1'), token('pane-2')],
-      fog: token('frost-fog'),
-      sheen: token('sheen'),
-      sock: [token('sock-1'), token('sock-2')],
-      shade: token('sock-shade'),
-      light: token('sock-light'),
-      pole: token('pole'),
-      stake: kind === 'stake' || kind === 'summit_stake' ? stakeColours(token) : DEFAULT_COLOURS.stake,
-    };
+    p.colours = sceneColours((name) => style.getPropertyValue(`--solo-${name}`).trim() || '#fff', kind);
   }
 
   // The canvas: its size, visibility and colours (light or dark mode).

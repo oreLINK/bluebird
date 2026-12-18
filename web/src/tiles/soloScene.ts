@@ -39,7 +39,7 @@
  */
 
 import { fade, mix } from './soloColour';
-import { DEFAULT_STAKE_COLOURS, type StakeColours, StakeScene } from './soloStake';
+import { DEFAULT_STAKE_COLOURS, type StakeColours, StakeScene, stakeColours } from './soloStake';
 
 export { fade, mix, rgbaOf } from './soloColour';
 
@@ -469,6 +469,37 @@ export const DEFAULT_COLOURS: SceneColours = {
 };
 
 /**
+ * The colours of a scene from the `--solo-*` tokens: `token(name)` reads
+ * `--solo-<name>` (the tile's effect layer, or the share image).
+ */
+export function sceneColours(token: (name: string) => string, kind: string): SceneColours {
+  const three = (name: string) => [token(`${name}-1`), token(`${name}-2`), token(`${name}-3`)] as const;
+  return {
+    ...DEFAULT_COLOURS,
+    snow: token('snow'),
+    wind: token('wind'),
+    frost: token('frost'),
+    sun: token('sun'),
+    core: token('sun-core'),
+    ray: token('sun-ray'),
+    flare: token('flare'),
+    glint: token('glint'),
+    sky: [token('sky-grey-1'), token('sky-grey-2'), token('sky-blue-1'), token('sky-blue-2')],
+    deck: three('cloud-grey'),
+    cumulus: three('cloud-white'),
+    ridge: three('ridge'),
+    pane: [token('pane-1'), token('pane-2')],
+    fog: token('frost-fog'),
+    sheen: token('sheen'),
+    sock: [token('sock-1'), token('sock-2')],
+    shade: token('sock-shade'),
+    light: token('sock-light'),
+    pole: token('pole'),
+    stake: kind === 'stake' || kind === 'summit_stake' ? stakeColours(token) : DEFAULT_COLOURS.stake,
+  };
+}
+
+/**
  * Where the sun sits: between the title and the time badge (even a wide one,
  * "Auj. | Aprèm"), near the top
  * (its centre: a fraction of the width, px from the top).
@@ -481,7 +512,7 @@ export const SUN = { x: 0.53, top: 24 } as const;
  * badge), its length (fraction of the width, at most `max` px), the radius
  * of its mouth and tail (px) and its stripes (five, as on an airfield).
  */
-export const SOCK = { x: 0.875, y: 0.33, length: 0.25, max: 90, mouth: 8.5, tail: 3.8, stripes: 5 } as const;
+export const SOCK = { x: 0.85, y: 0.33, length: 0.25, max: 90, mouth: 8.5, tail: 3.8, stripes: 5 } as const;
 
 /** Points of the simulated cloth, its time step (s) and the steps to settle a still frame. */
 const SOCK_POINTS = 22;
@@ -722,9 +753,12 @@ export class SoloCanvas {
     this.ctx = canvas.getContext('2d');
   }
 
-  /** Fits the canvas to its box (device pixels, at most 2x) and spreads the particles. */
-  resize(width: number, height: number): void {
-    const ratio = Math.min(2, globalThis.devicePixelRatio || 1);
+  /**
+   * Fits the canvas to its box and spreads the particles: `ratio` device
+   * pixels per CSS pixel, the screen's at most 2x by default (the share
+   * image draws the scene at 3x).
+   */
+  resize(width: number, height: number, ratio = Math.min(2, globalThis.devicePixelRatio || 1)): void {
     this.canvas.width = Math.max(1, Math.round(width * ratio));
     this.canvas.height = Math.max(1, Math.round(height * ratio));
     this.ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);

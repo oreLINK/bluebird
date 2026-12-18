@@ -98,6 +98,18 @@ it from the list, with its flag and its département.
 - The sentences are written in advance by the Bluebird team, in French,
   English and Spanish, one per range of values: nothing is generated on
   the fly.
+- **Share a tile with a friend**: the share icon in the bottom right
+  corner of each tile opens a small glass menu with two formats,
+  **Publication** (4:5, for messages and feeds) and **Story** (9:16, full
+  screen). Your phone then makes a picture of what the tile shows for the
+  time slot on screen: its animated sky frozen in place, the Bluebird logo,
+  the resort and its range, the indicator, the value in large figures, its
+  sentence, the exact date and moment ("Ven. 15 janv. | Midi"), the
+  reliability, the site's address and the data sources. It opens your
+  phone's usual share menu with the picture and a link to the resort's
+  page; on a computer that cannot share pictures, the picture is
+  downloaded. The picture follows the language and the light or dark mode
+  you chose. It is made on your phone: nothing is sent to Bluebird.
 
 ### Time slots
 
@@ -730,9 +742,10 @@ the mean of the three best resorts of your place.
   Ascou-Pailhères and Le Mourtis show an illustration until a free winter
   photo is found. Each photo is credited on the back of its tile and in the
   legal notice.
-- A page per resort (see [A page per resort](#a-page-per-resort)): six
-  indicator tiles for the resort alone, swiped through the time slots, and
-  a search by name at the top of every page.
+- A page per resort (see [A page per resort](#a-page-per-resort)): eight
+  indicator tiles for the resort alone, swiped through the time slots,
+  each with a button to share it as a picture, and a search by name at the
+  top of every page.
 - A short footer: the GitHub logo (link to the project's source code) and
   small links to **About**, **Reading a tile** (an example tile, front and
   back, with numbered marks explaining every part: the time badge and its
@@ -788,11 +801,6 @@ the mean of the three best resorts of your place.
   device, and a "Mes stations" button in the place line.
 - **Share a tile**: send a tile as an image, or a link that reopens the
   same place and filters.
-- **Share a resort tile**: on a resort's page, a share button in the
-  bottom right corner of each tile makes a picture of what it shows (the
-  value, its sentence, the moment and the date, the resort's name) to send
-  to a friend through your phone's usual share menu, with a link to the
-  resort's page. The picture is made on your phone.
 - **A menu bar at the bottom**: a floating glass bar at the bottom of the
   screen, like on the latest iPhones, to go from the rankings to the resort
   pages, to the search, and to everything now at the bottom of the page

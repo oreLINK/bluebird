@@ -206,8 +206,14 @@ every solo tile)
 
 | ✅ `solo` — the level colour fills the tile | ✅ enlarged tile (tap) |
 |---|---|
-| <img src="screenshots/station-solo-dark-fr.jpg" width="260" alt="Solo tile of Cauterets at level 5: red tile, the red and black checkerboard rising from the bottom right corner, title with the rosette, Auj. badge in the top right corner, 5/5 TRÈS FORT, the sentence of the level, reliability dots"> | <img src="screenshots/station-zoom-light-fr.jpg" width="200" alt="Enlarged tile in light mode: the description, 4/5 Fort, the gauge of the five levels with level 4 raised, reliability and rank, the sentence and advice, then the mountain profiles of today (2 below 2,000 m, 3 above) and tomorrow (3 below 2,200 m, 4 above)"> |
-| Tile `station_avalanche` at level 5: the tile stays red and the official checkerboard rises from the bottom right corner, away from the text (`--scale-solo-fill`; levels 1–4 are their plain colour) | The KPI description, then the level out of 5 with its name, the gauge of the scale, reliability and rank among the massif's resorts, the sentence and advice of the level, and "Toute la prévision": per day the resort's mountain (base to summit) split at the bulletin's elevation limit, each part in the colour of its level (tile option `chart: {kind: profile, low: level_low, high: level_high, limit: altitude_limit_m}`); "?" for the back |
+| <img src="screenshots/station-solo-dark-fr.jpg" width="260" alt="Solo tile of Cauterets at level 4: red tile, title with the rosette, Auj. badge in the top right corner, 4/5 FORT, the sentence of the level, reliability dots and the share button in the bottom right corner"> | <img src="screenshots/station-zoom-light-fr.jpg" width="200" alt="Enlarged tile in light mode: the description, 4/5 Fort, the gauge of the five levels with level 4 raised, reliability and rank, the sentence and advice, then the mountain profiles of today (2 below 2,000 m, 3 above) and tomorrow (3 below 2,200 m, 4 above)"> |
+| Tile `station_avalanche` at level 4: the level colour fills the tile (at level 5 the tile stays red and the official checkerboard rises from the bottom right corner, away from the text: `--scale-solo-fill`); the share button sits in the bottom right corner | The KPI description, then the level out of 5 with its name, the gauge of the scale, reliability and rank among the massif's resorts, the sentence and advice of the level, and "Toute la prévision": per day the resort's mountain (base to summit) split at the bulletin's elevation limit, each part in the colour of its level (tile option `chart: {kind: profile, low: level_low, high: level_high, limit: altitude_limit_m}`); "?" for the back |
+
+
+| ✅ Share image (Publication 4:5, fr, dark) |
+|---|
+| <img src="screenshots/share-post-dark-fr.jpg" width="260" alt="Share image: the red of level 4 fading into the page behind the Bluebird logo, Cauterets and Pyrénées, then Risque d'avalanche with the rosette, 4/5 and a red Fort pill, the sentence, the date badge and high reliability, the site address and the Météo-France source"> |
+| The share button of the solo tile makes this image (`tiles/shareRender.ts`): the level's colour instead of a scene, the step name in a pill of that colour, the rosette of a certified value, the bulletin as source |
 
 ### Front and back
 
@@ -259,6 +265,6 @@ uv run bluebird demo                      # synthetic bulletins (demo.py), no ke
 | Gold | `gold/aggregator_avalanche_risk.py`, `gold/base.py` (`empty_ok`, `result(confidence=…)`) |
 | Status | `runner.py` (`run_gold_kpi`), `diamond/_status.py` |
 | Demo | `demo.py` (`demo_bulletins`) |
-| Site | `web/src/lib/kpiView.ts`, `web/src/lib/photos.ts`, `web/src/lib/stationPage.ts`, `web/src/tiles/KpiBack.svelte`, `TileFull.svelte`, `TileSolo.svelte`, `TileSoloZoom.svelte`, `OddsRow.svelte`, `StationRow.svelte`, `web/src/components/CertifiedBadge.svelte`, `TileGuide.svelte`, `ValuePill.svelte`, `web/src/styles/tokens.css`, `base.css` |
+| Site | `web/src/lib/kpiView.ts`, `web/src/lib/photos.ts`, `web/src/lib/stationPage.ts`, `web/src/tiles/KpiBack.svelte`, `TileFull.svelte`, `TileSolo.svelte`, `SoloShare.svelte` and `shareRender.ts` (share image: level colour, step pill), `web/src/lib/shareImage.ts`, `TileSoloZoom.svelte`, `OddsRow.svelte`, `StationRow.svelte`, `web/src/components/CertifiedBadge.svelte`, `TileGuide.svelte`, `ValuePill.svelte`, `web/src/styles/tokens.css`, `base.css` |
 | Tests | `pipeline/tests/bronze/test_extractor_meteofrance_bra.py`, `tests/silver/test_transformer_meteofrance_bra.py` (+ `fixtures/meteofrance_bra_66.xml`), `tests/gold/test_avalanche_risk.py` |
 | CI | `.github/workflows/refresh.yml` (secret on the bronze job of this source) |
