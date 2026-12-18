@@ -27,7 +27,7 @@ import { formatDriver, formatPercent } from './format';
 import { type Locale, pickLocalized } from './i18n/core';
 import type { KpiDisplay, Localized, ScaleStep } from './generated/kpis';
 
-export type Reliability = RankingEntry['confidence'];
+export type Reliability = RankingEntry['reliability'];
 
 export interface ViewSource {
   id: string;
@@ -139,7 +139,7 @@ function liveItems(kpi: Kpi, ranking: RankingEntry[]): RankItem[] {
         stationId: entry.station_id,
         value: known ? value : Number.NaN,
         share: known && max > 0 ? Math.max(0, Math.min(1, value / max)) : 0,
-        reliability: entry.confidence,
+        reliability: entry.reliability,
         entry,
         step: known ? stepOf(display, value) : undefined,
       };
@@ -159,7 +159,7 @@ function liveItems(kpi: Kpi, ranking: RankingEntry[]): RankItem[] {
         stationId: entry.station_id,
         value: known ? value : Number.NaN,
         share: known && full !== 0 ? Math.max(0, Math.min(1, value / full)) : 0,
-        reliability: entry.confidence,
+        reliability: entry.reliability,
         entry,
         note: known ? bandOf(display, round(value, decimals)) : undefined,
       };
@@ -171,7 +171,7 @@ function liveItems(kpi: Kpi, ranking: RankingEntry[]): RankItem[] {
       stationId: entry.station_id,
       value: entry.probability,
       share: entry.probability,
-      reliability: entry.confidence,
+      reliability: entry.reliability,
       entry,
       note: typeof note === 'string' || typeof note === 'number' ? String(note) : undefined,
     };

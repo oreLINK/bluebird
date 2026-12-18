@@ -12,7 +12,7 @@
  *                progress, next or later; steps of today's day-grain periods;
  *                tomorrow only from its first step (17:00), or from noon for
  *                an alert of an `early_alerts` filter (Access)
- *   reliability  confidence of the top stations, × `stale` for values of an
+ *   reliability  reliability of the top stations, × `stale` for values of an
  *                earlier refresh, × `coverage` when few stations have a value
  *
  * Order: pinned tiles (bluebird day) whatever their score, then alerts, then

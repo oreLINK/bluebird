@@ -140,8 +140,9 @@ Site component names follow prefixes (README.md "Naming"): `Tile<Format>` and
 `Tile<Part>` in `web/src/tiles/ranking/`, `solo/` (with `solo/charts/`,
 `Chart<Kind>`) and `parts/` (`Badge<Kind>`, `TileFlip`, `TileBack`…);
 `App<Name>`, `Page<Name>`, `Picker<Name>` in `web/src/components/`. A new
-component takes the prefix of its family. Site code says `reliability` where
-the payload says `confidence` (kept in the JSON); filters have
+component takes the prefix of its family. Site code and the diamond payload say
+`reliability` (schema 3); the pipeline's gold results keep `confidence`,
+mapped by `DisplayerMassifDaily`; filters have
 `subcategories`, stations a `ski_area`, Rewind KPIs `kind: season`.
 
 | Path | Role |
@@ -166,7 +167,7 @@ the payload says `confidence` (kept in the JSON); filters have
 | `pipeline/src/bluebird_pipeline/bronze/` | `base.py` (`Extractor`, `BronzeRecord`, `BronzeBatch`, HTTP retry/throttle) + `extractor_*.py`. |
 | `pipeline/src/bluebird_pipeline/silver/` | `base.py` (`Transformer`, `conform(frame, schema)`, `extra_datasets` + `transform_extra()`: more datasets written by the same silver step, `datasets()` lists them all) + `transformer_*.py` + `_open_meteo.py` parser. |
 | `pipeline/src/bluebird_pipeline/gold/` | `base.py` (`Aggregator` with `compute(ctx, ref, period)`, `required_datasets` / `optional_datasets` and `uses_source` (season: `required_columns` and points), `KpiResult`, gold I/O, `read_gold`) + `aggregator_*.py` + `_ensemble.py` helpers. |
-| `pipeline/src/bluebird_pipeline/diamond/` | `base.py` (`Displayer`), `models.py` (**frontend contract**: massif payload v2, manifest, status; each KPI carries its `source_ids`), `displayer_*.py`, `_payload.py` (`kpi_source_ids`: the sources feeding a KPI, from its aggregator), `_status.py` (status.json, manifest, job summary). |
+| `pipeline/src/bluebird_pipeline/diamond/` | `base.py` (`Displayer`), `models.py` (**frontend contract**: massif payload v3 (rankings carry `reliability`), manifest, status; each KPI carries its `source_ids`), `displayer_*.py`, `_payload.py` (`kpi_source_ids`: the sources feeding a KPI, from its aggregator), `_status.py` (status.json, manifest, job summary). |
 | `pipeline/src/bluebird_pipeline/storage/` | `Storage` ABC, `LocalStorage`, key conventions in `keys.py`. |
 | `pipeline/src/bluebird_pipeline/reference.py` | Reference data: `refresh_references()`, `load_reference()`, `missing_references()`. |
 | `pipeline/src/bluebird_pipeline/rewind.py` | Rewinds: `run_rewind()` (bronze → committed hourly file → gold → committed payload), `load_season()`, `is_over()`. |
@@ -183,7 +184,7 @@ the payload says `confidence` (kept in the JSON); filters have
 | `pipeline/src/bluebird_pipeline/demo.py` | Synthetic weather + `build_demo()` used by `bluebird demo`. |
 | `pipeline/tests/` | pytest; `_factories.py` builds Open-Meteo payloads with the real key naming. |
 | `web/src/lib/config.ts` | Imports the YAML at build time; `resolveLayout()`. |
-| `web/src/lib/data.ts` | Fetches `./data/diamond/<massif>/latest.json` (schema 2) and `./data/diamond/status.json` (schema 1). |
+| `web/src/lib/data.ts` | Fetches `./data/diamond/<massif>/latest.json` (schema 3) and `./data/diamond/status.json` (schema 1). |
 | `web/src/lib/periods.ts` | Pure: ski day, slots of the payload, labels, `expandTiles` (one tile per period), `massifView`, `nextBoundary` (tested). |
 | `web/src/lib/status.ts` | Pure: service status view (`statusView`, `worstState`, period labels), hides ended periods (tested). |
 | `web/src/components/PageStatus.svelte`, `web/src/tiles/parts/BadgeStale.svelte` | `service_*` blocks of the "Service status" page (`config/pages.yaml`, rendered by `PageInfo`); "data from HH:MM" badge on tiles with values of an earlier refresh. |
@@ -201,11 +202,11 @@ the payload says `confidence` (kept in the JSON); filters have
 | `web/src/tiles/ranking/TileTitleStyled.svelte`, `web/src/lib/titleStyles.ts` | Styled title of a `full` tile (`title_style`, TILES.md §3): `sunrise` = Righteous, stacked warm shadows, a sun rising behind the word (8 s loop); `danger_sign` = a yellow danger sign tilted −4°, Oswald capitals on two lines (`splitSignTitle`), bolts, a glint every 4 s. Paused off screen and when turned, still with reduced motion. `titleFontReady` (pure, tested) waits for the style's face (3 s at most): until then, or if it fails, the tile keeps its standard Sora title. Tokens `--font-title-sunrise`, `--title-sunrise-*`, `--title-sun-*`, `--font-title-sign`, `--title-sign-*`. |
 | `web/src/tiles/ranking/TileCompact.svelte` | Format `compact`: banner tile without image (badge row level with "?": time badge or Rewind / stale; title without icon, compact odds, "see all"), half a banner tile (`--tile-compact-h`, 151px), so two stack beside a banner tile on wide screens. |
 | `web/src/lib/webcams.ts`, `web/src/tiles/parts/BadgeLive.svelte` | Pure, tested: `liveWebcam(tile, view, now, stationWebcams)` (tile `webcam` rule: period in progress, leading station's webcam at one of `positions`, probability ≥ `min_probability`); the LIVE badge, a real `<a>` (new tab) in the top left corner of `full`/`banner` tiles, `--live-bg`/`--on-live` tokens. `stationWebcams` comes from `lib/config.ts` (`webcams` of the stations files). |
-| `web/src/lib/kpiView.ts` | **One view of a KPI for every tile**: `liveView` (after the KPI `display`: percent, median value with band note, or levels; `reliability` (the payload's `confidence`), details) / `seasonView` (Rewind values, bars vs best), `viewFor()` (App), `itemLabel`, `rewindOfKpi`. Tiles never read payloads directly. |
+| `web/src/lib/kpiView.ts` | **One view of a KPI for every tile**: `liveView` (after the KPI `display`: percent, median value with band note, or levels; `reliability`, details) / `seasonView` (Rewind values, bars vs best), `viewFor()` (App), `itemLabel`, `rewindOfKpi`. Tiles never read payloads directly. |
 | `web/src/tiles/tileModel.ts`, `ranking/TileOdds.svelte`, `ranking/TileRankingList.svelte`, `ranking/TileRankingRow.svelte`, `summary.ts` | Shared by every tile format and both kinds: top/rest, photo (`visual: photo`), odds/details (live only), empty message, badge, theme (`TILE_THEMES`, from the Rewind's filter). Odds buttons show reliability dots for live KPIs; the open list has a "see less" button at its top and bottom. |
 | `web/src/tiles/parts/BadgeRewind.svelte`, `web/src/tiles/parts/BadgeValue.svelte` | Corner badge ("REWIND 25/26") and the value pill of ranking rows ("82 %", "4,43 m"). |
 | `web/src/tiles/parts/BadgeCertified.svelte` | Blue rosette of a tile whose KPI is `certified` (value relayed as is from an official source); `--verified-*` tokens; in the corner badge stack of `TileFull`/`TileBanner`, right under the time badge, and in the badge row of `TileCompact`; `TileBack` adds the "Certifié" box (with the KPI `certified_source`, new tab), the scale `steps` with advice, and the official reliability text (no scenarios line when `members` is 0). Scale levels colour odds buttons and pills through `data-scale` (`--danger-*` tokens, `base.css`). |
-| `web/src/tiles/parts/ReliabilityDots.svelte` | Three reliability dots for a `confidence` level; colours via `--dot-on` / `--dot-off`. Used by odds buttons, station rows, station details, tile back. |
+| `web/src/tiles/parts/ReliabilityDots.svelte` | Three reliability dots for a `reliability` level (`low`, `medium`, `high`); colours via `--dot-on` / `--dot-off`. Used by odds buttons, station rows, station details, tile back. |
 | `web/src/tiles/parts/TileFlip.svelte`, `TileBack.svelte` | Two-sided card of every tile; front = banner, title, odds (no description); back = one section each for description, time window, method, reliability, update, sources (only its KPI's: `kpiSources` of `lib/kpiView.ts`), photo credit (never on the front). |
 | `web/src/lib/transitions.ts` | `arrive` / `leave` tile transitions, `rise` for sheets, and `motion()` (reduced-motion aware). |
 | `web/src/lib/photos.ts`, `web/src/assets/photos/` | Banner photos `<massif>/<station_id>/<station_id>_<n>.*` (tile `visual: photo` draws one of the leading station at random per page load; `scene` = none) and `credits.yaml`. |
@@ -892,6 +893,12 @@ npm run dev
   for Safari to refuse with `NotAllowedError`. The menu then keeps the
   file and shows a "Partager" button whose tap shares at once (never retry
   `share` without a new tap).
+- **Hiding solo tiles for a screenshot.** Setting `display: none` on the
+  solo tiles of the station page from a DevTools-protocol script (to bring
+  one under the hero) left headless Chrome unresponsive: every later
+  `Runtime.evaluate` timed out. A real short page (a tall window) works.
+  Move the tile instead (`.solos` `prepend`), as for the KPI pages'
+  `station-page-*.jpg`.
 - **Icons in a canvas.** An SVG serialised from the page loses its CSS:
   `var()` and `currentColor` do not exist inside an image. `svgImage`
   (`tiles/solo/tileSoloShareRender.ts`) copies the computed `fill`, `stroke`,

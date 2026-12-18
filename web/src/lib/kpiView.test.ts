@@ -101,7 +101,7 @@ describe('kpi views', () => {
     expect(view.unit).toBe('m');
   });
 
-  it('shows live probabilities as percentages with their confidence', () => {
+  it('shows live probabilities as percentages with their reliability', () => {
     const period = {
       key: 'evening@2026-10-04',
       period_id: 'evening',
@@ -109,7 +109,7 @@ describe('kpi views', () => {
       start: '2026-10-04T18:00:00+02:00',
       end: '2026-10-05T00:00:00+02:00',
       generated_at: '2026-10-04T04:30:00Z',
-      ranking: [{ station_id: 'a', probability: 0.82, confidence: 'high' }],
+      ranking: [{ station_id: 'a', probability: 0.82, reliability: 'high' }],
     };
     const daily = {
       massif_id: 'm',
@@ -170,7 +170,7 @@ describe('live displays', () => {
   const entry = (station: string, probability: number, drivers: Record<string, number | string | null>) => ({
     station_id: station,
     probability,
-    confidence: 'medium' as const,
+    reliability: 'medium' as const,
     window_start: '2026-10-04T06:00:00+02:00',
     window_end: '2026-10-04T12:00:00+02:00',
     members: 91,
@@ -272,7 +272,7 @@ describe('views restricted to a place', () => {
     const entry = (station: string, probability: number) => ({
       station_id: station,
       probability,
-      confidence: 'high' as const,
+      reliability: 'high' as const,
       window_start: '2026-10-04T06:00:00+02:00',
       window_end: '2026-10-04T12:00:00+02:00',
       members: 91,

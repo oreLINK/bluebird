@@ -63,7 +63,7 @@ function period(periodId: string, day: string, start: string, end: string) {
       {
         station_id: 'alpha',
         probability: 0.5,
-        confidence: 'high' as const,
+        reliability: 'high' as const,
         window_start: at(day, start),
         window_end: at(day, end),
         members: 91,
@@ -76,7 +76,7 @@ function period(periodId: string, day: string, start: string, end: string) {
 const D = '2026-12-14';
 const T = '2026-12-15';
 const payload: MassifDaily = {
-  schema_version: 2,
+  schema_version: 3,
   massif_id: 'pyrenees',
   forecast_date: D,
   generated_at: '2026-12-14T17:07:00Z',

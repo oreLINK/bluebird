@@ -267,7 +267,8 @@ file lists read as families:
 Plain TypeScript modules of a component family start with its name in
 camelCase (`tiles/solo/tileSoloScene.ts`). Words: a tile has a **front** and
 a **back**; a solo tile opens into the **expanded** tile; the dots say the
-**reliability** (the payload keeps its field `confidence`); a filter's level 2
+**reliability** (`reliability` in the published JSON; the pipeline's gold
+results still call it `confidence`); a filter's level 2
 is its **sub-categories**; stations sharing a lift pass form a **ski area**;
 a Rewind KPI is a **season** KPI.
 
@@ -1306,8 +1307,8 @@ the data is unavailable.
     summary in a visually hidden text).
 - **One view for live and season KPIs**: every tile receives a `KpiView`
   (`lib/kpiView.ts`), built by `viewFor()` in `App.svelte`:
-  - `live`: probabilities from the daily payload, with confidence and
-    details; `null` while it loads (the tile shows its placeholder);
+  - `live`: probabilities from the daily payload, with their reliability
+    and details; `null` while it loads (the tile shows its placeholder);
   - `season`: Rewind values from `config/rewind/<id>/<massif>.json`,
     bundled at build time (`rewindPayload()` in `lib/config.ts`), so these
     tiles show even while live data loads or fails. Values use the KPI
@@ -1819,7 +1820,8 @@ Merging into `main` deploys the site.
 > start of a season if needed.
 
 > [!CAUTION]
-> After a change of the diamond `schema_version` (2 since periods), the site
+> After a change of the diamond `schema_version` (3 since `confidence`
+> became `reliability`, 2 since periods), the site
 > deployed on merge cannot read the data published before: run the `Data
 > refresh` workflow manually right after the merge (outside the season too).
 

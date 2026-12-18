@@ -45,7 +45,7 @@ const tile = { id: 's', scope: 'station', format: 'solo', kpis: ['wind'], option
 const entry = (station_id: string, p50: number) => ({
   station_id,
   probability: 0.5,
-  confidence: 'high',
+  reliability: 'high',
   drivers: { p10: p50 - 5, p50, p90: p50 + 10, pct: 50 },
 });
 const period = (period_id: string, ski_day: string, start: string, end: string, value: number) => ({

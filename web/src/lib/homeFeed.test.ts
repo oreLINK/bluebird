@@ -74,7 +74,7 @@ type Row = [station: string, probability: number, value?: number];
 const entry = ([station, probability, value]: Row) => ({
   station_id: station,
   probability,
-  confidence: 'high' as const,
+  reliability: 'high' as const,
   window_start: at(D, '06:00'),
   window_end: at(D, '18:00'),
   members: 50,
@@ -105,7 +105,7 @@ interface Values {
 }
 const payload = (v: Values): MassifDaily =>
   ({
-    schema_version: 2,
+    schema_version: 3,
     massif_id: 'pyrenees',
     forecast_date: D,
     generated_at: GENERATED,
@@ -163,7 +163,7 @@ describe('impact and reliability', () => {
     expect(impactOf(-10, -15, -30)).toBeNull();
   });
 
-  it('averages the confidence and penalises stale values and a poor coverage', () => {
+  it('averages the reliability and penalises stale values and a poor coverage', () => {
     expect(reliabilityOf(['high', 'medium', 'low'], false, 1)).toBeCloseTo(0.8333, 3);
     expect(reliabilityOf(['high'], true, 1)).toBeCloseTo(0.7);
     expect(reliabilityOf(['high'], false, 0.25)).toBeCloseTo(0.8);

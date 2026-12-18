@@ -62,7 +62,7 @@ const period = (periodId: string, skiDay: string, start: string, end: string) =>
   ranking: [],
 });
 const payload: MassifDaily = {
-  schema_version: 2,
+  schema_version: 3,
   massif_id: 'pyrenees',
   forecast_date: D,
   generated_at: '2026-12-14T05:07:00Z',

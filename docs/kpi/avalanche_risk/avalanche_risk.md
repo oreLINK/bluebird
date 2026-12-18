@@ -143,7 +143,7 @@ and shown with the "data from HH:MM" badge.
 
 - `DisplayerMassifDaily` puts the ranking of each period in
   `diamond/pyrenees/latest.json` like any other KPI (values, drivers,
-  confidence). `bluebird status` writes `diamond/status.json`.
+  `reliability`, the gold `confidence`). `bluebird status` writes `diamond/status.json`.
 - The `publish` job commits gold, diamond and status to `gh-pages/data/`.
 
 ### 6. On the site
@@ -209,6 +209,11 @@ every solo tile)
 | <img src="screenshots/station-solo-dark-fr.jpg" width="260" alt="Solo tile of Cauterets at level 4: red tile, title with the rosette, Auj. badge in the top right corner, 4/5 FORT, the sentence of the level, reliability dots and the share button in the bottom right corner"> | <img src="screenshots/station-zoom-light-fr.jpg" width="200" alt="Expanded tile in light mode: the description, 4/5 Fort, the gauge of the five levels with level 4 raised, reliability and rank, the sentence and advice, then the mountain profiles of today (2 below 2,000 m, 3 above) and tomorrow (3 below 2,200 m, 4 above)"> |
 | Tile `station_avalanche` at level 4: the level colour fills the tile (at level 5 the tile stays red and the official checkerboard rises from the bottom right corner, away from the text: `--scale-solo-fill`); the share button sits in the bottom right corner | The KPI description, then the level out of 5 with its name, the gauge of the scale, reliability and rank among the massif's resorts, the sentence and advice of the level, and "Toute la prévision": per day the resort's mountain (base to summit) split at the bulletin's elevation limit, each part in the colour of its level (tile option `chart: {kind: profile, low: level_low, high: level_high, limit: altitude_limit_m}`); "?" for the back |
 
+
+| ✅ Station page, top (fr, dark) |
+|---|
+| <img src="screenshots/station-page-dark-fr.jpg" width="260" alt="Top of the Cauterets station page in French, dark mode: the photo, the flag, the name, then the line Pyrénées, ↓ 1 850 m, ↑ 2 415 m, and the avalanche solo tile at level 4 below"> |
+| The hero of the station page: the resort's massif first on the line of the elevations, then its base and summit; the tile is moved up under the hero for the picture |
 
 | ✅ Share image (Publication 4:5, fr, dark) |
 |---|

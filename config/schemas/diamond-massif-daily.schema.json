@@ -133,13 +133,14 @@
           "title": "Probability",
           "type": "number"
         },
-        "confidence": {
+        "reliability": {
+          "description": "How much the ensemble scenarios agree (the gold `confidence`).",
           "enum": [
             "low",
             "medium",
             "high"
           ],
-          "title": "Confidence",
+          "title": "Reliability",
           "type": "string"
         },
         "window_start": {
@@ -182,7 +183,7 @@
       "required": [
         "station_id",
         "probability",
-        "confidence",
+        "reliability",
         "window_start",
         "window_end",
         "members",
@@ -291,8 +292,8 @@
   "description": "``diamond/{massif_id}/latest.json`` and ``diamond/{massif_id}/{date}.json``.",
   "properties": {
     "schema_version": {
-      "const": 2,
-      "default": 2,
+      "const": 3,
+      "default": 3,
       "title": "Schema Version",
       "type": "integer"
     },

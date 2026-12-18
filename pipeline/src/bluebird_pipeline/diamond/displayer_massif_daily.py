@@ -80,7 +80,7 @@ class DisplayerMassifDaily(Displayer):
                         DiamondRankingEntry(
                             station_id=r.station_id,
                             probability=r.probability,
-                            confidence=r.confidence,
+                            reliability=r.confidence,
                             window_start=r.window_start.astimezone(massif.tz),
                             window_end=r.window_end.astimezone(massif.tz),
                             members=r.members,

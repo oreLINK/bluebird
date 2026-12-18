@@ -15,7 +15,7 @@ export type RankingEntry = KpiPeriod['ranking'][number];
 export type StationInfo = DiamondMassifDaily['stations'][string];
 export type ServiceStatus = DiamondStatus;
 
-export const SUPPORTED_SCHEMA_VERSION = 2;
+export const SUPPORTED_SCHEMA_VERSION = 3;
 export const SUPPORTED_STATUS_VERSION = 1;
 
 export class DataError extends Error {}

@@ -1,6 +1,6 @@
 <!--
   Explanatory details of one station for one KPI: time window (when it differs
-  between stations), the drivers declared in config/kpis.yaml, confidence and
+  between stations), the drivers declared in config/kpis.yaml, reliability and
   elevation. Shared by every tile type.
 -->
 <script lang="ts">
@@ -52,8 +52,8 @@
   <div>
     <dt>{i18n.t('tile.reliability')}</dt>
     <dd>
-      <ReliabilityDots level={entry.confidence} />
-      {i18n.t(`reliability.${entry.confidence}`)}
+      <ReliabilityDots level={entry.reliability} />
+      {i18n.t(`reliability.${entry.reliability}`)}
     </dd>
   </div>
   {#if station}
