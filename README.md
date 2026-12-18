@@ -56,7 +56,9 @@ read [PROJECT.md](PROJECT.md); AI agents read [AGENTS.md](AGENTS.md) and
 - **A page per resort** (`/stations/<massif>/<station>/`), found with the
   header search or from any ranking: its photo, flags and elevations, then
   one "solo" tile per indicator, swiped through its periods, with a
-  sentence written in advance for each value.
+  sentence written in advance for each value, and a share button that
+  makes an image of the period shown (post 4:5 or story 9:16) on the
+  device.
 - **Configuration first**: massifs, stations, KPIs, labels, tiles and layout
   live in YAML; most changes need no code.
 - **One typed contract** between Python and TypeScript, generated from
@@ -1082,6 +1084,26 @@ resort's massif, `dataMassif`). The chip bars are hidden (`AppHeader` `bars`).
   once when it comes into view or another day is swiped in
   (`--scale-sheen`, none with reduced motion); the gauge of the scale (`--scale-swatch`) is in the
   enlarged tile.
+- **Share button** (`tiles/SoloShare.svelte`): bottom right of every solo
+  tile with a value, left of the arrow column (the snow stakes stand left
+  of it, `STAKE.right`); a native popover (`popover="auto"`, opened by
+  `popovertarget`: top layer, light dismiss, Escape, focus back) in Liquid
+  Glass (`--menu-*` tokens) offers **Publication** (4:5) or **Story**
+  (9:16). `tiles/shareRender.ts` then draws the image of the panel shown on
+  a `<canvas>`, 1080 px wide, on the device: the tile's effect drawn still
+  at the tile's proportions (`SoloCanvas.resize(w, h, ratio)` at
+  `SCENE_SCALE` 3; the snow's CSS sky painted by hand; a scale level's
+  colour instead), the logo, the resort and its massif, the KPI, value,
+  sentence, time badge with the exact date (`formatShortDate`),
+  reliability, site address and sources; colours from the tile's computed
+  tokens (appearance shown, scale level), texts in the site language, icons
+  and the logo mark rendered from their Svelte components and drawn as SVG
+  images. Pure parts in `lib/shareImage.ts` (tested: layouts, `splitValue`,
+  `sourceLines`, `wrapLines`, `fitSize`, `menuPosition`, file name). Then
+  `navigator.share({ files, title, text, url })` when `navigator.canShare`
+  accepts the file, otherwise a download; a share refused because the tap
+  is too old (`NotAllowedError`) leaves a "Partager" button in the menu.
+  Nothing is sent anywhere.
 - **Enlarged tile** (`tiles/TileSoloZoom.svelte`): a tap on a panel; it grows
   from the tile (opening transition only: App drops it with its data) and
   shows, from the top: the KPI description, the chosen period (value, scale
@@ -1439,7 +1461,7 @@ of live KPIs shows it on its time badge ("Auj.", "Dem. | Matin", "Cette nuit", s
 
 Station page tiles (`scope: station`, `format: solo`, order `station` of
 `config/layout.yaml`; every period of their KPI, never on the home page or
-under a filter):
+under a filter; each has the share button, see [Station page](#station-page)):
 
 | Tile id | KPI | Title (fr / en / es) | Options |
 |---|---|---|---|
@@ -1892,7 +1914,6 @@ AGENTS.md §4; scraping must respect the site's terms).
 | Mood-specific thresholds | A mood overrides the priority or thresholds of a few KPIs (−8 °C felt already counts for a child; a little snow is a party for Piou-Piou) | Optional overrides per mood in `config/filters.yaml`, applied by `moodFeed` | 🟢 |
 | My resorts | A star on stations, kept on the device, and a "Mes stations" chip in the place bar | Preference in `localStorage`; a place level kind narrowing every view like a zone (`viewFor(…, only)`) | 🟢 |
 | Share a tile | Send a tile as an image ("Chutes de neige demain : La Pierre 12 cm") through the phone's share sheet, plus a link that reopens the same place and filters | Canvas rendering of the tile front, Web Share API (fallback: copy the link); place and filter path in the address (`lib/routes.ts`), read at start | 🟢 |
-| Share a solo tile | A share button in the bottom right corner of every `solo` tile of the station page makes an image of the period shown, to send to a friend ("Neige en haut des pistes à Cauterets demain : 85 cm"): the tile as seen (a still frame of its effect, value, sentence, time badge with the exact date), the resort's name, the Bluebird logo and address; the message carries the link of the resort's page | Drawn by hand on a `<canvas>`, no new dependency: a still frame of the effect (`SoloCanvas`, `StakeScene`: the frame drawn with reduced motion), then the texts in the self-hosted fonts (after `document.fonts.ready`), 1080 px wide in 4:5 (fits a message and a story). `navigator.share({ files, url })` when `navigator.canShare` accepts an image (iOS, Android); otherwise the link alone; otherwise a download and the link copied. Made on the phone, nothing sent anywhere. The button is a real `<button>` beside the panels (never inside a panel's `<button>`), clear of the dots and of the slot arrow at 75 % of the height; label `solo.share` in fr, en, es; the scale tile shares its level colour and step name; works on light and dark | 🟢 |
 | Liquid Glass tab bar | A floating bar at the bottom of the screen, in the Liquid Glass style of the latest iOS, to switch views: the KPI rankings (today's home), the station view (the last resort opened, or the list of resorts to choose one), the search (a round button on its own at the right end, as on iOS) and "Plus" with everything now at the bottom of the page: about, legal notice, privacy, service status, language and appearance | `components/TabBar.svelte`, fixed at the bottom above `env(safe-area-inset-bottom)`, the page padded to match so the footer content and the last tile stay reachable; the Liquid Glass recipe of TILES.md §9 (blur, saturated tint, light edge, opaque with `prefers-reduced-transparency`), the current tab on a glass lens sliding between tabs (still with reduced motion); folds to a smaller capsule while scrolling down, like the chip bars (`lib/compactHeader.ts`). Tabs are real `<a>` links (`lib/routes.ts`): a new route for the station view without a resort, with its prerendered page (CONTEXT.md invariant 11); "Plus" opens a `Sheet` with the footer pages and the language and appearance choices. The header keeps the logo and the place and filter chips and loses its search, appearance and language buttons; the footer goes. To check: the bar never covers the share button of the solo tiles or a "see all" bar, the keyboard order, and the back gesture | 🟢 |
 | Offline mode | Installable site that keeps the last refresh, for mountains without network | Web app manifest and a service worker (allowed on GitHub Pages) caching the app and `latest.json`; the stale state says how old the data is | 🟢 |
 | Phrase of the day | At the top of the station page, one sentence summing up the resort's day ("Demain, grand beau après 20 cm"), in French, English and Spanish | Rule-based templates over the station's KPIs (no generated text), wording in config | 🟢 |

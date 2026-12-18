@@ -180,10 +180,10 @@ resort, in the manner of a weather widget:
   | `snow` | nothing (0 cm) · a few flurries under a faint veil · steady snow under an overcast sky · heavy snow, gusts, low clouds drifting along the top and a haze at the bottom · snowstorm: dense flakes slanted by the wind, stretched by their speed. Irregular flakes turn and tumble on three depths, a few big blurred ones pass close to the eye (more with the snow), the wind gusts in time and with the height |
   | `sun` | less and less cloudy, without snow: gloomy overcast (a low grey sky, a deck of dark-based clouds on three depths, the sun only guessed behind, a grey haze at the bottom) · mostly cloudy: big cumulus hide the sun and light up around it, beams of light fall through the gaps, blue breaks through · sunny spells: a blue sky, the sun clear between a few cumulus passing below it · clear sky: deep blue, not a cloud, a photographic sun: its core blown out to white, fine glare streaks flickering around it (`glare`), spikes, soft rays and a lens flare. Same painted sky, clouds and position of the sun as `bluebird`, no ridge, no glints |
   | `bluebird` | gloomy overcast: a low grey sky, a deck of dark-based clouds drifting on three depths, the sun only guessed behind, the ridges lost in the haze · the sun pierces: big cumulus across the top hide it and light up around it, beams of light fall through the gaps, blue breaks through, the rest of the grey deck · sunny spells: a blue sky, the sun clear with its corona, medium cumulus passing below it, first rays and glints · full sun: deep blue sky, the sun with corona, spikes and rays, lens-flare ghosts (dots and hexagons) along the line from the sun to the centre, one small far cloud, glints all over the snow. The whole sky is painted on the canvas (the tile's glass is covered): the sun sits between the title and the time badge, a far and a near snowy ridge run along the bottom under the sentence (faded out under the reliability dots), clouds are soft sprites lit as one mass (bright top, dark base, billows). Over this sky the text gets a soft shadow (`--solo-text-shadow`) and the dots the colour of the text (`paintsSky`) |
-  | `wind` | a windsock (five orange and white stripes, a hoop on a short bracket, a metal pole standing on the near ridge, right of the value and under the time badge), on the painted sky and snowy ridges of `bluebird`: light wind, the sock hangs along its pole under a blue sky with a few small cumulus drifting slowly · it fills from the hoop stripe by stripe, the tail still hanging, a first streak of wind · strong wind, nearly straight out, the cloth rippling, more cumulus racing to the left · lifts closing, straight out and beating fast, the sky greys, snow starts to blow off the crest · storm, rigid and horizontal, the tail whipping, a grey sky racing by, many streaks and snow torn from the crest. The cloth is simulated (weight, wind, inertia): the gusts lift and drop it smoothly, it swings slowly towards and away from the eye (shorter, its hoop opening), the slack tail flutters, a soft ripple runs down it, faster with the wind; even calm air sways it a little; clouds, streaks and blown snow move to the left. Painted sky: text shadow and dots in the text colour (`paintsSky`) |
+  | `wind` | a windsock (five orange and white stripes, a hoop on a short bracket, a metal pole standing on the near ridge, right of the value, under the time badge and left of the share button), on the painted sky and snowy ridges of `bluebird`: light wind, the sock hangs along its pole under a blue sky with a few small cumulus drifting slowly · it fills from the hoop stripe by stripe, the tail still hanging, a first streak of wind · strong wind, nearly straight out, the cloth rippling, more cumulus racing to the left · lifts closing, straight out and beating fast, the sky greys, snow starts to blow off the crest · storm, rigid and horizontal, the tail whipping, a grey sky racing by, many streaks and snow torn from the crest. The cloth is simulated (weight, wind, inertia): the gusts lift and drop it smoothly, it swings slowly towards and away from the eye (shorter, its hoop opening), the slack tail flutters, a soft ripple runs down it, faster with the wind; even calm air sways it a little; clouds, streaks and blown snow move to the left. Painted sky: text shadow and dots in the text colour (`paintsSky`) |
   | `cold` | a window pane seen from inside, without a frame, colder and colder: mild, clear glass with two still reflections and a soft sweep of light now and then · chilly, the glass turns blue, fog and ice grain in the corners, the first frost ferns grow from the right corners · biting, ferns grow in from the edges (long from the right edge, short along the top and bottom, none above the title or around the dots, tiny on the left), thicker fog, a few sparkles at the tips · intense, icy blue glass, dense frost and grain along the edges, a milky film, sparkles at every tip. The frost grows or melts in about two seconds when the level changes (a still frame shows it grown). The pane is painted on the canvas: the text gets its soft shadow and the dots the colour of the text (`paintsSky`) |
 
-  | `stake` | a red and white snow stake without graduation, right of the text and under the time badge, leaning a little, its bands lit as a cylinder, buried by the depth shown: whole at 0 cm (bare ground: rocks with a cap of snow and dry grass) · a thin cover, one rock still showing · deeper and deeper · from the lower bound of the last band (200 cm) only its tip shows. Realistic snow: a lit crust (`--solo-drift-rim`), a grained body from white to a deep shade, wind ripples under the surface, a scour at the foot of the stake and its shadow cast to the left, snow plastered on its windward side, a farther layer behind; spindrift slides to the left over the crust, glints twinkle, a few flakes fall. The snow and the stake are painted on the canvas (`tiles/soloStake.ts`): the text gets its soft shadow and the dots the colour of the text (`paintsSky`) |
+  | `stake` | a red and white snow stake without graduation, right of the text, under the time badge and left of the share button, leaning a little, its bands lit as a cylinder, buried by the depth shown: whole at 0 cm (bare ground: rocks with a cap of snow and dry grass) · a thin cover, one rock still showing · deeper and deeper · from the lower bound of the last band (200 cm) only its tip shows. Realistic snow: a lit crust (`--solo-drift-rim`), a grained body from white to a deep shade, wind ripples under the surface, a scour at the foot of the stake and its shadow cast to the left, snow plastered on its windward side, a farther layer behind; spindrift slides to the left over the crust, glints twinkle, a few flakes fall. The snow and the stake are painted on the canvas (`tiles/soloStake.ts`): the text gets its soft shadow and the dots the colour of the text (`paintsSky`) |
   | `summit_stake` | the same stake at the top of the slopes: a snowy crest behind, colder snow, a stronger wind (faster spindrift, flakes slanted), and the stake rimed with ice: feathers grown into the wind (right) along its whole height above the snow, a light frost on the other side, a cap of ice with a few icicles, frost over its bands and a shine sliding down it, glints on the ice. A little less icy than the richest drawing (`rime` 0.75: shorter feathers, fewer icicles, a lighter frost) |
 
   Particles, the sun and wind scenes, the frozen pane and the snow stakes are drawn on a canvas
@@ -245,11 +245,49 @@ A solo tile has exactly one KPI, live, with `verdicts` (or a `scale`
 display); no `visual`, no `webcam`. Height: `--tile-solo-h` (10.75rem) for
 every solo tile; the sentence holds in two lines (clamped as a last resort).
 
-Planned (README.md "Roadmap"): a share button in the bottom right corner
-of every solo tile, a real `<button>` beside the panels, clear of the dots
-and of the slot arrow (75 % of the height), that makes an image of the
-panel shown (still frame of the effect, value, sentence, time badge with
-the date, resort, logo) for the phone's share sheet.
+**Share button.** Every solo tile with a value has a share button in its
+bottom right corner (`SoloShare.svelte`): a real `<button>` beside the
+panels (never inside a panel's button): the share icon alone (17px, no
+background or border) in the text colour at 75 % (100 % on hover, focus
+or while its menu is open), so it reads on every effect and every scale
+level, in a 32px tap target at `right: 26px; bottom: 6px`, just left of
+the arrow column (the arrows are 24px wide at `right: 2px`) and clear of
+the reliability dots; label `share.button` ("Partager l'info : Chutes de
+neige"). The snow stakes (`STAKE.right` 70px) and the windsock's pole
+(`SOCK.x` 0.85) stand left of it. A tap opens the
+**share menu**, a native popover (top layer, a tap outside or Escape
+closes it, focus back on the button) above the button, right edges
+aligned (below it when there is no room above, `menuPosition`), in Liquid
+Glass: `--menu-glass`, 1px `--glass-edge`, inset `--glass-hi`,
+`--menu-shadow`, blur 24px saturate 180 %, radius 24px, 236px wide; its
+heading "PARTAGER L'INFO", then two formats with a frame icon of their
+ratio: **Publication** (4:5, "messages et fil"; Post, Publicación) and
+**Story** (9:16, "plein écran"; Historia); hover and focus rows on
+`--menu-row`. It grows out of the button like a Liquid Glass menu
+(`transform-origin` on the button's centre, `--origin`): from 35 % on a
+soft spring (`linear()` easing, 0.5s, a 5 % overshoot, then it settles),
+the rows following 80 ms later (120 ms for the second format); it folds
+back into the button in 0.2s when closed (`display` and `overlay`
+transitioned `allow-discrete`, so the exit plays in the top layer). A
+plain fade with reduced motion. It closes on scroll or resize.
+
+Choosing a format draws the **share image** of the panel shown on the
+device (`tiles/shareRender.ts`, layout in `lib/shareImage.ts`), 1080 px
+wide, in the language of the site and in the appearance shown (colours
+read from the tile's tokens):
+
+| Part | Post 1080×1350 | Story 1080×1920 |
+|---|---|---|
+| Scene band at the top: the tile's effect drawn still at the tile's proportions (360 px wide, `SCENE_SCALE` 3), fading into `--bg`; a scale level fills it with its colour instead; light mode over a painted sky adds a veil of `--bg` at the top | 720 px, fade 420 → 720 | 1000 px, fade 620 → 1000 |
+| Over the scene: the logo (goggle mark of the phase of the day, two-tone wordmark with its swoosh), the resort's short name (700) and its massif (600) | name 92px | name 108px |
+| Bottom, on the plain page: the KPI icon and title (and the rosette when certified), the value (700) with its unit (600, `--ink-soft`) or a scale level "4/5" with its step name in a pill of the level's colour, the sentence (600, balanced, two or three lines), one row with the time badge (exact date in the day colour, moment cell with its icon) and the reliability dots with "Fiabilité élevée", then a thin line, the site address and the sources | value 210px, padding 56/64/52 | value 250px, padding 150/72/250 (clear of the apps' bars) |
+
+Ink over the scene: `--ink` (white in dark mode, with a soft shadow), the
+level's ink over a scale colour. The image then goes to the system share
+sheet with the page link (Web Share API with files); where files cannot be
+shared it is downloaded. If the browser refuses the share sheet because
+the tap is too old, the menu shows "L'image est prête." and a **Partager**
+button that opens it at once.
 
 ## 3. Visual
 
@@ -724,6 +762,7 @@ and `banner` span two grid rows (`tileRows`).
 | Chip | surface at 75 %, 1px `--line`, inset highlight; chosen: `--brand`, no glass |
 | Mood chip | `--surface` inside a 1px border of the `--mood-*` band, text in the same band (`background-clip: text`), both sliding left to right over 4 s (the band repeats once over 200 % of the chip); chosen: the `--mood-fill-*` band with white text; static with reduced motion. The only moving chip, never a page background |
 | "?" on an image | white 20 %, white 50 % edge, blur 10px; on the card: `--pill-bg` |
+| Floating menu (share menu) | `--menu-glass` (white 62 % light, midnight 52 % dark), 1px `--glass-edge`, `inset 0 1px 0 --glass-hi` + `--menu-shadow`, `backdrop-filter: blur(24px) saturate(180%)`, radius `--radius-l`; rows on `--menu-row` when hovered or focused; opaque `--surface` with reduced transparency |
 
 Every glass surface falls back to its opaque colour with
 `prefers-reduced-transparency: reduce` and without `backdrop-filter`.

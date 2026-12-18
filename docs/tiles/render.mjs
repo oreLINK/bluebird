@@ -332,8 +332,9 @@ function sunriseTitle(y, title) {
 /**
  * A `solo` tile of the station page (TileSolo.svelte), the same height for
  * all: title on the left and time badge on the right, the resort's value,
- * its sentence (`verdicts`, two lines at most), the reliability dots alone
- * and the thin arrow of the next period, centred on the height. Effect
+ * its sentence (`verdicts`, two lines at most), the reliability dots alone,
+ * the thin arrow of the next period, centred on the height, and the share
+ * button at the bottom right, left of the arrow column. Effect
  * `snow` at steady snow: flakes on three depths. `scale`: the special tile
  * of an official scale: level colour, number with "/5" and step name
  * beside it, sentence (the gauge is in the enlarged tile).
@@ -368,6 +369,11 @@ function solo(scale) {
   }
   body += [0, 1, 2].map((d) => `<circle cx="${X + 25 + d * 9}" cy="${Y + 150}" r="3" fill="${scale ? ink : C.probHigh}"/>`).join('');
   body += `<path d="M${X + CW - 16},${Y + h / 2 - 6} l6,6 -6,6" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>`;
+  // The share button, bottom right, just left of the arrow column: the
+  // share icon alone, in the text colour.
+  const sx = X + CW - 26 - 16;
+  const sy = Y + h - 6 - 16;
+  body += `<g transform="translate(${sx - 8.5} ${sy - 8.5}) scale(.708)" opacity=".75" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M6 11H5a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 5 21h14a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 19 11h-1"/></g>`;
   return body;
 }
 

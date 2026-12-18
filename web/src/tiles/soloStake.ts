@@ -98,12 +98,12 @@ export function stakeColours(token: (name: string) => string): StakeColours {
 
 /**
  * The stake: its axis `right` px from the right edge (clear of the swipe
- * arrow), `length` px above the bottom (under the time badge), bands of `band` px, `width` px wide, leaning
+ * arrows and of the share button beside the bottom one), `length` px above the bottom (under the time badge), bands of `band` px, `width` px wide, leaning
  * by `tilt` (rad) about its foot; `tip` px always show above the deepest
  * snow; the snow surface has `points` + 1 points.
  */
 export const STAKE = {
-  right: 44,
+  right: 70,
   length: 126,
   band: 16,
   width: 8,

@@ -94,7 +94,7 @@
   {:else}
     <div class="solos">
       {#each solos as solo, index (solo.tile.id)}
-        <TileSolo {solo} onopen={(panel, from) => onopen(index, panel, from)} />
+        <TileSolo {solo} {station} onopen={(panel, from) => onopen(index, panel, from)} />
       {/each}
     </div>
   {/if}

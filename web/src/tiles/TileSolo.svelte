@@ -17,7 +17,8 @@
   Each panel: the value as on the odds buttons ("12 cm", "82 %"), the
   sentence written in config/kpis.yaml (`verdicts`, two lines at most) and
   the three reliability dots alone. A tap opens the enlarged tile
-  (TileSoloZoom.svelte) on that period.
+  (TileSoloZoom.svelte) on that period. Bottom right, left of the arrow,
+  the share button (SoloShare.svelte) makes an image of the panel shown.
   Behind, the `effect` (SoloEffect.svelte) at the strength of the value's
   band; an effect that paints a whole sky (sun) gives the text a soft shadow
   and the dots the colour of the text. A `scale` KPI (avalanche danger) has its own codes instead: the
@@ -37,19 +38,24 @@
   import ConfidenceDots from '../components/ConfidenceDots.svelte';
   import Icon from '../components/Icon.svelte';
   import StaleBadge from '../components/StaleBadge.svelte';
+  import type { SiteStation } from '../lib/config';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import { displayOf, itemLabel } from '../lib/kpiView';
   import { type SoloPanel, type SoloTile, dayStep, effectStrength, splitsDays } from '../lib/stationPage';
   import { motion } from '../lib/transitions';
   import SoloEffect from './SoloEffect.svelte';
+  import SoloShare from './SoloShare.svelte';
   import { paintsSky } from './soloScene';
   import TimeBadge from './TimeBadge.svelte';
 
   let {
     solo,
+    station,
     onopen,
   }: {
     solo: SoloTile;
+    /** The resort: its name and massif go on the share image. */
+    station: SiteStation;
     /** Open the enlarged tile on a panel, growing from this tile's box. */
     onopen: (panel: number, from: DOMRect) => void;
   } = $props();
@@ -337,6 +343,9 @@
       >
         <Icon name="chevron-right" size={18} />
       </button>
+      {#if panel?.item}
+        <SoloShare {solo} {panel} {station} host={card} {effectKind} {strength} {top} />
+      {/if}
     {/if}
   </div>
 </section>

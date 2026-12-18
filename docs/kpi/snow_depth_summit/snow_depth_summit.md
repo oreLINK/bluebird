@@ -51,6 +51,11 @@ the base one ([`snow_depth_base`](../snow_depth_base/snow_depth_base.md#tiles-th
 |---|---|---|---|
 | <img src="screenshots/format-compact.jpg" width="240" alt="Compact tile: Neige en haut des pistes, three odds buttons"> | <img src="screenshots/station-solo-dark-fr.jpg" width="220" alt="Solo tile of Cauterets: Neige en haut des pistes, 140 cm, the rimed stake deep in the snow"> | <img src="screenshots/station-solo-light-es.jpg" width="220" alt="Solo tile in Spanish, light mode, with its rimed stake"> | <img src="screenshots/station-zoom-dark-en.jpg" width="200" alt="Enlarged tile in English: Snow at the top, value, rank, sentence and one column per day"> |
 
+| ✅ Share image (Publicación 4:5, es, light) |
+|---|
+| <img src="screenshots/share-post-light-es.jpg" width="260" alt="Share image in Spanish, light mode: the rimed stake in the snow fading into the page behind the Bluebird logo, Cauterets and Pirineos, then Nieve en la cima, 140 cm, its sentence, the date badge and medium reliability, the site address and the sources"> |
+| Made by the share button of the solo tile (`tiles/shareRender.ts`), in the language and appearance of the site |
+
 ## Run and test
 
 See [`snow_depth_base`](../snow_depth_base/snow_depth_base.md#run-and-test);
