@@ -4,7 +4,7 @@
     live:        when (the time badge, the period in words and its exact date:
                  "Demain matin · Samedi 16 janvier, de 06:00 à 12:00"), the
                  time window studied, today's reliability (from the
-                 confidence of every station) and the last update;
+                 reliability of every station) and the last update;
     season:  the season (Rewind dates) and when it was computed;
   and finally the data sources and the banner photo credit.
   A `certified` KPI (an official value relayed as is, e.g. the avalanche

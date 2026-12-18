@@ -51,6 +51,11 @@ the base one ([`snow_depth_base`](../snow_depth_base/snow_depth_base.md#tiles-th
 |---|---|---|---|
 | <img src="screenshots/format-compact.jpg" width="240" alt="Compact tile: Neige en haut des pistes, three odds buttons"> | <img src="screenshots/station-solo-dark-fr.jpg" width="220" alt="Solo tile of Cauterets: Neige en haut des pistes, 140 cm, the rimed stake deep in the snow"> | <img src="screenshots/station-solo-light-es.jpg" width="220" alt="Solo tile in Spanish, light mode, with its rimed stake"> | <img src="screenshots/station-zoom-dark-en.jpg" width="200" alt="Expanded tile in English: Snow at the top, value, rank, sentence and one column per day"> |
 
+| ✅ Station page, top (en, dark) |
+|---|
+| <img src="screenshots/station-page-dark-en.jpg" width="260" alt="Top of the Cauterets station page in English, dark mode: the photo, the flag, the name, then the line Pyrenees, ↓ 1,850 m, ↑ 2,415 m, and the solo tile Snow at the top, 140 cm, below"> |
+| The hero of the station page: the resort's massif first on the line of the elevations, then its base and summit; the tile is moved up under the hero for the picture |
+
 | ✅ Share image (Publicación 4:5, es, light) |
 |---|
 | <img src="screenshots/share-post-light-es.jpg" width="260" alt="Share image in Spanish, light mode: the rimed stake in the snow fading into the page behind the Bluebird logo, Cauterets and Pirineos, then Nieve en la cima, 140 cm, its sentence, the date badge and medium reliability, the site address and the sources"> |

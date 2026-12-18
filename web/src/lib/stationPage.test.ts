@@ -35,7 +35,7 @@ const tile = { id: 'station_snow', scope: 'station', format: 'solo', kpis: ['sno
 const entry = (station_id: string, cm: number) => ({
   station_id,
   probability: 0.5,
-  confidence: 'high',
+  reliability: 'high',
   drivers: { cm },
 });
 const period = (period_id: string, ski_day: string, start: string, end: string) => ({

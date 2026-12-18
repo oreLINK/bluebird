@@ -81,7 +81,7 @@ def test_rankings_are_sorted_per_period_and_times_are_local(ctx: RunContext) -> 
 
     payload = artifacts[0].payload
     assert isinstance(payload, DiamondMassifDaily)
-    assert payload.schema_version == 2
+    assert payload.schema_version == 3
     snowfall = payload.kpis["snowfall_chance"].periods
     assert [p.key for p in snowfall] == ["day@2026-12-14", "evening@2026-12-14"]
     ranking = snowfall[0].ranking

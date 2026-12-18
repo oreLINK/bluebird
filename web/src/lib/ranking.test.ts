@@ -5,7 +5,7 @@ import { reliability, sharedWindow, splitTop } from './ranking';
 const entry = (station_id: string, probability: number, start = 'S', end = 'E'): RankingEntry => ({
   station_id,
   probability,
-  confidence: 'high',
+  reliability: 'high',
   window_start: start,
   window_end: end,
   members: 91,
@@ -28,18 +28,18 @@ describe('ranking helpers', () => {
 });
 
 describe('reliability', () => {
-  const withConfidence = (confidence: 'low' | 'medium' | 'high', members = 91) => ({
+  const withLevel = (level: 'low' | 'medium' | 'high', members = 91) => ({
     ...entry('x', 0.5),
-    confidence,
+    reliability: level,
     members,
   });
 
-  it('averages the station confidences into an index and a level', () => {
+  it('averages the station reliabilities into an index and a level', () => {
     const result = reliability([
-      withConfidence('high'),
-      withConfidence('high'),
-      withConfidence('medium', 80),
-      withConfidence('low'),
+      withLevel('high'),
+      withLevel('high'),
+      withLevel('medium', 80),
+      withLevel('low'),
     ]);
     expect(result?.score).toBeCloseTo(0.625);
     expect(result?.level).toBe('medium');
@@ -48,7 +48,7 @@ describe('reliability', () => {
   });
 
   it('is high when every station agrees and null without data', () => {
-    expect(reliability([withConfidence('high')])?.level).toBe('high');
+    expect(reliability([withLevel('high')])?.level).toBe('high');
     expect(reliability([])).toBeNull();
   });
 });

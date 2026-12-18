@@ -5,7 +5,8 @@ and the frontend generates its TypeScript types from them. Any breaking change
 must bump the file's ``schema_version`` and update the frontend in the same
 pull request.
 
-Versions: massif payload 2 (rankings per period), manifest 1, status 1, rewind 1.
+Versions: massif payload 3 (rankings per period; 3 renamed `confidence` to
+`reliability`), manifest 1, status 1, rewind 1.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..report import State
 
-MASSIF_SCHEMA_VERSION = 2
+MASSIF_SCHEMA_VERSION = 3
 MANIFEST_SCHEMA_VERSION = 1
 STATUS_SCHEMA_VERSION = 1
 REWIND_SCHEMA_VERSION = 1
@@ -47,7 +48,9 @@ class DiamondStation(DiamondModel):
 class DiamondRankingEntry(DiamondModel):
     station_id: str
     probability: float = Field(ge=0, le=1)
-    confidence: Literal["low", "medium", "high"]
+    reliability: Literal["low", "medium", "high"] = Field(
+        description="How much the ensemble scenarios agree (the gold `confidence`)."
+    )
     window_start: datetime = Field(description="Local time, with UTC offset.")
     window_end: datetime = Field(description="Local time, with UTC offset.")
     members: int
@@ -94,7 +97,7 @@ class DiamondSource(DiamondModel):
 class DiamondMassifDaily(DiamondModel):
     """``diamond/{massif_id}/latest.json`` and ``diamond/{massif_id}/{date}.json``."""
 
-    schema_version: Literal[2] = MASSIF_SCHEMA_VERSION
+    schema_version: Literal[3] = MASSIF_SCHEMA_VERSION
     massif_id: str
     forecast_date: date = Field(
         description="Ski day of the run (local date, before 06:00: the day before)."

@@ -1,6 +1,6 @@
 /* Generated from config/schemas/diamond-massif-daily.schema.json by `npm run gen:types`. Do not edit. */
 
-export type SchemaVersion = 2;
+export type SchemaVersion = 3;
 export type MassifId = string;
 /**
  * Ski day of the run (local date, before 06:00: the day before).
@@ -46,7 +46,10 @@ export type End = string;
 export type GeneratedAt1 = string;
 export type StationId = string;
 export type Probability = number;
-export type Confidence = 'low' | 'medium' | 'high';
+/**
+ * How much the ensemble scenarios agree (the gold `confidence`).
+ */
+export type Reliability = 'low' | 'medium' | 'high';
 /**
  * Local time, with UTC offset.
  */
@@ -129,7 +132,7 @@ export interface DiamondKpiPeriod {
 export interface DiamondRankingEntry {
   station_id: StationId;
   probability: Probability;
-  confidence: Confidence;
+  reliability: Reliability;
   window_start: WindowStart;
   window_end: WindowEnd;
   members: Members;

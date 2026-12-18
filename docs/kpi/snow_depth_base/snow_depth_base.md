@@ -199,6 +199,11 @@ tile. **None is excluded**: a `value` display renders in every format
 |---|---|---|
 | <img src="screenshots/station-solo-dark-fr.jpg" width="220" alt="Solo tile of Cauterets: Neige en bas des pistes, 70 cm, the snow stake half buried, the share button in the bottom right corner"> | <img src="screenshots/station-solo-light-es.jpg" width="220" alt="Solo tile in Spanish, light mode, with its snow stake"> | <img src="screenshots/station-zoom-light-es.jpg" width="200" alt="Expanded tile: description, value, reliability and rank, the sentence, then one column per day with its likely range"> |
 
+| ✅ Station page, top (es, light) |
+|---|
+| <img src="screenshots/station-page-light-es.jpg" width="260" alt="Top of the Cauterets station page in Spanish, light mode: the photo, the flag, the name, then the line Pirineos, ↓ 1850 m, ↑ 2415 m, and the solo tile Nieve en la base, 70 cm, below"> |
+| The hero of the station page: the resort's massif first on the line of the elevations, then its base and summit; the tile is moved up under the hero for the picture |
+
 | ✅ Share image (Publication 4:5, fr, dark) |
 |---|
 | <img src="screenshots/share-post-dark-fr.jpg" width="260" alt="Share image: the snow stake scene fading into the page behind the Bluebird logo, Cauterets and Pyrénées, then Neige en bas des pistes, 70 cm, Bonne base pour skier., the date badge and high reliability, the site address and the sources"> |
