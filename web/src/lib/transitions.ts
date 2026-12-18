@@ -25,7 +25,7 @@ export function arrive(
 }
 
 /**
- * A full-window sheet (Sheet.svelte) rising from the bottom of the screen;
+ * A full-window sheet (AppSheet.svelte) rising from the bottom of the screen;
  * played backwards when it closes, so it slides down again.
  */
 export function rise(_node: Element, { duration = 380 }: { duration?: number } = {}): TransitionConfig {

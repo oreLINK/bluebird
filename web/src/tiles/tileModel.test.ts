@@ -11,7 +11,7 @@ const demo = JSON.parse(
 ) as MassifDaily;
 
 const live = kpis.find((k) => k.id === 'offpiste_powder_chance')!;
-const historical = kpis.find((k) => k.id === 'season_total_snowfall')!;
+const season = kpis.find((k) => k.id === 'season_total_snowfall')!;
 const tile: Tile = { id: 't', format: 'banner', kpis: ['x'] };
 /** The first period of the KPI in the demo payload. */
 const slot = payloadSlots(demo, 0).find((s) => s.key === demo.kpis[live.id]!.periods[0]!.key)!;
@@ -37,9 +37,9 @@ describe('tileModel', () => {
     expect(model.top.length + model.rest.length).toBe(model.items.length);
   });
 
-  it('dresses historical tiles in their Rewind theme with a badge, without odds or details', () => {
-    const view = viewFor(historical, 'pyrenees', null, rewinds, rewindPayload);
-    expect(view?.kind).toBe('historical');
+  it('dresses season tiles in their Rewind theme with a badge, without odds or details', () => {
+    const view = viewFor(season, 'pyrenees', null, rewinds, rewindPayload);
+    expect(view?.kind).toBe('season');
     const model = tileModel({ ...tile, options: { show_odds: true, details: true } }, view!);
     expect(model.theme).toBe('rewind');
     expect(model.badge?.fr).toBe('Rewind 25/26');

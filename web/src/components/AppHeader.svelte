@@ -1,10 +1,10 @@
 <!--
   Sticky app bar on frosted glass: logo on the left (a link to the home
   page); on the right, the station search (magnifier, opens
-  StationSearch.svelte), the
+  PickerStation.svelte), the
   appearance button (icon of the current choice: system, light, dark; opens
-  ThemePicker.svelte) then the flag of the current language (opens
-  LanguagePicker.svelte), same look; below, the massif bar
+  PickerTheme.svelte) then the flag of the current language (opens
+  PickerLanguage.svelte), same look; below, the massif bar
   (place levels of lib/geoLevels.ts: massif, département, linked area), then
   the filter bar (filter levels of lib/filterLevels.ts), both with the same
   chips. The station page has no chip bars (`bars` false).
@@ -20,13 +20,13 @@
   import { SCROLL_OPTIONS, type ScrollState, headerSummary, nextScrollState } from '../lib/compactHeader';
   import type { FilterChip } from '../lib/filterLevels';
   import { i18n } from '../lib/i18n/i18n.svelte';
-  import FilterBar from './FilterBar.svelte';
+  import ChipBar from './ChipBar.svelte';
   import { LOCALE_FLAGS, LOCALE_NAMES } from '../lib/i18n/core';
   import { THEME_ICONS } from '../lib/theme';
   import { theme } from '../lib/theme.svelte';
   import Flag from './Flag.svelte';
   import Icon from './Icon.svelte';
-  import Logo from './Logo.svelte';
+  import AppLogo from './AppLogo.svelte';
   import { router } from '../lib/router.svelte';
   import { HOME } from '../lib/routes';
 
@@ -138,7 +138,7 @@
           class="home"
           href={router.href(HOME)}
           aria-label={i18n.t('header.home')}
-          onclick={(event) => router.follow(event, HOME)}><Logo /></a
+          onclick={(event) => router.follow(event, HOME)}><AppLogo /></a
         >
       </h1>
       <div class="actions">
@@ -180,7 +180,7 @@
       <div class="clip">
         <div class="bars" bind:this={barsEl}>
           {#if places.length > 0}
-            <FilterBar
+            <ChipBar
               options={places.map((c) => ({ ...c, removable: c.pressed }))}
               onselect={onselectplace}
               resetScroll
@@ -188,7 +188,7 @@
             />
           {/if}
           {#if filters.length > 0}
-            <FilterBar
+            <ChipBar
               options={filters.map((c) => ({ ...c, removable: c.pressed }))}
               onselect={onselectfilter}
               resetScroll
@@ -390,7 +390,7 @@
     color: var(--on-rewind);
   }
 
-  /* Mood filter: filled like its chosen chip (FilterBar), colours sliding left to right. */
+  /* Mood filter: filled like its chosen chip (ChipBar), colours sliding left to right. */
   .pill.mood {
     border-color: transparent;
     background: linear-gradient(

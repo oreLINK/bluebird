@@ -32,7 +32,7 @@
     },
     "Rewind": {
       "additionalProperties": false,
-      "description": "A Rewind: the review of a closed ski season, ranked on historical KPIs.",
+      "description": "A Rewind: the review of a closed ski season, ranked on season KPIs.",
       "properties": {
         "id": {
           "description": "Season id, e.g. 2025-26; also the folder in config/rewind/.",
@@ -65,7 +65,7 @@
           "type": "array"
         },
         "kpis": {
-          "description": "Historical KPIs of this Rewind.",
+          "description": "Season KPIs of this Rewind.",
           "items": {
             "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
             "type": "string"

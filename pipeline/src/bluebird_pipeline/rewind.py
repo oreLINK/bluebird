@@ -1,13 +1,13 @@
-"""Rewind: the review of a closed ski season, ranked on historical KPIs.
+"""Rewind: the review of a closed ski season, ranked on season KPIs.
 
 A Rewind (``config/rewinds.yaml``) names a season (``start``..``end``, local
-days included), its massifs and its historical KPIs. ``bluebird rewind``:
+days included), its massifs and its season KPIs. ``bluebird rewind``:
 
 1. fetches the season archive of every ``schedule: season`` source (bronze),
    once the season is over;
 2. normalises it (silver ``season_hourly``) and writes it, per massif, to the
    committed file ``config/rewind/{rewind_id}/{massif_id}.hourly.parquet``;
-3. computes the historical KPIs from that committed file (gold, in the data
+3. computes the season KPIs from that committed file (gold, in the data
    folder);
 4. writes the ranked payload ``config/rewind/{rewind_id}/{massif_id}.json``,
    which the site bundles at build time.
@@ -136,7 +136,7 @@ def _store_season(
 
 
 def _compute_kpis(ctx: RunContext, rewind: Rewind, report: RunReport) -> None:
-    """Gold: every historical KPI of the Rewind, from the committed hourly files."""
+    """Gold: every season KPI of the Rewind, from the committed hourly files."""
     massif_ids = [m.id for m in ctx.massifs()]
     hourly = load_season(ctx.config, rewind, massif_ids)
     if hourly is None:
@@ -157,7 +157,7 @@ def _compute_kpis(ctx: RunContext, rewind: Rewind, report: RunReport) -> None:
         ]
     )
     results: list[SeasonKpiResult] = []
-    kpis = {k.id: k for k in ctx.config.enabled_kpis(kind="historical")}
+    kpis = {k.id: k for k in ctx.config.enabled_kpis(kind="season")}
     for kpi_id in rewind.kpis:
         kpi = kpis.get(kpi_id)
         if kpi is None:

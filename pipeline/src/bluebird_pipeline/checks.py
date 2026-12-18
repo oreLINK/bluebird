@@ -16,8 +16,8 @@ def plugin_errors(config: Config) -> list[str]:
     load_plugins()
     errors: list[str] = []
     # Silver datasets each kind of KPI can read: live KPIs read the datasets of the
-    # day (daily sources), historical KPIs the season archive (season sources).
-    datasets: dict[str, set[str]] = {"live": set(), "historical": set()}
+    # day (daily sources), season KPIs the season archive (season sources).
+    datasets: dict[str, set[str]] = {"live": set(), "season": set()}
 
     for source in config.sources:
         try:
@@ -39,7 +39,7 @@ def plugin_errors(config: Config) -> list[str]:
         if source.enabled and source.schedule == "daily":
             datasets["live"].update(transformer.datasets())
         if source.enabled and source.schedule == "season":
-            datasets["historical"].add(transformer.dataset)
+            datasets["season"].add(transformer.dataset)
 
     for kpi in config.kpis:
         try:
@@ -53,7 +53,7 @@ def plugin_errors(config: Config) -> list[str]:
             errors.append(f"KPI '{kpi.id}' params: {exc}")
         if aggregator.kind != kpi.kind:
             errors.append(
-                f"KPI '{kpi.id}' is {kpi.kind} but aggregator '{kpi.aggregator}' "
+                f"KPI '{kpi.id}' has kind {kpi.kind} but aggregator '{kpi.aggregator}' "
                 f"computes {aggregator.kind} KPIs"
             )
             continue

@@ -9,7 +9,7 @@ recomputed, the rows of an earlier run are kept for the periods that are not
 over yet (see :func:`read_gold`): the site then shows the last valid value,
 flagged as stale, instead of nothing.
 
-Historical KPIs (``SeasonAggregator``, kind ``historical``): one value (cm,
+Season KPIs (``SeasonAggregator``, kind ``season``): one value (cm,
 hours…) per station over a closed season, computed by ``bluebird rewind`` from
 the season's hourly table and stored in ``gold/rewind/{rewind_id}/kpis.parquet``.
 Both kinds share the aggregator registry and the ``aggregator_*.py`` naming.
@@ -294,13 +294,13 @@ def read_gold(ctx: RunContext, kpi_ids: list[str]) -> pl.DataFrame:
     )
 
 
-# ------------------------------------------------------------- historical KPIs
+# ------------------------------------------------------------- season KPIs
 
 SEASON_DATASET = "season_hourly"
 
 
 class SeasonKpiResult(BaseModel):
-    """One historical KPI value for one station over one Rewind season."""
+    """One season KPI value for one station over one Rewind season."""
 
     kpi_id: str
     station_id: str
@@ -314,7 +314,7 @@ class SeasonKpiResult(BaseModel):
 
 
 class SeasonAggregator(ABC):
-    """Compute one historical KPI for every station from a season's hourly table.
+    """Compute one season KPI for every station from a season's hourly table.
 
     ``aggregate`` receives the ``season_hourly`` rows of the run's stations,
     already limited to the season window ``(start, end]``. Subclasses register
@@ -322,7 +322,7 @@ class SeasonAggregator(ABC):
     """
 
     id: ClassVar[str]
-    kind: ClassVar[KpiKind] = "historical"
+    kind: ClassVar[KpiKind] = "season"
     version: ClassVar[str] = "1"
     Params: ClassVar[type[AggregatorParams]] = AggregatorParams
     required_datasets: ClassVar[tuple[str, ...]] = (SEASON_DATASET,)

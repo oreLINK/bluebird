@@ -16,12 +16,12 @@
 #              photo    a photo of the station ranked first (drawn once per page
 #                       load), else the illustration
 #            (`webcam` as a background is planned.)
-#   kind:    not set here: live (forecasts, one tile per period) or historical
+#   kind:    not set here: live (forecasts, one tile per period) or season
 #            (a Rewind, red theme) comes from the KPIs in config/kpis.yaml.
 #
 #   kpis:    KPI ids (config/kpis.yaml) the tile reads; tiles show the first one.
-#            Every format works for live KPIs (probabilities) and for historical
-#            KPIs (Rewind values: "4,43 m", "46 h"). A historical tile takes the
+#            Every format works for live KPIs (probabilities) and for season
+#            KPIs (Rewind values: "4,43 m", "46 h"). A season tile takes the
 #            theme of its Rewind's filter (Christmas red) and a "REWIND 25/26"
 #            badge; odds and details are live only.
 #   title:   optional; defaults to the first KPI's name. Never contains the
@@ -253,7 +253,7 @@ tiles:
     options:
       top: 3
 
-  # Rewind 25/26: one tile per historical KPI, shown only under its filter
+  # Rewind 25/26: one tile per season KPI, shown only under its filter
   # (config/rewinds.yaml finds the Rewind of each KPI). Same tile types as the
   # live KPIs, in the Rewind theme.
   - id: rewind_2025_26_total_snowfall
@@ -311,13 +311,13 @@ tiles:
       scene: mountain
 
   # ── Station page: one resort, one value per tile (scope station, format solo).
-  # Each tile swipes through the periods of its KPI; a tap opens it enlarged
+  # Each tile swipes through the periods of its KPI; a tap opens it expanded
   # with the whole forecast and the rank among the massif's resorts. Option
   # `effect` (snow | sun | bluebird | wind | cold | stake | summit_stake | none)
   # draws a minimal animated layer behind the value; a `scale` KPI (avalanche
   # danger) fills the tile with the colour of its level instead. The sentence under the value comes from the
   # KPI `verdicts` (config/kpis.yaml), or from the scale step names. Option
-  # `chart` draws the whole forecast in the enlarged tile (TILES.md §2):
+  # `chart` draws the whole forecast in the expanded tile (TILES.md §2):
   # columns | range | rings | timeline | {kind: profile, low, high, limit};
   # none = the list of periods.
   - id: station_snow

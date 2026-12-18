@@ -1,4 +1,4 @@
-"""Historical KPI: average season snowfall over an area around the station.
+"""Season KPI: average season snowfall over an area around the station.
 
 ``points: domain`` averages the season totals of the points spread along the
 station's pistes (the ski area); ``points: offpiste`` those of the points on a

@@ -22,26 +22,26 @@ export function splitTop<T>(ranking: readonly T[], count: number): { top: T[]; r
   return { top: ranking.slice(0, n), rest: ranking.slice(n) };
 }
 
-export type ConfidenceLevel = RankingEntry['confidence'];
+export type ReliabilityLevel = RankingEntry['confidence'];
 
 export interface Reliability {
   /** 0..1: mean of the station confidences (high = 1, medium = 0.5, low = 0). */
   score: number;
-  level: ConfidenceLevel;
-  counts: Record<ConfidenceLevel, number>;
+  level: ReliabilityLevel;
+  counts: Record<ReliabilityLevel, number>;
   /** Fewest ensemble scenarios used for a station. */
   members: number;
 }
 
-const CONFIDENCE_SCORE: Record<ConfidenceLevel, number> = { high: 1, medium: 0.5, low: 0 };
+const RELIABILITY_SCORE: Record<ReliabilityLevel, number> = { high: 1, medium: 0.5, low: 0 };
 
 /** Overall reliability of a KPI today, from the confidence of every station. */
 export function reliability(ranking: readonly RankingEntry[]): Reliability | null {
   if (ranking.length === 0) return null;
-  const counts: Record<ConfidenceLevel, number> = { high: 0, medium: 0, low: 0 };
+  const counts: Record<ReliabilityLevel, number> = { high: 0, medium: 0, low: 0 };
   for (const entry of ranking) counts[entry.confidence] += 1;
   const score =
-    ranking.reduce((sum, entry) => sum + CONFIDENCE_SCORE[entry.confidence], 0) / ranking.length;
-  const level: ConfidenceLevel = score >= 2 / 3 ? 'high' : score >= 1 / 3 ? 'medium' : 'low';
+    ranking.reduce((sum, entry) => sum + RELIABILITY_SCORE[entry.confidence], 0) / ranking.length;
+  const level: ReliabilityLevel = score >= 2 / 3 ? 'high' : score >= 1 / 3 ? 'medium' : 'low';
   return { score, level, counts, members: Math.min(...ranking.map((e) => e.members)) };
 }

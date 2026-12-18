@@ -16,8 +16,8 @@
 #
 # `zone` is the station's sub-massif (`zones` of config/massifs.yaml: the
 # département here), level 2 of the massif bar. A linked ski area spanning
-# several stations is declared once under `domains: [{id, name}]` and named by
-# each of its stations with `domain: <id>` (level 3 of the massif bar, shown
+# several stations is declared once under `ski_areas: [{id, name}]` and named by
+# each of its stations with `ski_area: <id>` (level 3 of the massif bar, shown
 # when the area has at least two stations). None of these resorts shares a
 # linked area today.
 #

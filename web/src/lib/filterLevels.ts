@@ -5,8 +5,8 @@
  * `['snow', 'snowfall', 'd0']`, `['snow', 'snowfall', 'd0', 'morning']`.
  * Level 1 is a filter of config/filters.yaml; the next levels are the
  * `levels` of that filter, built-in kinds:
- *   group sub-category of the filter (its `groups`); skipped (no chip, no
- *         path item) when fewer than two groups have tiles
+ *   subcategory  sub-category of the filter (its `subcategories`); skipped
+ *         (no chip, no path item) when fewer than two have tiles
  *   day   ski day of the tile (`d0` today, `d1` tomorrow; `days` labels of
  *         config/periods.yaml)
  *   slot  time slot of the tile (periods without `native_window`, `chip`
@@ -83,7 +83,7 @@ interface LevelContext {
   refDay: string;
   periods: Period[];
   days: Localized[];
-  groups: NonNullable<Filter['groups']>;
+  subcategories: NonNullable<Filter['subcategories']>;
 }
 
 interface LevelOption {
@@ -103,13 +103,13 @@ const dayId = (instance: TileInstance, ctx: LevelContext): string | null =>
 const kpiOf = (instance: TileInstance): string | undefined => instance.kpis[0]?.id;
 
 export const LEVEL_KINDS: Record<Exclude<LevelKind, MoodLevelKind>, LevelKindSpec> = {
-  group: {
+  subcategory: {
     options: (instances, ctx) =>
-      ctx.groups.flatMap((g) =>
+      ctx.subcategories.flatMap((g) =>
         instances.some((i) => g.kpis.includes(kpiOf(i) ?? '')) ? [{ id: g.id, name: g.name }] : [],
       ),
     match: (instance, id, ctx) =>
-      ctx.groups.find((g) => g.id === id)?.kpis.includes(kpiOf(instance) ?? '') ?? false,
+      ctx.subcategories.find((g) => g.id === id)?.kpis.includes(kpiOf(instance) ?? '') ?? false,
   },
   day: {
     options: (instances, ctx) =>
@@ -166,7 +166,7 @@ export function filterState(
     refDay: payload ? referenceDay(payload, now) : '',
     periods,
     days,
-    groups: topic.groups ?? [],
+    subcategories: topic.subcategories ?? [],
   };
   const kept = [topic.id];
   const chips = [chip(topic, true)];
@@ -175,10 +175,10 @@ export function filterState(
     const spec = LEVEL_KINDS[kind];
     // Groups are known from the configuration: they narrow the tiles even while live data loads.
     const options =
-      kind === 'group'
-        ? ctx.groups.filter((g) => tiles.some((t) => g.kpis.includes(t.kpis[0]?.id ?? '')))
+      kind === 'subcategory'
+        ? ctx.subcategories.filter((g) => tiles.some((t) => g.kpis.includes(t.kpis[0]?.id ?? '')))
         : spec.options(instances, ctx);
-    if (kind === 'group' && options.length < 2) continue; // a single sub-category: skipped
+    if (kind === 'subcategory' && options.length < 2) continue; // a single sub-category: skipped
     const level = kept.length + 1;
     const chosen = options.find((o) => o.id === path[kept.length]);
     if (!chosen) {
@@ -188,9 +188,9 @@ export function filterState(
       break;
     }
     instances = instances.filter((i) => spec.match(i, chosen.id, ctx));
-    if (kind === 'group') {
-      const group = ctx.groups.find((g) => g.id === chosen.id);
-      tiles = tiles.filter((t) => group?.kpis.includes(t.kpis[0]?.id ?? ''));
+    if (kind === 'subcategory') {
+      const subcategory = ctx.subcategories.find((g) => g.id === chosen.id);
+      tiles = tiles.filter((t) => subcategory?.kpis.includes(t.kpis[0]?.id ?? ''));
     }
     slotChosen ||= kind === 'slot';
     kept.push(chosen.id);

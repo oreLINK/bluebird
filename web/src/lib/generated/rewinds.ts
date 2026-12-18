@@ -20,7 +20,7 @@ export type End = string;
  */
 export type Massifs = [string, ...string[]];
 /**
- * Historical KPIs of this Rewind.
+ * Season KPIs of this Rewind.
  *
  * @minItems 1
  */
@@ -39,7 +39,7 @@ export interface RewindsFile {
   rewinds?: Rewinds;
 }
 /**
- * A Rewind: the review of a closed ski season, ranked on historical KPIs.
+ * A Rewind: the review of a closed ski season, ranked on season KPIs.
  */
 export interface Rewind {
   id: Id;

@@ -7,7 +7,7 @@
  *                    two zones with stations. One mixed list: the French
  *                    zones first, then the foreign ones with their flag
  *                    (🇪🇸 Aragon, 🇦🇩 Andorre)
- *   3. linked area   `domains` of config/stations/<massif>.yaml with at least
+ *   3. linked area   `ski_areas` of config/stations/<massif>.yaml with at least
  *                    two stations, offered under every zone where it has one;
  *                    choosing it keeps all its stations, whatever their zone or
  *                    country (Portes du Soleil: Avoriaz, Morzine, Champéry)
@@ -15,13 +15,13 @@
  * massif chip lists the massifs again and keeps the last one on the page.
  * Tiles keep ranking stations, restricted to the chosen place (`stationIds`).
  */
-import type { Massif, SiteDomain, SiteStation } from './config';
+import type { Massif, SiteSkiArea, SiteStation } from './config';
 import type { FilterChip } from './filterLevels';
 import type { Localized } from './generated/massifs';
 import { localizedFrom, sameInAll } from './i18n/core';
 
 export interface GeoState {
-  /** The path actually applied: `[massif]`, `[massif, zone]`, `[massif, zone, domain]`. */
+  /** The path actually applied: `[massif]`, `[massif, zone]`, `[massif, zone, ski area]`. */
   path: string[];
   chips: FilterChip[];
   /** The massif whose data the page shows. */
@@ -63,7 +63,7 @@ export function geoState(
   path: string[],
   massifs: Massif[],
   stations: SiteStation[],
-  domains: SiteDomain[],
+  skiAreas: SiteSkiArea[],
   fallback: string,
 ): GeoState {
   const massif = massifs.find((m) => m.id === path[0]);
@@ -106,12 +106,12 @@ export function geoState(
   }
 
   // Level 3: linked areas with at least two stations, one of them in the zone.
-  const members = (domainId: string) => ofMassif.filter((s) => s.domain === domainId);
-  const areas = domains.filter(
+  const members = (areaId: string) => ofMassif.filter((s) => s.skiArea === areaId);
+  const areas = skiAreas.filter(
     (d) =>
       d.massifId === massif.id &&
       members(d.id).length >= 2 &&
-      inZone.some((s) => s.domain === d.id),
+      inZone.some((s) => s.skiArea === d.id),
   );
   const inZoneIds = zoneChosen ? new Set(inZone.map((s) => s.id)) : null;
   if (areas.length === 0) return done(inZoneIds);

@@ -113,7 +113,7 @@ function card(h) {
 
 // ------------------------------------------------------------- images
 let uid = 0;
-/** Illustration (`visual: scene`): flat ridges and snow, like BannerArt.svelte. */
+/** Illustration (`visual: scene`): flat ridges and snow, like TileArt.svelte. */
 function scene(y, h, clip) {
   const id = `s${++uid}`;
   const b = y + h;
@@ -193,7 +193,7 @@ function badge(x, y, label, { bg, ink = '#fff', dot = false, icon = '' }) {
 }
 
 /**
- * Time badge (TimeBadge.svelte) of a whole-day tile: the short day label in
+ * Time badge (BadgeTime.svelte) of a whole-day tile: the short day label in
  * the dark colour of the day (88 % over the card, 80 % on an image), white
  * text. Moments ("Dem. | Matin") add a soft second cell, not drawn here.
  */
@@ -257,7 +257,7 @@ function scaleOdds(x, y, it, boxH, compact) {
   <rect x="${x + 6}" y="${y + boxH + 7}" width="${68 * it.share}" height="3" rx="1.5" fill="${bg}"/>`;
 }
 
-/** The "certified" rosette (CertifiedBadge.svelte): ten scallops, white check mark. */
+/** The "certified" rosette (BadgeCertified.svelte): ten scallops, white check mark. */
 function rosette(cx, cy, size = 18) {
   const k = size / 24;
   const points = [];
@@ -271,7 +271,7 @@ function rosette(cx, cy, size = 18) {
 }
 
 /**
- * Styled title `danger_sign` (StyledTitle.svelte): a yellow danger sign tilted
+ * Styled title `danger_sign` (TileTitleStyled.svelte): a yellow danger sign tilted
  * by -4deg, black Oswald capitals on two lines, two bolts. Drawn in a fallback
  * face where the viewer lacks Oswald.
  */
@@ -312,11 +312,11 @@ ${body}
 // ------------------------------------------------------------- tiles
 /**
  * One mockup. `format`: full | banner | compact | solo; `scope`: ranking | station;
- * `visual`: scene | photo | webcam; `kind`: live | historical; `badge`:
+ * `visual`: scene | photo | webcam; `kind`: live | season; `badge`:
  * webcam | stale | undefined; `planned`: grey caption tag.
  */
 /**
- * Styled title `sunrise` (StyledTitle.svelte): Righteous with three warm
+ * Styled title `sunrise` (TileTitleStyled.svelte): Righteous with three warm
  * stacked shadows, a sun behind the word. Drawn in a fallback face where the
  * viewer lacks Righteous.
  */
@@ -337,7 +337,7 @@ function sunriseTitle(y, title) {
  * button at the bottom right, left of the arrow column. Effect
  * `snow` at steady snow: flakes on three depths. `scale`: the special tile
  * of an official scale: level colour, number with "/5" and step name
- * beside it, sentence (the gauge is in the enlarged tile).
+ * beside it, sentence (the gauge is in the expanded tile).
  */
 function solo(scale) {
   const h = 172;
@@ -356,7 +356,7 @@ function solo(scale) {
   body += ticket(X + CW - 16 - (12 + TODAY.day.length * 6), Y + 17, TODAY, false);
   if (scale) {
     // The level at the size of the other values, "/5" small after it, the
-    // step name on its right (the gauge of the scale is in the enlarged tile).
+    // step name on its right (the gauge of the scale is in the expanded tile).
     body += text(X + 22, Y + 84, '4', { size: 38, fill: ink, anchor: 'start', display: true });
     body += text(X + 46, Y + 84, '/5', { size: 17, weight: 700, fill: ink, anchor: 'start' });
     body += text(X + 68, Y + 77, 'FORT', { size: 17, weight: 700, fill: ink, anchor: 'start' });
@@ -378,7 +378,7 @@ function solo(scale) {
 }
 
 function tile({ format = 'banner', visual = 'scene', kind = 'live', badge: corner, time = TODAY, planned = false, display = 'percent', titleStyle = null }) {
-  const rewind = kind === 'historical';
+  const rewind = kind === 'season';
   const scale = display === 'scale'; // avalanche danger: certified, levels in colour
   if (format === 'solo') return solo(scale);
   const items = rewind ? REWIND : scale ? AVALANCHE : LIVE;
@@ -454,7 +454,7 @@ const FILES = {
   'visual-webcam': [{ visual: 'webcam', planned: true }, 'visual: webcam', true],
   'scope-station': [{ scope: 'station', format: 'solo' }, 'scope: station · format: solo'],
   'solo-scale': [{ scope: 'station', format: 'solo', display: 'scale' }, 'format: solo · display: scale'],
-  rewind: [{ kind: 'historical' }, 'kind: historical (Rewind)'],
+  rewind: [{ kind: 'season' }, 'kind: season (Rewind)'],
   'badge-time': [{ time: TOMORROW }, 'time badge: tomorrow (its colour)'],
   'badge-webcam': [{ visual: 'photo', badge: 'webcam' }, 'webcam rule: LIVE badge'],
   'badge-stale': [{ badge: 'stale' }, 'stale values: "data from" badge'],

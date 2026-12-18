@@ -13,7 +13,7 @@
 # one result per station, period and ski day of the horizon.
 #
 # `kind`: live (default) KPIs are probabilities computed by every refresh (every
-# 6 hours), per period. historical KPIs are values over a closed season (cm,
+# 6 hours), per period. season KPIs are values over a closed season (cm,
 # hours…), computed once by `bluebird rewind` for the Rewinds of
 # config/rewinds.yaml; they need `value: {unit, decimals}` (plus `scale` to
 # convert the aggregator's unit, e.g. 0.01 for cm -> m, and `max` for the value
@@ -1172,7 +1172,7 @@ kpis:
     filters: [safety]
     periods: [day]
     certified: true
-    official_link:
+    certified_source:
       url: https://meteofrance.com/meteo-montagne
       label: { fr: Lire le bulletin officiel, en: Read the official bulletin, es: Leer el boletín oficial }
     visibility: { priority: 0.9, floor: 3, strong: 4, alert: 4 }
@@ -1273,11 +1273,11 @@ kpis:
       massif: { label: { fr: Massif du bulletin, en: Bulletin massif, es: Macizo del boletín } }
       issued_at: { label: { fr: Bulletin émis le, en: Bulletin issued, es: Boletín emitido } }
 
-  # ------------------------------------------------------------ historical KPIs
+  # ------------------------------------------------------------ season KPIs
   # Rewind 25/26 (config/rewinds.yaml). Season: from December 1 to May 1.
   - id: season_total_snowfall
     aggregator: season_total_snowfall
-    kind: historical
+    kind: season
     value: { unit: m, decimals: 2, scale: 0.01 }  # computed in cm, shown in metres
     filters: [rewind-2025-26]
     name: { fr: Cumul de neige de la saison, en: Season snowfall, es: Nieve acumulada de la temporada }
@@ -1311,7 +1311,7 @@ kpis:
 
   - id: season_longest_snowfall
     aggregator: season_longest_snowfall
-    kind: historical
+    kind: season
     value: { unit: h, decimals: 0 }
     filters: [rewind-2025-26]
     name: { fr: Plus longue chute de neige, en: Longest snowfall, es: Nevada más larga }
@@ -1343,7 +1343,7 @@ kpis:
 
   - id: season_domain_snowfall
     aggregator: season_area_snowfall
-    kind: historical
+    kind: season
     value: { unit: m, decimals: 2, scale: 0.01 }  # computed in cm, shown in metres
     filters: [rewind-2025-26]
     name: { fr: Cumul de neige sur le domaine, en: Season snowfall on the slopes, es: Nieve acumulada en el dominio }
@@ -1374,7 +1374,7 @@ kpis:
 
   - id: season_offpiste_snowfall
     aggregator: season_area_snowfall
-    kind: historical
+    kind: season
     value: { unit: m, decimals: 2, scale: 0.01 }  # computed in cm, shown in metres
     filters: [rewind-2025-26]
     name: { fr: Cumul de neige hors-piste, en: Off-piste season snowfall, es: Nieve acumulada fuera de pista }
@@ -1405,7 +1405,7 @@ kpis:
 
   - id: season_deep_snow_days
     aggregator: season_snow_depth_days
-    kind: historical
+    kind: season
     value: { unit: "%", decimals: 0, scale: 100, max: 100 }  # share of days; bars 0-100 %
     filters: [rewind-2025-26]
     name: { fr: Jours d'enneigement idéal, en: Ideal snow cover days, es: Días de innivación ideal }
@@ -1452,7 +1452,7 @@ kpis:
 
   - id: season_white_days
     aggregator: season_white_days
-    kind: historical
+    kind: season
     order: asc   # fewest white days first
     value:
       unit: d

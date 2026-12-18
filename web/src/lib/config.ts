@@ -213,8 +213,8 @@ export interface SiteStation {
   massifId: string;
   /** Sub-massif (`zones` of config/massifs.yaml), if the massif has zones. */
   zone?: string | null;
-  /** Linked ski area (`domains` of its stations file), if any. */
-  domain?: string | null;
+  /** Linked ski area (`ski_areas` of its stations file), if any. */
+  skiArea?: string | null;
   /** Name shown in titles and lists: `short_name`, else the official name. */
   shortName?: string;
   /** Official name. */
@@ -225,8 +225,8 @@ export interface SiteStation {
   countries?: string[];
 }
 
-/** A linked ski area of a massif (config/stations/<massif>.yaml `domains`). */
-export interface SiteDomain {
+/** A linked ski area of a massif (config/stations/<massif>.yaml `ski_areas`). */
+export interface SiteSkiArea {
   id: string;
   massifId: string;
   name: string;
@@ -242,7 +242,7 @@ export function siteStationsOf(files: Record<string, StationsFile>): SiteStation
         id: s.id,
         massifId,
         zone: s.zone,
-        domain: s.domain,
+        skiArea: s.ski_area,
         shortName: s.short_name ?? s.name,
         name: s.name,
         elevation: { base: s.elevation.base, summit: s.elevation.summit },
@@ -252,10 +252,10 @@ export function siteStationsOf(files: Record<string, StationsFile>): SiteStation
 }
 
 /** Linked ski areas of every stations file. */
-export function siteDomainsOf(files: Record<string, StationsFile>): SiteDomain[] {
+export function siteSkiAreasOf(files: Record<string, StationsFile>): SiteSkiArea[] {
   return Object.entries(files).flatMap(([path, file]) => {
     const massifId = path.split('/').at(-1)?.replace(/\.yaml$/, '') ?? '';
-    return (file.domains ?? []).map((d) => ({ id: d.id, massifId, name: d.name }));
+    return (file.ski_areas ?? []).map((d) => ({ id: d.id, massifId, name: d.name }));
   });
 }
 
@@ -282,7 +282,7 @@ export function stationFlags(station: SiteStation, countries: Map<string, string
 export function stationTiles(): ResolvedTile[] {
   return resolveLayout('', { ...layout, default: layout.station ?? [], overrides: {} }, tiles, kpis);
 }
-export const siteDomains: SiteDomain[] = siteDomainsOf(stationFiles);
+export const siteSkiAreas: SiteSkiArea[] = siteSkiAreasOf(stationFiles);
 
 export function tilesForMassif(massifId: string): ResolvedTile[] {
   return resolveLayout(massifId, layout, tiles, kpis);

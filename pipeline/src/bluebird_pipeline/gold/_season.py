@@ -1,4 +1,4 @@
-"""Helpers shared by the historical (Rewind) aggregators.
+"""Helpers shared by the season (Rewind) aggregators.
 
 They work on ``season_hourly`` rows already limited to the season window
 ``(start, end]``. Open-Meteo values describe the hour *ending* at their

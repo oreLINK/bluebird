@@ -82,7 +82,7 @@ before you report the work as done.
   `bluebird reference`, never by the daily run); weather as daily data;
   archives of closed seasons for the Rewinds in `config/rewind/` (built once
   with `bluebird rewind` after the season, never by the daily run). Live and
-  historical KPIs never mix (`kind` in `config/kpis.yaml`).
+  season KPIs never mix (`kind` in `config/kpis.yaml`).
 - **One contract.** After changing `config.py` models or `diamond/models.py`,
   run `uv run bluebird schemas` and `npm run gen:types`, and bump
   `schema_version` for breaking diamond changes.

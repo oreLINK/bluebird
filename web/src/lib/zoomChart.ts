@@ -1,8 +1,8 @@
 /**
- * The chart of the enlarged solo tile ("Toute la prévision", TILES.md §2):
+ * The chart of the expanded solo tile ("Toute la prévision", TILES.md §2):
  * the whole forecast of one KPI for one resort, drawn after the tile option
  * `chart` (config/tiles.yaml). Pure helpers, unit-tested; the components in
- * `tiles/zoom/` only draw what these return.
+ * `tiles/solo/charts/` only draw what these return.
  *
  * columns   the median as a column per period, the likely range (p10–p90) as
  *           a whisker (snow, summit wind);

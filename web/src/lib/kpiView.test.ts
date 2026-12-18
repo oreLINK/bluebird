@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Kpi, Rewind } from './config';
 import {
   fullName,
-  historicalView,
+  seasonView,
   itemLabel,
   itemNote,
   kpiSources,
@@ -15,12 +15,12 @@ import {
 
 const name = { fr: 'x', en: 'x', es: 'x' };
 const nbsp = (s: string) => s.replace(/[  ]/g, ' ');
-const historical: Kpi = {
+const season: Kpi = {
   id: 'snow',
   aggregator: 'a',
   name,
   description: name,
-  kind: 'historical',
+  kind: 'season',
   value: { unit: 'm', decimals: 2, scale: 0.01 },
 };
 const liveKpi: Kpi = { id: 'chance', aggregator: 'a', name, description: name };
@@ -45,25 +45,25 @@ const payload = {
 } as never;
 
 describe('kpi views', () => {
-  it('ranks historical values with bars relative to the best one', () => {
-    const view = historicalView(historical, rewind, 'm', payload);
+  it('ranks season values with bars relative to the best one', () => {
+    const view = seasonView(season, rewind, 'm', payload);
     expect(view.items.map((i) => [i.stationId, i.share])).toEqual([
       ['a', 1],
       ['b', 0.5],
     ]);
-    expect(view.items[0]?.confidence).toBeUndefined();
+    expect(view.items[0]?.reliability).toBeUndefined();
     expect(nbsp(itemLabel(view, view.items[0]!, 'fr'))).toBe('4,43 m');
   });
 
   it('scales bars to the KPI maximum when it has one (0-100 % for a percentage)', () => {
-    const percent: Kpi = { ...historical, value: { unit: '%', decimals: 0, scale: 100, max: 100 } };
-    const view = historicalView(percent, rewind, 'm', payload);
+    const percent: Kpi = { ...season, value: { unit: '%', decimals: 0, scale: 100, max: 100 } };
+    const view = seasonView(percent, rewind, 'm', payload);
     expect(view.items.map((i) => i.share)).toEqual([0.0443, 0.02215]);
   });
 
   it('shows a language-dependent unit and full bars for the highest value of an ascending ranking', () => {
     const days: Kpi = {
-      ...historical,
+      ...season,
       order: 'asc',
       value: {
         unit: 'd',
@@ -86,7 +86,7 @@ describe('kpi views', () => {
         },
       },
     } as never;
-    const view = historicalView(days, rewind, 'm', ascending);
+    const view = seasonView(days, rewind, 'm', ascending);
     expect(view.items.map((i) => i.share)).toEqual([0.25, 1]);
     expect(nbsp(itemLabel(view, view.items[0]!, 'fr'))).toBe('5 jours');
     expect(nbsp(itemLabel(view, view.items[0]!, 'en'))).toBe('5 days');
@@ -95,8 +95,8 @@ describe('kpi views', () => {
     expect(nbsp(itemLabel(view, one, 'en'))).toBe('1 day');
   });
 
-  it('gives an empty historical view until the Rewind is built', () => {
-    const view = historicalView(historical, rewind, 'm', undefined);
+  it('gives an empty season view until the Rewind is built', () => {
+    const view = seasonView(season, rewind, 'm', undefined);
     expect(view.items).toEqual([]);
     expect(view.unit).toBe('m');
   });
@@ -128,7 +128,7 @@ describe('kpi views', () => {
       end: period.end,
     };
     const view = liveView(liveKpi, daily, slot);
-    expect(view.items[0]).toMatchObject({ value: 0.82, share: 0.82, confidence: 'high' });
+    expect(view.items[0]).toMatchObject({ value: 0.82, share: 0.82, reliability: 'high' });
     expect(nbsp(itemLabel(view, view.items[0]!, 'fr'))).toBe('82 %');
     // Computed at 04:30 while the payload is from 10:30: kept from an earlier refresh.
     expect(view.stale).toBe(true);
@@ -139,7 +139,7 @@ describe('kpi views', () => {
   it('finds the Rewind of a KPI and waits for live data only', () => {
     expect(rewindOfKpi('snow', [rewind])).toBe(rewind);
     expect(viewFor(liveKpi, 'm', null, [rewind], () => payload)).toBeNull();
-    expect(viewFor(historical, 'm', null, [rewind], () => payload)?.kind).toBe('historical');
+    expect(viewFor(season, 'm', null, [rewind], () => payload)?.kind).toBe('season');
     expect(viewFor(undefined, 'm', null, [rewind], () => payload)).toBeNull();
   });
 });
@@ -161,7 +161,7 @@ describe('sources on the back', () => {
 
   it('reads the source ids of a Rewind KPI', () => {
     const withSources = { ...(payload as object), sources: all, kpis: { snow: { ...(payload as { kpis: { snow: object } }).kpis.snow, source_ids: ['ensemble'] } } } as never;
-    const view = historicalView(historical, rewind, 'm', withSources);
+    const view = seasonView(season, rewind, 'm', withSources);
     expect(view.sources.map((s) => s.id)).toEqual(['ensemble']);
   });
 });

@@ -73,7 +73,7 @@ a {
  * tile, so on wide screens they stack beside it (App.svelte: banner tiles span
  * two grid rows). --tile-compact-h is derived to keep that true: 23rem front
  * gives 151px of compact content, room for the time badge row above the title
- * (TimeBadge.svelte); the banner keeps 160px for title + odds, the image
+ * (BadgeTime.svelte); the banner keeps 160px for title + odds, the image
  * takes the rest.
  */
 :root {
@@ -98,7 +98,7 @@ a {
 }
 
 /*
- * Tile themes: token overrides scoped to one card (FlipCard `theme`, set by
+ * Tile themes: token overrides scoped to one card (TileFlip `theme`, set by
  * tiles/tileModel.ts). Components keep using role tokens, so a theme is one
  * block here. `rewind`: Christmas red and white for the Rewind tiles.
  */
@@ -127,10 +127,10 @@ a {
  * on an odds button, a pill or a chip sets its fill and ink. A patterned level
  * (avalanche danger 5) also sets the outline of its number and a dark plate
  * under the station name and the dots, so they stay readable on the pattern.
- * `--scale-solo-fill` is the fill of the solo tile and of its enlarged box,
+ * `--scale-solo-fill` is the fill of the solo tile and of its expanded box,
  * whose text is too long for plates: the plain colour of the level, the
  * pattern rising from the bottom right corner, away from the text.
- * `--scale-swatch` is the small sample of a level (gauge of the enlarged solo tile): set
+ * `--scale-swatch` is the small sample of a level (gauge of the expanded solo tile): set
  * on every level, so a swatch never inherits the fill of its tile.
  */
 [data-scale='danger-1'] {

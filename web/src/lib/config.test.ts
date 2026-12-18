@@ -176,3 +176,13 @@ describe('stations and countries', () => {
   });
 });
 
+
+describe('station page hero', () => {
+  it('names the massif of every station (first item of the elevation line)', () => {
+    for (const station of siteStations) {
+      const massif = massifs.find((m) => m.id === station.massifId);
+      expect(massif, station.id).toBeDefined();
+      for (const locale of ['fr', 'en', 'es'] as const) expect(massif?.name[locale], station.id).toBeTruthy();
+    }
+  });
+});

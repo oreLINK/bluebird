@@ -1,4 +1,4 @@
-"""White days ("jours blancs"): shared by the live and the historical KPIs.
+"""White days ("jours blancs"): shared by the live and the season KPIs.
 
 Also holds the ski hours, the clear-sky radiation and the sunny hour rule
 used by the bluebird day and the sunny slot.

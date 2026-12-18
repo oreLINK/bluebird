@@ -1,6 +1,6 @@
 /**
  * The share image of a solo tile (TILES.md §2): pure parts, tested. The
- * drawing itself is tiles/shareRender.ts.
+ * drawing itself is tiles/tileSoloShareRender.ts.
  *
  * Two formats: `post` (4:5, messages and feeds) and `story` (9:16, full
  * screen). Both keep the same order: the scene of the tile's effect fading

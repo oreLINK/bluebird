@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Massif, type SiteDomain, type SiteStation, massifs, siteStations } from './config';
+import { type Massif, type SiteSkiArea, type SiteStation, massifs, siteStations } from './config';
 import { nextPath } from './filterLevels';
 import { flagOf, geoState, readGeoPath } from './geoLevels';
 
@@ -19,7 +19,7 @@ const alps = {
 } as Massif;
 const jura = { id: 'jura', name: name('Jura'), bbox: [5, 46, 7, 47.5], zones: [{ id: 'doubs', name: name('Doubs') }] } as Massif;
 const all = [alps, jura];
-const st = (id: string, massifId: string, zone?: string, domain?: string): SiteStation => ({ id, massifId, zone, domain });
+const st = (id: string, massifId: string, zone?: string, skiArea?: string): SiteStation => ({ id, massifId, zone, skiArea });
 const stations = [
   st('avoriaz', 'alpes-du-nord', 'haute-savoie', 'portes-du-soleil'),
   st('morzine', 'alpes-du-nord', 'haute-savoie', 'portes-du-soleil'),
@@ -27,12 +27,12 @@ const stations = [
   st('champery', 'alpes-du-nord', 'valais', 'portes-du-soleil'),
   st('val-thorens', 'alpes-du-nord', 'savoie', 'trois-vallees'),
   st('meribel', 'alpes-du-nord', 'savoie', 'trois-vallees'),
-  st('la-plagne', 'alpes-du-nord', 'savoie', 'solo'), // a domain of one station: no chip
+  st('la-plagne', 'alpes-du-nord', 'savoie', 'solo'), // a ski area of one station: no chip
   st('metabief', 'jura', 'doubs'),
   st('la-thuile', 'alpes-du-nord', 'aoste'),
   st('les-plans', 'alpes-du-nord', 'ain'),
 ];
-const domains: SiteDomain[] = [
+const skiAreas: SiteSkiArea[] = [
   { id: 'portes-du-soleil', massifId: 'alpes-du-nord', name: 'Portes du Soleil' },
   { id: 'trois-vallees', massifId: 'alpes-du-nord', name: 'Les 3 Vallées' },
   { id: 'solo', massifId: 'alpes-du-nord', name: 'Solo' },
@@ -42,14 +42,14 @@ const ids = (s: ReturnType<typeof geoState>) => (s.stationIds ? [...s.stationIds
 
 describe('geoState', () => {
   it('lists the massifs and keeps the last one on the page when none is chosen', () => {
-    const state = geoState([], all, stations, domains, 'jura');
+    const state = geoState([], all, stations, skiAreas, 'jura');
     expect(keys(state)).toEqual(['1:alpes-du-nord', '1:jura']);
     expect(state.massifId).toBe('jura');
     expect(state.stationIds).toBeNull();
   });
 
   it('offers the zones with stations, then narrows to one zone', () => {
-    const massif = geoState(['alpes-du-nord'], all, stations, domains, '');
+    const massif = geoState(['alpes-du-nord'], all, stations, skiAreas, '');
     // The French départements first, then the foreign regions with their flag.
     expect(keys(massif)).toEqual([
       '1:alpes-du-nord*',
@@ -62,28 +62,28 @@ describe('geoState', () => {
     expect(massif.chips.map((c) => c.name.fr).slice(3)).toEqual(['Ain', '🇨🇭 Valais', "🇮🇹 Val d'Aoste"]);
     expect(massif.stationIds).toBeNull();
 
-    const savoie = geoState(['alpes-du-nord', 'savoie'], all, stations, domains, '');
+    const savoie = geoState(['alpes-du-nord', 'savoie'], all, stations, skiAreas, '');
     expect(keys(savoie)).toEqual(['1:alpes-du-nord*', '2:savoie*', '3:trois-vallees']);
     expect(ids(savoie)).toEqual(['la-plagne', 'meribel', 'val-thorens']);
   });
 
   it('keeps every station of a linked area, across zones and borders', () => {
-    const valais = geoState(['alpes-du-nord', 'valais'], all, stations, domains, '');
+    const valais = geoState(['alpes-du-nord', 'valais'], all, stations, skiAreas, '');
     expect(keys(valais)).toEqual(['1:alpes-du-nord*', '2:valais*', '3:portes-du-soleil']);
-    const pds = geoState(['alpes-du-nord', 'valais', 'portes-du-soleil'], all, stations, domains, '');
+    const pds = geoState(['alpes-du-nord', 'valais', 'portes-du-soleil'], all, stations, skiAreas, '');
     expect(ids(pds)).toEqual(['avoriaz', 'champery', 'morzine']);
     expect(pds.chips.at(-1)?.name.fr).toBe('Portes du Soleil');
   });
 
   it('skips a single zone and drops unknown path items', () => {
-    const doubs = geoState(['jura', 'doubs'], all, stations, domains, '');
+    const doubs = geoState(['jura', 'doubs'], all, stations, skiAreas, '');
     expect(keys(doubs)).toEqual(['1:jura*']);
     expect(doubs.path).toEqual(['jura']);
-    expect(geoState(['alpes-du-nord', 'nowhere'], all, stations, domains, '').path).toEqual(['alpes-du-nord']);
+    expect(geoState(['alpes-du-nord', 'nowhere'], all, stations, skiAreas, '').path).toEqual(['alpes-du-nord']);
   });
 
   it('removes a chosen place with the levels after it', () => {
-    const pds = geoState(['alpes-du-nord', 'haute-savoie', 'portes-du-soleil'], all, stations, domains, '');
+    const pds = geoState(['alpes-du-nord', 'haute-savoie', 'portes-du-soleil'], all, stations, skiAreas, '');
     expect(nextPath(pds.path, pds.chips[1]!)).toEqual(['alpes-du-nord']);
   });
 

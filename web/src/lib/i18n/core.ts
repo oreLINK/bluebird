@@ -25,8 +25,8 @@ export const LOCALE_NAMES: Record<Locale, string> = {
 };
 
 /** Flag shown for each language (country drawn by components/Flag.svelte). */
-export type FlagCountry = 'fr' | 'gb' | 'es';
-export const LOCALE_FLAGS: Record<Locale, FlagCountry> = { fr: 'fr', en: 'gb', es: 'es' };
+export type FlagCode = 'fr' | 'gb' | 'es';
+export const LOCALE_FLAGS: Record<Locale, FlagCode> = { fr: 'fr', en: 'gb', es: 'es' };
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);

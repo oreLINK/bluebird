@@ -8,7 +8,7 @@ model was not asked for is null in its rows.
 
 Besides the silver table, the rows of each massif are written once to
 ``config/rewind/{rewind_id}/{massif_id}.hourly.parquet`` and committed, so the
-historical KPIs can be recomputed (or new ones added) without fetching again.
+season KPIs can be recomputed (or new ones added) without fetching again.
 The file is deterministic: sorted rows, 32-bit floats, zstd compression.
 """
 
