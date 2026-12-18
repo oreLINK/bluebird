@@ -14,21 +14,21 @@ export type Icon = string | null;
  */
 export type Theme = 'default' | 'rewind' | 'mood';
 /**
- * Levels offered once this filter is chosen, in order: `group` (its `groups`), `day` (today, tomorrow), `slot` (morning, evening…). Live KPIs only.
+ * Levels offered once this filter is chosen, in order: `subcategory` (its `subcategories`), `day` (today, tomorrow), `slot` (morning, evening…). Live KPIs only.
  *
  * @maxItems 3
  */
 export type Levels =
   | []
-  | ['group' | 'day' | 'slot' | 'mood_group' | 'mood']
+  | ['subcategory' | 'day' | 'slot' | 'mood_group' | 'mood']
   | [
-      'group' | 'day' | 'slot' | 'mood_group' | 'mood',
-      'group' | 'day' | 'slot' | 'mood_group' | 'mood'
+      'subcategory' | 'day' | 'slot' | 'mood_group' | 'mood',
+      'subcategory' | 'day' | 'slot' | 'mood_group' | 'mood'
     ]
   | [
-      'group' | 'day' | 'slot' | 'mood_group' | 'mood',
-      'group' | 'day' | 'slot' | 'mood_group' | 'mood',
-      'group' | 'day' | 'slot' | 'mood_group' | 'mood'
+      'subcategory' | 'day' | 'slot' | 'mood_group' | 'mood',
+      'subcategory' | 'day' | 'slot' | 'mood_group' | 'mood',
+      'subcategory' | 'day' | 'slot' | 'mood_group' | 'mood'
     ];
 export type Id1 = string;
 export type Icon1 = string | null;
@@ -39,9 +39,9 @@ export type Icon1 = string | null;
  */
 export type Kpis = [string, ...string[]];
 /**
- * Sub-categories for the `group` level; every KPI of the filter in one.
+ * Sub-categories for the `subcategory` level; every KPI of the filter in one.
  */
-export type Groups = FilterGroup[];
+export type Subcategories = FilterSubcategory[];
 export type Id2 = string;
 export type Icon2 = string | null;
 /**
@@ -80,7 +80,7 @@ export interface Filter {
   icon?: Icon;
   theme?: Theme;
   levels?: Levels;
-  groups?: Groups;
+  subcategories?: Subcategories;
   moods?: Moods;
 }
 /**
@@ -92,9 +92,9 @@ export interface Localized {
   es: Es;
 }
 /**
- * A sub-category of a level-1 filter (level `group`), e.g. Poudreuse under Glisse.
+ * A sub-category of a level-1 filter (level `subcategory`), e.g. Poudreuse under Glisse.
  */
-export interface FilterGroup {
+export interface FilterSubcategory {
   id: Id1;
   name: Localized;
   icon?: Icon1;
@@ -113,7 +113,7 @@ export interface MoodGroup {
 /**
  * A mood (level `mood`), e.g. Freerider: the KPIs that matter for that wish of the day.
  *
- * Unlike groups, a KPI can belong to several moods; the page shows all of them,
+ * Unlike sub-categories, a KPI can belong to several moods; the page shows all of them,
  * ordered by the home page visibility score (lib/homeFeed.ts).
  */
 export interface Mood {

@@ -1,5 +1,5 @@
 /**
- * The logo mark lives in components/LogoMark.svelte; the favicon and the
+ * The logo mark lives in components/AppLogoMark.svelte; the favicon and the
  * home-screen icon are static copies of its "day" version. These checks keep
  * the copies, the page links and the colour tokens in sync.
  */
@@ -11,7 +11,7 @@ import { PHASE_STARTS } from './timeOfDay';
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 const exists = (path: string) => existsSync(fileURLToPath(new URL(path, import.meta.url)));
 
-const mark = read('../components/LogoMark.svelte');
+const mark = read('../components/AppLogoMark.svelte');
 const tokens = read('../styles/tokens.css');
 const favicon = read('../../public/favicon.svg');
 const appleSource = read('../../scripts/apple-touch-icon.svg');

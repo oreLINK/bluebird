@@ -1,6 +1,6 @@
 <!--
   Small national flag for a language (LOCALE_FLAGS in lib/i18n/core.ts:
-  France, United Kingdom, Spain) or a resort's country (CountryFlag.svelte,
+  France, United Kingdom, Spain) or a resort's country (FlagCountry.svelte,
   which also draws Andorra's civil flag),
   drawn in SVG rather than with emoji: emoji flags show as two letters on
   Windows. Colours are the --flag-* tokens of styles/tokens.css (set with
@@ -8,9 +8,9 @@
   Decorative: the button or option that holds it names the language.
 -->
 <script lang="ts">
-  import type { FlagCountry } from '../lib/i18n/core';
+  import type { FlagCode } from '../lib/i18n/core';
 
-  let { country, width = 26 }: { country: FlagCountry | 'ad'; width?: number } = $props();
+  let { country, width = 26 }: { country: FlagCode | 'ad'; width?: number } = $props();
 </script>
 
 <span class="flag" style="width: {width}px; height: {Math.round((width * 2) / 3)}px">

@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=./schemas/rewinds.schema.json
 #
-# Rewinds: reviews of closed ski seasons, ranking the stations on historical
-# KPIs (config/kpis.yaml, `kind: historical`). Each Rewind is built once, after
+# Rewinds: reviews of closed ski seasons, ranking the stations on season
+# KPIs (config/kpis.yaml, `kind: season`). Each Rewind is built once, after
 # its season is over, with `uv run bluebird rewind --rewind <id>`, which writes
 # config/rewind/<id>/<massif>.hourly.parquet (the season, hour by hour) and
 # config/rewind/<id>/<massif>.json (the rankings the site shows). Both files

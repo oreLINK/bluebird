@@ -38,10 +38,10 @@
           "type": "string"
         },
         "levels": {
-          "description": "Levels offered once this filter is chosen, in order: `group` (its `groups`), `day` (today, tomorrow), `slot` (morning, evening…). Live KPIs only.",
+          "description": "Levels offered once this filter is chosen, in order: `subcategory` (its `subcategories`), `day` (today, tomorrow), `slot` (morning, evening…). Live KPIs only.",
           "items": {
             "enum": [
-              "group",
+              "subcategory",
               "day",
               "slot",
               "mood_group",
@@ -53,12 +53,12 @@
           "title": "Levels",
           "type": "array"
         },
-        "groups": {
-          "description": "Sub-categories for the `group` level; every KPI of the filter in one.",
+        "subcategories": {
+          "description": "Sub-categories for the `subcategory` level; every KPI of the filter in one.",
           "items": {
-            "$ref": "#/$defs/FilterGroup"
+            "$ref": "#/$defs/FilterSubcategory"
           },
-          "title": "Groups",
+          "title": "Subcategories",
           "type": "array"
         },
         "moods": {
@@ -77,9 +77,9 @@
       "title": "Filter",
       "type": "object"
     },
-    "FilterGroup": {
+    "FilterSubcategory": {
       "additionalProperties": false,
-      "description": "A sub-category of a level-1 filter (level `group`), e.g. Poudreuse under Glisse.",
+      "description": "A sub-category of a level-1 filter (level `subcategory`), e.g. Poudreuse under Glisse.",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
@@ -117,7 +117,7 @@
         "name",
         "kpis"
       ],
-      "title": "FilterGroup",
+      "title": "FilterSubcategory",
       "type": "object"
     },
     "Localized": {
@@ -150,7 +150,7 @@
     },
     "Mood": {
       "additionalProperties": false,
-      "description": "A mood (level `mood`), e.g. Freerider: the KPIs that matter for that wish of the day.\n\nUnlike groups, a KPI can belong to several moods; the page shows all of them,\nordered by the home page visibility score (lib/homeFeed.ts).",
+      "description": "A mood (level `mood`), e.g. Freerider: the KPIs that matter for that wish of the day.\n\nUnlike sub-categories, a KPI can belong to several moods; the page shows all of them,\nordered by the home page visibility score (lib/homeFeed.ts).",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",

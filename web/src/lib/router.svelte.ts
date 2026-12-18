@@ -138,7 +138,7 @@ class Router {
 
 export const router = new Router();
 
-/** The full-window pages (components/Sheet.svelte): one open page, named in the address. */
+/** The full-window pages (components/AppSheet.svelte): one open page, named in the address. */
 export const sheets = {
   get current(): string | null {
     return router.page;

@@ -34,13 +34,13 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   (`ENNEIGEMENT`) at the base or summit elevation and add the ensemble's
   snowfall (cold hours only) and melt since, with coefficients fitted on
   season 2025/26; `avalanche_risk` relays the Météo-France avalanche bulletin (BRA, API key
-  in the secret `METEOFRANCE_BRA_API_KEY`), `certified` (blue rosette in the corner badges, "Donnée officielle" box on the back with its `official_link` to the bulletin), styled title `danger_sign` (a tilted yellow danger sign with a glint). Each is shown after its
+  in the secret `METEOFRANCE_BRA_API_KEY`), `certified` (blue rosette in the corner badges, "Donnée officielle" box on the back with its `certified_source` to the bulletin), styled title `danger_sign` (a tilted yellow danger sign with a glint). Each is shown after its
   `display` (`kpis.yaml`): `value` (median of a driver: snow, snow alert,
   snowmaking, snow at the base and the top, on-piste powder, full sun, wind chill, lift wind), `levels`
   (Oui / Possible / Non: chains, hard snow, wind slab), `scale` (a level of
   an official scale in its colour: avalanche danger 1–5) or `percent` (the
   others; sunset with its time as `note`).
-- **Rewinds** review a closed season with **historical** KPIs (values, not
+- **Rewinds** review a closed season with **season** KPIs (values, not
   probabilities), built once by `bluebird rewind`. First instance: *Rewind
   25/26* (2025-12-01 → 2026-05-01, Pyrenees): `season_total_snowfall`,
   `season_longest_snowfall`, `season_domain_snowfall`, `season_offpiste_snowfall`,
@@ -79,19 +79,19 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   then the "Bluebird" wordmark); on the right the appearance button (icon of
   the choice: System by default, Light, Dark; `lib/theme.ts`) then the flag
   of the current language (default language from the browser), both opening
-  the same kind of popup (`ChoicePopup.svelte`); while the page
+  the same kind of popup (`PickerPopup.svelte`); while the page
   scrolls down, the two chip bars below fold into one row recalling the
   chosen place and filter (two pills max, `lib/compactHeader.ts`), back on
   scroll up or tap;
   below, the massif bar (place levels of `lib/geoLevels.ts`:
   massif → zone = département or foreign country/region (`zones` of
   `massifs.yaml`, one mixed list: French zones first, foreign ones after
-  with a flag; Spain by comunidad autónoma) → linked ski area (`domains` of
+  with a flag; Spain by comunidad autónoma) → linked ski area (`ski_areas` of
   the stations file, two stations or more); the chosen place restricts every
   ranking; resorts abroad get a flag in their short name) then
   the filter bar (same chips, Spotify-style **filter levels**: level 1 =
   topics of `filters.yaml`; a chosen chip is filled with a ×, leads the row
-  and hides its siblings, then the next level appears: `group`
+  and hides its siblings, then the next level appears: `subcategory`
   (sub-categories, skipped when single), `day` (Aujourd'hui, Demain) then
   `slot` (Matin…Nuit), at most 4 levels; above the slot level only
   day-grain tiles are shown, time-slot tiles only once a slot is chosen;
@@ -111,16 +111,16 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   (tile option `details`, default false): each odds button and ranking row
   is instead a link to the resort's **station page**
   (`/stations/<massif>/<station>/`, also reached by the header search, the
-  magnifier): hero (photo fading into the page, short name, flags, base and
-  summit elevations), then the `solo` tiles (`scope: station`, order
+  magnifier): hero (photo fading into the page, short name, flags, then one
+  line: massif, base and summit elevations), then the `solo` tiles (`scope: station`, order
   `station` of `layout.yaml`): one KPI each, swiped through its periods
   (thin edge arrows, no dots), a sentence per value band written in
   `kpis.yaml` (`verdicts`, two lines at most, or the scale step's `verdict`), an
   animated `effect` whose level follows the value's band (snow, sun,
   cold; the wind's windsock follows the speed shown itself, the snow stake
   of the snow on the ground the depth shown) or, for the avalanche scale, a special tile with the codes of the
-  scale; all solo tiles the same height; a tap opens the enlarged tile
-  (`TileSoloZoom`: KPI description, the chosen period with its rank in the
+  scale; all solo tiles the same height; a tap opens the expanded tile
+  (`TileSoloExpanded`: KPI description, the chosen period with its rank in the
   massif, its sentence, then the whole forecast as the chart of the tile
   option `chart`; "?" for the KPI explanation); a share button in the
   bottom right corner of each opens a Liquid Glass menu (Publication 4:5,
@@ -136,15 +136,23 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
 
 ## 2. Repository map
 
+Site component names follow prefixes (README.md "Naming"): `Tile<Format>` and
+`Tile<Part>` in `web/src/tiles/ranking/`, `solo/` (with `solo/charts/`,
+`Chart<Kind>`) and `parts/` (`Badge<Kind>`, `TileFlip`, `TileBack`…);
+`App<Name>`, `Page<Name>`, `Picker<Name>` in `web/src/components/`. A new
+component takes the prefix of its family. Site code says `reliability` where
+the payload says `confidence` (kept in the JSON); filters have
+`subcategories`, stations a `ski_area`, Rewind KPIs `kind: season`.
+
 | Path | Role |
 |---|---|
 | `AGENTS.md` | Mandatory rules for AI agents, applied on every prompt. |
 | `TILES.md`, `docs/tiles/render.mjs`, `docs/tiles/*.svg` | The tile axes (scope, format, visual, kind), corner badges, fields and the inventory of every tile, with one mockup per value. Kept up to date with every tile change (AGENTS.md §1); the inventory and totals are checked by `web/src/lib/tilesDoc.test.ts`. The SVGs are **generated** by `node docs/tiles/render.mjs` (same mockup and example data for all; edit the script, never the SVGs). |
 | `docs/kpi/<kpi_id>/<kpi_id>.md`, `docs/kpi/<kpi_id>/screenshots/` | One folder per KPI: its page, the data from source to screen (config, request, parsing, maths, display, back, home page, failures, code map), and its screenshots. `avalanche_risk`, `snow_depth_base` and `snow_depth_summit` so far; kept up to date with the KPI (AGENTS.md §1). |
 | `CLAUDE.md` | Imports `AGENTS.md` and `CONTEXT.md` for Claude Code. |
-| `config/filters.yaml` | Level-1 chips of the filter bar, their `levels` (`group`, `day`, `slot`) and sub-categories `groups` (every KPI of a filter in exactly one); KPIs opt in with `filters: [id]` in `kpis.yaml`. The Mood filter instead has `levels: [mood_group, mood]` and a `moods` tree (sub-moods with `tomorrow_only`, moods with `kpis`; a KPI in several moods, no tag needed). Chip labels of the levels: `days` and period `chip` in `periods.yaml`. |
+| `config/filters.yaml` | Level-1 chips of the filter bar, their `levels` (`subcategory`, `day`, `slot`) and their `subcategories` (every KPI of a filter in exactly one); KPIs opt in with `filters: [id]` in `kpis.yaml`. The Mood filter instead has `levels: [mood_group, mood]` and a `moods` tree (sub-moods with `tomorrow_only`, moods with `kpis`; a KPI in several moods, no tag needed). Chip labels of the levels: `days` and period `chip` in `periods.yaml`. |
 | `config/periods.yaml` | `day_start` (06:00), `horizon_days`, `days` (day chips), `badge_days` / `badge_tonight` (day cell of the time badge: short label + day tone), periods (time slots covering the ski day + `day` with `native_window`) with their labels per day (the period written out), `chip`, `badge` (short moment cell of the time badge; none for the whole day) and `tone` (its colour). Day-grain periods (`native_window`): `day`, `sunset` (06:00–22:00), `overnight` (06:00 → 06:00). |
-| `config/rewinds.yaml` | Rewinds: season `start`/`end` (local days, included), massifs, historical KPIs, its level-1 filter (no levels). |
+| `config/rewinds.yaml` | Rewinds: season `start`/`end` (local days, included), massifs, season KPIs, its level-1 filter (no levels). |
 | `config/rewind/<id>/<massif>.hourly.parquet`, `.json` | **Generated** by `bluebird rewind`, committed via PR: the season hour by hour (silver `season_hourly`) and the ranked payload the site bundles. Never edit by hand. |
 | `config/pages.yaml` | Footer (GitHub repository link, page links) and full-window pages (about, legal notice, privacy) with `{fr, en, es}` sections and built-in blocks. |
 | `config/*.yaml`, `config/stations/*.yaml` | Single source of truth for massifs, stations, KPIs, tiles, layout, sources. Human-edited. |
@@ -178,45 +186,45 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
 | `web/src/lib/data.ts` | Fetches `./data/diamond/<massif>/latest.json` (schema 2) and `./data/diamond/status.json` (schema 1). |
 | `web/src/lib/periods.ts` | Pure: ski day, slots of the payload, labels, `expandTiles` (one tile per period), `massifView`, `nextBoundary` (tested). |
 | `web/src/lib/status.ts` | Pure: service status view (`statusView`, `worstState`, period labels), hides ended periods (tested). |
-| `web/src/components/ServiceStatus.svelte`, `StaleBadge.svelte` | `service_*` blocks of the "Service status" page (`config/pages.yaml`, rendered by `InfoPage`); "data from HH:MM" badge on tiles with values of an earlier refresh. |
+| `web/src/components/PageStatus.svelte`, `web/src/tiles/parts/BadgeStale.svelte` | `service_*` blocks of the "Service status" page (`config/pages.yaml`, rendered by `PageInfo`); "data from HH:MM" badge on tiles with values of an earlier refresh. |
 | `web/src/lib/i18n/` | `core.ts` (pure: `LOCALES`, `LOCALE_NAMES`, `LOCALE_FLAGS`, `localizedFrom`, `sameInAll`), `i18n.svelte.ts` (reactive store), `fr.json`, `en.json`, `es.json`. |
 | `web/src/lib/generated/` | **Generated** TS types (`npm run gen:types`). Never edit by hand. |
-| `web/src/tiles/registry.ts` | Tile `format` → Svelte component (`xyz` → `TileXyz.svelte`, tested), `skeletonVariant`, `tileRows`, `TileProps` (with the optional `webcam` and `time`); `STATION_FORMATS` (`solo`, drawn by the station page, not by the registry). |
+| `web/src/tiles/registry.ts` | Tile `format` → Svelte component (`xyz` → `ranking/TileXyz.svelte`, tested), `skeletonVariant`, `tileRows`, `TileProps` (with the optional `webcam` and `time`); `STATION_FORMATS` (`solo`, drawn by the station page, not by the registry). |
 | `web/src/lib/stationPage.ts` | Pure, tested: the station page. `soloPanels(tile, kpi, payload, stationId, now)` (periods of the KPI not over, day by day, whole day first; per panel `TileTime`, massif `LiveView`, the resort's `RankItem`, rank, count, `verdictOf`, `bandOf` (a percentage rounded to the whole percent shown)), `effectStrength` (band → effect level 0..1, `cold` reversed; `wind`, `stake` and `summit_stake` follow `Band.at`, the shown value's position between the verdict bounds, from 0), `verdict_driver` (a driver, rounded, picks the band instead of the value), `soloTiles`, `splitsDays` / `dayStep` (day jumps of the top half: next day's whole day, back to the start of the day then the day before), `searchKey` / `searchStations` (accents, case, hyphens ignored). `stationTiles()` and `stationFlags()` are in `lib/config.ts` (`SiteStation` carries `name`, `elevation`, `countries`). |
-| `web/src/components/StationPage.svelte`, `StationSearch.svelte`, `CountryFlag.svelte` | Station page (hero: `tilePhoto('leader', …)` with credit, `--hero-*` tokens, flags, elevation arrows; grid of `TileSolo`); the header search popup (frame of `ChoicePopup`, real `<a>` results, Enter opens the first); a country flag (SVG FR/ES/GB/AD via `Flag.svelte`, emoji otherwise, named for screen readers). |
-| `web/src/tiles/TileSolo.svelte`, `SoloEffect.svelte`, `soloScene.ts`, `soloStake.ts`, `soloColour.ts`, `TileSoloZoom.svelte` | Format `solo`, one height for all (`--tile-solo-h`): head (title left, time badge of the period shown right), scroll-snap track of panels (one `<button>` each: value, verdict clamped to two lines, dots; opens the zoom), edge arrows centred on the tile (`inert` when hidden); when a day has several panels the tile is split in two halves of its height (`.split`): the top half jumps days (`.days`, a pointer layer over the panels, `touch-action: pan-y`, listeners added in an `$effect` so it has no role; a tap opens the zoom of the panel shown; `jumpDay` scrolls there instantly and animates the landed panel's children, so no skipped slot scrolls past), the bottom half scrolls the track natively; double-arrow buttons `solo.prevDay` / `solo.nextDay` centred on the top half (25 %), single ones on the bottom half (75 %), the special scale tile (`data-scale` fill, number with a small "/5" and the step name beside it, the step's sentence below; level 5 red with the chequer rising from the bottom right corner, `--scale-solo-fill`, also in the enlarged box; a sheen (`--scale-sheen`) crossing it once under the text when it comes into view (`IntersectionObserver`) or another day is swiped in, none with reduced motion; the gauge `--scale-swatch` is in the enlarged tile); the effect layer (`kind`, `strength` props; scenes per level from `sceneOf` (pure, tested), canvas particles drawn by `SoloCanvas`, seeded, eased between panels (snow: irregular flake sprites that turn and tumble, blurred flakes close to the eye, gusty `windAt`; sun and bluebird (`sun`: a sky less and less cloudy, photographic sun with `glare` streaks; `bluebird`: the same sky over snowy ridges with glints): `drawSky` paints the whole sky, grey to blue (`mix`), bloom and disc of the sun, snowy ridges (`ridgeLine`, drawn once per size), grey deck and cumulus sprites (`cloudSprites`, cached per palette, drawn at half size), beams, rays and spikes, lens-flare ghosts, haze, glints on the near ridge right of the dots; levels from per-band tables (`across`); `paintsSky` gives the text a shadow and white dots); colours read with `rgbaOf` (also 8-digit hex), all `--solo-*` tokens mapped by `sceneColours` (shared with the share image); `SoloCanvas.resize(w, h, ratio)` (screen ratio capped at 2 by default); cold: `drawPane` paints a frameless window pane (glass from `--solo-pane-1` to `-2`, reflections, a sweep of light) and the frost grown so far (`growFern` ferns, edge fog and ice grain, drawn once per `growth` step by `frostCanvas`; `growth` eases in about two seconds, a still frame shows it grown), sparkles at fern tips; wind: the bluebird sky (`drawSky`, clouds racing left at `breeze`) and `drawSock`, a windsock (`SOCK`: pole on the near ridge at `x` 0.85, left of the share button, hoop, five stripes lit as tubes along a Catmull-Rom line) whose cloth is simulated by `sockStep` (Verlet chain of `SOCK_POINTS` in 3D, fixed 1/120 s steps drawn interpolated (`sockPose`), symmetric bending of the filled part, weight, wind filling it from the hoop by `sock`, smooth `noise` gusts travelling down it, a slow swing towards the eye, tail flutter, straight filled part; `settleSock` for a still frame), streaks and snow blown off the crest moving left; snow on the ground (`stake`, `summit_stake`; scene fields `stake`, `depth`, `rime`): `StakeScene` of `soloStake.ts` paints a red and white stake (`STAKE`: right of the text, clear of the swipe arrows and left of the share button (`right` 70px), leaning about its foot) buried by `stakeDepth`, the snow surface `stakeSurface` (pure, tested: shallower on the left under the text, dunes, a scour at the stake, never above its tip; `surfaceAt`), crust, grain pattern, ripples, shadows as gradients (no canvas `filter`: Safari), spindrift, glints, rocks and grass through a thin cover; at the summit a crest, rime feathers, an ice cap, icicles and a sliding shine scaled by `rime`; colours from `stakeColours` (`--solo-stake-*`, `--solo-drift-*`, `--solo-crest-*`, `--solo-rock-*`, `--solo-grass`, `--solo-ice-*`); `rgbaOf`, `fade`, `mix` live in `soloColour.ts` (re-exported by `soloScene.ts`, no import cycle); CSS sky, clouds and haze of the snow; `IntersectionObserver` pause, a still frame with reduced motion, `--solo-*` tokens, colours re-read on a theme change); the enlarged tile (grows from the tile's rect, `in:` transitions only, rank, every period, "?" = `KpiBack` over a blur; drawn by `App.svelte` outside the inert page). |
-| `web/src/tiles/SoloShare.svelte`, `web/src/tiles/shareRender.ts`, `web/src/lib/shareImage.ts` | Share button of a solo tile: the share icon alone (no glass) in a 32px `<button>` (`right: 26px; bottom: 6px`, just left of the arrows, text colour at 75 %) with `popovertarget` → a native `popover="auto"` menu (top layer, light dismiss, Escape, focus back), placed by `menuPosition` from `offsetWidth`/`offsetHeight` (never the animated box), growing out of the button's centre (`--origin`) on a `linear()` spring and folding back into it (`@starting-style`, `display`/`overlay` `allow-discrete`; a fade with reduced motion), Liquid Glass `--menu-glass` / `--menu-row` / `--menu-shadow`, two formats (`share.post` 4:5, `share.story` 9:16), status line (`role="status"`), a "Partager" button when the share was refused (`NotAllowedError`). `renderShare(host, content)` draws the image on a canvas: tokens read on the tile (`host`: appearance, `data-scale`), fonts awaited with `document.fonts.load`, the scene from `SoloCanvas` at `SCENE_SCALE` 3 (snow's CSS sky redrawn by `drawOvercast`; scale = level colour; light mode over a painted sky = a veil of `--bg`), icons, rosette and logo mark mounted off screen (`mount` + `flushSync`) and drawn as SVG images with computed colours (`svgImage`), wordmark drawn as text. Pure, tested: `SHARE_LAYOUTS`, `sceneBox`, `splitValue`, `sourceLines`, `siteAddress`, `shareFileName`, `wrapLines` (balanced, no break before French punctuation), `fitSize`, `luminance`, `menuPosition`; `formatShortDate` in `lib/format.ts`. Then `navigator.share({ files, title, text, url })` if `canShare` accepts the file, else a download. |
-| `web/src/lib/zoomChart.ts`, `web/src/tiles/zoom/` | "Toute la prévision" of the enlarged solo tile, after the tile option `chart` (validated against the KPI display and drivers by `_chart_errors` in `config.py`). Pure, tested: `chartOf`, `chartPoints` (time slots, else days; p10–p90 range, `verdict_driver` share, local hours), `chartDays`, `chartRefs` (thresholds of `display.bands`, named after the notable side from `visibility`), `chartScale` (nice ticks, reaching the next threshold beyond the data), `profileDays` / `profileScale`, `chartFacts`, `layoutX`, `columnPath`. Components: `ZoomChart` (heading + dispatcher, list fallback), `ValueChart` (`columns`, `range`; tooltip, legend), `TimelineChart`, `RingsChart`, `ProfileChart` (elevations of `siteStations`); tokens `--chart-mark`, `--chart-sun`, `--chart-chosen`; marks and day captions are buttons that choose the period shown on top. |
-| `web/src/tiles/TimeBadge.svelte` | Time badge of live tiles (1.375rem): day cell (`--when-<tone>`, white) + soft moment cell (`--tone-<tone>-*`, icon `TONE_ICONS`; tinted glass on an image), or the day alone (whole day, "Cette nuit"); `aria-hidden` (the title carries the period in a visually hidden span). First in the corner stack of `full`/`banner`, on the badge row of `compact`, and in the "Quand ?" section of `KpiBack` (with the exact date from `slotDates`). |
-| `web/src/tiles/TileBanner.svelte` | Type `banner`: banner (photo or illustration), top stations as odds buttons, "see all". |
-| `web/src/tiles/TileFull.svelte` | Format `full`: photo or illustration fills the card behind title and odds. |
-| `web/src/tiles/StyledTitle.svelte`, `web/src/lib/titleStyles.ts` | Styled title of a `full` tile (`title_style`, TILES.md §3): `sunrise` = Righteous, stacked warm shadows, a sun rising behind the word (8 s loop); `danger_sign` = a yellow danger sign tilted −4°, Oswald capitals on two lines (`splitSignTitle`), bolts, a glint every 4 s. Paused off screen and when turned, still with reduced motion. `titleFontReady` (pure, tested) waits for the style's face (3 s at most): until then, or if it fails, the tile keeps its standard Sora title. Tokens `--font-title-sunrise`, `--title-sunrise-*`, `--title-sun-*`, `--font-title-sign`, `--title-sign-*`. |
-| `web/src/tiles/TileCompact.svelte` | Format `compact`: banner tile without image (badge row level with "?": time badge or Rewind / stale; title without icon, compact odds, "see all"), half a banner tile (`--tile-compact-h`, 151px), so two stack beside a banner tile on wide screens. |
-| `web/src/lib/webcams.ts`, `web/src/components/WebcamBadge.svelte` | Pure, tested: `liveWebcam(tile, view, now, stationWebcams)` (tile `webcam` rule: period in progress, leading station's webcam at one of `positions`, probability ≥ `min_probability`); the LIVE badge, a real `<a>` (new tab) in the top left corner of `full`/`banner` tiles, `--live-bg`/`--on-live` tokens. `stationWebcams` comes from `lib/config.ts` (`webcams` of the stations files). |
-| `web/src/lib/kpiView.ts` | **One view of a KPI for every tile**: `liveView` (after the KPI `display`: percent, median value with band note, or levels; confidence, details) / `historicalView` (Rewind values, bars vs best), `viewFor()` (App), `itemLabel`, `rewindOfKpi`. Tiles never read payloads directly. |
-| `web/src/tiles/tileModel.ts`, `OddsRow.svelte`, `RankingMore.svelte`, `StationRow.svelte`, `summary.ts` | Shared by every tile format and both kinds: top/rest, photo (`visual: photo`), odds/details (live only), empty message, badge, theme (`TILE_THEMES`, from the Rewind's filter). Odds buttons show reliability dots for live KPIs; the open list has a "see less" button at its top and bottom. |
-| `web/src/tiles/TileBadge.svelte`, `web/src/components/ValuePill.svelte` | Corner badge ("REWIND 25/26") and the value pill of ranking rows ("82 %", "4,43 m"). |
-| `web/src/components/CertifiedBadge.svelte` | Blue rosette of a tile whose KPI is `certified` (value relayed as is from an official source); `--verified-*` tokens; in the corner badge stack of `TileFull`/`TileBanner`, right under the time badge, and in the badge row of `TileCompact`; `KpiBack` adds the "Certifié" box (with the KPI `official_link`, new tab), the scale `steps` with advice, and the official reliability text (no scenarios line when `members` is 0). Scale levels colour odds buttons and pills through `data-scale` (`--danger-*` tokens, `base.css`). |
-| `web/src/components/ConfidenceDots.svelte` | Three reliability dots for a `confidence` level; colours via `--dot-on` / `--dot-off`. Used by odds buttons, station rows, station details, tile back. |
-| `web/src/tiles/FlipCard.svelte`, `KpiBack.svelte` | Two-sided card of every tile; front = banner, title, odds (no description); back = one section each for description, time window, method, reliability, update, sources (only its KPI's: `kpiSources` of `lib/kpiView.ts`), photo credit (never on the front). |
+| `web/src/components/PageStation.svelte`, `PickerStation.svelte`, `FlagCountry.svelte` | Station page (hero: `tilePhoto('leader', …)` with credit, `--hero-*` tokens, flags, one line with the massif then the elevation arrows; grid of `TileSolo`); the header search popup (frame of `PickerPopup`, real `<a>` results, Enter opens the first); a country flag (SVG FR/ES/GB/AD via `Flag.svelte`, emoji otherwise, named for screen readers). |
+| `web/src/tiles/solo/TileSolo.svelte`, `TileSoloEffect.svelte`, `tileSoloScene.ts`, `tileSoloStake.ts`, `tileSoloColour.ts`, `TileSoloExpanded.svelte` | Format `solo`, one height for all (`--tile-solo-h`): head (title left, time badge of the period shown right), scroll-snap track of panels (one `<button>` each: value, verdict clamped to two lines, dots; opens the zoom), edge arrows centred on the tile (`inert` when hidden); when a day has several panels the tile is split in two halves of its height (`.split`): the top half jumps days (`.days`, a pointer layer over the panels, `touch-action: pan-y`, listeners added in an `$effect` so it has no role; a tap opens the zoom of the panel shown; `jumpDay` scrolls there instantly and animates the landed panel's children, so no skipped slot scrolls past), the bottom half scrolls the track natively; double-arrow buttons `solo.prevDay` / `solo.nextDay` centred on the top half (25 %), single ones on the bottom half (75 %), the special scale tile (`data-scale` fill, number with a small "/5" and the step name beside it, the step's sentence below; level 5 red with the chequer rising from the bottom right corner, `--scale-solo-fill`, also in the expanded box; a sheen (`--scale-sheen`) crossing it once under the text when it comes into view (`IntersectionObserver`) or another day is swiped in, none with reduced motion; the gauge `--scale-swatch` is in the expanded tile); the effect layer (`kind`, `strength` props; scenes per level from `sceneOf` (pure, tested), canvas particles drawn by `SoloCanvas`, seeded, eased between panels (snow: irregular flake sprites that turn and tumble, blurred flakes close to the eye, gusty `windAt`; sun and bluebird (`sun`: a sky less and less cloudy, photographic sun with `glare` streaks; `bluebird`: the same sky over snowy ridges with glints): `drawSky` paints the whole sky, grey to blue (`mix`), bloom and disc of the sun, snowy ridges (`ridgeLine`, drawn once per size), grey deck and cumulus sprites (`cloudSprites`, cached per palette, drawn at half size), beams, rays and spikes, lens-flare ghosts, haze, glints on the near ridge right of the dots; levels from per-band tables (`across`); `paintsSky` gives the text a shadow and white dots); colours read with `rgbaOf` (also 8-digit hex), all `--solo-*` tokens mapped by `sceneColours` (shared with the share image); `SoloCanvas.resize(w, h, ratio)` (screen ratio capped at 2 by default); cold: `drawPane` paints a frameless window pane (glass from `--solo-pane-1` to `-2`, reflections, a sweep of light) and the frost grown so far (`growFern` ferns, edge fog and ice grain, drawn once per `growth` step by `frostCanvas`; `growth` eases in about two seconds, a still frame shows it grown), sparkles at fern tips; wind: the bluebird sky (`drawSky`, clouds racing left at `breeze`) and `drawSock`, a windsock (`SOCK`: pole on the near ridge at `x` 0.85, left of the share button, hoop, five stripes lit as tubes along a Catmull-Rom line) whose cloth is simulated by `sockStep` (Verlet chain of `SOCK_POINTS` in 3D, fixed 1/120 s steps drawn interpolated (`sockPose`), symmetric bending of the filled part, weight, wind filling it from the hoop by `sock`, smooth `noise` gusts travelling down it, a slow swing towards the eye, tail flutter, straight filled part; `settleSock` for a still frame), streaks and snow blown off the crest moving left; snow on the ground (`stake`, `summit_stake`; scene fields `stake`, `depth`, `rime`): `StakeScene` of `tileSoloStake.ts` paints a red and white stake (`STAKE`: right of the text, clear of the swipe arrows and left of the share button (`right` 70px), leaning about its foot) buried by `stakeDepth`, the snow surface `stakeSurface` (pure, tested: shallower on the left under the text, dunes, a scour at the stake, never above its tip; `surfaceAt`), crust, grain pattern, ripples, shadows as gradients (no canvas `filter`: Safari), spindrift, glints, rocks and grass through a thin cover; at the summit a crest, rime feathers, an ice cap, icicles and a sliding shine scaled by `rime`; colours from `stakeColours` (`--solo-stake-*`, `--solo-drift-*`, `--solo-crest-*`, `--solo-rock-*`, `--solo-grass`, `--solo-ice-*`); `rgbaOf`, `fade`, `mix` live in `tileSoloColour.ts` (re-exported by `tileSoloScene.ts`, no import cycle); CSS sky, clouds and haze of the snow; `IntersectionObserver` pause, a still frame with reduced motion, `--solo-*` tokens, colours re-read on a theme change); the expanded tile (grows from the tile's rect, `in:` transitions only, rank, every period, "?" = `TileBack` over a blur; drawn by `App.svelte` outside the inert page). |
+| `web/src/tiles/solo/TileSoloShare.svelte`, `web/src/tiles/solo/tileSoloShareRender.ts`, `web/src/lib/shareImage.ts` | Share button of a solo tile: the share icon alone (no glass) in a 32px `<button>` (`right: 26px; bottom: 6px`, just left of the arrows, text colour at 75 %) with `popovertarget` → a native `popover="auto"` menu (top layer, light dismiss, Escape, focus back), placed by `menuPosition` from `offsetWidth`/`offsetHeight` (never the animated box), growing out of the button's centre (`--origin`) on a `linear()` spring and folding back into it (`@starting-style`, `display`/`overlay` `allow-discrete`; a fade with reduced motion), Liquid Glass `--menu-glass` / `--menu-row` / `--menu-shadow`, two formats (`share.post` 4:5, `share.story` 9:16), status line (`role="status"`), a "Partager" button when the share was refused (`NotAllowedError`). `renderShare(host, content)` draws the image on a canvas: tokens read on the tile (`host`: appearance, `data-scale`), fonts awaited with `document.fonts.load`, the scene from `SoloCanvas` at `SCENE_SCALE` 3 (snow's CSS sky redrawn by `drawOvercast`; scale = level colour; light mode over a painted sky = a veil of `--bg`), icons, rosette and logo mark mounted off screen (`mount` + `flushSync`) and drawn as SVG images with computed colours (`svgImage`), wordmark drawn as text. Pure, tested: `SHARE_LAYOUTS`, `sceneBox`, `splitValue`, `sourceLines`, `siteAddress`, `shareFileName`, `wrapLines` (balanced, no break before French punctuation), `fitSize`, `luminance`, `menuPosition`; `formatShortDate` in `lib/format.ts`. Then `navigator.share({ files, title, text, url })` if `canShare` accepts the file, else a download. |
+| `web/src/lib/zoomChart.ts`, `web/src/tiles/solo/charts/` | "Toute la prévision" of the expanded solo tile, after the tile option `chart` (validated against the KPI display and drivers by `_chart_errors` in `config.py`). Pure, tested: `chartOf`, `chartPoints` (time slots, else days; p10–p90 range, `verdict_driver` share, local hours), `chartDays`, `chartRefs` (thresholds of `display.bands`, named after the notable side from `visibility`), `chartScale` (nice ticks, reaching the next threshold beyond the data), `profileDays` / `profileScale`, `chartFacts`, `layoutX`, `columnPath`. Components: `ChartForecast` (heading + dispatcher, list fallback), `ChartValue` (`columns`, `range`; tooltip, legend), `ChartTimeline`, `ChartRings`, `ChartProfile` (elevations of `siteStations`); tokens `--chart-mark`, `--chart-sun`, `--chart-chosen`; marks and day captions are buttons that choose the period shown on top. |
+| `web/src/tiles/parts/BadgeTime.svelte` | Time badge of live tiles (1.375rem): day cell (`--when-<tone>`, white) + soft moment cell (`--tone-<tone>-*`, icon `TONE_ICONS`; tinted glass on an image), or the day alone (whole day, "Cette nuit"); `aria-hidden` (the title carries the period in a visually hidden span). First in the corner stack of `full`/`banner`, on the badge row of `compact`, and in the "Quand ?" section of `TileBack` (with the exact date from `slotDates`). |
+| `web/src/tiles/ranking/TileBanner.svelte` | Type `banner`: banner (photo or illustration), top stations as odds buttons, "see all". |
+| `web/src/tiles/ranking/TileFull.svelte` | Format `full`: photo or illustration fills the card behind title and odds. |
+| `web/src/tiles/ranking/TileTitleStyled.svelte`, `web/src/lib/titleStyles.ts` | Styled title of a `full` tile (`title_style`, TILES.md §3): `sunrise` = Righteous, stacked warm shadows, a sun rising behind the word (8 s loop); `danger_sign` = a yellow danger sign tilted −4°, Oswald capitals on two lines (`splitSignTitle`), bolts, a glint every 4 s. Paused off screen and when turned, still with reduced motion. `titleFontReady` (pure, tested) waits for the style's face (3 s at most): until then, or if it fails, the tile keeps its standard Sora title. Tokens `--font-title-sunrise`, `--title-sunrise-*`, `--title-sun-*`, `--font-title-sign`, `--title-sign-*`. |
+| `web/src/tiles/ranking/TileCompact.svelte` | Format `compact`: banner tile without image (badge row level with "?": time badge or Rewind / stale; title without icon, compact odds, "see all"), half a banner tile (`--tile-compact-h`, 151px), so two stack beside a banner tile on wide screens. |
+| `web/src/lib/webcams.ts`, `web/src/tiles/parts/BadgeLive.svelte` | Pure, tested: `liveWebcam(tile, view, now, stationWebcams)` (tile `webcam` rule: period in progress, leading station's webcam at one of `positions`, probability ≥ `min_probability`); the LIVE badge, a real `<a>` (new tab) in the top left corner of `full`/`banner` tiles, `--live-bg`/`--on-live` tokens. `stationWebcams` comes from `lib/config.ts` (`webcams` of the stations files). |
+| `web/src/lib/kpiView.ts` | **One view of a KPI for every tile**: `liveView` (after the KPI `display`: percent, median value with band note, or levels; `reliability` (the payload's `confidence`), details) / `seasonView` (Rewind values, bars vs best), `viewFor()` (App), `itemLabel`, `rewindOfKpi`. Tiles never read payloads directly. |
+| `web/src/tiles/tileModel.ts`, `ranking/TileOdds.svelte`, `ranking/TileRankingList.svelte`, `ranking/TileRankingRow.svelte`, `summary.ts` | Shared by every tile format and both kinds: top/rest, photo (`visual: photo`), odds/details (live only), empty message, badge, theme (`TILE_THEMES`, from the Rewind's filter). Odds buttons show reliability dots for live KPIs; the open list has a "see less" button at its top and bottom. |
+| `web/src/tiles/parts/BadgeRewind.svelte`, `web/src/tiles/parts/BadgeValue.svelte` | Corner badge ("REWIND 25/26") and the value pill of ranking rows ("82 %", "4,43 m"). |
+| `web/src/tiles/parts/BadgeCertified.svelte` | Blue rosette of a tile whose KPI is `certified` (value relayed as is from an official source); `--verified-*` tokens; in the corner badge stack of `TileFull`/`TileBanner`, right under the time badge, and in the badge row of `TileCompact`; `TileBack` adds the "Certifié" box (with the KPI `certified_source`, new tab), the scale `steps` with advice, and the official reliability text (no scenarios line when `members` is 0). Scale levels colour odds buttons and pills through `data-scale` (`--danger-*` tokens, `base.css`). |
+| `web/src/tiles/parts/ReliabilityDots.svelte` | Three reliability dots for a `confidence` level; colours via `--dot-on` / `--dot-off`. Used by odds buttons, station rows, station details, tile back. |
+| `web/src/tiles/parts/TileFlip.svelte`, `TileBack.svelte` | Two-sided card of every tile; front = banner, title, odds (no description); back = one section each for description, time window, method, reliability, update, sources (only its KPI's: `kpiSources` of `lib/kpiView.ts`), photo credit (never on the front). |
 | `web/src/lib/transitions.ts` | `arrive` / `leave` tile transitions, `rise` for sheets, and `motion()` (reduced-motion aware). |
 | `web/src/lib/photos.ts`, `web/src/assets/photos/` | Banner photos `<massif>/<station_id>/<station_id>_<n>.*` (tile `visual: photo` draws one of the leading station at random per page load; `scene` = none) and `credits.yaml`. |
-| `web/src/components/ChoicePopup.svelte`, `LanguagePicker.svelte`, `ThemePicker.svelte`, `Flag.svelte` | Choice popup shared by the header buttons (options with a leading snippet, check on the current one; blur, scroll lock, inert page, Escape, focus back to the opener via `$effect.pre`); language popup (flag + endonym per locale, `LOCALE_FLAGS`/`LOCALE_NAMES` in `lib/i18n/core.ts`); appearance popup (System / Light / Dark with their icons); SVG flags with `--flag-*` tokens (no emoji: Windows shows letters). |
+| `web/src/components/PickerPopup.svelte`, `PickerLanguage.svelte`, `PickerTheme.svelte`, `Flag.svelte` | Choice popup shared by the header buttons (options with a leading snippet, check on the current one; blur, scroll lock, inert page, Escape, focus back to the opener via `$effect.pre`); language popup (flag + endonym per locale, `LOCALE_FLAGS`/`LOCALE_NAMES` in `lib/i18n/core.ts`); appearance popup (System / Light / Dark with their icons); SVG flags with `--flag-*` tokens (no emoji: Windows shows letters). |
 | `web/src/lib/theme.ts`, `theme.svelte.ts` | Appearance: `THEMES` (`system` default, `light`, `dark`), `THEME_ICONS` (`sun-moon`: a sun and a moon split by a slash; `sun`, `moon`), `parseTheme`, `applyTheme` (`data-theme` on `<html>`, removed for `system`; `theme-color` metas follow a forced mode), pure and tested; reactive store `theme` (preference `theme`). `index.html` applies the stored mode before the first paint. |
-| `web/src/components/AppHeader.svelte`, `web/src/lib/compactHeader.ts` | Sticky header: logo, search (magnifier, `StationSearch`), appearance and language buttons, the two chip bars (none on the station page: `bars` false); compact mode: `nextScrollState` (fold after 12 px down below 96 px, open after 12 px up; anchor = lowest point while open, highest while folded) and `headerSummary` (deepest chosen place + chosen filter levels), both pure and tested; folds animate `grid-template-rows` 1fr ↔ 0fr with fade; 420 ms settle after a fold; never folds under keyboard focus (`:focus-visible` only); folded pills on one line (`minmax(0, 1fr)` column, filter pill shrinks first). |
-| `web/src/components/FilterBar.svelte`, `Logo.svelte` | Scrollable chip bar, the same chips for the massif bar and the filter bar (options with `pressed`/`removable` (×), `resetScroll`, chips grow in and slide with `animate:flip`), logo (goggle mark + wordmark; phase of the day of the first massif's timezone, checked every minute). |
-| `web/src/components/LogoMark.svelte`, `web/src/lib/timeOfDay.ts` | Ski goggle mark (three-quarter view): only the lens gradient changes, tokens `--logo-lens-<phase>-<1..3>` (`--logo-frame`, `--logo-glare`); pure `dayPhase(now, timezone)` (dawn 06, day 09, dusk 17, night 20), tested. |
-| `web/public/favicon.svg`, `web/public/apple-touch-icon.png`, `web/scripts/apple-touch-icon.svg`, `web/scripts/make-apple-icon.sh` | Static copies of the `day` mark: favicon, and the 180 px home-screen icon rendered from its SVG source (headless Chrome + `sips`, macOS). `src/lib/brandIcons.test.ts` checks shapes, day colours and links stay in sync with `LogoMark.svelte`. |
+| `web/src/components/AppHeader.svelte`, `web/src/lib/compactHeader.ts` | Sticky header: logo, search (magnifier, `PickerStation`), appearance and language buttons, the two chip bars (none on the station page: `bars` false); compact mode: `nextScrollState` (fold after 12 px down below 96 px, open after 12 px up; anchor = lowest point while open, highest while folded) and `headerSummary` (deepest chosen place + chosen filter levels), both pure and tested; folds animate `grid-template-rows` 1fr ↔ 0fr with fade; 420 ms settle after a fold; never folds under keyboard focus (`:focus-visible` only); folded pills on one line (`minmax(0, 1fr)` column, filter pill shrinks first). |
+| `web/src/components/ChipBar.svelte`, `AppLogo.svelte` | Scrollable chip bar, the same chips for the massif bar and the filter bar (options with `pressed`/`removable` (×), `resetScroll`, chips grow in and slide with `animate:flip`), logo (goggle mark + wordmark; phase of the day of the first massif's timezone, checked every minute). |
+| `web/src/components/AppLogoMark.svelte`, `web/src/lib/timeOfDay.ts` | Ski goggle mark (three-quarter view): only the lens gradient changes, tokens `--logo-lens-<phase>-<1..3>` (`--logo-frame`, `--logo-glare`); pure `dayPhase(now, timezone)` (dawn 06, day 09, dusk 17, night 20), tested. |
+| `web/public/favicon.svg`, `web/public/apple-touch-icon.png`, `web/scripts/apple-touch-icon.svg`, `web/scripts/make-apple-icon.sh` | Static copies of the `day` mark: favicon, and the 180 px home-screen icon rendered from its SVG source (headless Chrome + `sips`, macOS). `src/lib/brandIcons.test.ts` checks shapes, day colours and links stay in sync with `AppLogoMark.svelte`. |
 | `web/src/lib/homeFeed.ts` | Pure, tested: the home page. `homeFeed(resolved, payload, now, { config: layout.home, only, rankAt })` → pinned instances, then alerts, then the others by visibility score (`visibilityOf`: priority × `impactOf` (top-`top` mean of the place vs `floor`/`strong`, both directions) × `relevanceOf` (ski day clock `skiClock`/`clockOf`, `stepFactor`; slots current/next/later, today steps per day-grain period, tomorrow steps, `early_alerts`) × `reliabilityOf`), one per KPI, diversity among the first ones, `limit`; fallback when nothing is significant; `mode: fixed` = pinned + fallback. `moodFeed(…, { kpis, tomorrowOnly })`: a mood page, every KPI once (best period), alerts, significant by score, then the others by priority; no pin, no diversity, nothing hidden; `tomorrowOnly` keeps tomorrow at any hour. Defaults mirror `HomePage` in `config.py` (`DEFAULTS`). Never displayed. |
-| `web/src/lib/filterLevels.ts` | Pure, tested: `filterState(path, …)` → chips, tiles and tile instances of the filter path (home = `homeFeed` of `lib/homeFeed.ts`), `LEVEL_KINDS` (`group`, `day`, `slot`: options + match; a single group is skipped), `isDayGrain` (grain rule: day-grain tiles until a slot is chosen), `nextPath` (tap = choose, tap a chosen chip = remove it and the levels after), `moodState` (the Mood filter: sub-mood and mood chips with icons, then `moodFeed`), `readFilterPath` / `writeFilterPath` (the whole path in `localStorage` `filter`, joined with `/`, up to 4 levels; an old level-1 value reads the same). |
-| `web/src/lib/geoLevels.ts` | Pure, tested: `geoState(path, massifs, siteStations, siteDomains, fallback)` → chips of the massif bar (massif, zone skipped below two, linked area with 2+ stations), the massif shown and the station subset (`null` = all) passed to `viewFor(…, only)`; `readGeoPath` (preference `geo`, migrated from `massif`).; French zones first, foreign ones after with `flagOf` (ISO code → flag emoji). `stationCountries` (`lib/config.ts`) feeds the flag of `shortName` in `lib/kpiView.ts`. |
-| `web/src/components/Sheet.svelte` | Generic full-window sheet (Liquid Glass, close ×, rises from the bottom), opened through `sheets` of `lib/router.svelte.ts` (`/<id>/` in the address, back gesture closes). Reuse it for any future over-page. |
+| `web/src/lib/filterLevels.ts` | Pure, tested: `filterState(path, …)` → chips, tiles and tile instances of the filter path (home = `homeFeed` of `lib/homeFeed.ts`), `LEVEL_KINDS` (`subcategory`, `day`, `slot`: options + match; a single sub-category is skipped), `isDayGrain` (grain rule: day-grain tiles until a slot is chosen), `nextPath` (tap = choose, tap a chosen chip = remove it and the levels after), `moodState` (the Mood filter: sub-mood and mood chips with icons, then `moodFeed`), `readFilterPath` / `writeFilterPath` (the whole path in `localStorage` `filter`, joined with `/`, up to 4 levels; an old level-1 value reads the same). |
+| `web/src/lib/geoLevels.ts` | Pure, tested: `geoState(path, massifs, siteStations, siteSkiAreas, fallback)` → chips of the massif bar (massif, zone skipped below two, linked area with 2+ stations), the massif shown and the station subset (`null` = all) passed to `viewFor(…, only)`; `readGeoPath` (preference `geo`, migrated from `massif`).; French zones first, foreign ones after with `flagOf` (ISO code → flag emoji). `stationCountries` (`lib/config.ts`) feeds the flag of `shortName` in `lib/kpiView.ts`. |
+| `web/src/components/AppSheet.svelte` | Generic full-window sheet (Liquid Glass, close ×, rises from the bottom), opened through `sheets` of `lib/router.svelte.ts` (`/<id>/` in the address, back gesture closes). Reuse it for any future over-page. |
 | `web/src/lib/routes.ts`, `web/src/lib/router.svelte.ts`, `web/scripts/prerender-routes.mjs` | Addresses (invariant 11): `parsePath` / `pathOf` (pure, tested; home `<base>`, station `<base>stations/<massif>/<station>/`, page `<base><page>/`; `RESERVED_SEGMENTS` = `RESERVED_PATHS` of `config.py`, tested), the router (`router.view`, `router.go`, `router.follow` for `<a>` clicks, `router.replace`; `sheets.open/close/current`; former `#<page>` links rewritten; scroll restored on back) and the build step writing one `index.html` per station and page, plus `404.html`. App sends an unknown station or page home and keeps the tab title in step. |
-| `web/src/components/InfoPage.svelte`, `LocalData.svelte`, `TileGuide.svelte`, `AppFooter.svelte` | A `pages.yaml` page in a `Sheet` (blocks `data_sources`, `photo_credits`, `local_data`, `tile_front` / `tile_back` / `time_badges` / `certified`, `service_*`); `TileGuide` (page `guide`, "Lire une tuile") draws an example front (marks 1–8) and back (marks 1–9) from the real tile parts, lists every time badge (`timeLegend`) and, in the section "Les tuiles certifiées", shows the rosette and the official scale of the first certified `scale` KPI, the marks being explained by the numbered paragraphs of `front-marks` / `back-marks` (a pytest checks the counts: change both together); `local_data` (privacy page) lists the `localStorage` preferences (`PREF_KEYS`, `storedPrefs` in `lib/prefs.ts`) and deletes them (`clearPrefs`: only `bluebird:` keys), then reloads; footer with the GitHub logo and page links. A new preference key goes in `PREF_KEYS`, its label in `LocalData.svelte` (`localData.*` strings) and the privacy page text. |
-| `web/src/components/ForecastStatus.svelte` | Plain text above the tiles: data date (day of `generated_at` in the massif timezone) and update time; with a Rewind filter, the season period. |
-| `web/src/tiles/TileShell.svelte`, `TileSkeleton.svelte` | Plain card shown in development for an unknown tile format; loading placeholder shaped like each tile format (`skeletonVariant`: full, banner, compact). |
-| `web/src/tiles/StationRow.svelte`, `StationDetails.svelte` | Shared station row (rank, name + reliability dots, bar, pill) and details panel. With `details` false (default) rows and odds boxes are `<a>` links to the resort's station page (`router.follow`; a link never flips the card). |
-| `web/src/components/BannerArt.svelte` | Static SVG banner scenes (`snowfall`, `piste`, `offpiste`, `mountain`). |
+| `web/src/components/PageInfo.svelte`, `PagePrivacyData.svelte`, `PageGuide.svelte`, `AppFooter.svelte` | A `pages.yaml` page in an `AppSheet` (blocks `data_sources`, `photo_credits`, `local_data`, `tile_front` / `tile_back` / `time_badges` / `certified`, `service_*`); `PageGuide` (page `guide`, "Lire une tuile") draws an example front (marks 1–8) and back (marks 1–9) from the real tile parts, lists every time badge (`timeLegend`) and, in the section "Les tuiles certifiées", shows the rosette and the official scale of the first certified `scale` KPI, the marks being explained by the numbered paragraphs of `front-marks` / `back-marks` (a pytest checks the counts: change both together); `local_data` (privacy page) lists the `localStorage` preferences (`PREF_KEYS`, `storedPrefs` in `lib/prefs.ts`) and deletes them (`clearPrefs`: only `bluebird:` keys), then reloads; footer with the GitHub logo and page links. A new preference key goes in `PREF_KEYS`, its label in `PagePrivacyData.svelte` (`localData.*` strings) and the privacy page text. |
+| `web/src/components/DataFreshness.svelte` | Plain text above the tiles: data date (day of `generated_at` in the massif timezone) and update time; with a Rewind filter, the season period. |
+| `web/src/tiles/parts/TileFallback.svelte`, `TileSkeleton.svelte` | Plain card shown in development for an unknown tile format; loading placeholder shaped like each tile format (`skeletonVariant`: full, banner, compact). |
+| `web/src/tiles/ranking/TileRankingRow.svelte`, `TileRankingDetails.svelte` | Shared station row (rank, name + reliability dots, bar, pill) and details panel. With `details` false (default) rows and odds boxes are `<a>` links to the resort's station page (`router.follow`; a link never flips the card). |
+| `web/src/tiles/parts/TileArt.svelte` | Static SVG banner scenes (`snowfall`, `piste`, `offpiste`, `mountain`). |
 | `web/src/lib/ranking.ts` | Pure ranking helpers: `sharedWindow`, `splitTop`, `reliability`. |
 | `web/src/styles/` | `tokens.css` (role colour tokens light/dark, fonts `--font-sans`/`--font-display`/`--font-logo`, `--display-weight`/`--display-tracking`, glass `--glass-edge`/`--glass-hi`/`--card-bg`, radii, time badge `--when-<tone>`, `--tone-<tone>-bg/-text/-vivid` and `--ticket-glass*`), `base.css` (page, `.card` glass card, tile sizes (`--tile-front-h` 23rem, `--tile-banner-h` 13rem, compact 151px), odds glass tokens `--odds-glass`/`--odds-overlay-*`, tile themes), `glass.css` (header). Specified in TILES.md §9. |
 | `web/public/data/diamond/` | Demo data for local dev only, produced by `uv run bluebird demo`. |
@@ -330,7 +338,7 @@ with `scripts/ci/fetch-gh-pages-data.sh` before computing (fallback).
     when changing a tile token. On wide screens banner tiles span two grid
     rows (`tileRows`). A new tile format uses one of these sizes or adds its own
     token, shared by all its tiles. Every tile is a
-    `FlipCard`; interactive content inside a tile must be a real button/link or
+    `TileFlip`; interactive content inside a tile must be a real button/link or
     carry `data-no-flip`, otherwise a tap on it flips the card. The `.card`
     glass card belongs to each face, never to the static wrapper, so it
     rotates with the card. Colours, fonts, sizes and glass recipes of a new
@@ -338,10 +346,10 @@ with `scripts/ci/fetch-gh-pages-data.sh` before computing (fallback).
 17. **KPI method text** uses only `{param}` placeholders that exist in the
     KPI `params` (`bluebird validate` checks it), so the explanation on the
     tile back always matches the maths.
-18. **Live and historical stay apart.** KPIs have `kind: live | historical`.
+18. **Live and season stay apart.** KPIs have `kind: live | season`.
     The daily run (`run_gold`, `DisplayerMassifDaily`) only uses
     `enabled_kpis(kind="live")` and `schedule = "daily"` displayers; sources
-    with `schedule: season` are refused by `bluebird run`. Historical KPIs use
+    with `schedule: season` are refused by `bluebird run`. Season KPIs use
     `SeasonAggregator`s (checked against the KPI kind by `bluebird validate`)
     and are only computed by `bluebird rewind`, which refuses a season that is
     not over. `config/rewind/` is generated and committed, never hand-edited.
@@ -370,7 +378,7 @@ with `scripts/ci/fetch-gh-pages-data.sh` before computing (fallback).
     with a moment has a short `badge` and its `tone`; `badge_days` /
     `badge_tonight` give the day cell. Where no badge is
     drawn (accessible names, status page), `instanceTitle` writes the title
-    with the period ("Chutes de neige demain matin"). Tiles of historical KPIs have no
+    with the period ("Chutes de neige demain matin"). Tiles of season KPIs have no
     time badge and are shown once. **Grain rule:** above the slot filter level only instances of
     day-grain periods (`native_window`) are shown, so every live KPI needs
     a day-grain period (`day`, `sunset` or `overnight`); time-slot instances
@@ -384,7 +392,7 @@ with `scripts/ci/fetch-gh-pages-data.sh` before computing (fallback).
     dates from each job's own clock. `--run-id` older than 3 h is refused
     with the bronze layer.
 24. **Places restrict views, never data.** Zones and linked areas are
-    configuration only (`massifs.yaml` `zones`, stations `zone`/`domain`);
+    configuration only (`massifs.yaml` `zones`, stations `zone`/`ski_area`);
     the pipeline still computes and publishes per massif. The site narrows
     each `KpiView` to the chosen stations (`viewFor(…, only)`), so ranks,
     bars and reliability describe the chosen place.
@@ -415,14 +423,14 @@ with `scripts/ci/fetch-gh-pages-data.sh` before computing (fallback).
     Bands compare the value shown, or the KPI's `verdict_driver` when the
     value depends on the length of the period (sunshine: hours shown,
     sunny share banded).
-    The rank of the resort is shown in the enlarged tile only. Every solo
+    The rank of the resort is shown in the expanded tile only. Every solo
     tile has the same height (`--tile-solo-h`); its sentence holds in two
     lines (`VERDICT_MAX_CHARS`, validated; the clamp is a last resort).
     Their effects stay inside the tile (invariant 14), pause off screen and
     are still with reduced motion; their level comes from the verdict
     bands (the wind: the value's position between their bounds,
     `Band.at`), never from a new threshold in code. The chart of the
-    enlarged tile (option `chart`) draws its reference lines from the
+    expanded tile (option `chart`) draws its reference lines from the
     KPI's `display.bands` only, and marks the chosen period with a tinted
     band, never by fading the others (scale colours are official).
 
@@ -473,31 +481,31 @@ npm run dev
 
 | Task | Files to touch | Then run |
 |---|---|---|
-| Add a station | `config/stations/<massif>.yaml` (with `short_name`, `zone`, optional `domain`, optional `webcams`), folder `web/src/assets/photos/<massif>/<id>/.gitkeep` | `bluebird reference --massif <massif>`, `bluebird validate`, `npm test` |
+| Add a station | `config/stations/<massif>.yaml` (with `short_name`, `zone`, optional `ski_area`, optional `webcams`), folder `web/src/assets/photos/<massif>/<id>/.gitkeep` | `bluebird reference --massif <massif>`, `bluebird validate`, `npm test` |
 | Add a foreign resort | its zone in `config/massifs.yaml` (`country`: ES, AD…; Spain by comunidad autónoma), the station with checked coordinates | `bluebird reference --massif <massif>`, `bluebird validate`; check the ensemble quota (+2 locations per resort) |
 | Add a massif | `config/massifs.yaml` (with its `zones`), new `config/stations/<id>.yaml`, optional `layout.yaml` override | `bluebird reference --massif <id>`, `bluebird validate`, `bluebird demo` |
 | Add reference data | `bronze/extractor_<x>.py`, `silver/transformer_<x>.py` with `reference_suffix`, `reference_file`, `read_reference`; source with `schedule: reference` | `bluebird reference`, `pytest`, commit `config/reference/` |
 | Add a source | `bronze/extractor_<x>.py` (one grouped request if the API allows), `silver/transformer_<x>.py`, `config/sources.yaml` (+ attribution), tests; with an API key (owner's approval first): a GitHub secret read from the environment, passed to that source's bronze job only (`refresh.yml`, see `METEOFRANCE_BRA_API_KEY`), never stored in a record, and listed in README.md "First-time GitHub setup" | `bluebird validate`, `pytest` |
-| Add a KPI | `gold/aggregator_<x>.py` (live: `compute(ctx, ref, period)`, every dataset it reads in `required_datasets` / `optional_datasets`; historical: `required_columns`: they set the sources on its tiles' back), PROJECT.md "Available indicators", README.md "Tiles on the site", `config/kpis.yaml` (name, description, `method` with `{param}` placeholders, params, drivers, filters, `periods` for live KPIs, including a day-grain one (`day`, with `day_or_slot` for KPIs that also have slots), `display`: percent / value / levels / scale, `visibility`: priority, floor, strong, optional alert and slots, also in README.md "Home page visibility score" and PROJECT.md "How the home page is chosen"), `config/tiles.yaml` (title without the period), its group in `config/filters.yaml`, `config/layout.yaml`, tests, TILES.md §7, its page `docs/kpi/<kpi_id>/<kpi_id>.md` with `screenshots/` (model: `docs/kpi/avalanche_risk/`) | `bluebird validate`, `pytest`, `bluebird demo` |
+| Add a KPI | `gold/aggregator_<x>.py` (live: `compute(ctx, ref, period)`, every dataset it reads in `required_datasets` / `optional_datasets`; season: `required_columns`: they set the sources on its tiles' back), PROJECT.md "Available indicators", README.md "Tiles on the site", `config/kpis.yaml` (name, description, `method` with `{param}` placeholders, params, drivers, filters, `periods` for live KPIs, including a day-grain one (`day`, with `day_or_slot` for KPIs that also have slots), `display`: percent / value / levels / scale, `visibility`: priority, floor, strong, optional alert and slots, also in README.md "Home page visibility score" and PROJECT.md "How the home page is chosen"), `config/tiles.yaml` (title without the period), its group in `config/filters.yaml`, `config/layout.yaml`, tests, TILES.md §7, its page `docs/kpi/<kpi_id>/<kpi_id>.md` with `screenshots/` (model: `docs/kpi/avalanche_risk/`) | `bluebird validate`, `pytest`, `bluebird demo` |
 | Add a period | `config/periods.yaml` (slot + labels per day + short `badge` and `tone`, none for a whole-day period; keep slots tiling the day), `periods` of the KPIs | `bluebird validate`, `pytest`, `bluebird demo` |
-| Add a tile format | TILES.md (§2, a picture in `docs/tiles/render.mjs`, §7), README.md "Tiles on the site" when used, `web/src/tiles/Tile<Xyz>.svelte`, `web/src/tiles/registry.ts` (id `xyz` + `skeletonVariant` + `tileRows`), `TileFormat` in `config.py`, `config/tiles.yaml` (`format: xyz`) | `bluebird schemas`, `npm run gen:types`, `npm run check`, `npm test`, 390 px screenshots |
+| Add a tile format | TILES.md (§2, a picture in `docs/tiles/render.mjs`, §7), README.md "Tiles on the site" when used, `web/src/tiles/ranking/Tile<Xyz>.svelte`, `web/src/tiles/registry.ts` (id `xyz` + `skeletonVariant` + `tileRows`), `TileFormat` in `config.py`, `config/tiles.yaml` (`format: xyz`) | `bluebird schemas`, `npm run gen:types`, `npm run check`, `npm test`, 390 px screenshots |
 | Link a station webcam | TILES.md §5/§7, `webcams` of the station in `config/stations/<massif>.yaml` (`position`, `provider`, official `url`), tile `webcam: { positions, min_probability }` (live `full`/`banner` only) | `bluebird validate`, `npm test`, 390 px screenshot with a frozen clock (the badge only shows while the period is in progress) |
 | Change the diamond shape | `diamond/models.py`, displayer, frontend usage | `bluebird schemas`, `npm run gen:types`, `bluebird demo`, all tests |
 | Reorder tiles | `config/layout.yaml` (`default`/`overrides` = order under a filter, `station` = station page), README.md "Tiles on the site", TILES.md §7 (layout order) | `bluebird validate`, `npm test` |
 | Add a station page tile | `config/tiles.yaml` (`scope: station`, `format: solo`, one live KPI, option `effect`, option `chart` suited to the KPI display: `columns` / `range` / `timeline` / `rings` / `{kind: profile, low, high, limit}`), `station` of `config/layout.yaml`, `verdicts` of the KPI in `config/kpis.yaml` (fr, en, es; not for a `scale` display), README.md "Tiles on the site", TILES.md §7 | `bluebird validate`, `pytest`, `npm test`, 390 px screenshots of `/stations/<massif>/<station>/` |
 | Tune the home page | KPI `visibility` in `config/kpis.yaml` (priority, floor, strong, alert, slots), `home` in `config/layout.yaml` (pinned, fallback, limit, relevance steps, reliability, diversity), the tables of README.md "Home page visibility score" and PROJECT.md "How the home page is chosen", `homeFeed.test.ts` when the rules change | `bluebird validate`, `pytest`, `npm test` |
-| Add a filter | `config/filters.yaml` (`levels`, `groups`), `filters: [id]` on KPIs in `config/kpis.yaml` | `bluebird validate`, `npm test` |
+| Add a filter | `config/filters.yaml` (`levels`, `subcategories`), `filters: [id]` on KPIs in `config/kpis.yaml` | `bluebird validate`, `npm test` |
 | Add or change a mood | `moods` of the `mood` filter in `config/filters.yaml` (`{fr, en, es}` names, `kpis`, `tomorrow_only` on the sub-mood), the tables of README.md "Moods" and PROJECT.md "Moods" | `bluebird validate`, `pytest`, `npm test`, 390 px screenshots |
 | Add a kind of filter level | `FilterLevel` in `config.py`, `LEVEL_KINDS` in `web/src/lib/filterLevels.ts`, its `{fr, en, es}` chip labels in config, tests (max 4 levels: `MAX_FILTER_LEVELS`) | `bluebird schemas`, `npm run gen:types`, `pytest`, `npm test` |
 | Add a banner photo | found on [Openverse](https://openverse.org/fr) or Wikimedia Commons (its API gives licence, author, date and categories) under a reusable licence (CC0, PDM, CC BY, CC BY-SA; never ND), checked on its source page; `web/src/assets/photos/<path>.webp` (≤ 300 KB), `credits.yaml` (author, licence, source URL, changes made), tile `visual: photo` | `npm test`, `npm run build`, 390 px screenshots |
 | Add a page | `config/pages.yaml` (`pages[]`, optional `footer.pages`) | `bluebird validate`, `npm test`, 390 px screenshots |
-| Add another kind of over-page | content inside `components/Sheet.svelte`, opened with `sheets.open(id)` (`lib/router.svelte.ts`) | `npm run check`, `npm test` |
+| Add another kind of over-page | content inside `components/AppSheet.svelte`, opened with `sheets.open(id)` (`lib/router.svelte.ts`) | `npm run check`, `npm test` |
 | Add a kind of address | `Route` in `web/src/lib/routes.ts` (+ tests), its view in `App.svelte`, its `index.html` copies in `web/scripts/prerender-routes.mjs`, a reserved first segment in `RESERVED_SEGMENTS` and `RESERVED_PATHS` (`config.py`) if it can clash with a page id, README.md "Addresses" | `npm test`, `BASE_PATH=/bluebird/ npm run build`, check direct links and the back gesture in Chrome |
 | Add a Rewind | `config/rewinds.yaml`, its filter (`theme: rewind`, no levels) first in `filters.yaml`, KPI tags, tiles of any type + layout (Rewind and theme come from the KPI), TILES.md §7 | after the season: `bluebird rewind --rewind <id>`, review and commit `config/rewind/<id>/` |
-| Add a historical KPI | `gold/aggregator_season_<x>.py` (`SeasonAggregator`, value in its native unit), `kpis.yaml` (`kind: historical`, `value {unit, decimals, scale, max}` — snow totals use `m` with `scale: 0.01`, percentages `%` with `scale: 100, max: 100`; method, drivers, filter), PROJECT.md "Available indicators", README.md "Tiles on the site", Rewind `kpis`, tile + layout, tests, TILES.md §7 | `bluebird validate`, `pytest`, `bluebird rewind --no-fetch` |
+| Add a season KPI | `gold/aggregator_season_<x>.py` (`SeasonAggregator`, value in its native unit), `kpis.yaml` (`kind: season`, `value {unit, decimals, scale, max}` — snow totals use `m` with `scale: 0.01`, percentages `%` with `scale: 100, max: 100`; method, drivers, filter), PROJECT.md "Available indicators", README.md "Tiles on the site", Rewind `kpis`, tile + layout, tests, TILES.md §7 | `bluebird validate`, `pytest`, `bluebird rewind --no-fetch` |
 | Add a UI string | `web/src/lib/i18n/fr.json`, `en.json` **and** `es.json` | `npm test` |
 | Add a UI language | `LOCALES`, `LOCALE_NAMES`, `LOCALE_FLAGS` in `web/src/lib/i18n/core.ts` (+ its flag in `Flag.svelte`, `--flag-*` tokens), `<locale>.json`, `INTL_LOCALE` in `lib/format.ts`, the field in `Localized` (`config.py`), the label in every `{…}` object of `config/`, test fixtures (web and the YAML snippets of `pipeline/tests/test_config.py`) | `bluebird validate`, `bluebird schemas`, `npm run gen:types`, `pytest`, `npm test` |
-| Change the logo or its colours | `web/src/components/LogoMark.svelte`, lens/frame tokens in `web/src/styles/tokens.css`, phase hours in `web/src/lib/timeOfDay.ts`, the `day` copies `web/public/favicon.svg` and `web/scripts/apple-touch-icon.svg` | `web/scripts/make-apple-icon.sh`, `npm test`, 390 px screenshots |
+| Change the logo or its colours | `web/src/components/AppLogoMark.svelte`, lens/frame tokens in `web/src/styles/tokens.css`, phase hours in `web/src/lib/timeOfDay.ts`, the `day` copies `web/public/favicon.svg` and `web/scripts/apple-touch-icon.svg` | `web/scripts/make-apple-icon.sh`, `npm test`, 390 px screenshots |
 
 ## 8. Pitfalls already met
 
@@ -526,7 +534,7 @@ npm run dev
   attributes (`fill="var(--x)"`); use `style="fill: var(--x)"`.
 - **SVG gradient ids.** Several inline SVGs on one page share the document's id
   space; a fixed `id="sky"` makes every banner use the first one. Prefix ids
-  with `$props.id()` (see `BannerArt.svelte`).
+  with `$props.id()` (see `TileArt.svelte`).
 - **Finding photos by script.** The anonymous Openverse API answers 429
   (Cloudflare challenge) after a few requests: search Wikimedia Commons
   instead (`action=query&generator=search&gsrnamespace=6`, `prop=imageinfo`
@@ -540,24 +548,24 @@ npm run dev
 - **`backface-visibility` and glass.** Mobile browsers (Safari above all)
   ignore `backface-visibility: hidden` on faces whose content has a
   `backdrop-filter`: turning a tile showed the front text reversed.
-  `FlipCard` no longer relies on it: the faces swap with a `visibility`
+  `TileFlip` no longer relies on it: the faces swap with a `visibility`
   transition delayed by half the flip, and the rotation uses a symmetric
   easing so half the time is exactly 90°. Keep both together (and no
   transition with reduced motion, or the delay leaves a blank card).
 - **Dots on a photo.** On `full` tiles the odds buttons are white glass on a
-  dark image: filled dots in `--prob-high` (blue) vanish there. `OddsRow`
+  dark image: filled dots in `--prob-high` (blue) vanish there. `TileOdds`
   sets `--dot-on: currentColor` and `--dot-off` at 35 % on `.overlay`; any
   mark drawn on an image uses the white text colour (TILES.md §9).
 - **Graphics on the odds buttons.** `--track` is almost the colour of
   `--pill-bg`, so empty reliability dots drawn with it vanish on the
-  light-blue buttons. `OddsRow` sets `--dot-off` to a mix of `currentColor`
+  light-blue buttons. `TileOdds` sets `--dot-off` to a mix of `currentColor`
   (and `--dot-on: currentColor` when pressed); do the same for any new mark
   drawn on a pill.
 - **`inert` blurs the opener.** App makes the page `inert` in the same update
   that renders a sheet, so `document.activeElement` read in the sheet's
   `$effect` is already `<body>` and focus cannot return to the footer link.
-  Capture the opener in `$effect.pre` (see `Sheet.svelte`,
-  `ChoicePopup.svelte`; the former side menu had this bug).
+  Capture the opener in `$effect.pre` (see `AppSheet.svelte`,
+  `PickerPopup.svelte`; the former side menu had this bug).
 - **`element.click()` does not focus.** A DevTools-protocol check of
   "focus returns to the opener" must `focus()` the button before the
   scripted `click()`, as a keyboard user would; otherwise the opener is
@@ -579,18 +587,18 @@ npm run dev
   and `vite preview`, which serves it under `/bluebird/`.
 - **A variable named `effect` in a component.** Svelte 5 reads `effect`
   next to the `$effect` rune as a store subscription: svelte-check fails with
-  "Cannot use 'effect' as a store". Name it otherwise (`SoloEffect` takes
+  "Cannot use 'effect' as a store". Name it otherwise (`TileSoloEffect` takes
   `kind`, `TileSolo` uses `effectKind`).
-- **Outro transitions read the props of a removed state.** The enlarged
+- **Outro transitions read the props of a removed state.** The expanded
   solo tile had `transition:grow` reading `from` and `solo` from App's
   `zoom`; closing set `zoom = null`, the outro threw "Cannot read properties
   of null" and the dialog stayed on screen. Overlays whose data App drops on
-  close use `in:` transitions only (`TileSoloZoom.svelte`).
+  close use `in:` transitions only (`TileSoloExpanded.svelte`).
 - **`vite preview` needs `BASE_PATH` too.** A build made with
   `BASE_PATH=/bluebird/` served by a plain `npx vite preview` (base `/`)
   answers every page with an empty app: the assets under `/bluebird/assets/`
   are 404. Start it as `BASE_PATH=/bluebird/ npx vite preview`.
-- **Headless virtual time and sheets.** Like tiles, a closed `Sheet` stays in
+- **Headless virtual time and sheets.** Like tiles, a closed `AppSheet` stays in
   the DOM under `--virtual-time-budget` (its `out:` transition never ends).
   Check opening and closing with the DevTools protocol in real time.
 - **Open-Meteo weighting of long ranges.** The archive counts a request of more
@@ -643,7 +651,7 @@ npm run dev
   top-level `const` (`const uid = $props.id();`); inside a template literal
   svelte-check reports `props_id_invalid_placement` and the build fails.
 - **Logo copies.** The favicon and the home-screen icon are hand-kept copies
-  of `LogoMark.svelte` (`day` lens). Change all three together, rerun
+  of `AppLogoMark.svelte` (`day` lens). Change all three together, rerun
   `web/scripts/make-apple-icon.sh`; `brandIcons.test.ts` fails otherwise.
 - **Adding a language to `config/`.** About 300 `{fr, en}` objects, most in
   flow style: insert the new key as text next to `en` (a YAML round-trip
@@ -660,7 +668,7 @@ npm run dev
 - **Scrolling a bar whose chips are about to change.** `scrollTo` in the
   click handler runs before Svelte replaces the chips, so the bar ends up
   scrolled after a filter level change. `await tick()` first (see
-  `FilterBar.svelte` `choose`).
+  `ChipBar.svelte` `choose`).
 - **TypeScript is pinned to 6.x.** svelte-check does not support TypeScript 7
   alone yet.
 - **Headless Chrome** enforces a ~500 px minimum window width; screenshot the
@@ -741,7 +749,7 @@ npm run dev
 - **Accents clipped in small capitals.** A label with `line-height: 1` and
   `overflow: hidden` (for the ellipsis) cuts the accents of capitals: the
   time badge showed "MAN." for "MAÑ.". Keep `line-height` ≥ 1.3 on any
-  clipped uppercase label (`TimeBadge.svelte` `.text`).
+  clipped uppercase label (`BadgeTime.svelte` `.text`).
 - **Room in a compact tile.** `--tile-compact-h` is a fixed height with
   `overflow: hidden`: everything stacked in it (badge row, title, odds and
   their bars) must fit, or the bars are clipped silently. The time badge
@@ -800,7 +808,7 @@ npm run dev
   `getComputedStyle(...).getPropertyValue` returns it as written: a parser
   that only knew `rgba()` and 6-digit hex fell back to white, so the
   light-mode flakes were white on a white card in the build only.
-  `rgbaOf` (`tiles/soloScene.ts`) reads every CSS hex form; check canvas
+  `rgbaOf` (`tiles/solo/tileSoloScene.ts`) reads every CSS hex form; check canvas
   colours on a production build, not only with `npm run dev`.
 - **Custom properties leak into nested levels.** The gauge of the
   avalanche solo tile puts a `data-scale` swatch per level inside a tile
@@ -826,7 +834,7 @@ npm run dev
   cloud on its own (a highlight per circle) drew a heap of spheres. Draw
   the soft silhouette first, light it as one mass with a vertical gradient
   (`source-atop`: bright top, dark base), add faint billows only, and
-  render the sprite at half size (`CLOUD_RES` in `tiles/soloScene.ts`).
+  render the sprite at half size (`CLOUD_RES` in `tiles/solo/tileSoloScene.ts`).
   A painted blue sky also hides the blue reliability dots: tiles whose
   effect `paintsSky` use the text colour for them, as on photos.
 - **BRA snow depth dates.** `ENNEIGEMENT DATE="D"` is the snow cover
@@ -852,12 +860,12 @@ npm run dev
   re-snaps to the panel while it moves (`scroll-snap-type: x mandatory`).
   Animate the panel's children, never a snap target itself (`jumpDay` in
   `TileSolo.svelte`).
-- **Import cycles between the effect modules.** `soloScene.ts` builds
-  `DEFAULT_COLOURS` from `soloStake.ts`'s `DEFAULT_STAKE_COLOURS` when it
-  loads; had `soloStake.ts` imported `fade` from `soloScene.ts`, a module
-  (or test) loading `soloStake.ts` first would read that constant before
-  it exists. Shared colour helpers live in `soloColour.ts`, imported by
-  both; keep new effect modules free of imports from `soloScene.ts`.
+- **Import cycles between the effect modules.** `tileSoloScene.ts` builds
+  `DEFAULT_COLOURS` from `tileSoloStake.ts`'s `DEFAULT_STAKE_COLOURS` when it
+  loads; had `tileSoloStake.ts` imported `fade` from `tileSoloScene.ts`, a module
+  (or test) loading `tileSoloStake.ts` first would read that constant before
+  it exists. Shared colour helpers live in `tileSoloColour.ts`, imported by
+  both; keep new effect modules free of imports from `tileSoloScene.ts`.
 - **A KPI fed by the BRA source in pipeline tests.** The weather tests
   disable the BRA source (no API key); every KPI reading one of its
   datasets must be disabled with it in `without_avalanche_source`
@@ -886,7 +894,7 @@ npm run dev
   `share` without a new tap).
 - **Icons in a canvas.** An SVG serialised from the page loses its CSS:
   `var()` and `currentColor` do not exist inside an image. `svgImage`
-  (`tiles/shareRender.ts`) copies the computed `fill`, `stroke`,
+  (`tiles/solo/tileSoloShareRender.ts`) copies the computed `fill`, `stroke`,
   `stop-color` of every element (with `currentColor` resolved) before
   drawing it.
 
@@ -952,7 +960,7 @@ days, then a `week` filter level kind); the time badge then needs two
 more day tones in `DayTone` (`config.py`) and `--when-*` tokens: week-end
 (bronze) and next week (slate), as drawn in TILES.md §9.
 Animated KPI banners (README.md "Roadmap"): when `visual: photo` finds no
-free photo, `BannerArt.svelte` would animate a scene per KPI (falling snow,
+free photo, `TileArt.svelte` would animate a scene per KPI (falling snow,
 sun rays, fog, stars…) in SVG/CSS, inside the banner only (invariant 14:
 the page background stays plain), paused off screen and static with
 reduced motion; photos stay the first choice (Openverse, CC licences).

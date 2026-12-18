@@ -1,4 +1,4 @@
-"""Rewind: season archive -> committed hourly file -> historical KPIs -> committed payload."""
+"""Rewind: season archive -> committed hourly file -> season KPIs -> committed payload."""
 
 from __future__ import annotations
 
@@ -249,6 +249,6 @@ def test_daily_run_refuses_season_sources(tmp_path: Path) -> None:
     assert code == 2
 
 
-def test_daily_runs_ignore_historical_kpis(repo_config: Config) -> None:
+def test_daily_runs_ignore_season_kpis(repo_config: Config) -> None:
     live = {k.id for k in repo_config.enabled_kpis(kind="live")}
     assert live and not live & {"season_total_snowfall", "season_domain_snowfall"}

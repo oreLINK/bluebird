@@ -21,7 +21,7 @@ export function stringOption(options: Options, key: string, fallback: string): s
   return typeof value === 'string' ? value : fallback;
 }
 
-/** Illustrations available for the banner of a `banner` tile (see BannerArt.svelte). */
+/** Illustrations available for the banner of a `banner` tile (see TileArt.svelte). */
 export const BANNER_SCENES = ['snowfall', 'piste', 'offpiste', 'mountain'] as const;
 export type BannerScene = (typeof BANNER_SCENES)[number];
 

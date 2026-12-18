@@ -137,13 +137,13 @@ interface Context {
   stationCount: number;
 }
 
-/** The top stations of a view for the measure: measures and confidences, best first. */
+/** The top stations of a view for the measure: measures and reliabilities, best first. */
 function topOf(kpi: Kpi, view: LiveView, top: number, lowerIsStronger: boolean) {
   const kind = measureKind(kpi);
   const rows = view.items
     .map((item) => ({
       measure: kind === 'value' ? item.value : (item.entry?.probability ?? item.value),
-      confidence: item.confidence,
+      reliability: item.reliability,
     }))
     .filter((row) => Number.isFinite(row.measure));
   rows.sort((a, b) => (lowerIsStronger ? a.measure - b.measure : b.measure - a.measure));
@@ -200,15 +200,15 @@ export function relevanceOf(
   return 0;
 }
 
-/** Reliability of the top stations: mean confidence, stale values, station coverage. */
+/** Reliability of the top stations: mean reliability, stale values, station coverage. */
 export function reliabilityOf(
-  confidences: (LiveView['items'][number]['confidence'])[],
+  reliabilities: (LiveView['items'][number]['reliability'])[],
   stale: boolean,
   coverage: number,
   config: HomeReliability = {},
 ): number {
   const cfg = { ...DEFAULTS.reliability, ...config };
-  const factors = confidences.map((c) => (c === 'high' ? cfg.high : c === 'medium' ? cfg.medium : cfg.low));
+  const factors = reliabilities.map((c) => (c === 'high' ? cfg.high : c === 'medium' ? cfg.medium : cfg.low));
   const mean = factors.length ? factors.reduce((a, b) => a + b, 0) / factors.length : 0;
   return mean * (stale ? cfg.stale : 1) * (coverage < cfg.coverage_min ? cfg.coverage : 1);
 }
@@ -240,7 +240,7 @@ export function visibilityOf(
   const coverage = ctx.stationCount > 0 ? known / ctx.stationCount : 0;
   const reliability = rows.length
     ? reliabilityOf(
-        rows.map((row) => row.confidence),
+        rows.map((row) => row.reliability),
         view.stale,
         coverage,
         ctx.config.reliability,

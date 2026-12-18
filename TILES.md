@@ -9,7 +9,7 @@ axes. Three are set on the tile, the fourth comes from its KPI:
 | [Scope](#1-scope) | `scope` | `ranking` · `station` | `tiles.yaml` |
 | [Format](#2-format) | `format` | `full` · `banner` · `compact` · `solo` | `tiles.yaml` |
 | [Visual](#3-visual) | `visual` | `scene` · `photo` · `webcam` *(planned)* | `tiles.yaml` |
-| [Kind](#4-kind) | `kind` | `live` · `historical` | `kpis.yaml` (KPI) |
+| [Kind](#4-kind) | `kind` | `live` · `season` | `kpis.yaml` (KPI) |
 
 On top of the axes, a tile carries [corner badges](#5-corner-badges): the
 time badge of live tiles ("Auj.", "Dem. | Matin", "Cette nuit": titles
@@ -69,7 +69,7 @@ never appear on the home page or under a filter.
 
 Size and layout. One Svelte component per format, registered in
 [`web/src/tiles/registry.ts`](web/src/tiles/registry.ts) (`xyz` →
-`TileXyz.svelte`).
+`ranking/TileXyz.svelte`; the folders and prefixes are in README.md "Naming").
 
 <table>
 <tr>
@@ -103,8 +103,8 @@ then the title. For the KPIs lower on the page.
 </tr>
 </table>
 
-All ranking formats share the same front parts (`OddsRow`, `RankingMore`), the same
-back (`KpiBack`, turned with the "?" button) and the same sizes per format
+All ranking formats share the same front parts (`TileOdds`, `TileRankingList`), the same
+back (`TileBack`, turned with the "?" button) and the same sizes per format
 (`--tile-*` tokens in `web/src/styles/base.css`). On a ranking tile, each
 odds button and each row of the full ranking is a link to the station page
 of its resort (while the option `details` is off).
@@ -118,7 +118,7 @@ of its resort (while the option `details` is off).
 </tr>
 </table>
 
-**`solo`** — `TileSolo.svelte`, drawn by the station page (`StationPage.svelte`),
+**`solo`** — `TileSolo.svelte`, drawn by the station page (`PageStation.svelte`),
 not by the registry (`STATION_FORMATS` in `registry.ts`). One KPI of one
 resort, in the manner of a weather widget:
 
@@ -157,13 +157,13 @@ resort, in the manner of a weather widget:
   suivant"), the single ones at three quarters. The top half is a pointer
   layer over the panels (`touch-action: pan-y`: vertical moves still scroll
   the page); a swipe there must be mostly sideways and at least 32 px
-  long, a tap opens the enlarged tile like a tap on the panel. A day jump
+  long, a tap opens the expanded tile like a tap on the panel. A day jump
   never shows the time slots it skips: the track moves there at once and
   the content of the day's panel slides in from its side and fades in
   (320 ms; nothing moves with reduced motion). No line divides the halves. A KPI shown by whole days only keeps one gesture and
   single arrows centred on the tile;
 - option `effect` draws an animated background behind the text
-  (`SoloEffect.svelte`, scenes in `soloScene.ts`), in the manner of a
+  (`TileSoloEffect.svelte`, scenes in `tileSoloScene.ts`), in the manner of a
   weather app. Its **level** is the band of the value among the verdicts
   (`effectStrength` in `lib/stationPage.ts`, the value as shown: a
   percentage is rounded to a whole percent first, so "51 %" never reads
@@ -183,7 +183,7 @@ resort, in the manner of a weather widget:
   | `wind` | a windsock (five orange and white stripes, a hoop on a short bracket, a metal pole standing on the near ridge, right of the value, under the time badge and left of the share button), on the painted sky and snowy ridges of `bluebird`: light wind, the sock hangs along its pole under a blue sky with a few small cumulus drifting slowly · it fills from the hoop stripe by stripe, the tail still hanging, a first streak of wind · strong wind, nearly straight out, the cloth rippling, more cumulus racing to the left · lifts closing, straight out and beating fast, the sky greys, snow starts to blow off the crest · storm, rigid and horizontal, the tail whipping, a grey sky racing by, many streaks and snow torn from the crest. The cloth is simulated (weight, wind, inertia): the gusts lift and drop it smoothly, it swings slowly towards and away from the eye (shorter, its hoop opening), the slack tail flutters, a soft ripple runs down it, faster with the wind; even calm air sways it a little; clouds, streaks and blown snow move to the left. Painted sky: text shadow and dots in the text colour (`paintsSky`) |
   | `cold` | a window pane seen from inside, without a frame, colder and colder: mild, clear glass with two still reflections and a soft sweep of light now and then · chilly, the glass turns blue, fog and ice grain in the corners, the first frost ferns grow from the right corners · biting, ferns grow in from the edges (long from the right edge, short along the top and bottom, none above the title or around the dots, tiny on the left), thicker fog, a few sparkles at the tips · intense, icy blue glass, dense frost and grain along the edges, a milky film, sparkles at every tip. The frost grows or melts in about two seconds when the level changes (a still frame shows it grown). The pane is painted on the canvas: the text gets its soft shadow and the dots the colour of the text (`paintsSky`) |
 
-  | `stake` | a red and white snow stake without graduation, right of the text, under the time badge and left of the share button, leaning a little, its bands lit as a cylinder, buried by the depth shown: whole at 0 cm (bare ground: rocks with a cap of snow and dry grass) · a thin cover, one rock still showing · deeper and deeper · from the lower bound of the last band (200 cm) only its tip shows. Realistic snow: a lit crust (`--solo-drift-rim`), a grained body from white to a deep shade, wind ripples under the surface, a scour at the foot of the stake and its shadow cast to the left, snow plastered on its windward side, a farther layer behind; spindrift slides to the left over the crust, glints twinkle, a few flakes fall. The snow and the stake are painted on the canvas (`tiles/soloStake.ts`): the text gets its soft shadow and the dots the colour of the text (`paintsSky`) |
+  | `stake` | a red and white snow stake without graduation, right of the text, under the time badge and left of the share button, leaning a little, its bands lit as a cylinder, buried by the depth shown: whole at 0 cm (bare ground: rocks with a cap of snow and dry grass) · a thin cover, one rock still showing · deeper and deeper · from the lower bound of the last band (200 cm) only its tip shows. Realistic snow: a lit crust (`--solo-drift-rim`), a grained body from white to a deep shade, wind ripples under the surface, a scour at the foot of the stake and its shadow cast to the left, snow plastered on its windward side, a farther layer behind; spindrift slides to the left over the crust, glints twinkle, a few flakes fall. The snow and the stake are painted on the canvas (`tiles/solo/tileSoloStake.ts`): the text gets its soft shadow and the dots the colour of the text (`paintsSky`) |
   | `summit_stake` | the same stake at the top of the slopes: a snowy crest behind, colder snow, a stronger wind (faster spindrift, flakes slanted), and the stake rimed with ice: feathers grown into the wind (right) along its whole height above the snow, a light frost on the other side, a cap of ice with a few icicles, frost over its bands and a shine sliding down it, glints on the ice. A little less icy than the richest drawing (`rime` 0.75: shorter feathers, fewer icicles, a lighter frost) |
 
   Particles, the sun and wind scenes, the frozen pane and the snow stakes are drawn on a canvas
@@ -202,14 +202,14 @@ resort, in the manner of a weather widget:
   ink of the level (dark on 1–3, white on 4–5, ≥ 4.5:1); on the chequered
   level 5 the tile stays red and the official red and black chequer rises
   from the bottom right corner, fading into the red away from the text
-  (`--scale-solo-fill`, also the fill of the enlarged box; no plates: white
+  (`--scale-solo-fill`, also the fill of the expanded box; no plates: white
   on red and on black both read ≥ 4.5:1); the time badge keeps its
   opaque cells, readable on every colour. Its only motion, sober for a
   certified value: a **sheen**, one band of light crossing the tile under
   the text (1.7 s) when it comes into view and again when another day is
   swiped in (`--scale-sheen`, `--scale-sheen-tail`); none with reduced
   motion;
-- a tap opens the **enlarged tile** (`TileSoloZoom.svelte`, "TuileSoloZoom"):
+- a tap opens the **expanded tile** (`TileSoloExpanded.svelte`):
   it grows from the tile to almost the whole window, shows the period chosen
   (value, sentence; for a scale level "4/5", its name, the gauge of the
   five colours with the current one raised (`--scale-swatch`) and the
@@ -219,7 +219,7 @@ resort, in the manner of a weather widget:
   the chosen period (time badge, value, scale level and gauge, reliability,
   rank); its sentence (and a scale's advice); then **"Toute la prévision"**,
   drawn after the tile option **`chart`** (`lib/zoomChart.ts`,
-  `tiles/zoom/`, checked against the KPI by `bluebird validate`):
+  `tiles/solo/charts/`, checked against the KPI by `bluebird validate`):
 
   | `chart` | Needs | Draws | Tiles |
   |---|---|---|---|
@@ -239,14 +239,14 @@ resort, in the manner of a weather widget:
   colours); every mark is a button (a tap shows its period on top), every
   day caption too (the whole day), hover or keyboard focus gives a
   tooltip. Its "?" blurs it and lays the explanation of
-  the KPI on top (`KpiBack`, the back of the ranking tiles).
+  the KPI on top (`TileBack`, the back of the ranking tiles).
 
 A solo tile has exactly one KPI, live, with `verdicts` (or a `scale`
 display); no `visual`, no `webcam`. Height: `--tile-solo-h` (10.75rem) for
 every solo tile; the sentence holds in two lines (clamped as a last resort).
 
 **Share button.** Every solo tile with a value has a share button in its
-bottom right corner (`SoloShare.svelte`): a real `<button>` beside the
+bottom right corner (`TileSoloShare.svelte`): a real `<button>` beside the
 panels (never inside a panel's button): the share icon alone (17px, no
 background or border) in the text colour at 75 % (100 % on hover, focus
 or while its menu is open), so it reads on every effect and every scale
@@ -272,7 +272,7 @@ transitioned `allow-discrete`, so the exit plays in the top layer). A
 plain fade with reduced motion. It closes on scroll or resize.
 
 Choosing a format draws the **share image** of the panel shown on the
-device (`tiles/shareRender.ts`, layout in `lib/shareImage.ts`), 1080 px
+device (`tiles/solo/tileSoloShareRender.ts`, layout in `lib/shareImage.ts`), 1080 px
 wide, in the language of the site and in the appearance shown (colours
 read from the tile's tokens):
 
@@ -303,7 +303,7 @@ refuse `visual`.
 <tr>
 <td valign="top">
 
-**`scene`** (default) — an illustration (`BannerArt.svelte`), chosen by the
+**`scene`** (default) — an illustration (`TileArt.svelte`), chosen by the
 option `scene`: `snowfall`, `piste`, `offpiste`, `mountain` (default from
 the icon), with the ridges of the massif `skyline`.
 
@@ -334,7 +334,7 @@ today only. Needs the written agreement of the webcam's owner (README.md
 
 **`title_style`** — a title proper to one KPI, WordArt-like but legible,
 in a free self-hosted font, on `full` tiles only (refused elsewhere by
-`bluebird validate`), drawn by `StyledTitle.svelte`. Two styles today:
+`bluebird validate`), drawn by `TileTitleStyled.svelte`. Two styles today:
 
 - **`sunrise`** (the Bluebird tile): Righteous (`@fontsource/righteous`,
   latin, ~13 KB) with three warm stacked shadows, and a sun rising behind
@@ -370,7 +370,7 @@ both kinds; only the data and the theme change.
 <table>
 <tr>
 <td width="50%"><img src="docs/tiles/banner.svg" width="300" alt="Live tile: probabilities of a period"></td>
-<td width="50%"><img src="docs/tiles/rewind.svg" width="300" alt="Historical tile: Rewind values in red"></td>
+<td width="50%"><img src="docs/tiles/rewind.svg" width="300" alt="Season tile: Rewind values in red"></td>
 </tr>
 <tr>
 <td valign="top">
@@ -386,7 +386,7 @@ reliability dots.
 </td>
 <td valign="top">
 
-**`historical`** — a closed season (Rewind), shown once, only under its
+**`season`** — a closed season (Rewind), shown once, only under its
 filter. Red theme of the Rewind's filter, "REWIND 25/26" badge, values in
 the KPI unit (4,43 m), no reliability dots, odds or details.
 
@@ -423,16 +423,16 @@ advice ("Que faire selon le niveau ?", `steps` of `config/kpis.yaml`).
 **Certified rosette** (`certified: true`) — a corner badge: a blue
 scalloped rosette with a white check mark, right under the time badge in the
 corner stack of `full` and `banner` tiles, beside it in the badge row of
-`compact` tiles (`CertifiedBadge.svelte`, 22px, 20px on `compact`), so the
+`compact` tiles (`BadgeCertified.svelte`, 22px, 20px on `compact`), so the
 title (and a styled title's motion) has the middle of the tile to itself.
 For a value relayed as is
 from an official source (the Météo-France avalanche bulletin). A tap flips
 the card like anywhere else on it. The back explains it in a "Certifié" box
 ("Donnée officielle"), with a link to the source itself when the KPI has an
-`official_link` ("Lire le bulletin officiel", new tab, brand colours); the
+`certified_source` ("Lire le bulletin officiel", new tab, brand colours); the
 reliability text then speaks of the bulletin's freshness and the scenarios
 line is hidden. The page "Lire une tuile" explains the rosette in its own
-section, "Les tuiles certifiées" (block `certified` of `TileGuide.svelte`:
+section, "Les tuiles certifiées" (block `certified` of `PageGuide.svelte`:
 the rosette and the official scale in its colours), rather than on the
 example tile, which is a snow tile and not certified.
 
@@ -456,7 +456,7 @@ title (the time badge, or the Rewind / "data from" badge; never LIVE).
 <tr>
 <td valign="top">
 
-**Time badge** — automatic on every live tile (`TimeBadge.svelte`, model
+**Time badge** — automatic on every live tile (`BadgeTime.svelte`, model
 `TileTime` in `web/src/lib/periods.ts`). A small rectangular ticket (radius
 5px, against the round pills), with short labels written for each language
 (`config/periods.yaml`):
@@ -478,7 +478,7 @@ period in words and its exact date ("Samedi 16 janvier, de 06:00 à 12:00").
 <td valign="top">
 
 **LIVE webcam link** — tile field `webcam`, live tiles only
-(`WebcamBadge.svelte`, rule in `web/src/lib/webcams.ts`). A link to the
+(`BadgeLive.svelte`, rule in `web/src/lib/webcams.ts`). A link to the
 official page of the leading station's webcam (new tab), shown when:
 
 - the period is today's and in progress (a webcam shows the present);
@@ -493,9 +493,9 @@ The webcam image is never shown or stored.
 <td valign="top">
 
 **Data from HH:MM** — automatic: the values come from an earlier refresh
-because the KPI could not be recomputed (`StaleBadge.svelte`).
+because the KPI could not be recomputed (`BadgeStale.svelte`).
 
-**REWIND 25/26** — automatic on historical tiles (`TileBadge.svelte`), see
+**REWIND 25/26** — automatic on season tiles (`BadgeRewind.svelte`), see
 [Kind](#4-kind). Rewind tiles have no time badge.
 
 </td>
@@ -526,10 +526,10 @@ because the KPI could not be recomputed (`StaleBadge.svelte`).
 
 Refused by `bluebird validate`: an unknown `format` or `scope`, `visual` or
 `webcam` on a `compact` or `solo` tile, `scope: station` without `format:
-solo` (and the reverse), a solo tile with more than one KPI, a historical
+solo` (and the reverse), a solo tile with more than one KPI, a season
 KPI or a KPI without `verdicts` (unless `scale`), an unknown `effect`, a
 station tile in `default` / `overrides` / `home` of `config/layout.yaml` or
-a ranking tile in its `station` list, `webcam` on a historical tile, an empty
+a ranking tile in its `station` list, `webcam` on a season tile, an empty
 `positions`, the old option `photo` (use `visual: photo`), `{period}` in a
 title (the time badge shows the period).
 
@@ -575,12 +575,12 @@ without pin and without hiding any. Nothing about it is drawn on a tile.
 | `lift_wind` | `lift_wind_chance` | ranking | compact | — | live | — |
 | `avalanche_risk` | `avalanche_risk` | ranking | full | photo | live | — |
 | `wind_slab` | `wind_slab_chance` | ranking | compact | — | live | — |
-| `rewind_2025_26_total_snowfall` | `season_total_snowfall` | ranking | full | photo | historical | — |
-| `rewind_2025_26_longest_snowfall` | `season_longest_snowfall` | ranking | banner | photo | historical | — |
-| `rewind_2025_26_domain_snowfall` | `season_domain_snowfall` | ranking | banner | photo | historical | — |
-| `rewind_2025_26_offpiste_snowfall` | `season_offpiste_snowfall` | ranking | banner | photo | historical | — |
-| `rewind_2025_26_deep_snow_days` | `season_deep_snow_days` | ranking | banner | photo | historical | — |
-| `rewind_2025_26_white_days` | `season_white_days` | ranking | banner | photo | historical | — |
+| `rewind_2025_26_total_snowfall` | `season_total_snowfall` | ranking | full | photo | season | — |
+| `rewind_2025_26_longest_snowfall` | `season_longest_snowfall` | ranking | banner | photo | season | — |
+| `rewind_2025_26_domain_snowfall` | `season_domain_snowfall` | ranking | banner | photo | season | — |
+| `rewind_2025_26_offpiste_snowfall` | `season_offpiste_snowfall` | ranking | banner | photo | season | — |
+| `rewind_2025_26_deep_snow_days` | `season_deep_snow_days` | ranking | banner | photo | season | — |
+| `rewind_2025_26_white_days` | `season_white_days` | ranking | banner | photo | season | — |
 | `station_snow` | `snowfall_chance` | station | solo | — | live | — |
 | `station_snow_depth_base` | `snow_depth_base` | station | solo | — | live | — |
 | `station_snow_depth_summit` | `snow_depth_summit` | station | solo | — | live | — |
@@ -590,7 +590,7 @@ without pin and without hiding any. Nothing about it is drawn on a tile.
 | `station_lift_wind` | `lift_wind_chance` | station | solo | — | live | — |
 | `station_avalanche` | `avalanche_risk` | station | solo | — | live | — |
 
-Totals: 36 tiles — 4 `full`, 7 `banner`, 17 `compact`, 8 `solo`; 30 live, 6 historical;
+Totals: 36 tiles — 4 `full`, 7 `banner`, 17 `compact`, 8 `solo`; 30 live, 6 season;
 1 with a webcam rule.
 
 ## 8. Changing tiles
@@ -598,14 +598,14 @@ Totals: 36 tiles — 4 `full`, 7 `banner`, 17 `compact`, 8 `solo`; 30 live, 6 hi
 | Task | Where |
 |---|---|
 | Add or change a tile | `config/tiles.yaml`, `config/layout.yaml`, this file (§7), README.md "Tiles on the site"; a tile of a new live KPI needs the KPI `visibility` block to reach the home page |
-| Add a format | `TileFormat` in `pipeline/src/bluebird_pipeline/config.py`, `web/src/tiles/Tile<Xyz>.svelte`, `registry.ts`, this file (§2 + a picture in `render.mjs`) |
+| Add a format | `TileFormat` in `pipeline/src/bluebird_pipeline/config.py`, `web/src/tiles/ranking/Tile<Xyz>.svelte`, `registry.ts`, this file (§2 + a picture in `render.mjs`) |
 | Add a visual or a scope | the `Tile*` literal in `config.py`, the components, this file (§1/§3 + a picture) |
 | Add or reorder a station page tile | a `scope: station`, `format: solo` tile in `config/tiles.yaml` (one live KPI, option `effect`), its id in `station` of `config/layout.yaml`, the KPI `verdicts` in `config/kpis.yaml` (three languages; none for a `scale` display), this file (§7), README.md "Station page" |
 | Link a station webcam | `webcams` in `config/stations/<massif>.yaml`, tile `webcam` rule, this file (§5, §7) |
-| Change what a tile shows (a badge, the odds, a back section) | the components, then the page "Lire une tuile" for users: `TileGuide.svelte` (example front and back with numbered marks) and the numbered paragraphs of the page `guide` in `config/pages.yaml` (`front-marks`, `back-marks`, same count as the marks) |
-| Show a KPI on an official scale, or as certified | `display: scale` with its `steps`, `certified`, `official_link` in `config/kpis.yaml`; colours `--danger-*` / `--verified-*` in `tokens.css`, `[data-scale]` in `base.css`; this file (§4) and `render.mjs` (`display: 'scale'`) |
-| Add a styled title | `TitleStyle` in `config.py`, its font face in `TITLE_STYLES` (`web/src/lib/titleStyles.ts`) and `@fontsource` import in `main.ts`, its look in `StyledTitle.svelte` with `--title-*` tokens, tile `title_style`; this file (§3, §9) and `render.mjs` |
-| Change the time badge | labels and `tone` of the periods in `config/periods.yaml`, colours `--when-*` / `--tone-*` / `--ticket-*` in `tokens.css`, `TimeBadge.svelte`, `TONE_ICONS` in `web/src/lib/periods.ts`, this file (§5, §9) |
+| Change what a tile shows (a badge, the odds, a back section) | the components, then the page "Lire une tuile" for users: `PageGuide.svelte` (example front and back with numbered marks) and the numbered paragraphs of the page `guide` in `config/pages.yaml` (`front-marks`, `back-marks`, same count as the marks) |
+| Show a KPI on an official scale, or as certified | `display: scale` with its `steps`, `certified`, `certified_source` in `config/kpis.yaml`; colours `--danger-*` / `--verified-*` in `tokens.css`, `[data-scale]` in `base.css`; this file (§4) and `render.mjs` (`display: 'scale'`) |
+| Add a styled title | `TitleStyle` in `config.py`, its font face in `TITLE_STYLES` (`web/src/lib/titleStyles.ts`) and `@fontsource` import in `main.ts`, its look in `TileTitleStyled.svelte` with `--title-*` tokens, tile `title_style`; this file (§3, §9) and `render.mjs` |
+| Change the time badge | labels and `tone` of the periods in `config/periods.yaml`, colours `--when-*` / `--tone-*` / `--ticket-*` in `tokens.css`, `BadgeTime.svelte`, `TONE_ICONS` in `web/src/lib/periods.ts`, this file (§5, §9) |
 | Change the look | `tokens.css` / `base.css` first, then the components, §9 of this file, and `render.mjs` so the pictures stay true |
 
 After a change to `config.py`: `uv run bluebird schemas`, `npm run gen:types`.
@@ -667,10 +667,10 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 | Snow stake: snow (crust, body, deep shade; the summit's colder snow), farther snow, crest behind the summit | `--solo-drift-1…3`; `--solo-drift-summit-1…3`; `--solo-drift-far-1…2`; `--solo-crest-1…2` | white · `#f1f5fb` · `#c8d5ea`; white · `#ecf3fd` · `#b9cbe8`; `#dbe4f2` · `#cdd8ea`; `#dfe7f3` · `#9fb0c9` | `#9db2d6` · `#4a6290` · `#1f2f52`; `#b8ccef` · `#4f6a9e` · `#1b2c54`; `#2a3c62` · `#16233f`; `#3b5079` · `#16233f` |
 | Snow stake: rim of the crust, ripples, shadows, grain, spindrift, glints; rocks, dry grass | `--solo-drift-rim` · `-ripple` · `-shade` · `-grain` · `-spin` · `-glint`; `--solo-rock-1…2` · `--solo-grass` | white · `#a9bbd8` · `#8ea3c6` · white 35 % · white 85 % · `#7fa8ec`; `#6b707a` · `#8c929c` · `#9a8f63` | ice 75 % · `#132039` · `#0b1428` · white 22 % · ice 60 % · `#eef4ff`; `#3a414d` · `#59616e` · `#6c6a4e` |
 | Snow stake at the summit: rime ice, its outline, frost over the stake, glaze of the crust | `--solo-ice` · `--solo-ice-edge` · `--solo-ice-frost` · `--solo-ice-glaze` | `#f5faff` · `#8fb2dd` · white · white 95 % | `#dbe9ff` · ice 90 % · `#cfe0f5` · ice 55 % |
-| Charts of the enlarged solo tile: marks, sunshine fill, chosen period | `--chart-mark` · `--chart-sun` · `--chart-chosen` | `--prob-high` (`#1d4ed8`) · `#c77700` · blue 9 % | `#4f8cff` · `#cc8714` · blue 14 % |
-| Gauge of a `scale` level in the enlarged solo tile | `--scale-swatch` (set by every `data-scale` level) | level colours; level 5 chequered at 6px | same |
+| Charts of the expanded solo tile: marks, sunshine fill, chosen period | `--chart-mark` · `--chart-sun` · `--chart-chosen` | `--prob-high` (`#1d4ed8`) · `#c77700` · blue 9 % | `#4f8cff` · `#cc8714` · blue 14 % |
+| Gauge of a `scale` level in the expanded solo tile | `--scale-swatch` (set by every `data-scale` level) | level colours; level 5 chequered at 6px | same |
 | Sheen of a `scale` solo tile (once when it comes into view or another day is shown) | `--scale-sheen` · `--scale-sheen-tail` | white 34 % · white 10 % | same |
-| Fill of a patterned `scale` level on a solo tile and its enlarged box | `--scale-solo-fill` (level 5 only) | red, the red and black chequer (22px) rising from the bottom right corner | same |
+| Fill of a patterned `scale` level on a solo tile and its expanded box | `--scale-solo-fill` (level 5 only) | red, the red and black chequer (22px) rising from the bottom right corner | same |
 | Station page hero (text on the photo) | `--hero-ink` · `--hero-soft` · `--hero-scrim` · `--hero-shade` | white · white 74 % (elevations) · midnight 62 % · black 45 % | same |
 | Flags of Andorra (civil) | `--flag-ad-blue` · `--flag-ad-yellow` · `--flag-ad-red` | `#10069f` · `#fedd00` · `#d50032` | same |
 | Scale levels (avalanche danger, European colours) | `--danger-1-bg` … `--danger-5-bg` / `-ink` | `#3fa34d` · `#ffe11a` · `#ff9317` · `#dc0712` · `#dc0712` with `#120a0a` checkerboard / dark ink on 1–3, white on 4–5 | same (official colours) |
@@ -778,7 +778,7 @@ A theme may make the buttons solid: the Rewind theme sets `--odds-glass:
 - White text and white glass appear only on an image with its shade; marks
   laid on an image (reliability dots, bars) are white too.
 - Photos (`visual: photo`) are free-licence pictures of the leading station;
-  without one, the illustration (`BannerArt`, colours `--banner-*`).
+  without one, the illustration (`TileArt`, colours `--banner-*`).
 
 ### Motion and states
 
@@ -787,9 +787,9 @@ A theme may make the buttons solid: the Rewind theme sets `--odds-glass:
   `prefers-reduced-motion`.
 - Tiles arrive and leave with the `arrive` / `leave` transitions; nothing else
   moves, and never the page background. `solo` tiles have the first tile
-  effects (`SoloEffect.svelte`): an animated background between the
+  effects (`TileSoloEffect.svelte`): an animated background between the
   background and the text, its level set by the value, inside the tile,
-  paused off screen, a still frame with reduced motion; their panels slide with native scroll snap, and the enlarged tile
+  paused off screen, a still frame with reduced motion; their panels slide with native scroll snap, and the expanded tile
   grows from the tile in 0.32s (none with reduced motion). Planned: effects
   on ranking tiles, permanent or flash (a sun glint, once per view; README.md
   "Roadmap").
@@ -807,7 +807,7 @@ A theme may make the buttons solid: the Rewind theme sets `--odds-glass:
 - [ ] Image rules above; badges in the corner slot (on `compact`: the badge
       row), the time badge first on every live tile.
 - [ ] Works in the Rewind theme (through tokens, no kind-specific CSS).
-- [ ] The page "Lire une tuile" (`TileGuide.svelte`, page `guide`) still
+- [ ] The page "Lire une tuile" (`PageGuide.svelte`, page `guide`) still
       matches the tile.
 - [ ] Checked at 390 px, light and dark, French, English and Spanish.
 - [ ] A picture in `docs/tiles/render.mjs`, and §1–§5 and §7 of this file.

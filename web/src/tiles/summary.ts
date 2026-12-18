@@ -9,7 +9,7 @@ interface Translator {
 }
 
 /**
- * "1. Cauterets, 82 %, high confidence", "1. Porté, −24 °C (risque modéré), …",
+ * "1. Cauterets, 82 %, high reliability", "1. Porté, −24 °C (risque modéré), …",
  * "1. Gourette, niveau 4 sur 5, fort, …" (live) or "1. La Pierre Saint-Martin, 4,43 m".
  */
 export function itemSummary(
@@ -32,6 +32,6 @@ export function itemSummary(
     station,
     percent: note ? `${label} (${note})` : label,
   });
-  if (!item.confidence) return text;
-  return `${text}, ${i18n.t('a11y.confidence', { level: i18n.t(`confidence.${item.confidence}`) })}`;
+  if (!item.reliability) return text;
+  return `${text}, ${i18n.t('a11y.reliability', { level: i18n.t(`reliability.${item.reliability}`) })}`;
 }

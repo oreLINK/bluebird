@@ -1,15 +1,15 @@
 <script lang="ts">
   import AppFooter from './components/AppFooter.svelte';
   import AppHeader from './components/AppHeader.svelte';
-  import LanguagePicker from './components/LanguagePicker.svelte';
-  import ThemePicker from './components/ThemePicker.svelte';
-  import ForecastStatus from './components/ForecastStatus.svelte';
+  import PickerLanguage from './components/PickerLanguage.svelte';
+  import PickerTheme from './components/PickerTheme.svelte';
+  import DataFreshness from './components/DataFreshness.svelte';
   import Icon from './components/Icon.svelte';
-  import InfoPage from './components/InfoPage.svelte';
-  import MessageCard from './components/MessageCard.svelte';
-  import StationPage from './components/StationPage.svelte';
-  import StationSearch from './components/StationSearch.svelte';
-  import TileSoloZoom from './tiles/TileSoloZoom.svelte';
+  import PageInfo from './components/PageInfo.svelte';
+  import AppMessage from './components/AppMessage.svelte';
+  import PageStation from './components/PageStation.svelte';
+  import PickerStation from './components/PickerStation.svelte';
+  import TileSoloExpanded from './tiles/solo/TileSoloExpanded.svelte';
   import { soloTiles } from './lib/stationPage';
   import {
     filters,
@@ -18,7 +18,7 @@
     pages,
     rewindPayload,
     rewinds,
-    siteDomains,
+    siteSkiAreas,
     siteStations,
     stationTiles,
     stationWebcams,
@@ -37,8 +37,8 @@
   import { liveWebcam } from './lib/webcams';
   import { isLiveTile, nextBoundary, tileTitle } from './lib/periods';
   import { skeletonVariant, tileComponent, tileRows } from './tiles/registry';
-  import TileShell from './tiles/TileShell.svelte';
-  import TileSkeleton from './tiles/TileSkeleton.svelte';
+  import TileFallback from './tiles/parts/TileFallback.svelte';
+  import TileSkeleton from './tiles/parts/TileSkeleton.svelte';
 
   type Status = 'loading' | 'ready' | 'empty' | 'error';
 
@@ -48,14 +48,14 @@
   let geoPath = $state<string[]>(initialGeo);
   /** The massif kept on the page while no massif chip is chosen. */
   let lastMassif = $state(initialGeo[0] ?? massifs[0]?.id ?? '');
-  const place = $derived(geoState(geoPath, massifs, siteStations, siteDomains, lastMassif));
+  const place = $derived(geoState(geoPath, massifs, siteStations, siteSkiAreas, lastMassif));
   const massifId = $derived(place.massifId);
   /** Chosen filter chips, level by level (lib/filterLevels.ts); remembered up to level 4. */
   let filterPath = $state<string[]>(readFilterPath(readPref('filter')));
   let languageOpen = $state(false);
   let themeOpen = $state(false);
   let searchOpen = $state(false);
-  /** The enlarged solo tile of the station page (TileSoloZoom.svelte), if open. */
+  /** The expanded solo tile of the station page (TileSoloExpanded.svelte), if open. */
   let zoom = $state<{ tile: number; panel: number; from: DOMRect } | null>(null);
   let status = $state<Status>('loading');
   let payload = $state<MassifDaily | null>(null);
@@ -177,7 +177,7 @@
   const solos = $derived(routeStation ? soloTiles(stationTileList, payload, routeStation.id, now) : []);
   const zoomed = $derived(zoom ? solos[zoom.tile] : undefined);
 
-  // Another view: the enlarged tile closes.
+  // Another view: the expanded tile closes.
   $effect(() => {
     void router.view;
     zoom = null;
@@ -228,7 +228,7 @@
   />
 
   {#if onStation && routeStation}
-    <StationPage
+    <PageStation
       station={routeStation}
       {solos}
       {status}
@@ -238,26 +238,26 @@
   {:else}
   <main class="container main">
     {#if activeRewind}
-      <ForecastStatus rewind={activeRewind} />
+      <DataFreshness rewind={activeRewind} />
     {:else if status === 'ready' && payload}
-      <ForecastStatus data={payload} {now} />
+      <DataFreshness data={payload} {now} />
     {:else}
       <p class="tagline">{i18n.t('app.tagline')}</p>
     {/if}
 
     {#if showsLive && status === 'empty'}
-      <MessageCard icon="snowflake" message={i18n.t('status.noData')} />
+      <AppMessage icon="snowflake" message={i18n.t('status.noData')} />
     {:else if showsLive && status === 'error'}
-      <MessageCard message={i18n.t('status.error')}>
+      <AppMessage message={i18n.t('status.error')}>
         {#snippet action()}
           <button type="button" class="retry" onclick={() => attempt++}>
             <Icon name="refresh" size={18} />
             {i18n.t('status.retry')}
           </button>
         {/snippet}
-      </MessageCard>
+      </AppMessage>
     {:else if visibleTiles.length === 0}
-      <MessageCard icon="info" message={i18n.t('filter.empty')} />
+      <AppMessage icon="info" message={i18n.t('filter.empty')} />
     {:else if showsLive && status === 'loading'}
       <p class="visually-hidden" role="status">{i18n.t('status.loading')}</p>
       <div class="tiles">
@@ -272,7 +272,7 @@
         {/each}
       </div>
     {:else if instances.length === 0}
-      <MessageCard icon="info" message={i18n.t('tiles.allOver')} />
+      <AppMessage icon="info" message={i18n.t('tiles.allOver')} />
     {:else}
       <div class="tiles">
         {#each instances as instance, index (instance.id)}
@@ -309,9 +309,9 @@
                 webcam={liveWebcam(tile, view, now, stationWebcams)}
               />
             {:else if import.meta.env.DEV}
-              <TileShell id={tile.id} title={i18n.pick(tile.title ?? kpis[0]?.name)} icon={tile.icon}>
+              <TileFallback id={tile.id} title={i18n.pick(tile.title ?? kpis[0]?.name)} icon={tile.icon}>
                 <p>{i18n.t('tile.unsupported', { type: tile.format })}</p>
-              </TileShell>
+              </TileFallback>
             {/if}
           </div>
         {/each}
@@ -323,12 +323,12 @@
   <AppFooter status={serviceStatus} massifId={dataMassif} {now} />
 </div>
 
-<LanguagePicker open={languageOpen} onclose={() => (languageOpen = false)} />
-<ThemePicker open={themeOpen} onclose={() => (themeOpen = false)} />
-<StationSearch open={searchOpen} onclose={() => (searchOpen = false)} stations={siteStations} />
+<PickerLanguage open={languageOpen} onclose={() => (languageOpen = false)} />
+<PickerTheme open={themeOpen} onclose={() => (themeOpen = false)} />
+<PickerStation open={searchOpen} onclose={() => (searchOpen = false)} stations={siteStations} />
 
 {#if zoom && zoomed && routeStation}
-  <TileSoloZoom
+  <TileSoloExpanded
     solo={zoomed}
     start={zoom.panel}
     from={zoom.from}
@@ -338,7 +338,7 @@
 {/if}
 
 {#each pages as page (page.id)}
-  <InfoPage {page} service={serviceContext} />
+  <PageInfo {page} service={serviceContext} />
 {/each}
 
 <style>

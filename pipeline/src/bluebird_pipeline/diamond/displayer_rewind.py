@@ -1,4 +1,4 @@
-"""One Rewind payload per massif: every historical KPI of a closed season, ranked.
+"""One Rewind payload per massif: every season KPI of a closed season, ranked.
 
 Output: ``rewind/{rewind_id}/{massif_id}.json``, written by ``bluebird rewind``
 into the configuration folder and committed (the site bundles it at build
@@ -31,7 +31,7 @@ class DisplayerRewind(Displayer):
             raise ValueError("the rewind displayer only runs from `bluebird rewind`")
         key = rewind_gold_key(rewind.id)
         if not ctx.storage.exists(key):
-            raise FileNotFoundError(f"no gold data at {key}; compute the historical KPIs first")
+            raise FileNotFoundError(f"no gold data at {key}; compute the season KPIs first")
         results = frame_to_season_results(ctx.storage.read_parquet(key))
         sources = [
             s for s in ctx.config.sources if s.enabled and s.schedule in ("season", "reference")

@@ -153,10 +153,10 @@ ranked by `depth_cm_p50`. `kpi_source_ids` reads the aggregator's datasets
   `Band.at`: whole at 0 cm, only its tip from 200 cm). The snow has a lit
   crust, grain, wind ripples, a scour at the foot of the stake and its
   shadow; spindrift slides over it, glints twinkle, a few flakes fall;
-  rocks and dry grass show through a thin cover (`tiles/soloStake.ts`,
+  rocks and dry grass show through a thin cover (`tiles/solo/tileSoloStake.ts`,
   `--solo-stake-*`, `--solo-drift-*` tokens; paused off screen, a still
   frame with reduced motion).
-- **Enlarged tile**: description, value, rank, sentence, then "Toute la
+- **Expanded tile**: description, value, rank, sentence, then "Toute la
   prévision" as columns, one per day (median, likely range as a whisker).
 - **Back**: description, method with the fitted coefficients, reliability,
   sources (Open-Meteo and Météo-France).
@@ -195,14 +195,14 @@ tile. **None is excluded**: a `value` display renders in every format
 
 **Station page — `solo`**
 
-| ✅ `solo` (fr, dark) | ✅ `solo` (es, light) | ✅ enlarged tile (es, light) |
+| ✅ `solo` (fr, dark) | ✅ `solo` (es, light) | ✅ expanded tile (es, light) |
 |---|---|---|
-| <img src="screenshots/station-solo-dark-fr.jpg" width="220" alt="Solo tile of Cauterets: Neige en bas des pistes, 70 cm, the snow stake half buried, the share button in the bottom right corner"> | <img src="screenshots/station-solo-light-es.jpg" width="220" alt="Solo tile in Spanish, light mode, with its snow stake"> | <img src="screenshots/station-zoom-light-es.jpg" width="200" alt="Enlarged tile: description, value, reliability and rank, the sentence, then one column per day with its likely range"> |
+| <img src="screenshots/station-solo-dark-fr.jpg" width="220" alt="Solo tile of Cauterets: Neige en bas des pistes, 70 cm, the snow stake half buried, the share button in the bottom right corner"> | <img src="screenshots/station-solo-light-es.jpg" width="220" alt="Solo tile in Spanish, light mode, with its snow stake"> | <img src="screenshots/station-zoom-light-es.jpg" width="200" alt="Expanded tile: description, value, reliability and rank, the sentence, then one column per day with its likely range"> |
 
 | ✅ Share image (Publication 4:5, fr, dark) |
 |---|
 | <img src="screenshots/share-post-dark-fr.jpg" width="260" alt="Share image: the snow stake scene fading into the page behind the Bluebird logo, Cauterets and Pyrénées, then Neige en bas des pistes, 70 cm, Bonne base pour skier., the date badge and high reliability, the site address and the sources"> |
-| Made by the share button of the solo tile (`tiles/shareRender.ts`): the stake scene drawn still at the tile's proportions, then the value, its sentence, the exact date and the reliability |
+| Made by the share button of the solo tile (`tiles/solo/tileSoloShareRender.ts`): the stake scene drawn still at the tile's proportions, then the value, its sentence, the exact date and the reliability |
 
 ### Back
 
@@ -253,5 +253,5 @@ uv run bluebird demo                      # synthetic snow cover (demo.py), no k
 | Gold | `gold/aggregator_snow_depth.py` (`SnowDepthParams.level`, `depth_at`), `gold/_ensemble.py` (`member_table`) |
 | Sources on the back | `diamond/_payload.py` (`kpi_source_ids`), `checks.py` |
 | Demo | `demo.py` (`demo_snow_cover`) |
-| Site | `web/src/lib/kpiView.ts`, `web/src/lib/stationPage.ts`, `web/src/lib/zoomChart.ts`, `web/src/tiles/TileCompact.svelte`, `TileSolo.svelte`, `SoloEffect.svelte`, `soloScene.ts` (`sceneOf`: `stake`), `soloStake.ts` (the stake and the snow), `TileSoloZoom.svelte`, `zoom/ValueChart.svelte`, `SoloShare.svelte` and `shareRender.ts` (share image), `web/src/lib/shareImage.ts` |
+| Site | `web/src/lib/kpiView.ts`, `web/src/lib/stationPage.ts`, `web/src/lib/zoomChart.ts`, `web/src/tiles/ranking/TileCompact.svelte`, `TileSolo.svelte`, `TileSoloEffect.svelte`, `tileSoloScene.ts` (`sceneOf`: `stake`), `tileSoloStake.ts` (the stake and the snow), `TileSoloExpanded.svelte`, `zoom/ChartValue.svelte`, `TileSoloShare.svelte` and `tileSoloShareRender.ts` (share image), `web/src/lib/shareImage.ts` |
 | Tests | `pipeline/tests/silver/test_transformer_meteofrance_bra.py`, `tests/bronze/test_extractor_meteofrance_bra.py` (silver step writes both datasets), `tests/gold/test_snow_depth.py`, `tests/diamond/test_kpi_sources.py` |

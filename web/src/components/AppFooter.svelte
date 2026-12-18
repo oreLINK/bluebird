@@ -2,7 +2,7 @@
   Site footer (config/pages.yaml `footer`), two short centred lines:
     1. the GitHub logo, linking to the project repository;
     2. small links to the pages (about, legal notice, privacy), each opening
-       a full-window sheet (InfoPage) at its own address (`/<page id>/`).
+       a full-window sheet (PageInfo) at its own address (`/<page id>/`).
   Long texts (method, disclaimer, sources) live in those pages.
 -->
 <script lang="ts">

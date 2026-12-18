@@ -1,4 +1,4 @@
-"""Historical KPI: number of white days ("jours blancs") of the season.
+"""Season KPI: number of white days ("jours blancs") of the season.
 
 On every point of ``points`` (default: along the pistes), each ski hour is
 checked with the white hour rule of :mod:`._whiteout` (in the cloud, steady

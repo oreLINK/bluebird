@@ -1,4 +1,4 @@
-"""Historical KPI: total snowfall of the season at the station point.
+"""Season KPI: total snowfall of the season at the station point.
 
 Value: sum of hourly snowfall (cm) at the station coordinates and elevation
 band of the season source, over the season window. Drivers: the snowiest day

@@ -1,6 +1,6 @@
 /**
  * Everything a tile shows, derived from its configuration and a KpiView
- * (lib/kpiView.ts). Shared by every tile format, for live and historical KPIs.
+ * (lib/kpiView.ts). Shared by every tile format, for live and season KPIs.
  */
 import { type Filter, type Tile, filters as configFilters, massifs } from '../lib/config';
 import type { Localized } from '../lib/generated/kpis';
@@ -29,7 +29,7 @@ export interface TileModel {
   /** Time window shared by every station (live only). */
   timeWindow: TimeWindow | null;
   theme: TileTheme;
-  /** Small label on the tile, e.g. the Rewind name for historical KPIs. */
+  /** Small label on the tile, e.g. the Rewind name for season KPIs. */
   badge: Localized | undefined;
   /** Live only: when the values were computed, if by an earlier refresh than the page's. */
   staleSince: string | null;
@@ -39,12 +39,12 @@ export interface TileModel {
 
 /**
  * Theme of a tile: option `theme` when valid, else the theme of the Rewind's
- * filter for a historical KPI (Christmas red for the Rewinds), else default.
+ * filter for a season KPI (Christmas red for the Rewinds), else default.
  */
 export function tileTheme(tile: Pick<Tile, 'options'>, view: KpiView, filters: Filter[]): TileTheme {
   const option = stringOption(tile.options, 'theme', '');
   if ((TILE_THEMES as readonly string[]).includes(option)) return option as TileTheme;
-  if (view.kind === 'historical') {
+  if (view.kind === 'season') {
     const theme = filters.find((f) => f.id === view.rewind.filter)?.theme;
     if (theme && (TILE_THEMES as readonly string[]).includes(theme)) return theme as TileTheme;
   }
@@ -67,7 +67,7 @@ export function tileModel(tile: Tile, view: KpiView, filters: Filter[] = configF
     photo: tilePhoto(tile.visual === 'photo' ? 'leader' : 'none', view.massifId, view.items[0]?.stationId),
     timeWindow: live ? sharedWindow(view.ranking) : null,
     theme: tileTheme(tile, view, filters),
-    badge: view.kind === 'historical' ? view.rewind.name : undefined,
+    badge: view.kind === 'season' ? view.rewind.name : undefined,
     staleSince: view.kind === 'live' && view.stale ? view.generatedAt : null,
     emptyMessage: live ? 'tile.noRanking' : 'rewind.noData',
   };

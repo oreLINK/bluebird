@@ -1,4 +1,4 @@
-"""Historical KPI: share of the season's days with a deep snow cover.
+"""Season KPI: share of the season's days with a deep snow cover.
 
 For each local day, Bluebird averages the snow depth over the points of
 ``points`` (default: along the pistes) and over the day's hours. A day counts

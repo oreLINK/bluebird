@@ -67,7 +67,7 @@ describe('liveWebcam', () => {
   it('shows nothing without a rule, a webcam, a live view or a leader', () => {
     expect(liveWebcam({}, view('alpha', 0.9), noon, webcams)).toBeNull();
     expect(liveWebcam(rule, view('beta', 0.9), noon, webcams)).toBeNull();
-    expect(liveWebcam(rule, view('alpha', 0.9, 'historical'), noon, webcams)).toBeNull();
+    expect(liveWebcam(rule, view('alpha', 0.9, 'season'), noon, webcams)).toBeNull();
     expect(liveWebcam(rule, null, noon, webcams)).toBeNull();
     const empty = { ...view('alpha', 0.9), items: [] } as KpiView;
     expect(liveWebcam(rule, empty, noon, webcams)).toBeNull();

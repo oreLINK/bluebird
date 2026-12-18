@@ -4,11 +4,11 @@
  *   live        probabilities for one period (this evening, tomorrow morning…),
  *               from the refreshed payload (`diamond/<massif>/latest.json`,
  *               fetched at runtime);
- *   historical  values over a closed season, from a Rewind payload
+ *   season  values over a closed season, from a Rewind payload
  *               (`config/rewind/<id>/<massif>.json`, bundled at build time).
  *
  * Tiles only read a KpiView: every tile type works for both kinds, and a new
- * kind of data only needs a new builder here. The Rewind of a historical KPI
+ * kind of data only needs a new builder here. The Rewind of a season KPI
  * is found from config/rewinds.yaml, so tiles need no Rewind option.
  *
  * A live KPI is shown as its `display` says (config/kpis.yaml): `percent`
@@ -27,7 +27,7 @@ import { formatDriver, formatPercent } from './format';
 import { type Locale, pickLocalized } from './i18n/core';
 import type { KpiDisplay, Localized, ScaleStep } from './generated/kpis';
 
-export type Confidence = RankingEntry['confidence'];
+export type Reliability = RankingEntry['confidence'];
 
 export interface ViewSource {
   id: string;
@@ -49,17 +49,17 @@ export function kpiSources(all: ViewSource[], ids: readonly string[] | undefined
 /** One ranked station. */
 export interface RankItem {
   stationId: string;
-  /** Probability (0..1) for live KPIs; value in the KPI unit for historical ones. */
+  /** Probability (0..1) for live KPIs; value in the KPI unit for season KPIs. */
   value: number;
   /**
-   * Length of the bar, 0..1: the probability; for historical KPIs the value
+   * Length of the bar, 0..1: the probability; for season KPIs the value
    * over `value.max` (config/kpis.yaml, e.g. 100 for a percentage), or over
    * the highest value of the ranking when no maximum is set (also when the
    * ranking is ascending, e.g. fewest white days first).
    */
   share: number;
   /** Live only: how much the ensemble scenarios agree. */
-  confidence?: Confidence;
+  reliability?: Reliability;
   /** Live only: the full entry, for the station details. */
   entry?: RankingEntry;
   /** Small text next to the value: a band label ("risque modéré") or a note driver ("17:41"). */
@@ -90,14 +90,14 @@ export interface LiveView extends ViewBase {
   stale: boolean;
 }
 
-export interface HistoricalView extends ViewBase {
-  kind: 'historical';
+export interface SeasonView extends ViewBase {
+  kind: 'season';
   rewind: Rewind;
   /** Unit of the values (from the payload, else config/kpis.yaml). */
   unit: string;
 }
 
-export type KpiView = LiveView | HistoricalView;
+export type KpiView = LiveView | SeasonView;
 
 /** The display of a KPI, `percent` when not configured. */
 export function displayOf(kpi: Kpi): KpiDisplay & { kind: 'percent' | 'value' | 'levels' | 'scale' } {
@@ -139,7 +139,7 @@ function liveItems(kpi: Kpi, ranking: RankingEntry[]): RankItem[] {
         stationId: entry.station_id,
         value: known ? value : Number.NaN,
         share: known && max > 0 ? Math.max(0, Math.min(1, value / max)) : 0,
-        confidence: entry.confidence,
+        reliability: entry.confidence,
         entry,
         step: known ? stepOf(display, value) : undefined,
       };
@@ -159,7 +159,7 @@ function liveItems(kpi: Kpi, ranking: RankingEntry[]): RankItem[] {
         stationId: entry.station_id,
         value: known ? value : Number.NaN,
         share: known && full !== 0 ? Math.max(0, Math.min(1, value / full)) : 0,
-        confidence: entry.confidence,
+        reliability: entry.confidence,
         entry,
         note: known ? bandOf(display, round(value, decimals)) : undefined,
       };
@@ -171,7 +171,7 @@ function liveItems(kpi: Kpi, ranking: RankingEntry[]): RankItem[] {
       stationId: entry.station_id,
       value: entry.probability,
       share: entry.probability,
-      confidence: entry.confidence,
+      reliability: entry.confidence,
       entry,
       note: typeof note === 'string' || typeof note === 'number' ? String(note) : undefined,
     };
@@ -206,17 +206,17 @@ export function liveView(
   };
 }
 
-export function historicalView(
+export function seasonView(
   kpi: Kpi,
   rewind: Rewind,
   massifId: string,
   payload: DiamondRewind | undefined,
   only: Set<string> | null = null,
-): HistoricalView {
+): SeasonView {
   const ranking = within(payload?.kpis[kpi.id]?.ranking ?? [], only);
   const full = kpi.value?.max ?? Math.max(0, ...ranking.map((e) => e.value));
   return {
-    kind: 'historical',
+    kind: 'season',
     kpi,
     rewind,
     massifId,
@@ -233,14 +233,14 @@ export function historicalView(
   };
 }
 
-/** The Rewind a historical KPI belongs to (config/rewinds.yaml `kpis`). */
+/** The Rewind a season KPI belongs to (config/rewinds.yaml `kpis`). */
 export function rewindOfKpi(kpiId: string, rewinds: Rewind[]): Rewind | undefined {
   return rewinds.find((r) => r.kpis.includes(kpiId));
 }
 
 /**
  * The value of an item as displayed: "82 %", "4 cm", "−24 °C", "Oui" (live,
- * after its `display`), "4,43 m" / "46 h" / "12 jours", "1 jour" (historical;
+ * after its `display`), "4,43 m" / "46 h" / "12 jours", "1 jour" (season;
  * `value.unit_label` / `unit_label_one` when the unit depends on the language).
  */
 export function itemLabel(view: KpiView, item: RankItem, locale: Locale): string {
@@ -258,7 +258,7 @@ export function itemLabel(view: KpiView, item: RankItem, locale: Locale): string
   const unit =
     (singular ? spec?.unit_label_one?.[locale] : undefined) ??
     spec?.unit_label?.[locale] ??
-    (view.kind === 'historical' ? view.unit : spec?.unit);
+    (view.kind === 'season' ? view.unit : spec?.unit);
   return formatDriver(item.value, locale, unit, spec?.decimals ?? 0) ?? '';
 }
 
@@ -294,7 +294,7 @@ export function fullName(view: KpiView, stationId: string): string {
 }
 
 /**
- * The view of a tile's KPI: historical KPIs read their Rewind payload (always
+ * The view of a tile's KPI: season KPIs read their Rewind payload (always
  * available, bundled); live KPIs need the refreshed payload and the period of
  * the tile, so `null` means "not loaded yet" (the tile shows its placeholder).
  * `only` restricts the ranking to the chosen place (département, linked area):
@@ -310,10 +310,10 @@ export function viewFor(
   only: Set<string> | null = null,
 ): KpiView | null {
   if (!kpi) return null;
-  if (kpi.kind === 'historical') {
+  if (kpi.kind === 'season') {
     const rewind = rewindOfKpi(kpi.id, rewinds);
     const payload = rewind ? rewindPayload(rewind.id, massifId) : undefined;
-    return rewind ? historicalView(kpi, rewind, massifId, payload, only) : null;
+    return rewind ? seasonView(kpi, rewind, massifId, payload, only) : null;
   }
   return live ? liveView(kpi, live, slot, only) : null;
 }

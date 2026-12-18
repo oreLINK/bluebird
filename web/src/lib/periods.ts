@@ -1,6 +1,6 @@
 /**
  * Periods (config/periods.yaml): one tile per configured tile of live KPIs and
- * period, shown until the period is over. Tiles of historical KPIs (Rewinds)
+ * period, shown until the period is over. Tiles of season KPIs (Rewinds)
  * are shown once, after them.
  *
  * The payload lists, for each KPI, the periods computed by the last refresh
@@ -68,9 +68,9 @@ export interface TileInstance {
   /** The configured tile with `id` and `title` resolved (the title has no period). */
   tile: Tile;
   kpis: Kpi[];
-  /** The period shown; `null` for a tile of historical KPIs. */
+  /** The period shown; `null` for a tile of season KPIs. */
   slot: Slot | null;
-  /** Its time badge; `null` for a tile of historical KPIs. */
+  /** Its time badge; `null` for a tile of season KPIs. */
   time: TileTime | null;
 }
 
@@ -193,7 +193,7 @@ export function slotTime(
   return { day: badgeDay.label, when: badgeDay.tone, moment, tone, offset, label };
 }
 
-/** When a slot happens, for the tile back (`KpiBack`): dates are `YYYY-MM-DD`, times ISO. */
+/** When a slot happens, for the tile back (`TileBack`): dates are `YYYY-MM-DD`, times ISO. */
 export type SlotDates =
   /** A whole day (no moment): "samedi 16 janvier, toute la journée". */
   | { kind: 'day'; date: string }
@@ -284,10 +284,10 @@ export function instanceTitle(tile: Tile, kpis: Kpi[], label: Localized): Locali
 
 /**
  * One tile per configured tile of live KPIs and period not over at `now`, in
- * time order, then in layout order; then the tiles of historical KPIs, once
+ * time order, then in layout order; then the tiles of season KPIs, once
  * each, in layout order. A tile whose KPI has no value for a period still
  * appears (it says the data is unavailable) as long as another KPI has it.
- * Without `data` (not loaded yet) only the historical tiles are returned.
+ * Without `data` (not loaded yet) only the season tiles are returned.
  */
 export function expandTiles(
   resolved: ResolvedTile[],

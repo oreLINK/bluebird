@@ -45,16 +45,16 @@ def test_mid_elevation_defaults_to_rounded_average() -> None:
         (TWO_STATIONS.replace("    zone: hautes-pyrenees\n", ""), "has None"),
         (
             TWO_STATIONS.replace(
-                "domain: alpha-beta\n    name: Beta", "domain: nope\n    name: Beta"
+                "ski_area: alpha-beta\n    name: Beta", "ski_area: nope\n    name: Beta"
             ),
-            "unknown domain 'nope'",
+            "unknown ski area 'nope'",
         ),
         (
             TWO_STATIONS.replace(
                 "  - id: alpha-beta\n    name: Alpha-Beta\n",
                 "  - id: alpha-beta\n    name: Alpha-Beta\n  - id: alpha-beta\n    name: Again\n",
             ),
-            "duplicate massif 'pyrenees' domain id",
+            "duplicate massif 'pyrenees' ski area id",
         ),
     ],
 )
@@ -146,30 +146,40 @@ def test_kpi_filters_must_exist_and_every_filter_must_match_a_kpi(tmp_path: Path
         ),
         (
             "filters.yaml",
-            "levels: [group, day]\n",
-            "levels: [group, day, day]\n",
+            "levels: [subcategory, day]\n",
+            "levels: [subcategory, day, day]\n",
             "only appear once",
         ),
-        ("filters.yaml", "levels: [group, day]\n", "levels: [group, week]\n", "Input should be"),
+        (
+            "filters.yaml",
+            "levels: [subcategory, day]\n",
+            "levels: [subcategory, week]\n",
+            "Input should be",
+        ),
         (
             "filters.yaml",
             "kpis: [easy_conditions_chance]",
             "kpis: [easy_conditions_chance, heavy_snow_chance]",
-            "KPI 'heavy_snow_chance' is in several groups",
+            "KPI 'heavy_snow_chance' is in several sub-categories",
         ),
         (
             "filters.yaml",
             "kpis: [spring_snow_chance, hard_snow_chance, heavy_snow_chance]",
             "kpis: [spring_snow_chance, hard_snow_chance]",
-            "KPI 'heavy_snow_chance' is in no group",
+            "KPI 'heavy_snow_chance' is in no sub-category",
         ),
         (
             "filters.yaml",
             "kpis: [wind_chill_chance]",
             "kpis: [wind_chill_chance, chains_chance]",
-            "group KPI 'chains_chance' is not tagged with it",
+            "sub-category KPI 'chains_chance' is not tagged with it",
         ),
-        ("filters.yaml", "levels: [group, day]\n", "levels: [day]\n", "`group` level and `groups`"),
+        (
+            "filters.yaml",
+            "levels: [subcategory, day]\n",
+            "levels: [day]\n",
+            "`subcategory` level and `subcategories`",
+        ),
         (
             "periods.yaml",
             "    chip: { fr: Nuit, en: Night, es: De madrugada }\n",
@@ -221,7 +231,7 @@ def test_every_live_kpi_competes_for_the_home_page(repo_config: Config) -> None:
     for kpi in repo_config.enabled_kpis(kind="live"):
         assert kpi.visibility is not None, kpi.id
         assert 0 < kpi.visibility.priority <= 1
-    assert all(k.visibility is None for k in repo_config.enabled_kpis(kind="historical"))
+    assert all(k.visibility is None for k in repo_config.enabled_kpis(kind="season"))
 
 
 @pytest.mark.parametrize(
@@ -441,7 +451,7 @@ def test_tile_periods_default_to_those_of_its_kpis(repo_config: Config) -> None:
             "rewinds.yaml",
             "      - season_total_snowfall\n",
             "      - snowfall_chance\n",
-            "KPI 'snowfall_chance' is not historical",
+            "KPI 'snowfall_chance' is not a season KPI",
         ),
         (
             "filters.yaml",
@@ -464,13 +474,13 @@ def test_invalid_rewinds_are_rejected(
         load_config(config_dir)
 
 
-def test_historical_kpis_need_a_season_aggregator(tmp_path: Path) -> None:
+def test_season_kpis_need_a_season_aggregator(tmp_path: Path) -> None:
     config_dir = tiny_config_dir(tmp_path)
     kpis = (config_dir / "kpis.yaml").read_text(encoding="utf-8")
     kpis = kpis.replace("aggregator: season_total_snowfall", "aggregator: snowfall_chance", 1)
     (config_dir / "kpis.yaml").write_text(kpis, encoding="utf-8")
     errors = plugin_errors(load_config(config_dir))
-    assert any("is historical but aggregator 'snowfall_chance'" in e for e in errors)
+    assert any("has kind season but aggregator 'snowfall_chance'" in e for e in errors)
 
 
 def test_kpi_descriptions_have_no_placeholders(tmp_path: Path) -> None:

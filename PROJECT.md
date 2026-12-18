@@ -42,7 +42,8 @@ it from the list, with its flag and its département.
 
 - At the top, a photo of the resort fading into the page, its name in large
   letters, its country's flag (several for a ski area across a border),
-  and its lowest and highest points (↓ 1,850 m ↑ 2,415 m).
+  and one line with its massif then its lowest and highest points
+  (Pyrénées ↓ 1,850 m ↑ 2,415 m).
 - Then one tile per indicator, like a weather widget, all the same size:
   snow, snow at the bottom and the top of the slopes, bluebird day, sunshine, wind chill, summit
   wind and avalanche danger. Each shows its name with the time badge of the slot in its top
@@ -82,7 +83,7 @@ it from the list, with its flag and its département.
   les pistes."); at level 5 the official red and black chequer rises from
   a corner of the red tile; a soft band of light crosses the tile once
   when it appears or another day is shown (nothing for visitors who turn
-  animations off); the enlarged tile adds the five levels of the scale with
+  animations off); the expanded tile adds the five levels of the scale with
   the current one raised and the whole advice; its text stays readable
   on every colour.
 - Tap a tile to enlarge it: what the indicator measures, the value of the

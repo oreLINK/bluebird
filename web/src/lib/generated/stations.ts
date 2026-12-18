@@ -4,7 +4,7 @@ export type GroomingEnd = string;
 export type LiftsOpen = string;
 export type Id = string;
 export type Name = string;
-export type Domains = Domain[];
+export type SkiAreas = SkiArea[];
 export type Id1 = string;
 export type Name1 = string;
 /**
@@ -38,9 +38,9 @@ export type Enabled = boolean;
  */
 export type Zone = string | null;
 /**
- * Linked ski area it belongs to (`domains` of its file).
+ * Linked ski area it belongs to (`ski_areas` of its file).
  */
-export type Domain1 = string | null;
+export type SkiArea1 = string | null;
 export type Id2 = string;
 /**
  * Place of the camera, e.g. 'Les Crêtes'.
@@ -78,7 +78,7 @@ export type Stations = Station[];
  */
 export interface StationsFile {
   defaults?: StationDefaults;
-  domains?: Domains;
+  ski_areas?: SkiAreas;
   stations: Stations;
 }
 /**
@@ -92,7 +92,7 @@ export interface StationDefaults {
  * A linked ski area spanning several stations (Les 3 Vallées, Portes du Soleil…),
  * level 3 of the massif bar; its stations may sit in several zones or countries.
  */
-export interface Domain {
+export interface SkiArea {
   id: Id;
   name: Name;
 }
@@ -112,7 +112,7 @@ export interface Station {
   website?: Website;
   enabled?: Enabled;
   zone?: Zone;
-  domain?: Domain1;
+  ski_area?: SkiArea1;
   webcams?: Webcams;
   countries?: Countries;
   avalanche_massif?: AvalancheMassif;

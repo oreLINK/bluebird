@@ -1,4 +1,4 @@
-"""Maths of the historical (Rewind) KPIs."""
+"""Maths of the season (Rewind) KPIs."""
 
 from __future__ import annotations
 

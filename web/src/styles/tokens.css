@@ -25,7 +25,7 @@
   --logo-a: #0b2a5b;
   --logo-b: #1f7ae0;
 
-  /* Logo mark (ski goggle, components/LogoMark.svelte): frame and strap,
+  /* Logo mark (ski goggle, components/AppLogoMark.svelte): frame and strap,
      glare, and one lens gradient (top → bottom) per phase of the day
      (lib/timeOfDay.ts). The lens gradients are the same in both modes. */
   --logo-frame: #0b2a5b;
@@ -105,7 +105,7 @@
   /* Probability bars (graphics only, never text) */
   --prob-low: #a9bde6;
   --prob-high: #1d4ed8;
-  /* Charts of the enlarged solo tile (tiles/zoom/): marks, sunshine, the chosen period. */
+  /* Charts of the expanded solo tile (tiles/solo/charts/): marks, sunshine, the chosen period. */
   --chart-mark: var(--prob-high);
   --chart-sun: #c77700;
   --chart-chosen: rgba(29, 78, 216, 0.09);
@@ -169,7 +169,7 @@
      Moment cell: one tone per moment of the ski day (`tone`), soft: -bg at
      24 % over the card with -text, or at 42 % over --ticket-glass on an
      image with white text and a -vivid icon. Text pairs ≥ 4.5:1. */
-  /* Station page (TILES.md §9): effects of the solo tiles (SoloEffect.svelte)
+  /* Station page (TILES.md §9): effects of the solo tiles (TileSoloEffect.svelte)
      and the hero, whose text sits on a dark scrim over the photo in both modes. */
   --solo-snow: rgba(70, 98, 138, 0.9);
   --solo-wind: rgba(255, 255, 255, 0.6);

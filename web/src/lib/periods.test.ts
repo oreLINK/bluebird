@@ -238,7 +238,7 @@ describe('periods', () => {
   });
 
   it('shows Rewind tiles once, after the live ones, even before the forecast loads', () => {
-    const seasonKpi: Kpi = { ...snowKpi, id: 'season', kind: 'historical' };
+    const seasonKpi: Kpi = { ...snowKpi, id: 'season', kind: 'season' };
     const resolved = [tile('rewind_tile', seasonKpi), tile('snow_tile', snowKpi)];
     expect(expandTiles(resolved, null, 0).map((t) => [t.id, t.slot])).toEqual([
       ['rewind_tile', null],

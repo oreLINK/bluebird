@@ -12,18 +12,19 @@
 #   theme:          colour of the chip (default | rewind: Christmas red |
 #                   mood: multicolour text and border moving left to right).
 #   levels:         levels offered after this filter, in order (live KPIs only):
-#                     group sub-categories of the filter (`groups` below); with
-#                           a single group the level is skipped
+#                     subcategory  sub-categories of the filter
+#                           (`subcategories` below); with a single one the
+#                           level is skipped
 #                     day   today / tomorrow (`days` in config/periods.yaml)
 #                     slot  morning, lunchtime, afternoon, evening, night
 #                           (time slots of config/periods.yaml, `chip` labels);
 #                           whole-day tiles are not under any slot.
-#                   Chips only appear for groups, days and slots that still have
+#                   Chips only appear for sub-categories, days and slots that still have
 #                   tiles. Above the `slot` level the page shows the day-grain
 #                   tiles only (periods with `native_window`: today, tonight…);
 #                   the time slot tiles appear once a slot is chosen.
-#   groups:         sub-categories: id, name {fr, en, es}, kpis (every KPI
-#                   tagged with the filter belongs to exactly one group).
+#   subcategories:  id, name {fr, en, es}, kpis (every KPI tagged with the
+#                   filter belongs to exactly one sub-category).
 #   moods:          the Mood filter (`levels: [mood_group, mood]`): sub-moods
 #                   (Sur place, En route; `tomorrow_only` shows tomorrow only, at
 #                   any hour), each with its moods: id, name, kpis. A KPI can be
@@ -99,8 +100,8 @@ filters:
   - id: snow
     name: { fr: Neige, en: Snow, es: Nieve }
     icon: snowflake
-    levels: [group, day, slot]
-    groups:
+    levels: [subcategory, day, slot]
+    subcategories:
       - id: snowfall
         name: { fr: Chutes, en: Snowfall, es: Nevadas }
         kpis: [snowfall_chance, powder_alert_chance]
@@ -115,8 +116,8 @@ filters:
   - id: snow-quality
     name: { fr: Glisse, en: Snow quality, es: Calidad de nieve }
     icon: piste
-    levels: [group, day, slot]
-    groups:
+    levels: [subcategory, day, slot]
+    subcategories:
       - id: powder
         name: { fr: Poudreuse, en: Powder, es: Nieve polvo }
         kpis: [onpiste_powder_chance, offpiste_powder_chance]
@@ -132,8 +133,8 @@ filters:
   - id: sky
     name: { fr: Ciel, en: Sky, es: Cielo }
     icon: sun
-    levels: [group, day, slot]
-    groups:
+    levels: [subcategory, day, slot]
+    subcategories:
       - id: sun
         name: { fr: Soleil, en: Sun, es: Sol }
         kpis: [bluebird_day_chance, sunny_slot_chance]
@@ -148,8 +149,8 @@ filters:
   - id: comfort
     name: { fr: Confort, en: Comfort, es: Confort }
     icon: thermometer
-    levels: [group, day, slot]
-    groups:
+    levels: [subcategory, day, slot]
+    subcategories:
       - id: cold
         name: { fr: Froid, en: Cold, es: Frío }
         kpis: [wind_chill_chance]
@@ -161,8 +162,8 @@ filters:
   - id: access
     name: { fr: Accès, en: Getting there, es: Acceso }
     icon: car
-    levels: [group, day, slot]
-    groups:
+    levels: [subcategory, day, slot]
+    subcategories:
       - id: road
         name: { fr: Route, en: Road, es: Carretera }
         kpis: [chains_chance]
@@ -176,8 +177,8 @@ filters:
   - id: safety
     name: { fr: Sécurité, en: Safety, es: Seguridad }
     icon: alert
-    levels: [group, day]
-    groups:
+    levels: [subcategory, day]
+    subcategories:
       - id: offpiste
         name: { fr: Hors-piste, en: Off-piste, es: Fuera de pista }
         kpis: [avalanche_risk, wind_slab_chance]

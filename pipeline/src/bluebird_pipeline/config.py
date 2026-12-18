@@ -44,10 +44,10 @@ Band = Literal["base", "mid", "summit"]
 
 Aspect = Literal["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 
-KpiKind = Literal["live", "historical"]
-"""live: a probability for today (daily run); historical: a value over a past season (Rewind)."""
+KpiKind = Literal["live", "season"]
+"""live: a probability for today (daily run); season: a value over a past season (Rewind)."""
 
-FilterLevel = Literal["group", "day", "slot", "mood_group", "mood"]
+FilterLevel = Literal["subcategory", "day", "slot", "mood_group", "mood"]
 """Built-in kinds of the filter levels after level 1: sub-category, ski day, time slot,
 and the two levels of the Mood filter (sub-mood such as Sur place, then the mood)."""
 
@@ -75,7 +75,7 @@ TileVisual = Literal["scene", "photo"]
 TitleStyle = Literal["sunrise", "danger_sign"]
 # Effects of `solo` tiles (TILES.md §2): a minimal animated layer behind the value.
 SoloEffect = Literal["snow", "sun", "bluebird", "wind", "cold", "stake", "summit_stake", "none"]
-# Charts of the enlarged solo tile (TILES.md §2): the whole forecast of its KPI.
+# Charts of the expanded solo tile (TILES.md §2): the whole forecast of its KPI.
 SoloChartKind = Literal["list", "columns", "range", "rings", "timeline", "profile"]
 """Background of the image of `full` and `banner` tiles (`webcam` is planned)."""
 
@@ -234,8 +234,8 @@ class Station(StrictModel):
     zone: Slug | None = Field(
         default=None, description="Sub-massif of the station (`zones` of config/massifs.yaml)."
     )
-    domain: Slug | None = Field(
-        default=None, description="Linked ski area it belongs to (`domains` of its file)."
+    ski_area: Slug | None = Field(
+        default=None, description="Linked ski area it belongs to (`ski_areas` of its file)."
     )
     webcams: list[Webcam] = Field(
         default_factory=list, description="Live webcams, linked from the tiles (`webcam` rule)."
@@ -272,7 +272,7 @@ class StationDefaults(StrictModel):
     lifts_open: LocalTime = "09:00"
 
 
-class Domain(StrictModel):
+class SkiArea(StrictModel):
     """A linked ski area spanning several stations (Les 3 Vallées, Portes du Soleil…),
     level 3 of the massif bar; its stations may sit in several zones or countries."""
 
@@ -284,7 +284,7 @@ class StationsFile(StrictModel):
     """Schema of ``config/stations/<massif>.yaml``."""
 
     defaults: StationDefaults = Field(default_factory=StationDefaults)
-    domains: list[Domain] = Field(default_factory=list)
+    ski_areas: list[SkiArea] = Field(default_factory=list)
     stations: list[Station]
 
 
@@ -314,7 +314,7 @@ class DriverSpec(StrictModel):
 
 
 class ValueSpec(StrictModel):
-    """Unit of the value of a historical KPI, as published and displayed (e.g. 4.43 m)."""
+    """Unit of the value of a season KPI, as published and displayed (e.g. 4.43 m)."""
 
     unit: str = Field(min_length=1)
     decimals: int = Field(default=0, ge=0, le=3)
@@ -395,7 +395,7 @@ def _bands_error(maxima: list[float | None]) -> bool:
     return maxima[-1] is not None or len(known) != len(maxima) - 1 or known != sorted(known)
 
 
-class OfficialLink(StrictModel):
+class CertifiedSource(StrictModel):
     """Link from the back of a `certified` KPI's tiles to the official source itself."""
 
     url: HttpUrl = Field(description="Official page (e.g. the avalanche bulletins), new tab.")
@@ -539,12 +539,12 @@ class Kpi(StrictModel):
     kind: KpiKind = Field(
         default="live",
         description=(
-            "live: probability for today, computed by the daily run; historical: value over "
+            "live: probability for today, computed by the daily run; season: value over "
             "a past season, computed by `bluebird rewind` (config/rewinds.yaml)."
         ),
     )
     value: ValueSpec | None = Field(
-        default=None, description="Unit and decimals of the value; required for historical KPIs."
+        default=None, description="Unit and decimals of the value; required for season KPIs."
     )
     display: KpiDisplay = Field(
         default_factory=KpiDisplay,
@@ -566,7 +566,7 @@ class Kpi(StrictModel):
             "title, explained on the back."
         ),
     )
-    official_link: OfficialLink | None = Field(
+    certified_source: CertifiedSource | None = Field(
         default=None,
         description=(
             "certified KPIs: the official page to read the source itself (e.g. the full "
@@ -593,7 +593,7 @@ class Kpi(StrictModel):
         min_length=1,
         description=(
             "Ids of the periods (config/periods.yaml) a live KPI is computed for; "
-            "ignored for historical KPIs."
+            "ignored for season KPIs."
         ),
     )
     visibility: KpiVisibility | None = Field(
@@ -647,8 +647,8 @@ class Kpi(StrictModel):
         vis = self.visibility
         if vis is None:
             return self
-        if self.kind == "historical":
-            raise ValueError(f"historical KPI '{self.id}' cannot have `visibility`")
+        if self.kind == "season":
+            raise ValueError(f"season KPI '{self.id}' cannot have `visibility`")
         measure = self.visibility_measure
         if measure == "value" and self.display.kind not in ("value", "scale"):
             raise ValueError(
@@ -664,17 +664,17 @@ class Kpi(StrictModel):
         return self
 
     @model_validator(mode="after")
-    def _official_link(self) -> Kpi:
-        if self.official_link is not None and not self.certified:
-            raise ValueError(f"KPI '{self.id}': `official_link` needs `certified: true`")
+    def _certified_source(self) -> Kpi:
+        if self.certified_source is not None and not self.certified:
+            raise ValueError(f"KPI '{self.id}': `certified_source` needs `certified: true`")
         return self
 
     @model_validator(mode="after")
-    def _value_for_historical(self) -> Kpi:
-        if self.kind == "historical" and self.value is None:
-            raise ValueError(f"historical KPI '{self.id}' needs `value` (unit, decimals)")
-        if self.kind == "historical" and self.display.kind != "percent":
-            raise ValueError(f"historical KPI '{self.id}' is always shown as its value")
+    def _value_for_season(self) -> Kpi:
+        if self.kind == "season" and self.value is None:
+            raise ValueError(f"season KPI '{self.id}' needs `value` (unit, decimals)")
+        if self.kind == "season" and self.display.kind != "percent":
+            raise ValueError(f"season KPI '{self.id}' is always shown as its value")
         if self.display.kind == "value" and self.value is None:
             raise ValueError(f"KPI '{self.id}': a `value` display needs `value` (unit, decimals)")
         for driver in self.display.drivers:
@@ -838,7 +838,7 @@ class TileWebcam(StrictModel):
 
 
 class SoloChart(StrictModel):
-    """Chart of the whole forecast in the enlarged solo tile (tile option `chart`).
+    """Chart of the whole forecast in the expanded solo tile (tile option `chart`).
 
     ``list`` (default) lists the periods; ``columns`` (median as a column, likely
     range as a whisker) and ``range`` (likely range as a bar, median as a dot)
@@ -970,8 +970,8 @@ class TilesFile(StrictModel):
     tiles: list[Tile]
 
 
-class FilterGroup(StrictModel):
-    """A sub-category of a level-1 filter (level `group`), e.g. Poudreuse under Glisse."""
+class FilterSubcategory(StrictModel):
+    """A sub-category of a level-1 filter (level `subcategory`), e.g. Poudreuse under Glisse."""
 
     id: Slug
     name: Localized
@@ -982,7 +982,7 @@ class FilterGroup(StrictModel):
 class Mood(StrictModel):
     """A mood (level `mood`), e.g. Freerider: the KPIs that matter for that wish of the day.
 
-    Unlike groups, a KPI can belong to several moods; the page shows all of them,
+    Unlike sub-categories, a KPI can belong to several moods; the page shows all of them,
     ordered by the home page visibility score (lib/homeFeed.ts).
     """
 
@@ -1021,14 +1021,14 @@ class Filter(StrictModel):
         default_factory=list,
         max_length=MAX_FILTER_LEVELS - 1,
         description=(
-            "Levels offered once this filter is chosen, in order: `group` (its "
-            "`groups`), `day` (today, tomorrow), `slot` (morning, evening…). Live KPIs only."
+            "Levels offered once this filter is chosen, in order: `subcategory` (its "
+            "`subcategories`), `day` (today, tomorrow), `slot` (morning, evening…). Live KPIs only."
         ),
     )
 
-    groups: list[FilterGroup] = Field(
+    subcategories: list[FilterSubcategory] = Field(
         default_factory=list,
-        description="Sub-categories for the `group` level; every KPI of the filter in one.",
+        description="Sub-categories for the `subcategory` level; every KPI of the filter in one.",
     )
     moods: list[MoodGroup] = Field(
         default_factory=list,
@@ -1052,8 +1052,8 @@ class Filter(StrictModel):
             raise ValueError("a filter with `moods` has exactly the levels [mood_group, mood]")
         if mood_levels and not self.moods:
             raise ValueError("the `mood_group` and `mood` levels need `moods`")
-        if self.moods and self.groups:
-            raise ValueError("a filter has `groups` or `moods`, not both")
+        if self.moods and self.subcategories:
+            raise ValueError("a filter has `subcategories` or `moods`, not both")
         return self
 
     @property
@@ -1233,14 +1233,14 @@ class SourcesFile(StrictModel):
 
 
 class Rewind(StrictModel):
-    """A Rewind: the review of a closed ski season, ranked on historical KPIs."""
+    """A Rewind: the review of a closed ski season, ranked on season KPIs."""
 
     id: Slug = Field(description="Season id, e.g. 2025-26; also the folder in config/rewind/.")
     name: Localized
     start: date = Field(description="First day of the season (local), included.")
     end: date = Field(description="Last day of the season (local), included.")
     massifs: list[Slug] = Field(min_length=1)
-    kpis: list[Slug] = Field(min_length=1, description="Historical KPIs of this Rewind.")
+    kpis: list[Slug] = Field(min_length=1, description="Season KPIs of this Rewind.")
     filter: Slug = Field(
         description="Level-1 filter (config/filters.yaml) showing its tiles (no levels)."
     )
@@ -1482,8 +1482,8 @@ class Config:
             if stations_file is None:
                 continue
             zone_ids = {z.id for z in massif.zones}
-            domain_ids = {d.id for d in stations_file.domains}
-            duplicates(f"massif '{massif.id}' domain", [d.id for d in stations_file.domains])
+            area_ids = {d.id for d in stations_file.ski_areas}
+            duplicates(f"massif '{massif.id}' ski area", [d.id for d in stations_file.ski_areas])
             for station in stations_file.stations:
                 if zone_ids and station.zone not in zone_ids:
                     errors.append(
@@ -1492,9 +1492,9 @@ class Config:
                     )
                 elif not zone_ids and station.zone is not None:
                     errors.append(f"station '{station.id}': massif '{massif.id}' has no zones")
-                if station.domain is not None and station.domain not in domain_ids:
+                if station.ski_area is not None and station.ski_area not in area_ids:
                     errors.append(
-                        f"station '{station.id}' references unknown domain '{station.domain}'"
+                        f"station '{station.id}' references unknown ski area '{station.ski_area}'"
                     )
         duplicates("KPI", [k.id for k in self.kpis])
         duplicates("tile", [t.id for t in self.tiles])
@@ -1552,20 +1552,26 @@ class Config:
                 errors.append(f"filter '{flt.id}' matches no enabled KPI")
             tagged = [k for k in self.kpis if flt.id in k.filters]
             if flt.levels and any(k.kind != "live" for k in tagged):
-                errors.append(f"filter '{flt.id}' has levels but shows historical KPIs")
-            if ("group" in flt.levels) != bool(flt.groups):
-                errors.append(f"filter '{flt.id}': the `group` level and `groups` go together")
-            duplicates(f"filter '{flt.id}' group", [g.id for g in flt.groups])
-            grouped = [kpi_id for g in flt.groups for kpi_id in g.kpis]
+                errors.append(f"filter '{flt.id}' has levels but shows season KPIs")
+            if ("subcategory" in flt.levels) != bool(flt.subcategories):
+                errors.append(
+                    f"filter '{flt.id}': the `subcategory` level and `subcategories` go together"
+                )
+            duplicates(f"filter '{flt.id}' subcategory", [g.id for g in flt.subcategories])
+            grouped = [kpi_id for g in flt.subcategories for kpi_id in g.kpis]
             tagged_ids = {k.id for k in tagged}
             for kpi_id in sorted(set(grouped) - tagged_ids):
-                errors.append(f"filter '{flt.id}': group KPI '{kpi_id}' is not tagged with it")
-            if flt.groups:
+                errors.append(
+                    f"filter '{flt.id}': sub-category KPI '{kpi_id}' is not tagged with it"
+                )
+            if flt.subcategories:
                 for kpi_id in sorted(tagged_ids - set(grouped)):
-                    errors.append(f"filter '{flt.id}': KPI '{kpi_id}' is in no group")
+                    errors.append(f"filter '{flt.id}': KPI '{kpi_id}' is in no sub-category")
                 for kpi_id, count in Counter(grouped).items():
                     if count > 1:
-                        errors.append(f"filter '{flt.id}': KPI '{kpi_id}' is in several groups")
+                        errors.append(
+                            f"filter '{flt.id}': KPI '{kpi_id}' is in several sub-categories"
+                        )
 
         errors.extend(f"periods.yaml: {e}" for e in self.periods.errors())
         duplicates("period", [p.id for p in self.periods.periods])
@@ -1653,8 +1659,8 @@ class Config:
                 kpi = kpis_by_id.get(kpi_id)
                 if kpi is None:
                     errors.append(f"rewind '{rewind.id}' references unknown KPI '{kpi_id}'")
-                elif kpi.kind != "historical":
-                    errors.append(f"rewind '{rewind.id}': KPI '{kpi_id}' is not historical")
+                elif kpi.kind != "season":
+                    errors.append(f"rewind '{rewind.id}': KPI '{kpi_id}' is not a season KPI")
             flt = filters_by_id.get(rewind.filter)
             if flt is None:
                 errors.append(f"rewind '{rewind.id}' references unknown filter '{rewind.filter}'")
@@ -1662,8 +1668,8 @@ class Config:
                 errors.append(f"rewind '{rewind.id}': filter '{rewind.filter}' cannot have levels")
         in_rewinds = {kpi_id for r in self.rewinds for kpi_id in r.kpis}
         for kpi in self.kpis:
-            if kpi.kind == "historical" and kpi.id not in in_rewinds:
-                errors.append(f"historical KPI '{kpi.id}' is not part of any rewind")
+            if kpi.kind == "season" and kpi.id not in in_rewinds:
+                errors.append(f"season KPI '{kpi.id}' is not part of any rewind")
 
         page_ids = {p.id for p in self.pages.pages}
         duplicates("page", [p.id for p in self.pages.pages])
@@ -1679,7 +1685,7 @@ class Config:
 
     @staticmethod
     def _chart_errors(tile: Tile, kpi: Kpi) -> list[str]:
-        """The chart of a solo tile's enlarged view must suit its KPI's display and drivers."""
+        """The chart of a solo tile's expanded view must suit its KPI's display and drivers."""
         chart = solo_chart(tile.options)
         needs = {
             "columns": "value",

@@ -35,10 +35,10 @@ describe('TILES.md', () => {
 
   it('states the right totals', () => {
     const count = (format: string) => tiles.filter((t) => t.format === format).length;
-    const historical = tiles.filter((t) => kindOf(t.kpis?.[0]) === 'historical').length;
+    const season = tiles.filter((t) => kindOf(t.kpis?.[0]) === 'season').length;
     const totals =
       `Totals: ${tiles.length} tiles — ${count('full')} \`full\`, ${count('banner')} \`banner\`, ` +
-      `${count('compact')} \`compact\`, ${count('solo')} \`solo\`; ${tiles.length - historical} live, ${historical} historical; ` +
+      `${count('compact')} \`compact\`, ${count('solo')} \`solo\`; ${tiles.length - season} live, ${season} season; ` +
       `${tiles.filter((t) => t.webcam).length} with a webcam rule.`;
     expect(doc.replace(/\s+/g, ' ')).toContain(totals);
   });

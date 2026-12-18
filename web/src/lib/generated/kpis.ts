@@ -6,9 +6,9 @@ export type Id = string;
  */
 export type Aggregator = string;
 /**
- * live: probability for today, computed by the daily run; historical: value over a past season, computed by `bluebird rewind` (config/rewinds.yaml).
+ * live: probability for today, computed by the daily run; season: value over a past season, computed by `bluebird rewind` (config/rewinds.yaml).
  */
-export type Kind = 'live' | 'historical';
+export type Kind = 'live' | 'season';
 export type Unit = string;
 export type Decimals = number;
 /**
@@ -75,7 +75,7 @@ export type Decimals1 = number;
  */
 export type Filters = string[];
 /**
- * Ids of the periods (config/periods.yaml) a live KPI is computed for; ignored for historical KPIs.
+ * Ids of the periods (config/periods.yaml) a live KPI is computed for; ignored for season KPIs.
  *
  * @minItems 1
  */
@@ -133,7 +133,7 @@ export interface Kpi {
   aggregator: Aggregator;
   kind?: Kind;
   /**
-   * Unit and decimals of the value; required for historical KPIs.
+   * Unit and decimals of the value; required for season KPIs.
    */
   value?: ValueSpec | null;
   display?: KpiDisplay;
@@ -143,7 +143,7 @@ export interface Kpi {
   /**
    * certified KPIs: the official page to read the source itself (e.g. the full avalanche bulletin), linked from the back of the tiles, opened in a new tab.
    */
-  official_link?: OfficialLink | null;
+  certified_source?: CertifiedSource | null;
   name: Localized;
   description: Localized;
   /**
@@ -162,7 +162,7 @@ export interface Kpi {
   verdict_driver?: VerdictDriver;
 }
 /**
- * Unit of the value of a historical KPI, as published and displayed (e.g. 4.43 m).
+ * Unit of the value of a season KPI, as published and displayed (e.g. 4.43 m).
  */
 export interface ValueSpec {
   unit: Unit;
@@ -240,12 +240,12 @@ export interface Localized1 {
 /**
  * Link from the back of a `certified` KPI's tiles to the official source itself.
  */
-export interface OfficialLink {
+export interface CertifiedSource {
   url: Url;
   label: Localized2;
 }
 /**
- * A user-facing string in every supported UI language.
+ * Text of the link (e.g. Lire le bulletin officiel).
  */
 export interface Localized2 {
   fr: Fr;

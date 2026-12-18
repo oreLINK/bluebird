@@ -1,4 +1,4 @@
-"""Historical KPI: longest continuous snowfall of the season, in hours.
+"""Season KPI: longest continuous snowfall of the season, in hours.
 
 At the station point, an hour is snowy when at least ``min_rate_cm_h`` of snow
 falls. Consecutive snowy hours form an episode; up to ``max_gap_hours`` dry

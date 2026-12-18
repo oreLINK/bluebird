@@ -4,7 +4,7 @@ import type { MassifDaily } from './data';
 import { filterState, nextPath, readFilterPath, writeFilterPath } from './filterLevels';
 
 const name = { fr: 'x', en: 'x', es: 'x' };
-const kpi = (id: string, filter: string, periods?: Kpi['periods'], kind?: 'historical'): Kpi => ({
+const kpi = (id: string, filter: string, periods?: Kpi['periods'], kind?: 'season'): Kpi => ({
   id,
   aggregator: id,
   name,
@@ -15,7 +15,7 @@ const kpi = (id: string, filter: string, periods?: Kpi['periods'], kind?: 'histo
 });
 const snowKpi = kpi('snow_k', 'snow', ['day', 'morning', 'evening']);
 const whiteKpi = kpi('white_k', 'sky', ['day']);
-const seasonKpi = kpi('season_k', 'rewind', undefined, 'historical');
+const seasonKpi = kpi('season_k', 'rewind', undefined, 'season');
 const tile = (id: string, k: Kpi): ResolvedTile => ({
   tile: { id, format: 'banner', kpis: [k.id] } as Tile,
   kpis: [k],
@@ -177,8 +177,8 @@ describe('sub-categories', () => {
     {
       id: 'snow',
       name: { fr: 'Neige', en: 'Snow', es: 'Snow' },
-      levels: ['group', 'day', 'slot'],
-      groups: [
+      levels: ['subcategory', 'day', 'slot'],
+      subcategories: [
         { id: 'falls', name: { fr: 'Chutes', en: 'Snowfall', es: 'Snowfall' }, kpis: ['snow_k'] },
         { id: 'alerts', name: { fr: 'Alertes', en: 'Alerts', es: 'Alerts' }, kpis: ['alert_k'] },
       ],
@@ -186,8 +186,8 @@ describe('sub-categories', () => {
     {
       id: 'sky',
       name: { fr: 'Ciel', en: 'Sky', es: 'Sky' },
-      levels: ['group', 'day'],
-      groups: [{ id: 'white', name: { fr: 'Visibilité', en: 'Visibility', es: 'Visibility' }, kpis: ['white_k'] }],
+      levels: ['subcategory', 'day'],
+      subcategories: [{ id: 'white', name: { fr: 'Visibilité', en: 'Visibility', es: 'Visibility' }, kpis: ['white_k'] }],
     },
   ];
   const withAlert = [...resolved, tile('alert_t', alertKpi)];

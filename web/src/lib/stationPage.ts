@@ -8,7 +8,7 @@
  * that KPI still to come ("panels"), each with its time badge, the value as
  * on the ranking tiles (lib/kpiView.ts), a sentence written in advance in
  * config/kpis.yaml (`verdicts`, or the scale step's `verdict`) and the rank of the
- * resort among those of its massif (shown in the enlarged tile only). The
+ * resort among those of its massif (shown in the expanded tile only). The
  * band of the value among the verdicts sets the strength of the tile's effect.
  */
 import type { Kpi, SiteStation, Tile } from './config';
