@@ -245,6 +245,10 @@
   --hero-soft: rgba(255, 255, 255, 0.74);
   --hero-scrim: rgba(6, 14, 30, 0.62);
   --hero-shade: rgba(0, 0, 0, 0.45);
+  --hero-top: rgba(6, 14, 30, 0.5); /* veil behind the logo, top of the photo */
+  --hero-logo-a: #ffffff; /* the wordmark on the photo, both modes */
+  --hero-logo-b: #5db4ff;
+  --hero-logo-frame: #ffffff;
   --when-today: #0b3b66;
   --when-tonight: #2e1a6b;
   --when-tomorrow: #0f4c45;
@@ -313,6 +317,8 @@
   --state-partial-ink: #6b4500;
   --state-stale-bg: #ffe6d1;
   --state-stale-ink: #8a3b00;
+  --stale-mark: #e86a00; /* the clock of old data on a tile front */
+  --stale-mark-shade: rgba(0, 0, 0, 0.35);
   --state-down-bg: #fde2df;
   --state-down-ink: #9c2318;
 
@@ -469,6 +475,7 @@
     --state-partial-ink: #ffdd99;
     --state-stale-bg: #4a2a10;
     --state-stale-ink: #ffcfa8;
+    --stale-mark: #ff9a3c;
     --state-down-bg: #4d1a18;
     --state-down-ink: #ffc4bd;
   }
@@ -619,6 +626,7 @@
   --state-partial-ink: #ffdd99;
   --state-stale-bg: #4a2a10;
   --state-stale-ink: #ffcfa8;
+  --stale-mark: #ff9a3c;
   --state-down-bg: #4d1a18;
   --state-down-ink: #ffc4bd;
 }

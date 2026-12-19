@@ -181,5 +181,6 @@
   "menu.pages": "Bluebird",
   "menu.github": "Código fuente en GitHub",
   "localData.recent": "búsquedas recientes",
-  "localData.stations": "macizos plegados"
+  "localData.stations": "macizos plegados",
+  "localData.view": "última página vista"
 }

@@ -135,7 +135,7 @@
             {#if p.time}<span class="time" data-fade><BadgeTime time={p.time} onImage /></span>{/if}
             {#if leader}
               {@const value = splitValue(valueOf(p, leader))}
-              <span class="lead" data-fade>
+              <span class="lead" class:stacked={!!leader.step} data-fade>
                 {#if leader.step}
                   <span class="level" data-scale={leader.step.tone}>
                     <span class="tabular">{value.number}<small>/{top}</small></span>
@@ -356,6 +356,21 @@
     gap: 5px;
     min-width: 0;
     padding-bottom: 0.35rem;
+  }
+
+  /* A level of a scale: the level on its own line, the resort under it. */
+  .lead.stacked {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .lead.stacked .who {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding-bottom: 0;
   }
 
   .station {

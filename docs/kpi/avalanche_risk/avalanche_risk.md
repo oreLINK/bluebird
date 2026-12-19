@@ -192,7 +192,7 @@ two grid rows on wide screens)
 | ✅ `full` — image fills the card | ☑️ `banner` — image band on top |
 |---|---|
 | <img src="screenshots/format-full.jpg" width="260" alt="Full tile: the warning icon, Risque d'avalanche and the rosette, Auj. in the top right corner, the leader 4/5 FORT Cauterets, then Gourette and Tourmalet on glass rows with red level squares"> | <img src="screenshots/format-banner.jpg" width="260" alt="Banner tile: the warning icon, Risque d'avalanche and the rosette over the image band with the leader 4/5 FORT Cauterets, then Gourette and Tourmalet below"> |
-| `visual: photo` today: a photo of the leading resort drawn at random per page load, credited in the explanation; the `mountain` scene for a resort without photo (Ascou, Le Mourtis, Porté-Puymorens). Icon and plain title (styled titles are turned off) | `scene` or `photo`, same size as `full`; icon and plain title |
+| `visual: photo` today: a photo of the leading resort drawn at random per page load, credited in the explanation; the `mountain` scene for a resort without photo (every resort has one since 2026-12-19). Icon and plain title (styled titles are turned off) | `scene` or `photo`, same size as `full`; icon and plain title |
 
 **Half — 172 px high** (`--tile-compact-h`, the height of a solo tile: two
 compact tiles stack beside one large tile)

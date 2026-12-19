@@ -29,6 +29,7 @@
   import { geoState, readGeoPath } from './lib/geoLevels';
   import { type MassifDaily, type ServiceStatus, loadMassif, loadStatus } from './lib/data';
   import { i18n } from './lib/i18n/i18n.svelte';
+  import { readLastView, startView, writeLastView } from './lib/lastView';
   import { readPref, writePref } from './lib/prefs';
   import { router, sheets } from './lib/router.svelte';
   import { HOME, type NavTab, TAB_ROUTES, tabOf } from './lib/routes';
@@ -59,8 +60,14 @@
   let filterPath = $state<string[]>(readFilterPath(readPref('filter')));
   /** The place view (PickerPlace.svelte), grown from the place line's box, if open. */
   let placeZoom = $state<DOMRect | null>(null);
+  /**
+   * The site opened at its home address in a fresh entry: back to the last
+   * view seen (lib/lastView.ts), its place and filters being remembered apart.
+   */
+  const restored = startView(router.view, history.state == null, readLastView(readPref('view')));
   /** The tab of the last view that has one: a station page keeps it (lib/routes.ts `tabOf`). */
-  let lastTab = $state<NavTab>('kpi');
+  let lastTab = $state<NavTab>(restored?.tab ?? 'kpi');
+  if (restored) router.go(restored.route);
   /** The search field has the keyboard: the bottom bar steps aside. */
   let typing = $state(false);
   /** The side rail shows its icons only (wide screens). */
@@ -238,6 +245,12 @@
     if (view !== 'station') lastTab = tab;
   });
 
+  // The last view seen, for the next visit (not the search nor a page sheet).
+  $effect(() => {
+    const value = writeLastView(router.view, tab);
+    if (value) writePref('view', value);
+  });
+
   /**
    * The page scrolls down: the header's logo shrinks into its island and the
    * bottom bar to its current tab, both together (lib/compactHeader.ts);
@@ -385,6 +398,7 @@
     bars={view === 'home'}
     {compact}
     {scrolled}
+    overPhoto={onStation}
   />
 
   {#key viewKey}

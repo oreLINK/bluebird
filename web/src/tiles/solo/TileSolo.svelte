@@ -158,6 +158,7 @@
         {#if solo.kpi.certified}<BadgeCertified size={16} />{/if}
       </h2>
       {#if panel}
+        {#if panel.view.stale}<BadgeStale since={panel.view.generatedAt} timezone={panel.view.timezone} iconOnly class="stale" />{/if}
         <span class="when" aria-hidden="true">
           {#key panel.key}
             <span class="badge" in:fade={{ duration: motion(180) }}><BadgeTime time={panel.time} /></span>
@@ -183,10 +184,9 @@
               <span class="value tabular" class:none={!p.item} aria-hidden="true">{valueOf(p)}</span>
               {#if p.verdict}<span class="verdict" aria-hidden="true">{i18n.pick(p.verdict)}</span>{/if}
             {/if}
-            {#if p.item?.reliability || p.view.stale}
+            {#if p.item?.reliability}
               <span class="foot" aria-hidden="true">
-                {#if p.item?.reliability}<span class="dots"><ReliabilityDots level={p.item.reliability} size={7} /></span>{/if}
-                {#if p.view.stale}<BadgeStale since={p.view.generatedAt} timezone={p.view.timezone} />{/if}
+                <span class="dots"><ReliabilityDots level={p.item.reliability} size={7} /></span>
               </span>
             {/if}
           </button>
@@ -261,6 +261,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* The old data clock sits against the time badge, on its left. */
+  .head :global(.stale) {
+    margin-left: auto;
+    margin-right: -4px;
   }
 
   .when {

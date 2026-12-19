@@ -478,7 +478,8 @@ ones are marked ⭐. Each will be checked against the data really available
 before it is built.
 
 - **When**: *6 h* = a probability for today and tomorrow, refreshed every 6
-  hours; *Season* = a season review (Rewind); *History* = since the data
+  hours; *Today* = the state of the day as the resorts publish it,
+  today only (not a forecast); *Season* = a season review (Rewind); *History* = since the data
   exist (weather reanalyses back to 1950, checked against Météo-France snow
   observations; their grid is coarser than the daily model, so they compare
   resorts and decades, they are not measurements).
@@ -563,6 +564,8 @@ before it is built.
 
 | Indicator | When | For | Question |
 |---|---|---|---|
+| **Open lifts** ⭐ | Today | Alpine skiing | How many lifts run at each resort right now ("16 of 19"), as the resorts publish it, with the time it was read; resorts ranked by the share open. |
+| **Open pistes** ⭐ | Today | Alpine skiing | How many pistes are open, also by colour (green, blue, red, black); a closed or barely open resort would also be marked on the other rankings, since a powder forecast is no use where the lifts do not run. |
 | **Expected crowds** | 6 h | Everyone | Crowd index from school holidays by zone, weekends and good weather. |
 | **Chains on the way back** | 6 h | Everyone | Snow on the access road at the end of the day, for the drive home ("Chains needed" looks at the morning). |
 | **Black ice** ⭐ | 6 h | Everyone | Rain falling on frozen ground: slippery roads and slopes. |
@@ -571,6 +574,7 @@ before it is built.
 | **Without a car** | 6 h | Everyone | Can you arrive before 10:00 by train then shuttle (the Train jaune to Font-Romeu, the night train to Latour-de-Carol…)? (Navitia timetables, free key.) |
 | **Skiing by electric car** | 6 h | Everyone | Charging points near the resort and the range lost to the cold forecast (Open Charge Map, free key, refreshed once a season). |
 | **Flight disrupted?** | 6 h | Everyone | Fog or snow forecast at the arrival airport (Tarbes-Lourdes, Pau, Toulouse, Perpignan), from the official airport forecasts and observations (AviationWeather, no key). |
+| **Days open** | Season | Alpine skiing | How many days each resort was open, and how much of its slopes on average (from the daily opening history). |
 | **Lifts stopped by wind** | Season | Alpine skiing | Days when the wind would have closed the top lifts. |
 | **Chain days** | Season | Everyone | Mornings when chains would have been needed on the access road. |
 | **Holiday luck** | Season | Everyone | Which school-holiday zone (A, B or C) had the best conditions. |
@@ -775,7 +779,11 @@ the mean of the three best resorts of your place.
   in a window that grows out of the button) and the filter buttons with
   icons; the language (French, English
   or Spanish) and the appearance (System, the default, Light or Dark) are
-  in the Menu. All are remembered on your device.
+  in the Menu. All are remembered on your device, the place down to the
+  level you chose, and so is the last page you viewed (the forecasts with
+  their filters, the list of resorts, a resort's page or the Menu): coming
+  back to the site by its home address opens it again, and "back" leads to
+  the forecasts. The search and the information pages are not reopened.
 - A header that melts into the page: the logo centred, the page fading
   away under it; scrolling down, the logo and the bottom bar shrink to leave
   room for the tiles, while the place and the filters stay at hand under
@@ -881,7 +889,10 @@ the mean of the three best resorts of your place.
   resort, its value and the next two; tap or swipe to go to the next story.
 - Days of high avalanche danger (level 4 or 5) in the season reviews, from
   Météo-France's public archive of the bulletins.
-- Resort opening status (open lifts and pistes).
+- Resort opening status: open lifts and pistes today, and a "closed" or
+  "partly open" mark on the other rankings (see "Open lifts" and "Open
+  pistes" in Future indicators). Not every resort is covered by the public
+  feeds yet.
 - Slope orientation and steepness to refine the powder estimate
   (north-facing slopes keep powder longer).
 - Weekend and week-long slots (with a matching filter level).

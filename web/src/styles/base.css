@@ -80,7 +80,10 @@ a {
   --tile-gap: 18px; /* between tiles, both ways (App.svelte .tiles) */
   /* `full` and `banner`: two compact tiles and the gap between them */
   --tile-front-h: calc(2 * var(--tile-compact-h) + var(--tile-gap));
-  --tile-banner-h: 13rem; /* image band of a `banner` tile: its head and leader */
+  /* `banner`: the second and the third below the image band (two 3rem rows),
+     the image band (its head and leader) takes the rest */
+  --tile-banner-rows-h: 7rem;
+  --tile-banner-h: calc(var(--tile-front-h) - var(--tile-banner-rows-h));
   /* Navigation (AppNav.svelte): the bottom bar below 1024 px, the side rail above. */
   --nav-h: 3.875rem; /* bottom bar, open */
   --nav-h-compact: 3.125rem; /* bottom bar, shrunk while the page scrolls down */
