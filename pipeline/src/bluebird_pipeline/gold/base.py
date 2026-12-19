@@ -26,7 +26,7 @@ from typing import Any, ClassVar, Literal
 import polars as pl
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..config import Kpi, KpiKind, Rewind, StationRef
+from ..config import Config, Kpi, KpiKind, Rewind, StationRef
 from ..context import PeriodInstance, RunContext
 from ..registry import Registry
 from ..storage import gold_key
@@ -129,6 +129,14 @@ class Aggregator(ABC):
         """
         datasets = (*self.required_datasets, *self.optional_datasets)
         return schedule == "daily" and dataset in datasets
+
+    def config_errors(self, config: Config) -> list[str]:
+        """Inconsistencies of this KPI with the rest of the configuration (none by default).
+
+        Checked by ``bluebird validate``; e.g. a KPI computed from other KPIs
+        checks that they exist.
+        """
+        return []
 
     def aggregate(self, ctx: RunContext) -> list[KpiResult]:
         """One result per station with enough data, for each period not over yet."""

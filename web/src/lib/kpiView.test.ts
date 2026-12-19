@@ -244,6 +244,31 @@ describe('live displays', () => {
     expect(nbsp(itemLabel(view, view.items[0]!, 'en'))).toBe('-30 °C');
   });
 
+  it('gives each value the medal tone of its band', () => {
+    const rating = kpi(
+      {
+        kind: 'value',
+        driver: 'rating',
+        range: ['rating_low', 'rating_high'],
+        tolerance: 1,
+        bands: [
+          { max: 6.9, tone: 'bronze', label: { fr: 'bon cru', en: 'fine vintage', es: 'crianza' } },
+          { max: 8.4, label: { fr: 'premier cru', en: 'premier cru', es: 'reserva' } },
+          { tone: 'gold', label: { fr: 'grand cru', en: 'grand cru', es: 'gran reserva' } },
+        ],
+      },
+      { value: { unit: '/10', decimals: 1, max: 10 } },
+    );
+    const view = liveView(
+      rating,
+      daily([entry('a', 0.9, { rating: 8.46 }), entry('b', 0.8, { rating: 8.2 }), entry('c', 0.5, { rating: 5 })]),
+      slot,
+    );
+    // 8.46 shows 8.5, a grand cru; a band without a tone has none.
+    expect(view.items.map((i) => i.tone)).toEqual(['gold', undefined, 'bronze']);
+    expect(itemNote(view.items[0]!, 'es')).toBe('gran reserva');
+  });
+
   it('turns probabilities into levels', () => {
     const chains = kpi({
       kind: 'levels',

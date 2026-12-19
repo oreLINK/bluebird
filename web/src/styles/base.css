@@ -192,6 +192,58 @@ a {
     -2.5px 0 0 var(--danger-5-alt), 2.5px 0 0 var(--danger-5-alt), 0 0 10px rgba(0, 0, 0, 0.9);
 }
 
+/*
+ * Named bands of a `value` display with a `tone` (`data-band`, TILES.md §9):
+ * the metal of the value and the medal of the band name on an image, the
+ * chip of the value pill in the expanded ranking. Every tone sets every
+ * variable, so a nested element never inherits another tone's.
+ */
+[data-band='gold'] {
+  --band-metal: var(--band-gold-metal);
+  --band-medal: var(--band-gold-medal);
+  --band-medal-ink: var(--band-gold-medal-ink);
+  --band-medal-edge: var(--band-gold-medal-edge);
+  --band-chip: var(--band-gold-chip);
+  --band-chip-edge: var(--band-gold-chip-edge);
+  --band-chip-ink: var(--band-gold-chip-ink);
+}
+[data-band='silver'] {
+  --band-metal: var(--band-silver-metal);
+  --band-medal: var(--band-silver-medal);
+  --band-medal-ink: var(--band-silver-medal-ink);
+  --band-medal-edge: var(--band-silver-medal-edge);
+  --band-chip: var(--band-silver-chip);
+  --band-chip-edge: var(--band-silver-chip-edge);
+  --band-chip-ink: var(--band-silver-chip-ink);
+}
+[data-band='bronze'] {
+  --band-metal: var(--band-bronze-metal);
+  --band-medal: var(--band-bronze-medal);
+  --band-medal-ink: var(--band-bronze-medal-ink);
+  --band-medal-edge: var(--band-bronze-medal-edge);
+  --band-chip: var(--band-bronze-chip);
+  --band-chip-edge: var(--band-bronze-chip-edge);
+  --band-chip-ink: var(--band-bronze-chip-ink);
+}
+[data-band='neutral'] {
+  --band-metal: var(--band-neutral-metal);
+  --band-medal: var(--band-neutral-medal);
+  --band-medal-ink: var(--band-neutral-medal-ink);
+  --band-medal-edge: var(--band-neutral-medal-edge);
+  --band-chip: var(--pill-bg);
+  --band-chip-edge: var(--pill-border);
+  --band-chip-ink: var(--pill-ink);
+}
+[data-band='wine'] {
+  --band-metal: var(--band-wine-metal);
+  --band-medal: var(--band-wine-medal);
+  --band-medal-ink: var(--band-wine-medal-ink);
+  --band-medal-edge: var(--band-wine-medal-edge);
+  --band-chip: var(--band-wine-chip);
+  --band-chip-edge: var(--band-wine-chip-edge);
+  --band-chip-ink: var(--band-wine-chip-ink);
+}
+
 .card {
   position: relative;
   min-width: 0;

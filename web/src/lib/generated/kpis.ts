@@ -36,6 +36,10 @@ export type Range = [string, string] | null;
  */
 export type Tolerance = number | null;
 export type Max1 = number | null;
+/**
+ * Colour of the band on the tiles (`--band-<tone>-*` tokens): the leader's value in its metal and its name on a medal pill on `full` / `banner` tiles, the value pills of the expanded ranking tinted, without the band name (e.g. the crus of the Millésime: gold, silver, bronze, neutral, wine).
+ */
+export type Tone = ('gold' | 'silver' | 'bronze' | 'neutral' | 'wine') | null;
 export type Bands = DisplayBand[];
 export type Min = number;
 export type Levels = DisplayLevel[];
@@ -46,7 +50,7 @@ export type Value = number;
 /**
  * Colour of the level on the tiles (`--scale-<tone>-*` tokens in tokens.css).
  */
-export type Tone = 'danger-1' | 'danger-2' | 'danger-3' | 'danger-4' | 'danger-5';
+export type Tone1 = 'danger-1' | 'danger-2' | 'danger-3' | 'danger-4' | 'danger-5';
 /**
  * scale: the levels, by increasing `value`.
  */
@@ -205,6 +209,7 @@ export interface KpiDisplay {
 export interface DisplayBand {
   max?: Max1;
   label: Localized;
+  tone?: Tone;
 }
 /**
  * A level of a `levels` display, shown from probability `min` (e.g. Oui from 0.6).
@@ -218,7 +223,7 @@ export interface DisplayLevel {
  */
 export interface ScaleStep {
   value: Value;
-  tone: Tone;
+  tone: Tone1;
   label: Localized1;
   /**
    * What to do at this level, shown on the tile back.

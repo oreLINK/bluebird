@@ -40,6 +40,19 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   (Oui / Possible / Non: chains, hard snow, wind slab), `scale` (a level of
   an official scale in its colour: avalanche danger 1–5) or `percent` (the
   others; sunset with its time as `note`).
+- **Millésime** (`millesime`, 23rd live KPI, no filter: pinned first on the
+  home page, then the bluebird day): a rating of the ski day out of 10
+  (`value` display, unit `/10`, one decimal, `bands` = the crus: piquette,
+  petit cru, bon cru, premier cru, grand cru; on `full`/`banner` tiles the
+  leader's band is written under its value; each band has a medal `tone`
+  (`DisplayBand.tone`: wine, neutral, bronze, silver, gold): the leader's
+  value in its metal and the band on a medal, the expanded ranking's value
+  pills in the band's chip without its name; `data-band`, `--band-<tone>-*`,
+  TILES.md §9 "Medal tones"). `AggregatorMillesime` runs the
+  aggregators of its input KPIs (param `inputs`) on the same silver tables
+  (no order between gold jobs): five weighted pillars (snow cover, snow
+  quality, sky, wind, comfort), then caps (thin snow, avalanche 4/5, lift
+  wind, white day). README.md "Millésime", `docs/kpi/millesime/`.
 - **Rewinds** review a closed season with **season** KPIs (values, not
   probabilities), built once by `bluebird rewind`. First instance: *Rewind
   25/26* (2025-12-01 → 2026-05-01, Pyrenees): `season_total_snowfall`,
@@ -105,7 +118,7 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   (`moodFeed`); the whole filter path is remembered (up to level 4);
   no "All": with nothing
   chosen the home page shows the **home feed** (`lib/homeFeed.ts`): the
-  pinned bluebird day first, then the live tiles of today and tomorrow
+  pinned Millésime then bluebird day first, then the live tiles of today and tomorrow
   ranked by an invisible **visibility score** = priority × impact ×
   relevance × reliability (KPI `visibility` in `kpis.yaml`, `home` in
   `layout.yaml`, README.md "Home page visibility score"), at most 50). No date line above the live tiles (a Rewind shows its
@@ -153,7 +166,7 @@ mapped by `DisplayerMassifDaily`; filters have
 |---|---|
 | `AGENTS.md` | Mandatory rules for AI agents, applied on every prompt. |
 | `TILES.md`, `docs/tiles/render.mjs`, `docs/tiles/*.svg` | The tile axes (scope, format, visual, kind), corner badges, fields and the inventory of every tile, with one mockup per value. Kept up to date with every tile change (AGENTS.md §1); the inventory and totals are checked by `web/src/lib/tilesDoc.test.ts`. The SVGs are **generated** by `node docs/tiles/render.mjs` (same mockup and example data for all; edit the script, never the SVGs). |
-| `docs/kpi/<kpi_id>/<kpi_id>.md`, `docs/kpi/<kpi_id>/screenshots/` | One folder per KPI: its page, the data from source to screen (config, request, parsing, maths, display, back, home page, failures, code map), and its screenshots. `avalanche_risk`, `snow_depth_base` and `snow_depth_summit` so far; kept up to date with the KPI (AGENTS.md §1). |
+| `docs/kpi/<kpi_id>/<kpi_id>.md`, `docs/kpi/<kpi_id>/screenshots/` | One folder per KPI: its page, the data from source to screen (config, request, parsing, maths, display, back, home page, failures, code map), and its screenshots. `avalanche_risk`, `snow_depth_base`, `snow_depth_summit` and `millesime` so far; kept up to date with the KPI (AGENTS.md §1). |
 | `CLAUDE.md` | Imports `AGENTS.md` and `CONTEXT.md` for Claude Code. |
 | `config/filters.yaml` | Level-1 chips of the filter bar, their `levels` (`subcategory`, `day`, `slot`) and their `subcategories` (every KPI of a filter in exactly one); KPIs opt in with `filters: [id]` in `kpis.yaml`; `enabled: false` hides a filter on the site (`filters` of `lib/config.ts` keeps the enabled ones, `allFilters` all of them: tile themes still resolve from a hidden filter). The Mood filter instead has `levels: [mood_group, mood]` and a `moods` tree (sub-moods with `tomorrow_only`, moods with `kpis`; a KPI in several moods, no tag needed). Chip labels of the levels: `days` and period `chip` in `periods.yaml`. |
 | `config/periods.yaml` | `day_start` (06:00), `horizon_days`, `days` (day chips), `badge_days` / `badge_tonight` (day cell of the time badge: short label + day tone), periods (time slots covering the ski day + `day` with `native_window`) with their labels per day (the period written out), `chip`, `badge` (short moment cell of the time badge; none for the whole day) and `tone` (its colour). Day-grain periods (`native_window`): `day`, `sunset` (06:00–22:00), `overnight` (06:00 → 06:00). |
@@ -181,6 +194,7 @@ mapped by `DisplayerMassifDaily`; filters have
 | `pipeline/src/bluebird_pipeline/gold/_conditions.py`, `aggregator_{powder_alert,snowmaking,spring_snow,hard_snow,heavy_snow,easy_conditions,sunset,starry_night,sunny_slot,wind_chill,mild_day,chains,lift_wind,wind_slab}_chance.py` | Condition KPIs from the fetched ensemble: `member_table` + `share` (`_ensemble.py`); helpers wet bulb (snowmaking), wind chill, lapse-rate temperature (chains: road at the base elevation), `sunset_utc` (period `sunset`, native window 06:00–22:00). Tested in `tests/gold/test_live_conditions.py`. |
 | `pipeline/src/bluebird_pipeline/bronze/extractor_meteofrance_bra.py`, `silver/transformer_meteofrance_bra.py`, `silver/_avalanche.py`, `gold/aggregator_avalanche_risk.py` | Avalanche danger: one `GET /massif/BRA?id-massif=N&format=xml` per `avalanche_massif` of the stations, key in the `apikey` header (env `METEOFRANCE_BRA_API_KEY`, never stored; 404 = no bulletin, 401/403 fails the source); `parse_bulletin` (dates in UTC, `RISQUE1` lower band, `EVOLURISQUE` and geographic split keep the higher level, `RISQUEMAXIJ2` → a `trend` row for the day after); the aggregator takes the level at the summit, a bulletin beats a trend (`medium`), `empty_ok` (no bulletin out of season = `ok`, also in `diamond/_status.py`). Real answer in `tests/silver/fixtures/meteofrance_bra_66.xml`. |
 | `silver/_snow_cover.py`, `gold/aggregator_snow_depth.py` | Snow on the ground at the base and the top (`snow_depth_base`, `snow_depth_summit`, one aggregator, param `level`): the BRA transformer also writes `snow_cover` (`parse_snow_cover`: `ENNEIGEMENT` = the state on the morning of `DATE`, 1500/2000/2500 m × N/S, snow limits, seven mornings per bulletin; the latest bulletin wins per key); the aggregator takes the latest morning ≤ the ski day (≤ `max_anchor_age_days`), `depth_at` brings it to the level's elevation, then per ensemble member at `band` (mid for the base, summit for the top) adds `snowfall_factor` × the snowfall of hours at `snow_max_c` or colder at that elevation and removes degree-day melt (south more) up to the period's morning; median of both sides, rounded; no members (bulletin of that morning) = confidence high; `empty_ok`. Tested in `tests/gold/test_snow_depth.py`; demo rows from `demo_snow_cover` (`demo.py`). |
+| `pipeline/src/bluebird_pipeline/gold/aggregator_millesime.py` | Millésime: rating of the day out of 10 from other live KPIs. `MillesimeInputs` (role → KPI id), `MillesimeParams` (weights in %, adding up to 100; depth curve; caps), pure `depth_score`, `caps_of`, `rate_day` (tested in `tests/gold/test_millesime.py`; the demo end-to-end test checks the published rating against its published inputs); the aggregator builds its inputs' aggregators in `aggregate` and calls their `compute` per station and period; `config_errors` (inputs exist, enabled, live, with its periods), called by `checks.py` through the `Aggregator.config_errors` hook. |
 | `pipeline/src/bluebird_pipeline/gold/aggregator_bluebird_day_chance.py` | Bluebird day: fresh snow over `lookback_hours` before `ski_start`, then ≥ `min_sunny_hours` sunny ski hours (`sunny_hour_expr`: total cloud and radiation vs clear sky). Period `day` only. |
 | `pipeline/src/bluebird_pipeline/gold/aggregator_season_snow_depth_days.py` | Share of days whose daily mean snow depth over `points` exceeds `threshold_cm` (needs `snow_depth_m` from the ICON season source). |
 | `pipeline/src/bluebird_pipeline/gold/_season.py`, `aggregator_season_*.py` | `SeasonAggregator`s (base in `gold/base.py`): season window, point totals, `longest_episode`. |
@@ -205,7 +219,7 @@ mapped by `DisplayerMassifDaily`; filters have
 | `web/src/tiles/ranking/TileRankingExpanded.svelte`, `web/src/tiles/parts/TileExpanded.svelte` | Expanded ranking tile, opened by a tap on a ranking tile (App `rankZoom`, drawn outside the inert page): header with the tile's image and shade, place pill (chosen place levels), per period the title, time badge, leader's value, name, dots and the KPI's sentence (`verdictOf`), swiped with `TileTrack` / `TileArrows`; below the time badge, `slotWhen` date, stale / Rewind badge, "Classement complet" + count, every `TileRankingRow`; "?" = `TileBack`. `TileExpanded` is the window shared with `TileSoloExpanded` and the place view (`PickerPlace`, no `explanation` = no "?"; `close()` exported to shrink it back from the content): backdrop, solid `--surface` frame, FLIP morph (Web Animations API, `clip-path` from the tile's box plus a translation; `[data-fade]` and `.edge` fade in after; played back by `close()` before `onclose`; a fade with reduced motion), scroll lock, focus back to the opener (`$effect.pre`), Escape, "?" (`explanation` snippet over a blur, back button) and ×. |
 | `web/src/tiles/ranking/TileTitleStyled.svelte`, `web/src/lib/titleStyles.ts` | Styled title of a `full` or `banner` tile (`title_style`, TILES.md §3), in Sora, no animation. **Turned off**: no tile sets `title_style` (every tile shows its icon and plain title); kept for a later design proper to each KPI. `full`: editorial title, `danger_sign` = small capital line after a small yellow danger sign, then the strong word in Sora 800 2.125rem (`splitSignTitle`, pure, tested); `sunrise` = the word large, white warming to gold. `banner`: the standard title led by the emblem (danger sign, rising sun); `TileRanking` draws the 6 px edge under the image band (`.edge-line`: hazard stripes, dawn gradient). Tokens `--title-sunrise-*`, `--title-sun-glow`, `--title-sign-bg` / `-ink`. |
 | `web/src/lib/webcams.ts`, `web/src/tiles/parts/BadgeLive.svelte` | Pure, tested: `liveWebcam(tile, view, now, stationWebcams)` (tile `webcam` rule: period in progress, leading station's webcam at one of `positions`, probability ≥ `min_probability`); the LIVE badge, a real `<a>` (new tab) in the top left corner of `full`/`banner` tiles, `--live-bg`/`--on-live` tokens. `stationWebcams` comes from `lib/config.ts` (`webcams` of the stations files). |
-| `web/src/lib/kpiView.ts` | **One view of a KPI for every tile**: `liveView` (after the KPI `display`: percent, median value with band note, or levels; `reliability`, drivers) / `seasonView` (Rewind values, bars vs best), `viewFor()` (App), `itemLabel`, `rewindOfKpi`. Tiles never read payloads directly. |
+| `web/src/lib/kpiView.ts` | **One view of a KPI for every tile**: `liveView` (after the KPI `display`: percent, median value with band note and medal `tone` (`bandAt`), or levels; `reliability`, drivers) / `seasonView` (Rewind values, bars vs best), `viewFor()` (App), `itemLabel`, `rewindOfKpi`. Tiles never read payloads directly. |
 | `web/src/tiles/tileModel.ts`, `summary.ts` | Shared by every ranking format and both kinds: `tileModel` (podium `top` of `PODIUM` = 3, photo (`visual: photo`), scene, skyline, theme (`TILE_THEMES`, from the Rewind's filter), Rewind badge, stale time, empty message); `itemSummary` (spoken summary of a station). |
 | `web/src/tiles/parts/BadgeRewind.svelte`, `web/src/tiles/parts/BadgeValue.svelte` | Corner badge ("REWIND 25/26") and the value pill of ranking rows ("82 %", "4,43 m"). |
 | `web/src/tiles/parts/BadgeCertified.svelte` | Blue rosette of a tile whose KPI is `certified` (value relayed as is from an official source); `--verified-*` tokens; right after the title of a ranking tile and of the expanded tiles; `TileBack` adds the "Certifié" box (with the KPI `certified_source`, new tab), the scale `steps` with advice, and the official reliability text (no scenarios line when `members` is 0). Scale levels colour level squares, bars and pills through `data-scale` (`--danger-*` tokens, `base.css`). |
@@ -421,7 +435,7 @@ with `scripts/ci/fetch-gh-pages-data.sh` before computing (fallback).
 26. **The visibility score is invisible.** It only orders the home page
     and the mood pages (`lib/homeFeed.ts`); never show it, its factors or "why this tile" on a
     tile front or back. Every enabled live KPI has a `visibility` block
-    (validated); the bluebird day stays pinned first; at most `home.limit`
+    (validated); the Millésime then the bluebird day stay pinned first; at most `home.limit`
     (50) tiles so the page stays short; the ranking clock (`rankAt`)
     moves only on new data, period ends and tab return, never every minute.
     A mood page shows every KPI of its mood (never hides one) and pins
@@ -970,6 +984,14 @@ npm run dev
   descendants. `.view-enter` (the fade-in of a view) only uses
   `animation-fill-mode: backwards`, so nothing is left on the wrapper once
   it ends, and the fixed header stays outside it.
+- **A KPI computed from other KPIs.** The gold step runs one CI job per
+  KPI in parallel, so `millesime` cannot read the other KPIs' gold files
+  (they may not exist yet). It runs their aggregators itself on the silver
+  tables (`AggregatorMillesime._inputs`), with their own params; a KPI
+  built that way must be disabled with its inputs in the test factories
+  (`without_avalanche_source`), and its datasets declared as the union of
+  its inputs' (`required_datasets` / `optional_datasets`) for the sources
+  on the back.
 - **Measuring the bottom bar's lens.** The tabs change width while the bar
   shrinks, so their boxes are wrong mid-transition. The lens is placed by
   index (a third of the capsule each, `--lens-at`), never by measuring a

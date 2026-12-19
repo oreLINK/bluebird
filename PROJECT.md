@@ -389,6 +389,49 @@ They are the filters of the site (in French **Neige**, **Glisse**,
 Powder, Visibility): powder is one kind of snow quality, and a white day is
 about light and sky. The season reviews (Rewinds) keep their own filter.
 
+### The rating of the day: Millésime
+
+**Millésime** (Vintage, Añada) rates each resort's ski day out of 10, like
+a wine, for today and tomorrow, so you can pick a resort at a glance. It
+sits at the top of the home page, then the bluebird day. It is built from
+the other indicators, so it is only as good as they are:
+
+| Part of the rating | Weight | What counts |
+|---|---|---|
+| Snow cover | 30 % | Snow at the bottom (40 %) and at the top of the slopes (60 %): nothing at 0 cm, good at 50 cm, full marks from 100 cm |
+| Snow quality | 25 % | The best chance of powder or spring snow, less the highest chance of hard or heavy snow |
+| Sky | 20 % | The share of sunny ski hours (70 %), and no white day (30 %) |
+| Wind | 15 % | No lifts slowed or stopped by the wind |
+| Comfort | 10 % | No biting wind chill, and a mild day |
+
+A good average must not hide a real problem, so some situations cap the
+rating, whatever the rest: **2** when there is less than 20 cm at the bottom
+and 30 cm at the top, **3** at avalanche danger 5 and **7** at danger 4,
+**4** when lifts are likely slowed by the wind (70 % or more), **5** when a
+white day is likely (70 % or more). The explanation of the tile (**?**)
+gives the whole method; road chains do not count (they are about getting
+there, not skiing).
+
+| Rating | Name (fr / en / es) | Colour |
+|---|---|---|
+| 8.5 – 10 | Grand cru / Grand cru / Gran reserva | gold |
+| 7 – 8.4 | Premier cru / Premier cru / Reserva | silver |
+| 5 – 6.9 | Bon cru / Fine vintage / Crianza | bronze |
+| 3 – 4.9 | Petit cru / Table wine / Joven | plain |
+| below 3 | Piquette / Plonk / Peleón | burgundy |
+
+On the tile, the leading resort's rating is written in the colour of its
+cru, like a medal, with the cru's name on a medal below it. In the full
+list each rating sits on a label tinted with its cru; the name of the cru
+is not repeated on every line.
+
+The reliability dots are those of the least reliable of snow cover, snow
+quality and sunshine. Without the snow depths (no avalanche bulletin, out of
+season) there is no rating. These weights and limits are a first version:
+they will be tuned on last season so that a grand cru stays rare (about one
+resort-day in ten). Next: the share of open pistes once a source exists,
+and weights per mood.
+
 ### Every 6 hours (live)
 
 Probabilities for each time slot of today and tomorrow (see [Time
@@ -409,7 +452,8 @@ way:
   share of the 91 scenarios in which it happens.
 
 The word or time next to a value (risk, sunset time) shows in the full list
-of resorts (tap a tile).
+of resorts (tap a tile); on large tiles the word of the leading resort also
+shows under its value (the cru of the Millésime).
 
 | Category | Indicator | Shown as | Slots | Question | How to read it |
 |---|---|---|---|---|---|
@@ -663,8 +707,9 @@ whole, not the resort's own snow report.
 With no filter chosen, Bluebird picks the tiles itself. You never see a
 score: the tiles simply come in the right order.
 
-1. **The bluebird day always comes first**, whatever its chance: it is what
-   the site is about.
+1. **The Millésime (the rating of the day) then the bluebird day always
+   come first**, whatever their values: the first sums up the day, the
+   second is what the site is about.
 2. **Alerts** come next: an avalanche danger of 4 (high) or 5, lifts in
    strong wind (60 km/h or more), chains needed ("Oui"), wind-blown snow
    ("Oui"), a felt temperature of −28 °C or colder.
@@ -684,15 +729,16 @@ score: the tiles simply come in the right order.
 4. One tile per indicator (its best moment), no more than two of the same
    category among the first six, and **50 tiles at most**, so the page ends
    and the bottom links stay within reach.
-5. If nothing stands out, the page shows the bluebird day, snow, on-piste
-   powder and white day.
+5. If nothing stands out, the page shows the Millésime, the bluebird day,
+   snow, on-piste powder and white day.
 
 The order changes when new forecasts arrive and when a time slot ends, never
 while you are looking at it.
 
 | Indicator | Shown on the home page from | Full strength at | Alert from |
 |---|---|---|---|
-| Bluebird | always (first) | 70 % | — |
+| Millésime | always (first) | 8.5 / 10 | — |
+| Bluebird | always (second) | 70 % | — |
 | Snow alert | 20 cm in 36 h | 50 cm | — |
 | Snow | 5 cm in the day (2 cm in a time slot) | 30 cm (15 cm in a slot) | — |
 | On-piste powder | 5 cm since grooming | 20 cm | — |
@@ -729,6 +775,8 @@ the mean of the three best resorts of your place.
 ### Available now
 
 - Pyrenees: 18 French resorts, from La Pierre Saint-Martin to Formiguères.
+- The Millésime, a rating of the day out of 10 for each resort (grand cru
+  to piquette), first on the home page, built from the indicators below.
 - 22 indicators in six categories, for each time slot or day of today and
   tomorrow (see [Available indicators](#available-indicators)), each shown
   as an amount (cm, hours, °C, km/h), a Yes / Possible / No, a level of an

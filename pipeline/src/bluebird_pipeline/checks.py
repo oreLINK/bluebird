@@ -11,6 +11,11 @@ from .registry import RegistryError, load_plugins
 from .silver.base import TRANSFORMERS
 
 
+def errors_in_params(errors: list[str], kpi_id: str) -> bool:
+    """Whether ``errors`` already hold a params error of ``kpi_id``."""
+    return any(e.startswith(f"KPI '{kpi_id}' params:") for e in errors)
+
+
 def plugin_errors(config: Config) -> list[str]:
     """Return every reference from the configuration to a missing or misconfigured plugin."""
     load_plugins()
@@ -57,6 +62,10 @@ def plugin_errors(config: Config) -> list[str]:
                 f"computes {aggregator.kind} KPIs"
             )
             continue
+        if kpi.enabled and kpi.kind == "live" and not errors_in_params(errors, kpi.id):
+            errors.extend(
+                f"KPI '{kpi.id}': {error}" for error in aggregator(kpi).config_errors(config)
+            )
         if kpi.enabled:
             schedule = "daily" if kpi.kind == "live" else "season"
             for dataset in aggregator.required_datasets:
