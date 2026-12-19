@@ -55,13 +55,9 @@ describe('i18n', () => {
     expect(translate('es', 'ranking.count', { count: 18 })).toBe('18 estaciones');
   });
 
-  it('names the current language on the flag button', () => {
-    expect(translate('fr', 'language.open', { language: LOCALE_NAMES.fr })).toBe(
-      'Choisir la langue (actuelle : Français)',
-    );
-    expect(translate('en', 'language.open', { language: LOCALE_NAMES.en })).toBe(
-      'Choose the language (current: English)',
-    );
+  it('writes a setting the way each language punctuates it', () => {
+    expect(translate('fr', 'search.setting', { name: 'Langue', value: LOCALE_NAMES.fr })).toBe('Langue : Français');
+    expect(translate('en', 'search.setting', { name: 'Language', value: LOCALE_NAMES.en })).toBe('Language: English');
   });
 
   it('interpolates placeholders and keeps unknown ones', () => {

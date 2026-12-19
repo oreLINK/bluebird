@@ -52,7 +52,7 @@ How many stations the tile shows.
 **`ranking`** (default) — every station ranked on one KPI: the tile shows
 the podium (the leader large, the second and the third below); a tap opens
 the expanded tile with the whole ranking. Narrowed to the place chosen on
-the place line of the header.
+the place button of the header.
 
 </td>
 <td valign="top">
@@ -469,7 +469,8 @@ reliability dots.
 <td valign="top">
 
 **`season`** — a closed season (Rewind), shown once, only under its
-filter. Red theme of the Rewind's filter, "REWIND 25/26" badge, values in
+filter (hidden for now: `enabled: false` in `filters.yaml`; the theme
+still comes from it). Red theme of the Rewind's filter, "REWIND 25/26" badge, values in
 the KPI unit (4,43 m), no reliability dots, a single panel.
 
 </td>
@@ -626,7 +627,7 @@ The home page does not follow this order: the bluebird day is pinned first,
 then live tiles are ranked by an invisible visibility score (KPI
 `visibility` in `config/kpis.yaml`, `home` in `config/layout.yaml`, at most
 50 tiles; README.md "Home page visibility score"). The mood pages (Mood
-filter, README.md "Moods") use the same score over the KPIs of the mood,
+filter, hidden for now, README.md "Moods") use the same score over the KPIs of the mood,
 without pin and without hiding any. Nothing about it is drawn on a tile.
 
 | Tile | KPI | Scope | Format | Visual | Kind | Webcam |
@@ -819,6 +820,7 @@ Sora Variable, self-hosted (`@fontsource-variable/sora`, `--font-sans`,
 | Image band of `banner` | `--tile-banner-h` 13rem (head and leader) |
 | `compact` tile | `--tile-compact-h` = `--tile-solo-h` (10.75rem, 172px) |
 | Gap between tiles | `--tile-gap` 18px |
+| Room under the last tile | `--page-end` (`base.css`): the navigation bar's height, its bottom offset and the safe area, so the bar never covers a tile |
 | `full` / `banner` tile | `--tile-front-h` = 2 × `--tile-compact-h` + `--tile-gap` (362px); heights include the card's border |
 | Ranking tile head | padding 14px 16px 0 26px; badges in a column on the right, 6px apart |
 | Ranking tile panel | padding 6px 26px 18px (room for the edge arrows; `compact` 4px 26px 12px) |
@@ -837,6 +839,7 @@ Two `compact` tiles plus one gap equal one `full` / `banner` tile (2 × 172
 | Card (`.card-body`) | `--card-bg` (surface at 78 %), 1px `--glass-edge`, `inset 0 1px 0 --glass-hi` + `--shadow`, `backdrop-filter: blur(20px) saturate(1.6)` |
 | Podium row on an image (`full`) | `--podium-glass-bg`, 1px `--podium-glass-edge`, `--podium-glass-ink`, blur 12px saturate(1.4), no text shadow; `--podium-glass-solid` with reduced transparency; reliability dots in the text colour (filled 100 %, empty 35 %), never `--prob-high` on a photo |
 | Chip | surface at 75 %, 1px `--line`, inset highlight; chosen: `--brand`, no glass |
+| Floating chips and place pill (under the header's island) | `--nav-glass`, blur 22px saturate(170%), 1px `--glass-edge`, inset `--glass-hi`, `--float-shadow`; 2.25rem high; chosen: `--brand`; opaque `--surface` with reduced transparency |
 | Mood chip | `--surface` inside a 1px border of the `--mood-*` band, text in the same band (`background-clip: text`), both sliding left to right over 4 s (the band repeats once over 200 % of the chip); chosen: the `--mood-fill-*` band with white text; static with reduced motion. The only moving chip, never a page background |
 | Place pill and buttons of the expanded tiles | `--expanded-glass` (white 62 % light, midnight 55 % dark), blur 12px saturate(140%), buttons with a 1px `--glass-edge`; opaque `--surface` with reduced transparency |
 | Floating menu (share menu) | `--menu-glass` (white 62 % light, midnight 52 % dark), 1px `--glass-edge`, `inset 0 1px 0 --glass-hi` + `--menu-shadow`, `backdrop-filter: blur(24px) saturate(180%)`, radius `--radius-l`; rows on `--menu-row` when hovered or focused; opaque `--surface` with reduced transparency |

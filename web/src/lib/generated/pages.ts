@@ -2,11 +2,11 @@
 
 export type Repository = string;
 /**
- * Ids of the pages linked from the footer, in order.
+ * Ids of the pages listed in the Menu view, in order.
  */
 export type Pages = string[];
 /**
- * Also the address of the page (/<id>/). Not one of the paths the site keeps: stations, data, assets.
+ * Also the address of the page (/<id>/). Not one of the paths the site keeps: stations, search, menu, data, assets.
  */
 export type Id = string;
 export type Fr = string;
@@ -42,16 +42,16 @@ export type Block =
 export type Pages1 = Page[];
 
 /**
- * Schema of ``config/pages.yaml``: footer and full-window pages.
+ * Schema of ``config/pages.yaml``: the Menu view's links and the full-window pages.
  */
 export interface PagesFile {
-  footer: Footer;
+  menu: MenuLinks;
   pages: Pages1;
 }
 /**
- * Site footer: link to the source repository, then links to pages.
+ * The Menu view of the site: the pages it lists, then the source repository.
  */
-export interface Footer {
+export interface MenuLinks {
   repository: Repository;
   pages: Pages;
 }

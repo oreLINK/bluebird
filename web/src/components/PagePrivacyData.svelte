@@ -14,6 +14,8 @@
     theme: 'localData.theme',
     geo: 'localData.geo',
     filter: 'localData.filter',
+    recent: 'localData.recent',
+    stations: 'localData.stations',
   } as const;
   /** Delay before the reload, so the confirmation can be read. */
   const RELOAD_MS = 1800;

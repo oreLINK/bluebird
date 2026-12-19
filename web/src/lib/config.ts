@@ -18,7 +18,7 @@ import type { Kpi, KpisFile } from './generated/kpis';
 import type { LayoutFile } from './generated/layout';
 import type { Massif, MassifsFile } from './generated/massifs';
 import type { DiamondRewind } from './generated/diamond-rewind';
-import type { Footer, Page, PageSection, PagesFile } from './generated/pages';
+import type { MenuLinks, Page, PageSection, PagesFile } from './generated/pages';
 import type { Rewind, RewindsFile } from './generated/rewinds';
 import type { Attribution, Source, SourcesFile } from './generated/sources';
 import type { StationsFile, Webcam } from './generated/stations';
@@ -28,7 +28,7 @@ export type {
   Attribution,
   DiamondRewind,
   Filter,
-  Footer,
+  MenuLinks,
   Kpi,
   Massif,
   Page,
@@ -136,9 +136,14 @@ export function sourceAttributions(sources: Source[]): Attribution[] {
   return result;
 }
 
-/** Pages listed in the footer, in footer order; unknown ids are skipped. */
-export function footerPages(file: PagesFile): Page[] {
-  return file.footer.pages.flatMap((id) => file.pages.find((p) => p.id === id) ?? []);
+/** Pages listed in the Menu view, in menu order; unknown ids are skipped. */
+export function menuPages(file: PagesFile): Page[] {
+  return file.menu.pages.flatMap((id) => file.pages.find((p) => p.id === id) ?? []);
+}
+
+/** Level-1 filters shown on the site: `enabled: false` hides one (and all under it). */
+export function enabledFilters(file: FiltersFile): Filter[] {
+  return file.filters.filter((f) => f.enabled !== false);
 }
 
 const massifsFile = massifsYaml as MassifsFile;
@@ -154,10 +159,12 @@ export const massifs: Massif[] = enabledMassifs(massifsFile);
 export const kpis: Kpi[] = kpisFile.kpis;
 export const tiles: Tile[] = tilesFile.tiles;
 export const layout: LayoutFile = layoutFile;
-export const filters: Filter[] = filtersFile.filters;
+/** Every configured filter, shown or not (a Rewind's colours come from its filter). */
+export const allFilters: Filter[] = filtersFile.filters;
+export const filters: Filter[] = enabledFilters(filtersFile);
 export const pages: Page[] = pagesFile.pages;
-export const footer: Footer = pagesFile.footer;
-export const footerLinks: Page[] = footerPages(pagesFile);
+export const menu: MenuLinks = pagesFile.menu;
+export const menuLinks: Page[] = menuPages(pagesFile);
 export const sources: Source[] = sourcesFile.sources;
 export const attributions: Attribution[] = sourceAttributions(sourcesFile.sources);
 export const rewinds: Rewind[] = enabledRewinds(rewindsFile);

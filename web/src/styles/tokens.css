@@ -74,6 +74,12 @@
   --menu-glass: rgba(255, 255, 255, 0.62);
   --menu-row: rgba(10, 22, 48, 0.06);
   --menu-shadow: 0 18px 44px rgba(10, 22, 48, 0.22);
+  /* Bottom bar and side rail (AppNav.svelte): Liquid Glass over the page. */
+  --nav-glass: rgba(251, 252, 254, 0.66);
+  --nav-active: rgba(29, 78, 216, 0.12);
+  --nav-shadow: 0 12px 30px rgba(10, 22, 48, 0.18);
+  --nav-lens-rim: rgba(255, 255, 255, 0.95); /* rim of the glass lens under the current tab */
+  --float-shadow: 0 6px 16px rgba(10, 22, 48, 0.14); /* floating glass pills (header island, chips) */
   --card-bg: color-mix(in srgb, var(--surface) 78%, transparent);
 
   /* Text (all ≥ 4.5:1 on --surface) */
@@ -329,6 +335,11 @@
     --menu-glass: rgba(30, 44, 80, 0.52);
     --menu-row: rgba(255, 255, 255, 0.1);
     --menu-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+    --nav-glass: rgba(16, 32, 74, 0.55);
+    --nav-active: rgba(79, 140, 255, 0.26);
+    --nav-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+    --nav-lens-rim: rgba(255, 255, 255, 0.3);
+    --float-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
     --ink: #e8eeff;
     --ink-soft: #b7c4e0;
     --ink-faint: #8fa0c4;
@@ -475,6 +486,11 @@
   --menu-glass: rgba(30, 44, 80, 0.52);
   --menu-row: rgba(255, 255, 255, 0.1);
   --menu-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  --nav-glass: rgba(16, 32, 74, 0.55);
+  --nav-active: rgba(79, 140, 255, 0.26);
+  --nav-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+  --nav-lens-rim: rgba(255, 255, 255, 0.3);
+  --float-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
   --ink: #e8eeff;
   --ink-soft: #b7c4e0;
   --ink-faint: #8fa0c4;

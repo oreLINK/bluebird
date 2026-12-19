@@ -289,23 +289,3 @@ export function searchKey(text: string): string {
     .trim();
 }
 
-/**
- * Resorts matching a search, best first: the short name starting with the
- * query, then a word of a name starting with it, then any match; ties in
- * alphabetical order. Accents, case and hyphens are ignored ("st lary" finds
- * "Saint-Lary" through its short name "St-Lary" or its name). An empty query
- * lists every resort.
- */
-export function searchStations(query: string, stations: SiteStation[], locale = 'fr'): SiteStation[] {
-  const q = searchKey(query);
-  const label = (s: SiteStation) => s.shortName ?? s.name ?? s.id;
-  const sorted = [...stations].sort((a, b) => label(a).localeCompare(label(b), locale));
-  if (!q) return sorted;
-  const scored = sorted.flatMap((station) => {
-    const short = searchKey(label(station));
-    const all = `${short} ${searchKey(station.name ?? '')} ${searchKey(station.id)}`;
-    const score = short.startsWith(q) ? 0 : ` ${all}`.includes(` ${q}`) ? 1 : all.includes(q) ? 2 : -1;
-    return score < 0 ? [] : [{ station, score }];
-  });
-  return scored.sort((a, b) => a.score - b.score).map((s) => s.station);
-}

@@ -1,15 +1,15 @@
 <script lang="ts">
-  import AppFooter from './components/AppFooter.svelte';
   import AppHeader from './components/AppHeader.svelte';
-  import PickerLanguage from './components/PickerLanguage.svelte';
-  import PickerTheme from './components/PickerTheme.svelte';
+  import AppNav from './components/AppNav.svelte';
+  import PageMenu from './components/PageMenu.svelte';
+  import PageSearch from './components/PageSearch.svelte';
+  import PageStations from './components/PageStations.svelte';
   import PickerPlace from './components/PickerPlace.svelte';
   import AppSeason from './components/AppSeason.svelte';
   import Icon from './components/Icon.svelte';
   import PageInfo from './components/PageInfo.svelte';
   import AppMessage from './components/AppMessage.svelte';
   import PageStation from './components/PageStation.svelte';
-  import PickerStation from './components/PickerStation.svelte';
   import TileSoloExpanded from './tiles/solo/TileSoloExpanded.svelte';
   import TileRankingExpanded from './tiles/ranking/TileRankingExpanded.svelte';
   import { soloTiles } from './lib/stationPage';
@@ -31,7 +31,10 @@
   import { i18n } from './lib/i18n/i18n.svelte';
   import { readPref, writePref } from './lib/prefs';
   import { router, sheets } from './lib/router.svelte';
-  import { HOME } from './lib/routes';
+  import { HOME, type NavTab, TAB_ROUTES, tabOf } from './lib/routes';
+  import { SCROLL_OPTIONS, type ScrollState, nextScrollState } from './lib/compactHeader';
+  import type { SearchTarget } from './lib/search';
+  import { theme } from './lib/theme.svelte';
   import { arrive, leave, motion } from './lib/transitions';
   import { flip } from 'svelte/animate';
   import { filterState, nextPath, readFilterPath, writeFilterPath } from './lib/filterLevels';
@@ -54,11 +57,19 @@
   const massifId = $derived(place.massifId);
   /** Chosen filter chips, level by level (lib/filterLevels.ts); remembered up to level 4. */
   let filterPath = $state<string[]>(readFilterPath(readPref('filter')));
-  let languageOpen = $state(false);
-  let themeOpen = $state(false);
   /** The place view (PickerPlace.svelte), grown from the place line's box, if open. */
   let placeZoom = $state<DOMRect | null>(null);
-  let searchOpen = $state(false);
+  /** The tab of the last view that has one: a station page keeps it (lib/routes.ts `tabOf`). */
+  let lastTab = $state<NavTab>('kpi');
+  /** The search field has the keyboard: the bottom bar steps aside. */
+  let typing = $state(false);
+  /** The side rail shows its icons only (wide screens). */
+  let railNarrow = $state(false);
+  /**
+   * Where a search result leads, once its view is on screen: a KPI's tile
+   * (found among the tiles of its filter) or an element by id (a setting).
+   */
+  let spotlight = $state<{ kpi: string } | { id: string } | null>(null);
   /** The expanded solo tile of the station page (TileSoloExpanded.svelte), if open. */
   let zoom = $state<{ tile: number; panel: number; from: DOMRect } | null>(null);
   /** The expanded ranking tile (TileRankingExpanded.svelte), if open: its tile id. */
@@ -220,9 +231,60 @@
     else if (router.route.kind === 'page' && !routePage) router.replace(router.view);
   });
 
+  const view = $derived(router.view.kind);
+  const tab = $derived(tabOf(router.view, lastTab));
+
+  $effect(() => {
+    if (view !== 'station') lastTab = tab;
+  });
+
+  /**
+   * The page scrolls down: the header's logo shrinks into its island and the
+   * bottom bar to its current tab, both together (lib/compactHeader.ts);
+   * `scrolled`: the page has left its top (it fades under the logo).
+   */
+  let compact = $state(false);
+  let scrolled = $state(false);
+  let scrollState: ScrollState = { collapsed: false, anchor: 0 };
+
+  $effect(() => {
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const y = window.scrollY;
+        scrollState = nextScrollState(scrollState, y, SCROLL_OPTIONS);
+        compact = scrollState.collapsed;
+        scrolled = y > 4;
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  });
+
+  // Another view opens at its top: the header and the bar open too.
+  $effect(() => {
+    void router.view;
+    compact = false;
+    scrollState = { collapsed: false, anchor: 0 };
+  });
+
+  /** One key per view: a new one enters with a short fade (`.view-enter`). */
+  const viewKey = $derived(router.view.kind === 'station' ? `station/${router.view.massif}/${router.view.station}` : router.view.kind);
+
   // The tab title follows the address (the prerendered pages start with the same one).
   $effect(() => {
-    const name = routePage ? i18n.pick(routePage.title) : routeStation?.shortName;
+    const views: Partial<Record<string, string>> = {
+      stations: i18n.t('stations.title'),
+      search: i18n.t('search.title'),
+      menu: i18n.t('menu.title'),
+    };
+    const name = routePage ? i18n.pick(routePage.title) : (routeStation?.shortName ?? views[view]);
     document.title = name ? `${name} · Bluebird` : 'Bluebird';
   });
 
@@ -230,6 +292,76 @@
     geoPath = path;
     if (geoPath[0]) lastMassif = geoPath[0];
     writePref('geo', geoPath.join('/'));
+  }
+
+  /** A search result: its view, then its element (spotlighted once on screen). */
+  function choose(target: SearchTarget) {
+    switch (target.kind) {
+      case 'station':
+        lastTab = 'stations';
+        router.go({ kind: 'station', massif: target.massif, station: target.station });
+        break;
+      case 'kpi':
+        filterPath = [target.filter];
+        writePref('filter', writeFilterPath(filterPath));
+        spotlight = { kpi: target.kpi };
+        router.go(HOME);
+        break;
+      case 'page':
+        router.openPage(target.page);
+        if (target.section) {
+          const id = `${target.page}-${target.section}`;
+          // After the sheet has risen (AppSheet).
+          setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: smooth() }), 420);
+        }
+        break;
+      case 'theme':
+        theme.set(target.theme);
+        spotlight = { id: 'menu-theme' };
+        router.go(TAB_ROUTES.menu);
+        break;
+      case 'locale':
+        i18n.setLocale(target.locale);
+        spotlight = { id: 'menu-language' };
+        router.go(TAB_ROUTES.menu);
+        break;
+    }
+  }
+
+  const smooth = (): ScrollBehavior =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+  // Spotlight the element a search result led to, once its view shows it.
+  $effect(() => {
+    const target = spotlight;
+    if (!target) return;
+    let id: string | undefined;
+    if ('id' in target) {
+      if (view !== 'menu') return;
+      id = target.id;
+    } else {
+      if (view !== 'home' || (showsLive && status === 'loading')) return;
+      id = decks.find((d) => d.panels.length > 0 && d.kpis.some((k) => k.id === target.kpi))?.id;
+    }
+    const timer = setTimeout(() => {
+      spotlight = null;
+      const element = id ? document.getElementById(id) : null;
+      if (!element) return;
+      element.scrollIntoView({ block: 'center', behavior: smooth() });
+      element.classList.remove('spotlight');
+      void element.offsetWidth; // restart the animation
+      element.classList.add('spotlight');
+      setTimeout(() => element.classList.remove('spotlight'), 2600);
+    }, 120);
+    return () => clearTimeout(timer);
+  });
+
+  /** ⌘K / Ctrl K: the search, from anywhere. */
+  function onkeydown(event: KeyboardEvent) {
+    if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey) && !event.altKey) {
+      event.preventDefault();
+      router.go(TAB_ROUTES.search);
+    }
   }
 
   function selectFilter(key: string) {
@@ -241,22 +373,22 @@
 
 </script>
 
-<div class="page" inert={languageOpen || themeOpen || !!placeZoom || searchOpen || sheetOpen || !!zoomed || !!rankZoomed}>
+<svelte:window {onkeydown} />
+
+<div class="page" class:narrow={railNarrow} inert={!!placeZoom || sheetOpen || !!zoomed || !!rankZoomed}>
   <AppHeader
-    places={place.chips}
     filters={filtered.chips}
     onselectfilter={selectFilter}
     {placeNames}
     placeOpen={!!placeZoom}
     onplace={(from) => (placeZoom = from)}
-    {languageOpen}
-    onlanguage={() => (languageOpen = true)}
-    {themeOpen}
-    ontheme={() => (themeOpen = true)}
-    {searchOpen}
-    onsearch={() => (searchOpen = true)}
-    bars={!onStation}
+    bars={view === 'home'}
+    {compact}
+    {scrolled}
   />
+
+  {#key viewKey}
+  <div class="view-enter">
 
   {#if onStation && routeStation}
     <PageStation
@@ -266,6 +398,12 @@
       onretry={() => attempt++}
       onopen={(tile, panel, from) => (zoom = { tile, panel, from })}
     />
+  {:else if view === 'stations'}
+    <PageStations />
+  {:else if view === 'search'}
+    <PageSearch onchoose={choose} ontyping={(value) => (typing = value)} />
+  {:else if view === 'menu'}
+    <PageMenu status={serviceStatus} massifId={dataMassif} {now} />
   {:else}
   <main class="container main">
     {#if activeRewind}
@@ -307,6 +445,7 @@
           {@const TileComponent = tileComponent(tile.format)}
           <div
             class="slot"
+            id={deck.id}
             class:tall={tileRows(tile.format) === 2}
             animate:flip={{ duration: motion(260) }}
             in:arrive={{ delay: Math.min(index, 8) * 45 }}
@@ -337,13 +476,11 @@
     {/if}
   </main>
   {/if}
+  </div>
+  {/key}
 
-  <AppFooter status={serviceStatus} massifId={dataMassif} {now} />
+  <AppNav {tab} {compact} {typing} bind:narrow={railNarrow} />
 </div>
-
-<PickerLanguage open={languageOpen} onclose={() => (languageOpen = false)} />
-<PickerTheme open={themeOpen} onclose={() => (themeOpen = false)} />
-<PickerStation open={searchOpen} onclose={() => (searchOpen = false)} stations={siteStations} />
 
 {#if placeZoom}
   <PickerPlace
@@ -383,9 +520,33 @@
 {/each}
 
 <style>
+  /* Room for the bottom bar under the last tile; beside the side rail on wide screens. */
+  .page {
+    --content-left: 0px; /* where the fixed header starts (beside the rail) */
+    padding-bottom: var(--page-end);
+  }
+
+  @media (min-width: 1024px) {
+    .page {
+      --content-left: calc(var(--rail-w) + 16px);
+      padding-bottom: 32px;
+      padding-left: var(--content-left);
+      transition: padding-left 0.45s var(--ease-out-soft);
+    }
+
+    .page.narrow {
+      --content-left: calc(var(--rail-w-narrow) + 16px);
+    }
+  }
+
+  @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    .page {
+      transition: none;
+    }
+  }
+
   .main {
-    padding-top: 14px;
-    padding-bottom: 20px;
+    padding-top: 18px;
   }
 
 
@@ -398,6 +559,7 @@
 
   .slot {
     min-width: 0;
+    border-radius: var(--radius-l); /* the spotlight ring follows the card */
     transform-origin: 50% 40%;
   }
 

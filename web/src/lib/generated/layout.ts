@@ -21,7 +21,7 @@ export type Pinned = HomeTile[];
  */
 export type Fallback = HomeTile[];
 /**
- * Most tiles on the home page, pinned included (the footer stays reachable).
+ * Most tiles on the home page, pinned included (the page stays short).
  */
 export type Limit = number;
 /**

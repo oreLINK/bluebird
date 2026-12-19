@@ -26,6 +26,12 @@
           "default": null,
           "title": "Icon"
         },
+        "enabled": {
+          "default": true,
+          "description": "Show the chip on the site; a disabled filter is kept but never shown.",
+          "title": "Enabled",
+          "type": "boolean"
+        },
         "theme": {
           "default": "default",
           "description": "Colour of the chip (rewind: Christmas red; mood: moving multicolour text and border).",

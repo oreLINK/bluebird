@@ -9,7 +9,6 @@ import {
   favourableScenarios,
   panelRange,
   searchKey,
-  searchStations,
   soloPanels,
   soloTiles,
   splitsDays,
@@ -251,27 +250,9 @@ describe('expanded solo tile facts', () => {
   });
 });
 
-describe('station search', () => {
-  const stations: SiteStation[] = [
-    { id: 'saint-lary', massifId: 'p', shortName: 'Saint-Lary', name: 'Saint-Lary-Soulan' },
-    { id: 'la-pierre', massifId: 'p', shortName: 'La Pierre St-Martin', name: 'Arette La Pierre Saint-Martin' },
-    { id: 'piau', massifId: 'p', shortName: 'Piau', name: 'Piau-Engaly' },
-    { id: 'les-angles', massifId: 'p', shortName: 'Les Angles', name: 'Les Angles' },
-  ];
-
+describe('station search key and flags', () => {
   it('ignores accents, case and hyphens', () => {
     expect(searchKey('Pégase-Saint  Lary!')).toBe('pegase saint lary');
-  });
-
-  it('ranks short names starting with the query first', () => {
-    expect(searchStations('pi', stations).map((s) => s.id)).toEqual(['piau', 'la-pierre']);
-    expect(searchStations('ENGALY', stations).map((s) => s.id)).toEqual(['piau']);
-    expect(searchStations('saint', stations).map((s) => s.id)).toEqual(['saint-lary', 'la-pierre']);
-    expect(searchStations('zzz', stations)).toEqual([]);
-  });
-
-  it('lists every resort alphabetically without a query', () => {
-    expect(searchStations('  ', stations).map((s) => s.id)).toEqual(['la-pierre', 'les-angles', 'piau', 'saint-lary']);
   });
 
   it('gives a resort the flag of its zone, then those of a cross-border area', () => {

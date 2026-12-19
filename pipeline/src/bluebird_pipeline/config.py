@@ -1012,6 +1012,10 @@ class Filter(StrictModel):
     id: Slug
     name: Localized
     icon: str | None = None
+    enabled: bool = Field(
+        default=True,
+        description="Show the chip on the site; a disabled filter is kept but never shown.",
+    )
     theme: Literal["default", "rewind", "mood"] = Field(
         default="default",
         description=(
@@ -1164,7 +1168,7 @@ class HomePage(StrictModel):
     limit: int = Field(
         default=50,
         ge=1,
-        description="Most tiles on the home page, pinned included (the footer stays reachable).",
+        description="Most tiles on the home page, pinned included (the page stays short).",
     )
     top: int = Field(default=3, ge=1, description="Stations averaged by the measure.")
     relevance: HomeRelevance | None = None
@@ -1323,7 +1327,7 @@ class PageSection(StrictModel):
 
 
 # First path segments of the site (web/src/lib/routes.ts `RESERVED_SEGMENTS`): never a page id.
-RESERVED_PATHS = ("stations", "data", "assets")
+RESERVED_PATHS = ("stations", "search", "menu", "data", "assets")
 
 
 class Page(StrictModel):
@@ -1340,17 +1344,17 @@ class Page(StrictModel):
     sections: list[PageSection] = Field(min_length=1)
 
 
-class Footer(StrictModel):
-    """Site footer: link to the source repository, then links to pages."""
+class MenuLinks(StrictModel):
+    """The Menu view of the site: the pages it lists, then the source repository."""
 
     repository: HttpUrl
-    pages: list[Slug] = Field(description="Ids of the pages linked from the footer, in order.")
+    pages: list[Slug] = Field(description="Ids of the pages listed in the Menu view, in order.")
 
 
 class PagesFile(StrictModel):
-    """Schema of ``config/pages.yaml``: footer and full-window pages."""
+    """Schema of ``config/pages.yaml``: the Menu view's links and the full-window pages."""
 
-    footer: Footer
+    menu: MenuLinks
     pages: list[Page]
 
 
@@ -1549,7 +1553,7 @@ class Config:
                     if not any(kpis_by_id.get(k) and kpis_by_id[k].enabled for k in mood.kpis):
                         errors.append(f"mood '{mood.id}' has no enabled KPI")
         for flt in self.filters:
-            if flt.id not in used:
+            if flt.enabled and flt.id not in used:
                 errors.append(f"filter '{flt.id}' matches no enabled KPI")
             tagged = [k for k in self.kpis if flt.id in k.filters]
             if flt.levels and any(k.kind != "live" for k in tagged):
@@ -1678,9 +1682,9 @@ class Config:
             duplicates(f"page '{page.id}' section", [s.id for s in page.sections])
             if page.id in RESERVED_PATHS:
                 errors.append(f"page id '{page.id}' is a path the site keeps for itself")
-        for page_id in self.pages.footer.pages:
+        for page_id in self.pages.menu.pages:
             if page_id not in page_ids:
-                errors.append(f"footer references unknown page '{page_id}'")
+                errors.append(f"menu references unknown page '{page_id}'")
 
         return errors
 

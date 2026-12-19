@@ -9,6 +9,8 @@
 #
 #   id, name, icon: the chip. A filter shows the tiles whose KPIs list its id
 #                   under `filters:` in config/kpis.yaml.
+#   enabled:        false hides the chip (and everything under it) on the site;
+#                   the filter stays configured. Default true.
 #   theme:          colour of the chip (default | rewind: Christmas red |
 #                   mood: multicolour text and border moving left to right).
 #   levels:         levels offered after this filter, in order (live KPIs only):
@@ -44,6 +46,7 @@ filters:
     name: { fr: Rewind 25/26, en: Rewind 25/26, es: Rewind 25/26 }
     icon: rewind
     theme: rewind
+    enabled: false   # hidden for now (2026-12-19)
 
   # The wish of the day, not a skier level: the same skier is a Freerider on a
   # powder day and picks Dolce vita when the sun is out. Planned: Côté village
@@ -52,6 +55,7 @@ filters:
     name: { fr: Mood, en: Mood, es: Mood }
     icon: sparkle
     theme: mood
+    enabled: false   # hidden for now (2026-12-19)
     levels: [mood_group, mood]
     moods:
       - id: on-site

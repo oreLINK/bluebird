@@ -10,6 +10,10 @@ export type En = string;
 export type Es = string;
 export type Icon = string | null;
 /**
+ * Show the chip on the site; a disabled filter is kept but never shown.
+ */
+export type Enabled = boolean;
+/**
  * Colour of the chip (rewind: Christmas red; mood: moving multicolour text and border).
  */
 export type Theme = 'default' | 'rewind' | 'mood';
@@ -78,6 +82,7 @@ export interface Filter {
   id: Id;
   name: Localized;
   icon?: Icon;
+  enabled?: Enabled;
   theme?: Theme;
   levels?: Levels;
   subcategories?: Subcategories;
