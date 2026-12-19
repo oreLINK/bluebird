@@ -1473,6 +1473,9 @@ the data is unavailable.
   title led by the emblem (danger sign, rising sun) and a 6 px edge under
   the image band (`.edge-line` in `TileRanking.svelte`: hazard stripes or a
   dawn gradient). No animation; the text stays a real `<h2>` text node.
+  **Turned off** since 2026-12-19: no tile sets `title_style`, so every
+  tile shows its icon and plain title, as on `compact` tiles; the code and
+  the validation stay for a later design proper to each KPI.
 - **Motion**: changing filter makes tiles arrive "from the back" (scale, fade
   and rise, staggered), leaving tiles fade out and the others glide into place
   (`lib/transitions.ts`, `animate:flip`). Durations drop to 0 with "reduce
@@ -1509,7 +1512,7 @@ choose the period it opens on).
 | `snowfall_today` | `full` | `snowfall_chance` (live: day, morning, midday, afternoon, evening, night) | Snow | Chutes de neige / Snowfall / Nevadas | `visual: photo`, `scene: snowfall` |
 | `onpiste_powder` | `banner` | `onpiste_powder_chance` (live: day, morning, midday, afternoon) | Snow quality | Poudreuse sur piste / On-piste powder / Nieve polvo en pista | `visual: photo`, `scene: piste` |
 | `offpiste_powder` | `compact` | `offpiste_powder_chance` (live: day, morning, midday, afternoon) | Snow quality | Poudreuse hors-piste / Off-piste powder / Nieve polvo fuera de pista | — |
-| `bluebird_day` | `full` | `bluebird_day_chance` (live: day) | Sky | Bluebird / Bluebird / Bluebird | `visual: photo`, `title_style: sunrise`, `scene: mountain`, icon `sun`, `webcam` (summit, ≥ 60 %) |
+| `bluebird_day` | `full` | `bluebird_day_chance` (live: day) | Sky | Bluebird / Bluebird / Bluebird | `visual: photo`, `scene: mountain`, icon `sun`, `webcam` (summit, ≥ 60 %) |
 | `whiteout` | `compact` | `whiteout_chance` (live: day) | Sky | Jour blanc / White day / Día blanco | — |
 | `powder_alert` | `compact` | `powder_alert_chance` (live: day) | Snow | Alerte neige / Snow alert / Alerta de nieve | — |
 | `snowmaking` | `compact` | `snowmaking_chance` (live: overnight, night) | Snow | Canons à neige / Snow cannons / Cañones de nieve | — |
@@ -1526,7 +1529,7 @@ choose the period it opens on).
 | `mild_day` | `compact` | `mild_day_chance` (live: day) | Comfort | Journée douce / Mild day / Día templado | — |
 | `chains` | `compact` | `chains_chance` (live: day) | Getting there | Chaînes nécessaires / Chains needed / Cadenas necesarias | — |
 | `lift_wind` | `compact` | `lift_wind_chance` (live: day, morning, midday, afternoon) | Getting there | Remontées au vent / Lifts in the wind / Remontes y viento | — |
-| `avalanche_risk` | `full` | `avalanche_risk` (live: day) | Safety | Risque d'avalanche / Avalanche danger / Peligro de aludes | `visual: photo`, `title_style: danger_sign`, `scene: mountain`, icon `alert`; certified rosette |
+| `avalanche_risk` | `full` | `avalanche_risk` (live: day) | Safety | Risque d'avalanche / Avalanche danger / Peligro de aludes | `visual: photo`, `scene: mountain`, icon `alert`; certified rosette |
 | `wind_slab` | `compact` | `wind_slab_chance` (live: day) | Safety | Neige ventée / Wind-blown snow / Nieve venteada | — |
 | `rewind_2025_26_total_snowfall` | `full` | `season_total_snowfall` (season, m) | Rewind 25/26 | Le plus de neige / Most snow / Más nieve | `visual: photo`, `scene: snowfall` |
 | `rewind_2025_26_longest_snowfall` | `banner` | `season_longest_snowfall` (season, h) | Rewind 25/26 | La plus longue chute de neige / Longest snowfall / Nevada más larga | `visual: photo`, `scene: snowfall` |

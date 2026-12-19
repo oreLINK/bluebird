@@ -709,16 +709,11 @@ the mean of the three best resorts of your place.
   picture band on top, and compact tiles without a picture for the
   indicators lower on the page. The picture is a photo of the leading resort
   when we have one we may publish, otherwise a drawing.
-- **The avalanche tile has its own title**, like a magazine headline:
-  "RISQUE D'" in small capitals after a small yellow danger sign, then
-  "Avalanche" in large letters, with its blue "official data" rosette. On a
-  tile with a picture band, the title keeps its usual size, led by the danger
-  sign, and a band of yellow and black stripes underlines the picture.
-- **The Bluebird tile has its own title**: the word "Bluebird" in large
-  letters, white warming to the gold of a sunrise. On a tile with a picture
-  band, a small rising sun leads the title and a dawn-coloured band
-  underlines the picture. The tile is large, with a photo of the leading
-  resort.
+- **Tile titles**: every tile shows a small icon and the name of its
+  indicator, the same on large and small tiles (the avalanche tile adds its
+  blue "official data" rosette). Titles drawn for one indicator only were
+  tried and are turned off for now. The Bluebird tile is large, with a photo
+  of the leading resort.
 - **Live webcam link**: on the **Bluebird** tile of today, a red LIVE
   badge appears in the top left corner, under the time badge, when the leading resort has a webcam
   at the top of its ski area and a chance of at least 60 %, while the day is
