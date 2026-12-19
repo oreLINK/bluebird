@@ -99,15 +99,12 @@ tiles:
     title: { fr: Jour blanc, en: White day, es: Día blanco }
     icon: fog
 
-  # Bluebird day: fresh snow then a sunny ski day, today and tomorrow. Its own
-  # styled title: the word large in a warm gradient (a rising sun and a dawn
-  # edge on a banner).
+  # Bluebird day: fresh snow then a sunny ski day, today and tomorrow.
   - id: bluebird_day
     format: full
     visual: photo
     kpis: [bluebird_day_chance]
     title: { fr: Bluebird, en: Bluebird, es: Bluebird }
-    title_style: sunrise
     icon: sun
     webcam: { positions: [summit], min_probability: 0.6 }
     options:
@@ -195,12 +192,10 @@ tiles:
     title: { fr: Remontées au vent, en: Lifts in the wind, es: Remontes y viento }
     icon: wind
 
-  # Avalanche danger: its own styled title, "RISQUE D'" small with a yellow
-  # danger sign, then "Avalanche" large (an edge of hazard stripes on a banner).
+  # Avalanche danger, relayed from the Météo-France bulletin.
   - id: avalanche_risk
     format: full
     visual: photo
-    title_style: danger_sign
     kpis: [avalanche_risk]
     title: { fr: Risque d'avalanche, en: Avalanche danger, es: Peligro de aludes }
     icon: alert

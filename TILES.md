@@ -119,8 +119,9 @@ of the solo tiles:
   today's day is over, then tomorrow's whole day; the chosen day's whole
   day when a day chip (or the tomorrow-only sub-mood) is chosen; the time
   slot itself once a slot chip is chosen (`stackTiles(…, { exact, byClock })`); a Rewind tile has one panel;
-- the **head**: the title on the left (icon, or the styled title of a
-  `full` tile, the rosette of a certified KPI), the badges on the right:
+- the **head**: the title on the left (its icon and the plain title on
+  every format, styled titles being turned off; the rosette of a certified
+  KPI), the badges on the right:
   the time badge of the panel shown (fading to the next one), then LIVE,
   REWIND or "Données de 06:00";
 - each **panel is a podium**: the leader's value large (3.5rem; `banner`
@@ -412,6 +413,11 @@ today only. Needs the written agreement of the webcam's owner (README.md
 **`title_style`** — a title proper to one KPI, in the site's font (Sora, no
 extra face to load), on `full` and `banner` tiles (refused on `compact` by
 `bluebird validate`), drawn by `TileTitleStyled.svelte`. No animation.
+
+**Turned off since 2026-12-19**: no tile of `config/tiles.yaml` sets
+`title_style`, so every tile shows its icon and plain title, as on
+`compact`. The values below and their pictures stay documented for a later
+design proper to each KPI.
 
 - **On `full`, the editorial title**: a small capital line (0.75rem, 700,
   tracking 0.14em), then the strong word large (2.125rem, 800, one line,

@@ -722,7 +722,7 @@ def test_the_bluebird_day_tile_is_full_with_a_photo_and_a_webcam(repo_config: Co
     tile = next(t for t in repo_config.tiles if t.id == "bluebird_day")
     assert (tile.format, tile.visual) == ("full", "photo")
     assert tile.webcam is not None and "summit" in tile.webcam.positions
-    assert tile.title_style == "sunrise"
+    assert tile.title_style is None  # styled titles are off: icon and plain title
 
 
 def test_a_styled_title_is_for_full_and_banner_tiles_only() -> None:
