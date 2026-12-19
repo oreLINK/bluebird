@@ -181,5 +181,6 @@
   "menu.pages": "Bluebird",
   "menu.github": "Code source sur GitHub",
   "localData.recent": "recherches récentes",
-  "localData.stations": "massifs repliés"
+  "localData.stations": "massifs repliés",
+  "localData.view": "dernière page vue"
 }

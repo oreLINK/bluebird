@@ -242,3 +242,46 @@ pyrenees/superbagneres/superbagneres_2:
   author: "Nataloche"
   license: CC BY-SA 4.0
   url: https://commons.wikimedia.org/wiki/File:Luchon_superbagneres_station_2015g.JPG
+
+# Commons, CC BY-SA 4.0 ("Ascou-Pailhères (4)", the chairlift, October 2019).
+# Resized (3456 × 2304 → 1600 × 1067) and converted to WebP, otherwise unchanged.
+pyrenees/ascou-pailheres/ascou-pailheres_1:
+  author: "Lucas Destrem"
+  license: CC BY-SA 4.0
+  url: https://commons.wikimedia.org/wiki/File:Ascou-Pailh%C3%A8res_(4).jpg
+
+# Commons, CC BY-SA 4.0 ("Ascou Pailhères", the valley in autumn, October 2005).
+# Resized (1920 × 1200 → 1600 × 1000) and converted to WebP, otherwise unchanged.
+pyrenees/ascou-pailheres/ascou-pailheres_2:
+  author: "Jcb-caz-11"
+  license: CC BY-SA 4.0
+  url: https://commons.wikimedia.org/wiki/File:Ascou_Pailh%C3%A8res.jpg
+
+# Commons, CC BY-SA 4.0 (from a red piste of the resort, February 2022).
+# Converted to WebP (991 × 697, size unchanged), otherwise unchanged.
+pyrenees/le-mourtis/le-mourtis_1:
+  author: "Catteridge"
+  license: CC BY-SA 4.0
+  url: https://commons.wikimedia.org/wiki/File:Photo_depuis_une_piste_rouge_de_la_station_en_f%C3%A9vrier_2022.png
+
+# Commons, CC BY 4.0 (a sea of clouds seen from the slopes, July 2024).
+# Resized (3648 × 2736 → 1600 × 1200) and converted to WebP, otherwise unchanged.
+pyrenees/le-mourtis/le-mourtis_2:
+  author: "Anthospace"
+  license: CC BY 4.0
+  url: https://commons.wikimedia.org/wiki/File:Le_Mourtis_31-_Mar_de_nubes_desde_las_pistas_de_esqu%C3%AD-_OVMAH.jpg
+
+# Commons, CC BY-SA 2.0 FR (the valley of Porté-Puymorens, April 2005;
+# uploaded to the French Wikipedia by Cevenol2, moved to Commons).
+# Resized (2048 × 1536 → 1600 × 1200) and converted to WebP, otherwise unchanged.
+pyrenees/porte-puymorens/porte-puymorens_1:
+  author: "Cevenol2"
+  license: CC BY-SA 2.0 FR
+  url: https://commons.wikimedia.org/wiki/File:Porte_puymorens.jpg
+
+# Commons, CC BY-SA 4.0 (the village and the Serra de Coll Roig, August 2021).
+# Resized (2796 × 2097 → 1400 × 1050) and converted to WebP, otherwise unchanged.
+pyrenees/porte-puymorens/porte-puymorens_2:
+  author: "Alan Mattingly"
+  license: CC BY-SA 4.0
+  url: https://commons.wikimedia.org/wiki/File:Port%C3%A9-Puymorens--Serra-Coll-Roig.jpg

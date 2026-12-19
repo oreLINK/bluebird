@@ -170,19 +170,21 @@ pages:
               previsiones (detalles más abajo).
           - fr: >-
               2. LIVE : la webcam de la station en tête, à regarder en direct
-              pendant le créneau (nouvel onglet). D'autres badges peuvent prendre
-              cette place : REWIND sur les bilans de saison, ou « Données de
-              06:00 » quand les valeurs viennent d'une mise à jour plus ancienne.
+              pendant le créneau (nouvel onglet). Les bilans de saison portent ici
+              REWIND. Une petite horloge orange à gauche de l'étiquette de temps
+              signale des valeurs d'une mise à jour plus ancienne ; son heure est
+              écrite dans la tuile agrandie.
             en: >-
               2. LIVE: the webcam of the leading resort, to watch live during the
-              slot (new tab). Other badges can take this place: REWIND on season
-              reviews, or "Data from 06:00" when the values come from an earlier
-              update.
+              slot (new tab). Season reviews carry REWIND here. A small orange
+              clock left of the time label marks values from an earlier update;
+              its time is written in the expanded tile.
             es: >-
               2. LIVE: la webcam de la estación en cabeza, para verla en directo
-              durante la franja (nueva pestaña). Otras etiquetas pueden ocupar
-              este lugar: REWIND en los balances de temporada, o «Datos de las
-              06:00» cuando los valores vienen de una actualización anterior.
+              durante la franja (nueva pestaña). Los balances de temporada llevan
+              aquí REWIND. Un pequeño reloj naranja a la izquierda de la etiqueta
+              de tiempo señala valores de una actualización anterior; su hora
+              figura en la tarjeta ampliada.
           - fr: >-
               3. Le titre : ce qui est estimé (neige, poudreuse, grand soleil…),
               avec la rosette bleue quand la donnée est officielle.
@@ -560,15 +562,18 @@ pages:
           - fr: >-
               Ancien : les valeurs affichées viennent d'une mise à jour précédente
               (par exemple « données de 06:00 »), car la dernière n'a pas pu les
-              calculer. La tuile porte alors un badge avec cette heure.
+              calculer. La tuile porte alors une horloge orange, et la tuile
+              agrandie indique cette heure.
             en: >-
               Outdated: the values shown come from an earlier update (for example
               "data from 06:00"), because the last one could not compute them. The
-              tile then carries a badge with that time.
+              tile then carries an orange clock, and the expanded tile gives that
+              time.
             es: >-
               Antiguo: los valores mostrados proceden de una actualización anterior (por
               ejemplo «datos de las 06:00»), porque la última no pudo calcularlos. La
-              tarjeta lleva entonces una etiqueta con esa hora.
+              tarjeta lleva entonces un reloj naranja, y la tarjeta ampliada indica
+              esa hora.
           - fr: "Indisponible : aucune valeur pour l'instant."
             en: "Unavailable: no value for now."
             es: "No disponible: ningún valor por ahora."
@@ -622,27 +627,33 @@ pages:
         paragraphs:
           - fr: >-
               Pour retrouver vos choix à la prochaine visite, le site enregistre
-              six réglages dans le stockage local de votre navigateur (ce ne sont
+              sept réglages dans le stockage local de votre navigateur (ce ne sont
               pas des cookies) : la langue, l'apparence (Système, Clair ou Sombre),
-              le lieu choisi, le filtre choisi (jusqu'à son quatrième niveau, par
-              exemple Neige, Aujourd'hui, Matin), vos dix dernières recherches et
-              les massifs repliés de la liste des stations. Ils ne quittent jamais
+              le lieu choisi (jusqu'au domaine relié), le filtre choisi (jusqu'à son
+              quatrième niveau, par exemple Neige, Aujourd'hui, Matin), vos dix
+              dernières recherches, les massifs repliés de la liste des stations et
+              la dernière page vue, rouverte quand vous revenez sur le site par son
+              adresse d'accueil (hors recherche et pages d'information). Ils ne quittent jamais
               votre appareil et ne sont envoyés à personne.
             en: >-
-              To remember your choices for your next visit, the site saves six
+              To remember your choices for your next visit, the site saves seven
               settings in your browser's local storage (these are not cookies): the
-              language, the appearance (System, Light or Dark), the chosen place,
-              the chosen filter (down to its fourth level, for example Snow, Today,
-              Morning), your last ten searches and the mountain ranges folded in
-              the list of resorts. They never leave your device and are sent to no
+              language, the appearance (System, Light or Dark), the chosen place
+              (down to the linked ski area), the chosen filter (down to its fourth
+              level, for example Snow, Today, Morning), your last ten searches, the
+              mountain ranges folded in the list of resorts and the last page
+              viewed, opened again when you come back to the site by its home
+              address (except the search and the information pages). They never leave your device and are sent to no
               one.
             es: >-
               Para recordar tus elecciones en la próxima visita, el sitio guarda
-              seis ajustes en el almacenamiento local de tu navegador (no son
+              siete ajustes en el almacenamiento local de tu navegador (no son
               cookies): el idioma, la apariencia (Sistema, Claro u Oscuro), el lugar
-              elegido, el filtro elegido (hasta su cuarto nivel, por ejemplo Nieve,
-              Hoy, Por la mañana), tus diez últimas búsquedas y los macizos plegados de la
-              lista de estaciones. Nunca salen de tu dispositivo y no se envían a
+              elegido (hasta el dominio enlazado), el filtro elegido (hasta su cuarto
+              nivel, por ejemplo Nieve, Hoy, Por la mañana), tus diez últimas
+              búsquedas, los macizos plegados de la lista de estaciones y la última
+              página vista, que se vuelve a abrir cuando regresas al sitio por su
+              dirección de inicio (salvo la búsqueda y las páginas de información). Nunca salen de tu dispositivo y no se envían a
               nadie.
           - fr: >-
               Ces réglages n'ont pas de date d'expiration : ils restent jusqu'à ce que

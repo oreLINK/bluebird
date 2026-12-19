@@ -181,5 +181,6 @@
   "menu.pages": "Bluebird",
   "menu.github": "Source code on GitHub",
   "localData.recent": "recent searches",
-  "localData.stations": "folded mountain ranges"
+  "localData.stations": "folded mountain ranges",
+  "localData.view": "last page viewed"
 }

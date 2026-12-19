@@ -399,7 +399,8 @@ missing, and a test fails if a station has no piste or lift.
   cannot be recomputed (source down, error), `run_gold_kpi` keeps the rows of
   the latest run that computed each period still to come
   (`gold.base.read_gold`), with their original `generated_at`. The site shows
-  them with a "data from 06:00" badge.
+  them with an orange clock on the tile and a "data from 06:00" badge in the
+  expanded tile.
 - **Step reports.** Every unit records a `StepReport` (`report.py`): `ok`,
   `partial` (some stations missing), `stale` (values from an earlier run) or
   `down`. In CI each job writes its report with `--report`.
@@ -1068,6 +1069,15 @@ Every view has a real path, so it can be shared, bookmarked and refreshed:
   navigation, every station of an enabled massif and every page, plus
   `404.html`. Any other path lands on the home
   page; a former `#<page>` link opens the page at its new address.
+- **Last view seen** (`src/lib/lastView.ts`, pure, tested): `App.svelte`
+  stores the view on screen and its tab in the preference `view`
+  (`{"path":"stations/pyrenees/cauterets/","tab":"stations"}`), except the
+  search view and the pages (the view under a page sheet is kept). When the
+  site is opened at `<base>` in a fresh history entry (`history.state` is
+  null: a typed address, the home-screen icon, a bookmark), `startView`
+  pushes that view over home, so "back" returns to the KPI view; a direct
+  link, a reload or the back gesture keep their own view. The place (`geo`,
+  every level) and the filter path (`filter`) have their own preferences.
 
 ### Station page
 
@@ -1083,7 +1093,12 @@ resort's massif, `dataMassif`). The chip bars are hidden (`AppHeader` `bars`).
   SVG for FR, ES, GB and AD, emoji otherwise); one line (`.facts`, a list
   named for screen readers) with the massif first (mountain icon, its
   `{fr, en, es}` name from `massifs.yaml`), then the base and summit
-  elevations as two arrows. Tokens `--hero-*`.
+  elevations as two arrows. Tokens `--hero-*`. The header keeps no room
+  there (`overPhoto` of `AppHeader.svelte`): the photo runs up to the top of
+  the screen under the logo, with a veil behind it (`--hero-top`), and the
+  logo is white over the photo (`--hero-logo-*`) until the page scrolls;
+  then the page fades into the background under the logo, as on the other
+  views.
 - **Solo tiles** (`tiles/solo/TileSolo.svelte`, scope `station`, format `solo`,
   order `station` of `config/layout.yaml`, the same for every resort):
   `lib/stationPage.ts` (pure, tested) builds one panel per period of the
@@ -1199,7 +1214,8 @@ status page through `instanceTitle`). Days are relative to the ski day of the
 payload, or of the visitor's clock when a refresh is late. A reactive clock (`now` in `App.svelte`) ticks when
 the next period ends, every minute and when the tab is shown again, so a tile
 leaves as soon as its period is over. Values kept from an earlier refresh show
-a "data from HH:MM" badge (`BadgeStale.svelte`); a period without values says
+an orange clock left of the time badge on the tile, and a "data from HH:MM"
+badge in the expanded tile (`BadgeStale.svelte`); a period without values says
 the data is unavailable.
 
 ### Header, logo and language
@@ -1371,8 +1387,8 @@ tested): KPI from a ranking, Stations from the list or the search.
   moving (still with reduced motion). New chips grow in and the others
   slide (`animate:flip`).
 - **No date line** above the live tiles: each tile names its period with
-  its time badge and values of an earlier refresh carry the stale badge
-  (the update time is on the "?" of the expanded tile and on the status
+  its time badge and values of an earlier refresh carry an orange clock on
+  its left (the time is written in the expanded tile; the update time is on the "?" of the expanded tile and on the status
   page). With a Rewind filter active, `components/AppSeason.svelte` shows
   the season period as plain text (no card).
 
@@ -1390,7 +1406,7 @@ tested): KPI from a ranking, Stations from the list or the search.
     third on white glass rows.
   - `banner` (`TileBanner.svelte`): the image is a band on top
     (`--tile-banner-h`) holding the head and the leader; the second and the
-    third below on the card.
+    third below on the card, in two 3rem rows (`--tile-banner-rows-h` 7rem).
   - `compact` (`TileCompact.svelte`): no image, as tall as a solo tile;
     the leader smaller, the others on two short lines; a `scale` KPI fills
     it with the leader's level.
@@ -1428,8 +1444,10 @@ tested): KPI from a ranking, Stations from the list or the search.
     alone ("Auj."), today's night "Cette nuit" alone; `TileTime` from
     `lib/periods.ts`), then the red LIVE webcam link
     (`tiles/parts/BadgeLive.svelte`, rule in `lib/webcams.ts`, see
-    [Link a station webcam](#link-a-station-webcam)), the Rewind badge or
-    the "data from HH:MM" badge. Titles never carry the period; it is
+    [Link a station webcam](#link-a-station-webcam)) or the Rewind badge;
+    values of an earlier refresh put an orange clock left of the time badge
+    (`BadgeStale.svelte` `iconOnly`; the expanded tile writes "data from
+    HH:MM"). Titles never carry the period; it is
     written out in a visually hidden part of the title for screen readers.
 - **One view for live and season KPIs**: every tile receives a `KpiView`
   (`lib/kpiView.ts`), built by `viewFor()` in `App.svelte`:
@@ -1462,7 +1480,8 @@ tested): KPI from a ranking, Stations from the list or the search.
   (`--tile-compact-h` = `--tile-solo-h`); `full` and `banner` tiles are two
   compact tiles plus `--tile-gap` (`--tile-front-h`, `styles/base.css`),
   heights including the card's border; the banner image band is
-  `--tile-banner-h` (13rem). Titles stay on one line (a smaller font when
+  `--tile-banner-h`, the card less `--tile-banner-rows-h` (7rem, the second
+  and the third). Titles stay on one line (a smaller font when
   long, then an ellipsis). Stations show their `short_name`; full names
   stay in accessible labels.
 - **Photos**: `lib/photos.ts` bundles `src/assets/photos/**` at build time.
@@ -1501,7 +1520,7 @@ tested): KPI from a ranking, Stations from the list or the search.
   needs its numbered paragraph in all three languages (checked by
   `test_tile_guide_page_explains_every_mark`). `local_data` (`components/PagePrivacyData.svelte`, on the privacy
   page) lists the settings kept in `localStorage` (`bluebird:locale`,
-  `theme`, `geo`, `filter`, `recent`, `stations`; `storedPrefs` in `lib/prefs.ts`) and deletes
+  `theme`, `geo`, `filter`, `recent`, `stations`, `view`; `storedPrefs` in `lib/prefs.ts`) and deletes
   them with `clearPrefs` (only the site's own `bluebird:` keys), then
   reloads the page so every setting goes back to its default. The privacy
   page also says how long browsers keep them (no expiry; Safari clears them
@@ -2040,7 +2059,7 @@ AGENTS.md §4; scraping must respect the site's terms).
 | Feature | What it does | Data and approach | Feasibility |
 |---|---|---|---|
 | Webcam background | `visual: webcam`: the live image of the leading station's webcam fills the image of a `full` / `banner` tile, today only and for the KPIs its position suits (first: bluebird day + summit webcam), instead of today's LIVE link; also a way to calibrate white days (image brightness and contrast) | Skaping serves a still JPG every 30 min at a predictable URL (`skaping.s3.gra.io.cloud.ovh.net/<resort>/<cam>/<view>/YYYY/MM/DD/{large,small,thumb}/HH-MM.jpg`, 360° panorama ~4:1: needs a crop per webcam). Needs the written agreement of Skaping or the resort (images all rights reserved), a privacy notice (visitors load an OVH image) and a fallback to the photo when the image is missing (403) or at night | 🔴 |
-| Resort opening status | Share of pistes and lifts open, per station | Resort websites / N'PY (scraper, terms to check) | 🔴 |
+| Resort opening status | Two live KPIs for **today only** (an observed state, never a forecast), `lifts_open` and `pistes_open` ("16/19", ranked by the share open, pistes also by colour, with the time of the reading), in the `access` filter; and a "Fermée" / "Ouverture partielle" mark on the other rankings; later a season KPI "days open" for the Rewinds | Feeds checked on 2026-12-19, both without a key: **open-piste** (`open-piste.raed.dev/resorts`, JSON; daily Parquet history Dec–Apr; CC BY 4.0, data from Lumiplan read four times a day at 05, 08, 14, 21 UTC; 13 of our 18 stations with figures: none for Cauterets, Piau, Val Louron, Font-Romeu, Ascou missing) and **SkiRadar** (`api.skiradar.fr/api/v1/geo-feed?niche=montagne&massif=pyrenees`, one request for the massif, 30 req/min, attribution "skiradar.fr"; 10 of 18, Font-Romeu included). Together ~14 of 18; Cauterets, Piau, Val Louron, Ascou would need the N'PY site (scraper, terms to check) or a paid feed (OnTheSnow partner API, Lumiplan contract). **Approach**: bronze sources `open_piste` and `skiradar` (grouped requests, `attribution` in `sources.yaml`), silver dataset `resort_status` (station, reading time, lifts and pistes open / total, by colour, source), the ids of each feed per station in `config/stations/<massif>.yaml`, the freshest valid reading wins; not `certified` (relayed by a third party). **Limits**: resorts publish around 08:00–09:00, so the 06:00 refresh has no reading of the day (add a ~09:30 refresh for this source, or wait for 12:00); figures are uneven (Peyragudes 16/19 lifts but 2/45 pistes, Gourette "0/1 piste", the two feeds disagree on Saint-Lary): drop readings older than the day or inconsistent, show them as stale; open-piste is a personal project republishing Lumiplan data (rights and lifetime unsure). Needs the owner's approval (two external services, AGENTS.md §4) | 🟡/🔴 |
 | Around me ("Autour de moi") | A first chip at the far left of the place bar. Tapped, it keeps the N nearest stations **by road** among those less than one hour's drive from the visitor, nearest first, and every ranking then covers only them, like a chosen zone. Road time, not distance as the crow flies: in the mountains 10 minutes as the crow flies is often 30 minutes by car. Stations of other massifs or across the border (Spain, Andorra) count if they are within the hour | **Position**: browser geolocation, asked only on tap, never stored nor sent anywhere; refused or unavailable, the chip says so and the bar stays as it is. **Road times without a server** (GitHub only, AGENTS.md §4): precompute once a season, with `bluebird reference`, one drive-time isochrone per station (15, 30, 45 and 60 min, from the station's access point), committed as reference data in `config/reference/isochrones/<massif>.geojson`; the site then tests the position against those polygons on the phone (point in polygon) and sorts the stations by the smallest band that contains it. Isochrone source: openrouteservice (free API key, so the owner's approval first) or the FOSSGIS Valhalla instance within its usage policy; never at runtime. **Winter closures**: passes closed from November to May (Tourmalet, Aubisque, Portet d'Aspet…) must be excluded when computing (a closed-roads list in config, sent as avoid polygons), otherwise the times are wrong. **In the code**: a place level kind `near` in `lib/geoLevels.ts` (place chip first, before the massifs), the subset passed to `viewFor(…, only)` as for zones (CONTEXT.md invariant 24); the massif shown is the one with most stations in the subset, or several payloads when the hour spans two massifs | 🟡/🔴 |
 | Value for money | Lift pass price per km of pistes | Prices (scraper) + piste km from `domain_features` | 🔴 |
 | Ski area map | Map tile of pistes and lifts | `domain_features` (already collected) | 🟢 |

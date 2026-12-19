@@ -13,8 +13,8 @@ axes. Three are set on the tile, the fourth comes from its KPI:
 
 On top of the axes, a tile carries [corner badges](#5-corner-badges): the
 time badge of live tiles ("Auj.", "Dem. | Matin", "Cette nuit": titles
-never carry the period), then the LIVE webcam link (tile `webcam` rule), the Rewind badge or
-the "data from" badge. Every tile follows the same [design rules](#9-design-nuit-étoilée)
+never carry the period; values of an earlier refresh put an orange clock
+on its left), then the LIVE webcam link (tile `webcam` rule) or the Rewind badge. Every tile follows the same [design rules](#9-design-nuit-étoilée)
 (design "Nuit étoilée"): read them before adding an axis, a value or a format.
 
 Every picture below is the same mockup with the same example data (the
@@ -122,11 +122,14 @@ of the solo tiles:
 - the **head**: the title on the left (its icon and the plain title on
   every format, styled titles being turned off; the rosette of a certified
   KPI), the badges on the right:
-  the time badge of the panel shown (fading to the next one), then LIVE,
-  REWIND or "Données de 06:00";
+  the time badge of the panel shown (fading to the next one; an orange
+  clock on its left when the values come from an earlier refresh), then
+  LIVE or REWIND;
 - each **panel is a podium**: the leader's value large (3.5rem; `banner`
-  3.25rem, `compact` 2.75rem; a scale level as a number with "/5" and its
-  step name on one line, on the level's colour), its short name and reliability dots, then the
+  3.25rem, `compact` 2.75rem), its short name and reliability dots beside
+  it (a scale level: the number with "/5" and its step name on their own
+  line, on the level's colour, the short name and dots on the line below;
+  on a filled `compact`, the number and step name beside the name), then the
   second and the third (rank, name, dots except on `compact`, value; a
   scale level as a small square in its colour and the step name);
 - the panels **slide sideways** with the solo tiles' track
@@ -525,14 +528,15 @@ example tile, which is a snow tile and not certified.
 ## 5. Corner badges
 
 Stacked on the right of the head of every ranking tile, one under the
-other: the time badge of the panel shown first, then LIVE, Rewind or
-"data from" (LIVE only on `full` and `banner`).
+other: the time badge of the panel shown first (with the orange clock of
+old values on its left), then LIVE or Rewind (LIVE only on `full` and
+`banner`).
 
 <table>
 <tr>
 <td width="33%"><img src="docs/tiles/badge-time.svg" width="260" alt="Time badge: Dem., in the colour of tomorrow"></td>
 <td width="33%"><img src="docs/tiles/badge-webcam.svg" width="260" alt="LIVE badge under the time badge"></td>
-<td width="33%"><img src="docs/tiles/badge-stale.svg" width="260" alt="Data from 06:00 badge"></td>
+<td width="33%"><img src="docs/tiles/badge-stale.svg" width="260" alt="Orange clock left of the time badge"></td>
 </tr>
 <tr>
 <td valign="top">
@@ -574,8 +578,12 @@ The webcam image is never shown or stored.
 </td>
 <td valign="top">
 
-**Data from HH:MM** — automatic: the values come from an earlier refresh
-because the KPI could not be recomputed (`BadgeStale.svelte`).
+**Old values** — automatic: the values come from an earlier refresh
+because the KPI could not be recomputed. The tile fronts (ranking and
+solo) show only an orange clock (`--stale-mark`) left of the time badge,
+named "Données de HH:MM" for screen readers and as a tooltip; the expanded
+tiles write it out, "Données de 06:00" (`BadgeStale.svelte`, `iconOnly`
+on the fronts).
 
 **REWIND 25/26** — automatic on season tiles (`BadgeRewind.svelte`), see
 [Kind](#4-kind). Rewind tiles have no time badge.
@@ -731,6 +739,7 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 | Mood chip (text, border) | `--mood-1` … `--mood-5` | `#c2185b` · `#b45309` · `#047857` · `#0369a1` · `#6d28d9` | `#ff8fc0` · `#ffb86b` · `#6ee7b7` · `#7cc8ff` · `#c4a8ff` |
 | Mood chip chosen (fill) | `--mood-fill-1` … `--mood-fill-5` / `--on-mood` | `#be185d` · `#b45309` · `#047857` · `#1d4ed8` · `#6d28d9` / white | same |
 | LIVE badge | `--live-bg` / `--on-live` | `#d0021b` / white | same |
+| Old values clock (tile fronts, left of the time badge) | `--stale-mark` · `--stale-mark-shade` | `#e86a00` · black 35 % (drop shadow) | `#ff9a3c` |
 | Certified rosette | `--verified-bg` / `--verified-ink` | `#1d6ff2` / white | `#3b82f6` / white |
 | Styled title `danger_sign` (danger sign, hazard stripes of the banner edge) | `--title-sign-bg` / `--title-sign-ink` | `#ffd400` / `#111111` (≥ 12:1) | same |
 | Styled title `sunrise` (gradient word, rising sun, dawn edge) | `--title-sunrise-1` · `-2`, `--title-sunrise-shade`, `--title-sun-glow` | `#ffd166` · `#fb8500`, black 40 %, `#ffd166` | same |
@@ -752,7 +761,7 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 | Fill of a patterned `scale` level on a solo tile and its expanded box | `--scale-solo-fill` (level 5 only) | red, the red and black chequer (22px) rising from the bottom right corner | same |
 | Text on a tile image (`full`, the band of `banner`, header of the expanded ranking tile), its shadow and the shade under it | `--on-image` · `--image-text-shadow` · `--image-shade` | white · midnight shadow 45 % · midnight 40 % at the top, clear at 30 %, 45 % at 62 %, 85 % at the bottom | same |
 | Podium rows on an image (`full`) | `--podium-glass-bg` · `-edge` · `-ink` · `-solid` (reduced transparency) | white 18 % · white 42 % · white · midnight 72 % | same; Rewind theme: solid red |
-| Station page hero (text on the photo) | `--hero-ink` · `--hero-soft` · `--hero-scrim` · `--hero-shade` | white · white 74 % (elevations) · midnight 62 % · black 45 % | same |
+| Station page hero (text on the photo; the photo runs up under the logo) | `--hero-ink` · `--hero-soft` · `--hero-scrim` · `--hero-shade` · `--hero-top` · `--hero-logo-a` / `-b` / `-frame` | white · white 74 % (elevations) · midnight 62 % · black 45 % · midnight 50 % at the top, clear at `--header-h` + 3rem (veil behind the logo) · logo on the photo: white, `#5db4ff`, white frame, `drop-shadow` black 45 % | same |
 | Flags of Andorra (civil) | `--flag-ad-blue` · `--flag-ad-yellow` · `--flag-ad-red` | `#10069f` · `#fedd00` · `#d50032` | same |
 | Scale levels (avalanche danger, European colours) | `--danger-1-bg` … `--danger-5-bg` / `-ink` | `#3fa34d` · `#ffe11a` · `#ff9317` · `#dc0712` · `#dc0712` with `#120a0a` checkerboard / dark ink on 1–3, white on 4–5 | same (official colours) |
 
@@ -782,7 +791,7 @@ colour tells today from tomorrow.
 | `night` | night, overnight (tomorrow; today: "Cette nuit") | `#1e1b4b` (dark `#3730a3`) | `#3730a3` · `#a5b4fc` | `#a5b4fc` |
 
 These colours never appear elsewhere: none is red (Rewind, LIVE) or amber
-alone on text (stale).
+(stale: the clock and the "Données de" pill).
 
 Text pairs keep at least 4.5:1; `--prob-*` and `--sky` are for bars and
 marks only, never text.
@@ -798,9 +807,9 @@ Sora Variable, self-hosted (`@fontsource-variable/sora`, `--font-sans`,
 | Tile title (every format) | 1.0625rem | 700 | long titles (> 22 chars) 0.9375rem, one line, ellipsis; never the period |
 | Styled title on `full` (editorial) | 0.75rem / 2.125rem | 700 / 800 | small line in capitals, tracking 0.14em, emblem 15px; the word on one line, ellipsis |
 | Styled title on `banner` | 1.0625rem | 700 | emblem 19px before the title; edge 6px under the image band |
-| Leader's value | 3.5rem (`banner` 3.25rem, `compact` 2.75rem) | 700 | unit at 0.5em; a scale level 2.25rem on its colour block (2.75rem alone on a filled `compact`), its step name at 0.4em in capitals on the same line, after "/5" |
+| Leader's value | 3.5rem (`banner` 3.25rem, `compact` 2.75rem) | 700 | unit at 0.5em; a scale level 2.25rem on its colour block (2.75rem alone on a filled `compact`), its step name at 0.4em in capitals on the same line, after "/5"; the resort's name and dots on the next line, 8px below (same in the expanded tile, 10px) |
 | Leader's name | 1.0625rem (`compact` 0.9375rem) | 700 | reliability dots 7px below |
-| Podium rows (second, third) | rank 0.875rem, name 0.9375rem, value 1.1875rem | 700 / 600 / 700 | `full`: glass rows 2.625rem high; `banner`: rows 3.25rem with a line; `compact`: 0.8125rem / 0.875rem, no dots |
+| Podium rows (second, third) | rank 0.875rem, name 0.9375rem, value 1.1875rem | 700 / 600 / 700 | `full`: glass rows 2.625rem high; `banner`: rows 3rem with a line; `compact`: 0.8125rem / 0.875rem, no dots |
 | Expanded ranking: leader's value / name / sentence | 3.75rem / 1.125rem / 1rem | 700 / 700 / 600 | list title 1.0625rem 700, count 0.8125rem 600 |
 | Ranking row (expanded): rank, name / value pill | 0.9375rem / 1.1875rem | 700, 600 / 700 | pill unit 0.6875rem |
 | Corner badge | 0.6875rem | 800 | uppercase, 0.1em tracking |
@@ -817,7 +826,7 @@ Sora Variable, self-hosted (`@fontsource-variable/sora`, `--font-sans`,
 | Podium rows, inner boxes | `--radius-m` 16px |
 | Chips, badges, pills | 999px |
 | Time badge | 5px, height 1.375rem, cells padded 6px (rectangular on purpose) |
-| Image band of `banner` | `--tile-banner-h` 13rem (head and leader) |
+| Image band of `banner` | `--tile-banner-h` = `--tile-front-h` − `--tile-banner-rows-h` 7rem (head and leader; 250px at 390px); the second and the third in the 7rem below |
 | `compact` tile | `--tile-compact-h` = `--tile-solo-h` (10.75rem, 172px) |
 | Gap between tiles | `--tile-gap` 18px |
 | Room under the last tile | `--page-end` (`base.css`): the navigation bar's height, its bottom offset and the safe area, so the bar never covers a tile |
@@ -851,8 +860,9 @@ A theme may make the rows solid: the Rewind theme sets red
 
 ### Images
 
-- `banner`: the image is a 13rem band at the top of the card, under the
-  head and the leader, with the shade.
+- `banner`: the image is a band at the top of the card (`--tile-banner-h`,
+  all but the 7rem of the two rows below), under the head and the leader,
+  with the shade.
 - `full`: the image covers the whole card; a shade (`--image-shade`:
   darker behind the head and the values) keeps white text legible.
 - The expanded ranking tile shows the same image, larger, in its header.

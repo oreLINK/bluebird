@@ -115,7 +115,9 @@
     position: relative;
     display: grid;
     align-items: end;
-    min-height: 17.5rem;
+    /* The header keeps no room here: the photo runs under the logo to the top. */
+    min-height: calc(17.5rem + var(--header-h));
+    padding-top: var(--header-h);
     margin-bottom: 4px;
     overflow: hidden;
     isolation: isolate;
@@ -135,12 +137,14 @@
     height: 100%;
   }
 
-  /* A dark veil for the white text, then the photo fades into the page. */
+  /* A veil behind the logo at the top, a dark veil for the white text, then
+     the photo fades into the page. */
   .scrim {
     position: absolute;
     inset: 0;
     z-index: -1;
     background:
+      linear-gradient(to bottom, var(--hero-top) 0%, transparent calc(var(--header-h) + 3rem)),
       linear-gradient(to bottom, transparent 70%, var(--bg) 100%),
       linear-gradient(to bottom, transparent 15%, var(--hero-scrim) 78%);
   }

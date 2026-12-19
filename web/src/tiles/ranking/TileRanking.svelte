@@ -4,7 +4,9 @@
   TileCompact render it with their format).
   Head: the title on the left (its icon, a styled title on `full`, the
   certified rosette), on the right the time badge of the period shown, then
-  the LIVE webcam link, the Rewind or "data from HH:MM" badge.
+  the LIVE webcam link or the Rewind badge; values of an earlier refresh
+  put an orange clock left of the time badge (the time is in the expanded
+  tile).
   Below, the periods of the KPI still to come ("panels", one per period:
   lib/periods.ts `TileDeck`) slide sideways like the solo tiles (CSS scroll
   snap, parts/tileTrack.svelte.ts): thin arrows on the edges, and when a
@@ -102,7 +104,7 @@
 
 {#snippet lead(p: RankingPanel, item: RankItem)}
   {@const value = parts(p, item)}
-  <span class="lead">
+  <span class="lead" class:stacked={!!item.step && !tone}>
     {#if item.step}
       <span class="level" data-scale={tone ? undefined : item.step.tone}>
         <span class="tabular">{value.number}<small>/{top}</small></span>
@@ -165,17 +167,20 @@
       {#if panel && (panel.time || panel.webcam || model?.badge || model?.staleSince)}
         <div class="badges">
           {#if panel.time}
-            <span class="when">
-              {#key panel.key}
-                <span class="badge" in:fade={{ duration: motion(180) }}><BadgeTime time={panel.time} {onImage} /></span>
-              {/key}
+            <span class="time-row">
+              {#if model?.staleSince && view}<BadgeStale since={model.staleSince} timezone={view.timezone} iconOnly />{/if}
+              <span class="when">
+                {#key panel.key}
+                  <span class="badge" in:fade={{ duration: motion(180) }}><BadgeTime time={panel.time} {onImage} /></span>
+                {/key}
+              </span>
             </span>
           {/if}
           {#if panel.webcam && view}<BadgeLive live={panel.webcam} station={shortName(view, panel.webcam.stationId)} />{/if}
           {#if model?.badge}
             <BadgeRewind label={i18n.pick(model.badge)} icon="rewind" />
-          {:else if model?.staleSince && view}
-            <BadgeStale since={model.staleSince} timezone={view.timezone} />
+          {:else if model?.staleSince && view && !panel.time}
+            <BadgeStale since={model.staleSince} timezone={view.timezone} iconOnly />
           {/if}
         </div>
       {/if}
@@ -336,6 +341,13 @@
     text-shadow: none;
   }
 
+  /* The old data clock, then the time badge. */
+  .time-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
   /* The old and new time badges share one cell while the new one fades in. */
   .when {
     display: grid;
@@ -394,7 +406,7 @@
     display: grid;
     /* A button centres a content-sized grid column: give it the full width. */
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) calc(var(--tile-front-h) - var(--tile-banner-h));
+    grid-template-rows: minmax(0, 1fr) var(--tile-banner-rows-h);
     gap: 0;
     padding: 0;
   }
@@ -419,6 +431,22 @@
 
   .compact .lead {
     align-items: center;
+  }
+
+  /* A level of a scale on an image: the level (number and name) on its own
+     line, the resort and its reliability under it, never all on one line. */
+  .lead.stacked {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .lead.stacked .who {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding-bottom: 0;
   }
 
   .value {
@@ -559,7 +587,7 @@
   }
 
   .banner .row {
-    height: 3.25rem;
+    height: 3rem;
     border-bottom: 1px solid var(--line);
   }
 

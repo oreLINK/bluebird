@@ -14,7 +14,10 @@
       then its next levels follow in the same row). The page starts below it.
   Only transforms and opacity move (smooth on phones); all still with reduced
   motion, opaque with reduced transparency. The other views (stations, a
-  station, search, menu) only keep the logo (`bars` false).
+  station, search, menu) only keep the logo (`bars` false). On a station page
+  (`overPhoto`) the header takes no room: the hero photo runs up to the top
+  of the screen under the logo, which turns white over it until the page
+  scrolls (then the page fades into the background under it, as elsewhere).
 -->
 <script lang="ts">
   import { i18n } from '../lib/i18n/i18n.svelte';
@@ -35,6 +38,7 @@
     bars = true,
     compact = false,
     scrolled = false,
+    overPhoto = false,
   }: {
     filters: FilterChip[];
     /** Called with the chip `key`. */
@@ -50,6 +54,8 @@
     compact?: boolean;
     /** The page is no longer at its top: it fades under the logo. */
     scrolled?: boolean;
+    /** The page starts with a photo under the logo (station page): no room kept. */
+    overPhoto?: boolean;
   } = $props();
 
   const placeText = $derived(placeNames.map((n) => i18n.pick(n)));
@@ -76,7 +82,7 @@
   <span class="divider" aria-hidden="true"></span>
 {/snippet}
 
-<header class="header" class:compact class:scrolled class:floating={bars}>
+<header class="header" class:compact class:scrolled class:floating={bars} class:over-photo={overPhoto}>
   <div class="edge" aria-hidden="true"></div>
 
   <div class="top">
@@ -114,6 +120,23 @@
 
   .spacer {
     height: var(--header-h);
+  }
+
+  /* A station page: its photo starts at the top of the screen, under the logo. */
+  .over-photo .spacer {
+    height: 0;
+  }
+
+  /* The logo on the photo: white, with a soft shadow (no text-shadow on gradient text). */
+  .over-photo .brand {
+    transition: filter 0.3s ease;
+  }
+
+  .over-photo:not(.scrolled) .brand {
+    --logo-a: var(--hero-logo-a);
+    --logo-b: var(--hero-logo-b);
+    --logo-frame: var(--hero-logo-frame);
+    filter: drop-shadow(0 1px 10px var(--hero-shade));
   }
 
   /* The KPI view starts under the floating row. */

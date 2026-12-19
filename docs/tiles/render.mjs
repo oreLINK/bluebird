@@ -36,8 +36,7 @@ const C = {
   rewind: '#c8102e',
   rewindInk: '#b00d27',
   live: '#d0021b',
-  staleBg: '#fff1d6',
-  staleInk: '#7a4b00',
+  staleMark: '#e86a00',
   planned: '#8a99ad',
   whenToday: '#0b3b66', // --when-today (day cell of the time badge, white text)
   whenTomorrow: '#0f4c45', // --when-tomorrow
@@ -217,18 +216,26 @@ function lead(y, item, { ink, empty, size = 40, rewind = false, filled = false }
   const x = X + 20;
   let out = '';
   let right;
-  if (item.level) {
+  if (item.level && !filled) {
+    // Number, "/5" and step name on their own line, on the level's colour;
+    // the resort and its dots on the line below (never all on one line).
     const [bg, lvInk] = C.danger[item.level];
-    // Number, "/5" and step name on one line, on the level's colour.
+    const w = 52 + item.step.length * 7.5;
+    out += `<rect x="${x}" y="${y - 58}" width="${w}" height="38" rx="${RI}" fill="${bg}"/>`;
+    out += text(x + 8, y - 30, item.value, { size: 28, fill: lvInk, anchor: 'start', display: true });
+    out += text(x + 25, y - 30, '/5', { size: 13, weight: 700, fill: lvInk, anchor: 'start' });
+    out += text(x + 48, y - 30, item.step, { size: 11, weight: 800, fill: lvInk, anchor: 'start' });
+    out += text(x, y - 2, item.name, { size: 13, weight: 700, fill: ink, anchor: 'start' });
+    if (!rewind) out += dots(x + item.name.length * 7.4 + 8, y - 6, ink, empty);
+    return out;
+  }
+  if (item.level) {
+    // On a tile filled with the level's colour: the number, "/5" and step name.
     const stepW = item.step.length * 7.5;
-    const w = filled ? 0 : 52 + stepW;
-    if (!filled) out += `<rect x="${x}" y="${y - 32}" width="${w}" height="38" rx="${RI}" fill="${bg}"/>`;
-    const tx = filled ? x : x + 8;
-    const fg = filled ? ink : lvInk;
-    out += text(tx, y - 4, item.value, { size: 28, fill: fg, anchor: 'start', display: true });
-    out += text(tx + 17, y - 4, '/5', { size: 13, weight: 700, fill: fg, anchor: 'start' });
-    out += text(tx + 40, y - 4, item.step, { size: 11, weight: 800, fill: fg, anchor: 'start' });
-    right = filled ? x + 48 + stepW : x + w + 12;
+    out += text(x, y - 4, item.value, { size: 28, fill: ink, anchor: 'start', display: true });
+    out += text(x + 17, y - 4, '/5', { size: 13, weight: 700, fill: ink, anchor: 'start' });
+    out += text(x + 40, y - 4, item.step, { size: 11, weight: 800, fill: ink, anchor: 'start' });
+    right = x + 48 + stepW;
   } else {
     const { number, unit } = split(item.value);
     out += text(x, y, number, { size, fill: ink, anchor: 'start', display: true });
@@ -415,7 +422,7 @@ function tile({ format = 'banner', visual = 'scene', kind = 'live', badge: corne
   // tile; two compact tiles and the gap make one full or banner tile; the
   // image band of a banner holds the head and the leader.
   const cardH = format === 'compact' ? 140 : 292;
-  const imageH = 166;
+  const imageH = 202; // --tile-banner-h: the card less two 3rem rows
   let body = card(cardH);
   const clipPath = format === 'full' ? rounded(X, Y, CW, cardH, R) : topRounded(X, Y, CW, imageH, R);
   body += `<defs><clipPath id="${clip}"><path d="${clipPath}"/></clipPath></defs>`;
@@ -452,13 +459,15 @@ function tile({ format = 'banner', visual = 'scene', kind = 'live', badge: corne
     const right = X + CW - 14;
     let y = Y + 15;
     if (!rewind) {
-      out += ticket(right - (12 + time.day.length * 6), y, time, onImage);
+      const tx = right - (12 + time.day.length * 6);
+      out += ticket(tx, y, time, onImage);
+      // Values of an earlier refresh: an orange clock left of the time badge.
+      if (corner === 'stale') out += `<g fill="none" stroke="${C.staleMark}" stroke-width="1.5"><circle cx="${tx - 10}" cy="${y + 8.5}" r="5.5"/><path d="M${tx - 10},${y + 5.5} v3.2 l2.2,1.2"/></g>`;
       y += 23;
     }
     const at = (label, options) => badge(right - (18 + label.length * 6.4 + (options.dot ? 10 : 0) + (options.icon ? 14 : 0)), y, label, options);
     if (rewind) out += at('REWIND 25/26', { bg: C.rewind, icon: 'rewind' });
     if (corner === 'webcam') out += at('LIVE', { bg: C.live, dot: true, icon: 'webcam' });
-    if (corner === 'stale') out += at('Données de 06:00', { bg: C.staleBg, ink: C.staleInk, icon: 'clock' });
     return out;
   };
 
@@ -486,7 +495,7 @@ function tile({ format = 'banner', visual = 'scene', kind = 'live', badge: corne
     }
     body += head('#fff');
     body += lead(Y + imageH - 16, items[0], { ink: '#fff', empty: 'rgba(255,255,255,.35)', rewind });
-    body += podiumRows(Y + imageH + 22, items.slice(1), { style: 'lined', ink: C.ink, empty: '#b9c7de', rewind });
+    body += podiumRows(Y + imageH + 7, items.slice(1), { style: 'lined', ink: C.ink, empty: '#b9c7de', rewind });
     body += arrow(Y + cardH / 2, '#fff');
   }
   return body;
@@ -504,7 +513,7 @@ const FILES = {
   rewind: [{ kind: 'season' }, 'kind: season (Rewind)'],
   'badge-time': [{ time: TOMORROW }, 'time badge: tomorrow (its colour)'],
   'badge-webcam': [{ visual: 'photo', badge: 'webcam' }, 'webcam rule: LIVE badge'],
-  'badge-stale': [{ badge: 'stale' }, 'stale values: "data from" badge'],
+  'badge-stale': [{ badge: 'stale' }, 'stale values: an orange clock left of the time badge'],
   'display-scale': [{ format: 'full', display: 'scale' }, 'display: scale · certified (full)'],
   'title-sunrise': [{ format: 'full', visual: 'photo', titleStyle: 'sunrise' }, 'title_style: sunrise (full)'],
   'title-danger-sign': [{ format: 'full', visual: 'photo', display: 'scale', titleStyle: 'danger_sign' }, 'title_style: danger_sign (full)'],
