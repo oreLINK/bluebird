@@ -52,7 +52,7 @@ describe('i18n', () => {
   it('builds localized texts for every language', () => {
     expect(localizedFrom((l) => l.toUpperCase())).toEqual({ fr: 'FR', en: 'EN', es: 'ES' });
     expect(sameInAll('Font-Romeu')).toEqual({ fr: 'Font-Romeu', en: 'Font-Romeu', es: 'Font-Romeu' });
-    expect(translate('es', 'tile.seeAll', { count: 18 })).toBe('Ver las 18 estaciones');
+    expect(translate('es', 'ranking.count', { count: 18 })).toBe('18 estaciones');
   });
 
   it('names the current language on the flag button', () => {
@@ -66,7 +66,7 @@ describe('i18n', () => {
 
   it('interpolates placeholders and keeps unknown ones', () => {
     expect(interpolate('{a} and {b}', { a: 1 })).toBe('1 and {b}');
-    expect(translate('en', 'tile.seeAll', { count: 18 })).toBe('See all 18 resorts');
+    expect(translate('en', 'ranking.count', { count: 18 })).toBe('18 resorts');
   });
 
   it('picks localized content with an English fallback', () => {

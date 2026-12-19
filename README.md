@@ -170,7 +170,7 @@ flowchart LR
 |---|---|
 | Pipeline | Python 3.12, uv, pydantic, polars, httpx, Parquet (zstd) |
 | Website | Svelte 5 (runes), TypeScript 6, Vite, `@rollup/plugin-yaml`; no UI framework (≈ 32 KB of gzipped JavaScript) |
-| Fonts | Sora (text, titles, values), Barlow Semi Condensed ExtraBold Italic (logo only), Righteous and Oswald (styled titles of the Bluebird and avalanche tiles), OFL, self-hosted with `@fontsource` |
+| Fonts | Sora (text, titles, values), Barlow Semi Condensed ExtraBold Italic (logo only), OFL, self-hosted with `@fontsource` |
 | Quality | ruff, pytest, svelte-check, Vitest, actionlint |
 | CI/CD | GitHub Actions; site and data published on GitHub Pages (`gh-pages`) |
 
@@ -229,11 +229,11 @@ bluebird/
 │   │   ├── lib/               # config, data loading, periods, status, i18n, formatting
 │   │   │   └── generated/     # GENERATED TypeScript types (npm run gen:types)
 │   │   ├── tiles/             # registry.ts, tileModel.ts, options.ts, summary.ts (see "Naming" below)
-│   │   │   ├── ranking/       # TileFull, TileBanner, TileCompact and their parts: TileOdds, TileRanking*, TileTitleStyled
-│   │   │   ├── solo/          # TileSolo (station page), TileSoloExpanded, TileSoloArrows, TileSoloEffect, TileSoloShare, tileSolo*.ts
+│   │   │   ├── ranking/       # TileFull, TileBanner, TileCompact (all TileRanking), TileRankingExpanded, TileRankingRow, TileTitleStyled
+│   │   │   ├── solo/          # TileSolo (station page), TileSoloExpanded, TileSoloEffect, TileSoloShare, tileSolo*.ts
 │   │   │   │   └── charts/    # Chart* of the expanded solo tile (not shown for now)
-│   │   │   └── parts/         # shared by every format: TileFlip, TileBack, TileArt, TileMedia, TileSkeleton, TileFallback, Badge*, ReliabilityDots
-│   │   ├── components/        # the app around the tiles: App*, Page*, Picker*, ChipBar, DataFreshness, Flag, FlagCountry, Icon
+│   │   │   └── parts/         # shared by every format: TileExpanded, TileArrows, tileTrack, TileBack, TileArt, TileMedia, TileSkeleton, TileFallback, Badge*, ReliabilityDots
+│   │   ├── components/        # the app around the tiles: App*, Page*, Picker*, ChipBar, AppSeason, Flag, FlagCountry, Icon
 │   │   ├── assets/photos/     # banner photos + credits.yaml (see its README)
 │   │   └── styles/            # tokens.css, glass.css, base.css
 │   ├── public/                # favicon.svg, apple-touch-icon.png; data/diamond/ = demo data for local development only
@@ -257,7 +257,7 @@ file lists read as families:
 | Prefix | What | Examples |
 |---|---|---|
 | `Tile<Format>` | A tile format, rendered from `format` of `config/tiles.yaml` | `TileFull`, `TileBanner`, `TileCompact`, `TileSolo` |
-| `Tile<Part>` | A part of a tile, or a variant of a tile | `TileFlip` (the two faces), `TileBack`, `TileOdds`, `TileRankingRow`, `TileSoloExpanded` |
+| `Tile<Part>` | A part of a tile, or a variant of a tile | `TileRanking` (the three ranking formats), `TileExpanded` (the expanded window), `TileArrows`, `TileBack`, `TileRankingRow`, `TileRankingExpanded`, `TileSoloExpanded` |
 | `Badge<Kind>` | A small mark on a tile | `BadgeTime`, `BadgeCertified`, `BadgeLive`, `BadgeRewind`, `BadgeStale`, `BadgeValue` |
 | `Chart<Kind>` | A chart of the expanded solo tile | `ChartForecast` (dispatcher), `ChartValue`, `ChartTimeline`, `ChartRings`, `ChartProfile` |
 | `Page<Name>` | A full page or the content of a page block | `PageStation`, `PageInfo`, `PageGuide`, `PageStatus`, `PagePrivacyData` |
@@ -579,12 +579,12 @@ User-facing labels are `{fr, en, es}` objects; every language is required.
 
 | File | Purpose | Key fields |
 |---|---|---|
-| `massifs.yaml` | Mountain ranges of the massif bar (level 1) | `id`, `name {fr,en,es}`, `timezone`, `enabled`, `order`, `bbox`, `skyline`, `zones[]` (level 2: `id`, `name {fr,en,es}`, `country` ISO alpha-2, default FR, `code?` département number) |
+| `massifs.yaml` | Mountain ranges of the place levels (level 1, place line of the header) | `id`, `name {fr,en,es}`, `timezone`, `enabled`, `order`, `bbox`, `skyline`, `zones[]` (level 2: `id`, `name {fr,en,es}`, `country` ISO alpha-2, default FR, `code?` département number) |
 | `stations/<massif>.yaml` | Resorts of one massif | `defaults {grooming_end, lifts_open}`, `stations[]`: `id`, `name`, `short_name?` (≤ 20 chars, shown in tiles), `lat`, `lon`, `elevation {base, summit, mid?}`, `aspects`, `grooming_end?`, `lifts_open?`, `website?`, `enabled`, `zone` (required when the massif has zones), `domain?`, `webcams?[]` (`id`, `name`, `position` `summit` / `slopes` / `village` / `nordic`, `elevation?`, `provider` `skaping`, `url` of the official page), `countries?[]` (other countries of a cross-border area, ISO alpha-2: extra flags on the station page and in the search); `domains[]` (linked ski areas, level 3: `id`, `name`) |
 | `kpis.yaml` | KPI registry | `id`, `aggregator`, `kind` (`live` / `season`), `display` (live: `percent` default, optional `note` driver; `value` with `driver`, `range` [p10, p90], `tolerance`, `bands`; `levels` by probability; `scale` with `driver` and `steps {value, tone, label, advice?, verdict?}`; `verdict` is the advice condensed to two lines for the station page, needed on every step of a KPI with a station tile), `certified` (official value relayed as is: rosette), `certified_source {url, label}` (certified only: link on the back, new tab), `order` (`desc` / `asc`: lowest value first, e.g. fewest white days, coldest felt temperature), `value {unit, unit_label, unit_label_one, decimals, scale, max}` (season; `unit_label` when the unit depends on the language, e.g. jours / days / días, `unit_label_one` its singular, chosen with the language's plural rules; `scale` converts the aggregator's unit, e.g. `0.01` for cm → m; `max` is the value of a full bar, e.g. `100` for a percentage, default the best value), `name`, `description`, `method?` (`{param}` placeholders, shown on the tile back), `params`, `drivers {key: {label, unit, decimals}}`, `filters[]`, `periods[]` (live KPIs; default `[day]`), `visibility` (live, required by the scored home page: `priority`, `measure?`, `floor`, `strong`, `alert?`, `slots? {floor, strong}`; see [Home page visibility score](#home-page-visibility-score)), `verdicts?[] {max?, text}` (live KPIs of the station page: one sentence per band of the value shown, increasing `max`, the last without; not needed with a `scale` display, whose steps carry their `verdict`), `verdict_driver?` (a driver of the KPI, rounded, that picks the verdict band instead of the value shown), `enabled` |
 | `periods.yaml` | Time slots of the ski day | `day_start`, `horizon_days`, `days[]` (chips of the `day` filter level: today, tomorrow), `badge_days[]` (day cell of the tile time badge, one per day: `tone` today / tomorrow and a short `label`, "Auj."), `badge_tonight` (replaces today + a night moment: "Cette nuit"), `periods[]` (time slots, and day-grain periods with `native_window`: `day`, `sunset`, `overnight`): `id`, `start`, `end`, `native_window?`, `labels[]` (one per day: today, tomorrow; the period written out on the tile back, for screen readers and on the status page), `chip` (chip of the `slot` filter level, required for time slots), `badge?` (short moment cell of the tile time badge, "Matin" / "AM" / "Mañ."; none for the whole day), `tone?` (`morning`, `midday`, `afternoon`, `evening`, `night`: colour of the moment cell, required with `badge`) |
 | `filters.yaml` | Level-1 chips of the filter bar, in order | `id`, `name`, `icon?`, `theme?` (`default` / `rewind` / `mood`: moving multicolour chip), `levels?[]` (next levels, at most 3: `subcategory`, `day`, `slot`, or exactly `[mood_group, mood]`; live KPIs only), `subcategories?[]` (`id`, `name`, `kpis[]`), `moods?[]` (sub-moods: `id`, `name`, `icon?`, `tomorrow_only?`, `moods[] {id, name, icon?, kpis[]}`; see [Moods](#moods)) |
-| `tiles.yaml` | KPI containers; a live tile is shown once per period | `id`, `scope` (`ranking`, default; `station`: the station page, with `format: solo`), `format` (`full` / `banner` / `compact` / `solo`), `visual` (`scene` default / `photo`; not on `compact` or `solo`), `webcam?` (`positions[]`, `min_probability` default 0.6; live `full`/`banner` only), `kpis[]`, `title?` (never the period: `{period}` is refused; live tiles show a time badge), `title_style?` (`full` only: `sunrise` or `danger_sign`, a styled title with the standard title as fallback), `periods?[]` (live), `icon?`, `options` (`top`, `show_odds`, `scene`, `theme`; `details` turns station details on, off by default; `effect` on `solo`: `snow` / `sun` / `bluebird` / `wind` / `cold` / `stake` / `summit_stake` / `none`) |
+| `tiles.yaml` | KPI containers; a live tile swipes through its periods | `id`, `scope` (`ranking`, default; `station`: the station page, with `format: solo`), `format` (`full` / `banner` / `compact` / `solo`), `visual` (`scene` default / `photo`; not on `compact` or `solo`), `webcam?` (`positions[]`, `min_probability` default 0.6; live `full`/`banner` only), `kpis[]`, `title?` (never the period: `{period}` is refused; live tiles show a time badge), `title_style?` (`full` or `banner`: `sunrise` or `danger_sign`, an editorial title on `full`, an emblem and an edge on `banner`), `periods?[]` (live), `icon?`, `options` (`scene`, `theme`; `effect` on `solo`: `snow` / `sun` / `bluebird` / `wind` / `cold` / `stake` / `summit_stake` / `none`) |
 | `layout.yaml` | Home page and tile order | `home` (`mode` `scored` / `fixed`, `limit` (50), `top` (3), `pinned[] {tile, period}`, `fallback[] {tile, period}`, `relevance {slots, today, tomorrow, early_alerts}`, `reliability`, `diversity`; see [Home page visibility score](#home-page-visibility-score)), `default[]`, `overrides {massif: [tiles]}`, `station[]` (solo tiles of every station page, in order) |
 | `sources.yaml` | Data sources | `id`, `extractor`, `transformer`, `schedule` (`daily` / `on_demand` / `reference` / `season`), `params`, `attribution` |
 | `rewinds.yaml` | Rewinds (closed seasons) | `id` (e.g. `2025-26`), `name`, `start`, `end` (local days, included), `massifs[]`, `kpis[]` (season), `filter` (level-1 filter without levels) |
@@ -661,7 +661,7 @@ The next refresh includes it; no frontend change is needed.
 4. `uv run bluebird reference --massif <id>` to fetch its pistes and lifts.
 5. `uv run bluebird validate`, then `uv run bluebird demo` if you want demo data.
 
-The massif appears in the massif bar after the next deploy and gets data after
+The massif appears in the place view after the next deploy and gets data after
 the next refresh (its CI jobs come from `bluebird plan`: nothing to change in
 the workflow).
 
@@ -801,11 +801,14 @@ A new format:
 
 1. Create `web/src/tiles/ranking/TileXyz.svelte` (naming convention: format `xyz` →
    `TileXyz`, checked by a test). It receives `TileProps` (`tile` with a
-   unique `id` and its title, `kpis`, `view`, a `KpiView` from
-   `lib/kpiView.ts`, `time`, the time badge of a live tile (`BadgeTime.svelte`,
-   first in the corner badges), and `webcam`). Wrap it in a `TileFlip` and reuse `TileOdds`, `TileRankingRow`, `TileRankingList` and
-   `tileModel`. Read options with `numberOption` / `booleanOption` /
-   `stringOption` from `tiles/options.ts`.
+   unique `id` and its title, `kpis`, `panels`: one per period, each with
+   its `KpiView` from `lib/kpiView.ts`, its `TileTime` (the time badge,
+   `BadgeTime.svelte`) and its `webcam`; `start`, the panel to open on;
+   `onopen(panel, box)`, which opens the expanded tile). Reuse
+   `TileRanking.svelte` (with a new `format` value) or its parts:
+   `parts/tileTrack.svelte.ts` and `parts/TileArrows.svelte` for the
+   swiped periods, `tileModel`. Read options with `numberOption` /
+   `booleanOption` / `stringOption` from `tiles/options.ts`.
 2. Register it in `web/src/tiles/registry.ts` under the id `xyz`, and map it
    to a loading placeholder shape in `skeletonVariant` (same file; unknown
    formats fall back to the `compact` placeholder).
@@ -1133,7 +1136,8 @@ resort's massif, `dataMassif`). The chip bars are hidden (`AppHeader` `bars`).
   accepts the file, otherwise a download; a share refused because the tap
   is too old (`NotAllowedError`) leaves a "Partager" button in the menu.
   Nothing is sent anywhere.
-- **Expanded tile** (`tiles/solo/TileSoloExpanded.svelte`): a tap on a panel. The
+- **Expanded tile** (`tiles/solo/TileSoloExpanded.svelte`, in the window
+  `tiles/parts/TileExpanded.svelte` shared with the ranking tiles): a tap on a panel. The
   tile grows into it and shrinks back into the tile on close (a FLIP morph
   with the Web Animations API: `clip-path` from the tile's box plus a
   translation of the frame; the text fades in once grown and out before
@@ -1141,9 +1145,9 @@ resort's massif, `dataMassif`). The chip bars are hidden (`AppHeader` `bars`).
   then calls App's `onclose`, so no Svelte outro reads removed data).
   Header: the tile's effect, larger, the place pill ("Pyrénées ›
   Cauterets"), "?" and ×, then title, value and sentence; it swipes
-  through the periods with the tile's track (`tiles/solo/tileSoloTrack.svelte.ts`,
-  `SoloTrack`, shared with `TileSolo`) and arrows
-  (`tiles/solo/TileSoloArrows.svelte`): days in the top half, slots in the
+  through the periods with the tile's track (`tiles/parts/tileTrack.svelte.ts`,
+  `TileTrack`, shared with `TileSolo` and the ranking tiles) and arrows
+  (`tiles/parts/TileArrows.svelte`): days in the top half, slots in the
   bottom half. Below: time badge and exact date (`slotWhen` in
   `lib/periods.ts`, also used by `TileBack`), description, then a grid of
   facts: value (a scale level with its gauge), likely range (`panelRange`)
@@ -1165,12 +1169,17 @@ resort's massif, `dataMassif`). The chip bars are hidden (`AppHeader` `bars`).
   header): every resort of every massif, `searchStations` (accents, case and
   hyphens ignored, short names starting with the query first), flags and
   zone, real links; Enter opens the first result.
-- **Links from the rankings**: with `details` off, each odds button
-  (`TileOdds`) and each row of the full ranking (`TileRankingRow`) is an `<a>` to
-  the resort's page.
+- **Links from the rankings**: each row of the full ranking of an expanded
+  ranking tile (`TileRankingRow`) is an `<a>` to the resort's page.
 
-`src/lib/periods.ts` expands every configured tile into one tile per period
-of the payload (`expandTiles`), ordered by start time then layout order. The
+`src/lib/periods.ts` expands every configured tile into one instance per
+period of the payload (`expandTiles`), ordered by start time then layout
+order; the filters and the home feed choose among these instances, then
+`stackTiles` gathers them back into one tile per configured tile
+(`TileDeck`: every period of the tile as a panel, day by day, the whole day
+first, opening by the clock on today's whole day, then tonight, then
+tomorrow's; on the chosen day when a day chip is chosen, on the chosen time
+slot when a slot chip is chosen). The
 title stays the tile's ("Chutes de neige"); each instance gets a `TileTime` (`slotTime`)
 for its time badge: the day (`badge_days`: "Auj.", "Dem.", or `badge_tonight`:
 "Cette nuit") and its colour, the moment (`badge`: "Matin", none for a whole
@@ -1213,7 +1222,12 @@ the data is unavailable.
   in `index.html` before the first paint, so a forced mode never flashes.
 - **Search**: the magnifier, first of the header buttons, opens
   `components/PickerStation.svelte` (see [Station page](#station-page)).
-- **Header popups**: both use `components/PickerPopup.svelte` (options with a
+- **Header layout (header A)**: the three header buttons (search,
+  appearance, language) sit in one glass capsule (44 px targets split by
+  1 px hairlines, `--glass-edge` border, soft shadow). Below the logo come
+  the place line and the filter chips (glass pills 40 px high with an icon,
+  see below).
+- **Header popups**: language and appearance use `components/PickerPopup.svelte` (options with a
   leading flag or icon, a check on the current one). It locks page scrolling
   (`lib/scrollLock.ts`), makes the page inert, focuses the current option,
   closes with Escape, the × or the backdrop, and gives focus back to the
@@ -1223,7 +1237,7 @@ the data is unavailable.
 
 - **Compact header** (`components/AppHeader.svelte`, rule in
   `lib/compactHeader.ts`, tested): when the page scrolls down more than 12 px
-  below the first 96 px, the massif bar and the filter bar fold away (height,
+  below the first 96 px, the place line and the filter chips fold away (height,
   fade and a slight rise, about 0.35 s; instant with reduced motion) and one
   row recalls the choices: a pill with the deepest chosen place and, when a
   filter is chosen, a pill with its levels ("Ciel · Soleil · Demain", Rewind
@@ -1235,18 +1249,33 @@ the data is unavailable.
   (`:focus-visible`), and scroll events are ignored for 420 ms after each
   fold, since the page height changes.
 
-- **Massif bar** (place levels): under the logo, `components/ChipBar.svelte`
-  driven by `lib/geoLevels.ts` (`geoState`, tested) and the bundled station
+- **Place line** (place levels): under the logo, a breadcrumb of the chosen
+  levels in `components/AppHeader.svelte` (a pin, "Pyrénées › Hautes-Pyrénées",
+  a chevron; the upper levels shorten first). A tap opens the place view,
+  `components/PickerPlace.svelte`, an expanded window that grows out of the
+  place line (`tiles/parts/TileExpanded.svelte`, the window of the expanded
+  tiles, here without "?"): a header with the massif's mountain
+  illustration, "Lieu", the chosen place in large and its number of
+  resorts, then one section per level (`placeLevels`: massif, département or
+  region, linked ski area), each option a row with its number of resorts,
+  the chosen one checked, and "Toutes les stations" first under a zone or
+  area level (back up one level). A choice applies at once; the window stays
+  open while a finer level remains and shrinks back into the place line
+  otherwise (×, Escape and the backdrop close it too).
+  Both are driven by `lib/geoLevels.ts` (`geoState`, `placeLevels`, tested) and the bundled station
   config (`siteStations`, `siteSkiAreas` in `lib/config.ts`): massif → zone
   (`zones`, skipped below two) → linked area (`ski_areas` with at least two
   stations, offered under every zone where it has one, keeping all its
   stations across zones and borders). One massif is always on the page (its
-  payload): removing the massif chip lists the massifs and keeps the last one.
+  payload): with no massif chosen, the last one stays shown.
   The chosen place restricts every view to its stations (`viewFor(…, only)` in
   `lib/kpiView.ts`: ranks, bars, the reliability index and the leader photo
   follow the subset). The whole path is remembered in `localStorage` (`geo`,
   migrated from the former `massif`).
-- **Filter bar** (Spotify-style levels): the same component and chips.
+- **Filter chips** (Spotify-style levels, `components/ChipBar.svelte`): one
+  row of glass pills with an icon that scrolls sideways; a chosen chip fills
+  with the accent colour and a × (toggle buttons with `aria-pressed`), hides
+  its siblings and is followed by the chips of its next level in the same row.
   `lib/filterLevels.ts` (`filterState`, `nextPath`, unit-tested) turns the
   chosen path (`[]`, `['snow']`, `['snow', 'snowfall']`,
   `['snow', 'snowfall', 'd0']`, `['snow', 'snowfall', 'd0', 'morning']`) into
@@ -1254,8 +1283,7 @@ the data is unavailable.
   `config/filters.yaml` and the page the home feed of `lib/homeFeed.ts`
   (`homeFeed`, unit-tested): pinned tiles, then the live tiles ranked by
   their [visibility score](#home-page-visibility-score), at most 50, never
-  Rewind tiles. Choosing a filter fills its chip
-  with a × and keeps only it, then offers its `levels`: `subcategory` (its
+  Rewind tiles. Choosing a level-1 filter offers its `levels` as chips: `subcategory` (its
   `subcategories`; skipped, without chip nor path item, when fewer than two
   have tiles), `day` (`days` of `periods.yaml`) then `slot` (`chip` of
   the time slots), only those that still have tiles. **Grain rule**: until a
@@ -1269,54 +1297,70 @@ the data is unavailable.
   `writeFilterPath`; a value saved before, a level-1 id, reads the same), so
   a remembered mood opens directly. The Mood filter has its own levels
   (sub-mood, mood; see [Moods](#moods)).
-  `theme: rewind` makes a chip Christmas red, `theme: mood` multicolour and
-  moving. New chips grow in and the others
+  `theme: rewind` makes a tab Christmas red, `theme: mood` multicolour and
+  moving (still with reduced motion). New chips grow in and the others
   slide (`animate:flip`).
-- **Data date**: above the tiles, as plain text (no card),
-  `components/DataFreshness.svelte` shows the reference date of the data
-  (the day of `generated_at` in the massif timezone) and the update time; with
-  a Rewind filter active, the season period instead.
+- **No date line** above the live tiles: each tile names its period with
+  its time badge and values of an earlier refresh carry the stale badge
+  (the update time is on the "?" of the expanded tile and on the status
+  page). With a Rewind filter active, `components/AppSeason.svelte` shows
+  the season period as plain text (no card).
 
 ### Tiles
 
 - **Classification** (`config/tiles.yaml`): `scope` (`ranking`: every station
   on one KPI; `station` planned), `format` (below), `visual` (`scene` or
   `photo`), optional `webcam` rule; live or Rewind comes from the KPI `kind`.
-- **Formats** (component `Tile` + PascalCase of the format, `tiles/registry.ts`):
-  - `banner` (`TileBanner.svelte`): a banner (photo, or a static SVG
-    illustration from `tiles/parts/TileArt.svelte` with scenes `snowfall`,
-    `piste`, `offpiste`, `mountain` and ridges from the massif `skyline`) with
-    the "?" button, the KPI title, the best stations as light-blue "odds
-    buttons" (short name, value and three reliability dots,
-    `tiles/parts/ReliabilityDots.svelte`) with a bar below each
-    (`TileOdds.svelte`), and "see all" for the rest (`TileRankingList.svelte`,
-    rows with their reliability dots, `TileRankingRow.svelte`; a second "see less"
-    button sits between the top stations and the open list).
-  - `full` (`TileFull.svelte`): same content, with the photo or
-    illustration filling the whole collapsed card, down to its bottom edge,
-    behind the title, the odds and the "see all" bar, like the "live match"
-    cards of betting apps; the full ranking opens below the image.
-  - `compact` (`TileCompact.svelte`): the same parts without an image, so the
-    card is half as tall; for the KPIs lower on the page. Options `top`,
-    `show_odds` and `details`.
-  - Corner badges of `full` and `banner` tiles (top left, stacked): the time
-    badge of live tiles (`tiles/parts/BadgeTime.svelte`: a small rectangular
-    ticket, short labels per language; the day cell in the dark colour of
-    the day (`--when-*`: today, tonight, tomorrow), the moment cell soft in
-    the colour of the period `tone` (`--tone-*`); a whole day shows the day
+- **Formats** (component `Tile` + PascalCase of the format, `tiles/registry.ts`;
+  all three render `tiles/ranking/TileRanking.svelte` with their format):
+  - `full` (`TileFull.svelte`): the photo, or a static SVG illustration from
+    `tiles/parts/TileArt.svelte` (scenes `snowfall`, `piste`, `offpiste`,
+    `mountain`, ridges from the massif `skyline`), fills the card behind
+    the head and the podium, white text over a shade; the second and the
+    third on white glass rows.
+  - `banner` (`TileBanner.svelte`): the image is a band on top
+    (`--tile-banner-h`) holding the head and the leader; the second and the
+    third below on the card.
+  - `compact` (`TileCompact.svelte`): no image, as tall as a solo tile;
+    the leader smaller, the others on two short lines; a `scale` KPI fills
+    it with the leader's level.
+  - **One tile per configured tile**: its panels are the periods of its KPI
+    not over yet (`TileDeck` of `lib/periods.ts`, built by `filterState`
+    in `lib/filterLevels.ts`, views per panel by `viewFor` in `App.svelte`);
+    it opens by the clock on a whole day: today's while it lasts, then
+    tonight's panel ("Cette nuit") when the KPI has a night slot, then
+    tomorrow's; on the chosen day's whole day when a day chip (or the
+    tomorrow-only sub-mood) is chosen, on the time slot itself when a slot
+    chip is chosen (`stackTiles(…, { exact, byClock })`), and swipes through the others like
+    a solo tile (`tiles/parts/tileTrack.svelte.ts`,
+    `tiles/parts/TileArrows.svelte`: thin edge arrows; when a day has
+    several panels, double arrows in the top half jump days, single arrows
+    in the bottom half go through every panel). The arrows are not shown all
+    the time: every 5 s they flash for 0.9 s with a glint crossing them
+    (`edge-hint`, `edge-glint`), stay while hovered or focused, and stay
+    shown, still, with reduced motion.
+  - Each panel is a **podium**: the leader's value large, its short name
+    and reliability dots (`tiles/parts/ReliabilityDots.svelte`), then the
+    second and the third. The whole panel is one `<button>`: a tap opens
+    the **expanded ranking tile** (`TileRankingExpanded.svelte`, in
+    `tiles/parts/TileExpanded.svelte`, shared with the solo tiles: the tile
+    grows into the window, "?" and × top right): header with the image,
+    the chosen place, title and time badge, leader and the KPI's sentence
+    (`verdictOf`), swiped through the periods; below, the exact date and
+    the whole ranking of the place (`TileRankingRow.svelte`: rank, name,
+    dots, bar, value pill; links to the station pages). "?" shows
+    `TileBack`. Drawn by `App.svelte` outside the inert page.
+  - Head badges (right, stacked): the time badge of the panel shown
+    (`tiles/parts/BadgeTime.svelte`: a small rectangular ticket, short
+    labels per language; the day cell in the dark colour of the day
+    (`--when-*`: today, tonight, tomorrow), the moment cell soft in the
+    colour of the period `tone` (`--tone-*`); a whole day shows the day
     alone ("Auj."), today's night "Cette nuit" alone; `TileTime` from
-    `lib/periods.ts`), then the
-    red LIVE webcam link (`tiles/parts/BadgeLive.svelte`, rule in
-    `lib/webcams.ts`, see [Link a station webcam](#link-a-station-webcam)),
-    the Rewind badge or the "data from HH:MM" badge. `compact` tiles put the
-    time badge (or Rewind / "data from") on a row level with the "?" button,
-    above the title. Titles never carry the period; it is written out in a
-    visually hidden part of the title for screen readers.
-  - Station details (`TileRankingDetails.svelte`: drivers, reliability,
-    elevation) open on tap only with the tile option `details: true`. Off by
-    default: odds boxes and rows are then links to the resort's
-    [station page](#station-page) (a link never flips the card; full
-    summary in a visually hidden text).
+    `lib/periods.ts`), then the red LIVE webcam link
+    (`tiles/parts/BadgeLive.svelte`, rule in `lib/webcams.ts`, see
+    [Link a station webcam](#link-a-station-webcam)), the Rewind badge or
+    the "data from HH:MM" badge. Titles never carry the period; it is
+    written out in a visually hidden part of the title for screen readers.
 - **One view for live and season KPIs**: every tile receives a `KpiView`
   (`lib/kpiView.ts`), built by `viewFor()` in `App.svelte`:
   - `live`: probabilities from the daily payload, with their reliability
@@ -1325,41 +1369,32 @@ the data is unavailable.
     bundled at build time (`rewindPayload()` in `lib/config.ts`), so these
     tiles show even while live data loads or fails. Values use the KPI
     `value` unit ("4,43 m", "46 h", "51 %"); bars go up to `value.max` when
-    set, else relative to the best value; no reliability dots, odds or
-    details.
+    set, else relative to the best value; no reliability dots; one panel.
 
   `tiles/tileModel.ts` turns a tile and its view into what the components
-  show (top/rest, photo, scene, odds, details, empty message, badge, theme).
+  show (the podium `top`, photo, scene, empty message, badge, theme).
   A new kind of data only needs a view builder.
 - **Themes**: colours come from token overrides on the card
-  (`[data-tile-theme]` in `styles/base.css`, set by `TileFlip theme`). A
-  season tile takes the `theme` of its Rewind's filter (`rewind`:
-  solid Christmas red odds buttons, bars and pills) and a "REWIND 25/26" badge
+  (`[data-tile-theme]` in `styles/base.css`, set on the tile and its
+  expanded window). A season tile takes the `theme` of its Rewind's filter
+  (`rewind`: solid Christmas red podium rows, bars and pills) and a "REWIND 25/26" badge
   (`BadgeRewind.svelte`); the tile option `theme` overrides it. A new theme is
   one CSS block and one value in `TILE_THEMES`.
-- **Tile back**: every tile is a `TileFlip`. The "?" button (or a tap outside
-  the interactive parts) turns it over to `TileBack`, one section per topic:
-  what the KPI measures, when (live tiles: the time badge, the period in
-  words and its exact date, `slotDates` in `lib/periods.ts`: "Samedi 16
-  janvier, de 06:00 à 12:00"), the time window, how it is computed (`method` with
-  its params filled in), the reliability for its period, the last update, the
-  sources of its KPI only (`source_ids` of the payload, `kpiSources` in
-  `lib/kpiView.ts`) and the photo credit. The "×" button, or a tap on the back,
-  turns it back; the hidden side is inert. Each face has its own glass card,
-  so it turns with the card. The faces swap at mid-turn (a delayed
-  `visibility` switch with a symmetric easing), so neither side is ever
-  seen reversed, even on phones that ignore `backface-visibility`.
-- **Equal sizes**: `full` and `banner` tiles share `--tile-banner-h`, `--tile-front-h` and
-  `--tile-more-h` (`styles/base.css`); `compact` tiles the shorter
-  `--tile-compact-h`, computed so that two of them plus `--tile-gap` are
-  exactly as tall as one banner tile, card frame (`--tile-frame-h`) included;
-  odds buttons `--odds-button-h` (`--odds-button-compact-h` in compact tiles).
-  `--tile-front-h` is 23rem so that a compact tile (151px of content) holds
-  its badge row above the title; the banner image takes the rest (13rem).
-  Titles, names and odds buttons are clamped to fixed heights (long titles
-  use a smaller font, on up to two lines in `full` / `banner`, one line in
-  `compact`). Stations show their `short_name`;
-  full names stay in accessible labels.
+- **Explanation** ("?" of the expanded tile, `TileBack`): one section per
+  topic: what the KPI measures, when (live tiles: the time badge, the period
+  in words and its exact date, `slotDates` in `lib/periods.ts`: "Samedi 16
+  janvier, de 06:00 à 12:00"), the time window, how it is computed
+  (`method` with its params filled in), the reliability for its period, the
+  last update, the sources of its KPI only (`source_ids` of the payload,
+  `kpiSources` in `lib/kpiView.ts`) and the photo credit. "?" again or its
+  back button returns to the ranking. Tiles no longer turn over.
+- **Equal sizes**: a `compact` tile is as tall as a solo tile
+  (`--tile-compact-h` = `--tile-solo-h`); `full` and `banner` tiles are two
+  compact tiles plus `--tile-gap` (`--tile-front-h`, `styles/base.css`),
+  heights including the card's border; the banner image band is
+  `--tile-banner-h` (13rem). Titles stay on one line (a smaller font when
+  long, then an ellipsis). Stations show their `short_name`; full names
+  stay in accessible labels.
 - **Photos**: `lib/photos.ts` bundles `src/assets/photos/**` at build time.
   Tile option `photo`: `none` (default), `leader` (a random photo of the ski
   area ranked first, among `<massif>/<station_id>/<station_id>_<n>.*`, drawn
@@ -1417,30 +1452,27 @@ the data is unavailable.
   explored designs), fully specified in [TILES.md §9](TILES.md): betting-app
   layout in midnight blue and electric blue on a plain page background with
   no animation. Colours are role tokens in `styles/tokens.css` (light and
-  dark mode). Cards (`.card-body`), odds buttons and chips are frosted
+  dark mode). Cards (`.card-body`), podium rows on images and chips are frosted
   "Liquid Glass" surfaces (surface at 78 %, light edge, top highlight, blur)
   with an opaque fallback for reduced transparency; the sticky header uses
   `styles/glass.css`. Radius 24px, no stripes. `full` tiles show their image
-  down to the bottom of the card, under the "see all" bar.
+  behind the whole card.
 - **Fonts**: Sora (variable font `@fontsource-variable/sora`, one file for
   every weight: titles and values 700 with −0.02em tracking, text 400–600)
   and Barlow Semi Condensed ExtraBold Italic for the logo wordmark only
   (`@fontsource/barlow-semi-condensed`), both OFL and self-hosted: no font
   CDN. Imported in `src/main.ts`; tokens `--font-sans`, `--font-display`,
   `--font-logo`, `--display-weight`, `--display-tracking`. A static
-  `@fontsource` package needs one CSS import per weight. Righteous
-  (`@fontsource/righteous`, latin subset, ~13 KB) is only for the styled
-  title `sunrise` of the Bluebird tile (`--font-title-sunrise`); the
-  browser fetches it when that tile first shows, and the tile keeps its
-  Sora title until it has loaded (or for good if it fails, after 3 s).
-- **Styled titles** (`title_style` on `full` tiles, TILES.md §3):
-  `TileTitleStyled.svelte` draws a title proper to one KPI. `sunrise` (Bluebird):
-  Righteous with warm stacked shadows and a sun rising behind the word in an
-  8 s loop, paused off screen and while the card is turned, still with
-  reduced motion; `danger_sign` (avalanche danger): the title on a tilted
-  yellow danger sign in Oswald (`@fontsource/oswald`, latin 700, ~13 KB),
-  two lines (`splitSignTitle`), a glint sliding over it every 4 s. The text
-  stays a real `<h2>` text node; the Sora title shows until the font loads.
+  `@fontsource` package needs one CSS import per weight.
+- **Styled titles** (`title_style` on `full` and `banner` tiles, TILES.md §3):
+  `TileTitleStyled.svelte` draws a title proper to one KPI, in Sora (no
+  extra font). On `full`, the editorial title: `danger_sign` splits the
+  title (`splitSignTitle`: "RISQUE D'" in small capitals after a small
+  yellow danger sign, then "Avalanche" in Sora 800, 2.125rem); `sunrise`
+  shows its word large, white warming to gold. On `banner`, the standard
+  title led by the emblem (danger sign, rising sun) and a 6 px edge under
+  the image band (`.edge-line` in `TileRanking.svelte`: hazard stripes or a
+  dawn gradient). No animation; the text stays a real `<h2>` text node.
 - **Motion**: changing filter makes tiles arrive "from the back" (scale, fade
   and rise, staggered), leaving tiles fade out and the others glide into place
   (`lib/transitions.ts`, `animate:flip`). Durations drop to 0 with "reduce
@@ -1449,8 +1481,9 @@ the data is unavailable.
   `--mood-*` colours from left to right (`ChipBar.svelte`, 4 s loop; filled
   with `--mood-fill-*` when chosen, also the folded header pill), static with
   "reduce motion"; the page background never moves.
-- **Accessibility**: text keeps ≥ 4.5:1 contrast (odds buttons use one fixed
-  colour pair; magnitude is shown by the bars). Reduced transparency and
+- **Accessibility**: text keeps ≥ 4.5:1 contrast (value pills use one fixed
+  colour pair; magnitude is shown by the bars). Each panel of a ranking
+  tile is one button whose name reads the period and the podium. Reduced transparency and
   missing `backdrop-filter` fall back to opaque surfaces. Buttons expose their
   state with `aria-pressed` / `aria-expanded`.
 - **Responsive**: mobile first; one column, two from 768 px, three from
@@ -1467,7 +1500,9 @@ Configured in `config/tiles.yaml`, in the order of `config/layout.yaml`.
 [TILES.md](TILES.md) too: it explains the tile axes (scope, format, visual,
 kind) with one picture per value and lists every tile by axis (checked by
 `web/src/lib/tilesDoc.test.ts`). Titles never carry the period: each tile
-of live KPIs shows it on its time badge ("Auj.", "Dem. | Matin", "Cette nuit", see TILES.md §5).
+of live KPIs shows it on its time badge ("Auj.", "Dem. | Matin", "Cette nuit", see TILES.md §5)
+and swipes through the periods listed here (one tile per row; the filters
+choose the period it opens on).
 
 | Tile id | Format | KPI (kind: periods) | Filter | Title (fr / en / es) | Visual and options |
 |---|---|---|---|---|---|
@@ -1475,24 +1510,24 @@ of live KPIs shows it on its time badge ("Auj.", "Dem. | Matin", "Cette nuit", s
 | `onpiste_powder` | `banner` | `onpiste_powder_chance` (live: day, morning, midday, afternoon) | Snow quality | Poudreuse sur piste / On-piste powder / Nieve polvo en pista | `visual: photo`, `scene: piste` |
 | `offpiste_powder` | `compact` | `offpiste_powder_chance` (live: day, morning, midday, afternoon) | Snow quality | Poudreuse hors-piste / Off-piste powder / Nieve polvo fuera de pista | — |
 | `bluebird_day` | `full` | `bluebird_day_chance` (live: day) | Sky | Bluebird / Bluebird / Bluebird | `visual: photo`, `title_style: sunrise`, `scene: mountain`, icon `sun`, `webcam` (summit, ≥ 60 %) |
-| `whiteout` | `compact` | `whiteout_chance` (live: day) | Sky | Jour blanc / White day / Día blanco | `top: 3` |
-| `powder_alert` | `compact` | `powder_alert_chance` (live: day) | Snow | Alerte neige / Snow alert / Alerta de nieve | `top: 3` |
-| `snowmaking` | `compact` | `snowmaking_chance` (live: overnight, night) | Snow | Canons à neige / Snow cannons / Cañones de nieve | `top: 3` |
-| `snow_depth_base` | `compact` | `snow_depth_base` (live: day) | Snow | Neige en bas des pistes / Snow at the base / Nieve en la base | icon `mountain`, `top: 3`; not certified (bulletin + ensemble estimate) |
-| `snow_depth_summit` | `compact` | `snow_depth_summit` (live: day) | Snow | Neige en haut des pistes / Snow at the top / Nieve en la cima | icon `mountain`, `top: 3`; not certified |
-| `spring_snow` | `compact` | `spring_snow_chance` (live: day, morning, midday, afternoon) | Snow quality | Neige de printemps / Spring snow / Nieve primavera | `top: 3` |
-| `hard_snow` | `compact` | `hard_snow_chance` (live: day, morning) | Snow quality | Neige dure / Hard snow / Nieve dura | `top: 3` |
-| `heavy_snow` | `compact` | `heavy_snow_chance` (live: day, midday, afternoon) | Snow quality | Neige lourde / Heavy snow / Nieve pesada | `top: 3` |
-| `easy_conditions` | `compact` | `easy_conditions_chance` (live: day, morning, midday, afternoon) | Snow quality | Conditions faciles / Easy conditions / Condiciones fáciles | `top: 3` |
+| `whiteout` | `compact` | `whiteout_chance` (live: day) | Sky | Jour blanc / White day / Día blanco | — |
+| `powder_alert` | `compact` | `powder_alert_chance` (live: day) | Snow | Alerte neige / Snow alert / Alerta de nieve | — |
+| `snowmaking` | `compact` | `snowmaking_chance` (live: overnight, night) | Snow | Canons à neige / Snow cannons / Cañones de nieve | — |
+| `snow_depth_base` | `compact` | `snow_depth_base` (live: day) | Snow | Neige en bas des pistes / Snow at the base / Nieve en la base | icon `mountain`; not certified (bulletin + ensemble estimate) |
+| `snow_depth_summit` | `compact` | `snow_depth_summit` (live: day) | Snow | Neige en haut des pistes / Snow at the top / Nieve en la cima | icon `mountain`; not certified |
+| `spring_snow` | `compact` | `spring_snow_chance` (live: day, morning, midday, afternoon) | Snow quality | Neige de printemps / Spring snow / Nieve primavera | — |
+| `hard_snow` | `compact` | `hard_snow_chance` (live: day, morning) | Snow quality | Neige dure / Hard snow / Nieve dura | — |
+| `heavy_snow` | `compact` | `heavy_snow_chance` (live: day, midday, afternoon) | Snow quality | Neige lourde / Heavy snow / Nieve pesada | — |
+| `easy_conditions` | `compact` | `easy_conditions_chance` (live: day, morning, midday, afternoon) | Snow quality | Conditions faciles / Easy conditions / Condiciones fáciles | — |
 | `sunset` | `banner` | `sunset_chance` (live: sunset) | Sky | Coucher de soleil / Sunset / Puesta de sol | `visual: photo`, `scene: mountain`, icon `sunset` |
-| `starry_night` | `compact` | `starry_night_chance` (live: sunset, evening) | Sky | Nuit étoilée / Starry night / Noche estrellada | `top: 3` |
-| `sunny_slot` | `compact` | `sunny_slot_chance` (live: day, morning, midday, afternoon) | Sky | Grand soleil / Full sun / Pleno sol | `top: 3` |
-| `wind_chill` | `compact` | `wind_chill_chance` (live: day, morning, midday, afternoon) | Comfort | Froid ressenti / Wind chill / Sensación térmica | `top: 3` |
-| `mild_day` | `compact` | `mild_day_chance` (live: day) | Comfort | Journée douce / Mild day / Día templado | `top: 3` |
-| `chains` | `compact` | `chains_chance` (live: day) | Getting there | Chaînes nécessaires / Chains needed / Cadenas necesarias | `top: 3` |
-| `lift_wind` | `compact` | `lift_wind_chance` (live: day, morning, midday, afternoon) | Getting there | Remontées au vent / Lifts in the wind / Remontes y viento | `top: 3` |
-| `avalanche_risk` | `full` | `avalanche_risk` (live: day) | Safety | Risque d'avalanche / Avalanche danger / Peligro de aludes | `visual: photo`, `title_style: danger_sign`, `scene: mountain`, icon `alert`, `top: 3`; certified rosette |
-| `wind_slab` | `compact` | `wind_slab_chance` (live: day) | Safety | Neige ventée / Wind-blown snow / Nieve venteada | `top: 3` |
+| `starry_night` | `compact` | `starry_night_chance` (live: sunset, evening) | Sky | Nuit étoilée / Starry night / Noche estrellada | — |
+| `sunny_slot` | `compact` | `sunny_slot_chance` (live: day, morning, midday, afternoon) | Sky | Grand soleil / Full sun / Pleno sol | — |
+| `wind_chill` | `compact` | `wind_chill_chance` (live: day, morning, midday, afternoon) | Comfort | Froid ressenti / Wind chill / Sensación térmica | — |
+| `mild_day` | `compact` | `mild_day_chance` (live: day) | Comfort | Journée douce / Mild day / Día templado | — |
+| `chains` | `compact` | `chains_chance` (live: day) | Getting there | Chaînes nécessaires / Chains needed / Cadenas necesarias | — |
+| `lift_wind` | `compact` | `lift_wind_chance` (live: day, morning, midday, afternoon) | Getting there | Remontées au vent / Lifts in the wind / Remontes y viento | — |
+| `avalanche_risk` | `full` | `avalanche_risk` (live: day) | Safety | Risque d'avalanche / Avalanche danger / Peligro de aludes | `visual: photo`, `title_style: danger_sign`, `scene: mountain`, icon `alert`; certified rosette |
+| `wind_slab` | `compact` | `wind_slab_chance` (live: day) | Safety | Neige ventée / Wind-blown snow / Nieve venteada | — |
 | `rewind_2025_26_total_snowfall` | `full` | `season_total_snowfall` (season, m) | Rewind 25/26 | Le plus de neige / Most snow / Más nieve | `visual: photo`, `scene: snowfall` |
 | `rewind_2025_26_longest_snowfall` | `banner` | `season_longest_snowfall` (season, h) | Rewind 25/26 | La plus longue chute de neige / Longest snowfall / Nevada más larga | `visual: photo`, `scene: snowfall` |
 | `rewind_2025_26_domain_snowfall` | `banner` | `season_domain_snowfall` (season, m) | Rewind 25/26 | Le plus de neige sur le domaine / Most snow on the slopes / Más nieve en el dominio | `visual: photo`, `scene: piste` |
@@ -1565,7 +1600,7 @@ period first, then the highest score).
 ### Impact: significant data
 
 The **measure** is the mean of the `top` (3) best stations of the chosen
-place, the same ones as the odds buttons:
+place, the same ones as the podium of the tile:
 
 - KPIs shown as a **value** (cm, h, km/h, °C): the median value of the
   display `driver`;
@@ -1949,7 +1984,7 @@ AGENTS.md §4; scraping must respect the site's terms).
 | Probability calibration | "Our success rate" (Brier score, reliability diagram) | The day-to-day history per station per KPI (see "Yesterday's verdict") vs observed snow | 🟢/🟡 |
 | Human KPI texts | Warmer, more human texts for every KPI without losing their information: the description becomes the skier's question ("Demain, neige fraîche et grand ciel bleu ?"), a practical tip ("Partez après 11 h, quand le soleil a ramolli la piste"), a verdict in words next to the number by value band ("Foncez" / "Ça se tente" / "Pas cette fois"; "Quelques flocons" … "Grosse chute"), the method told in three plain steps ("91 versions possibles de la météo", "la valeur du milieu") with the technical text folded under "Détails techniques", reliability as a human confidence ("Les prévisions sont d'accord / hésitent / se contredisent"), friendlier tile-back labels ("En bref", "Quand ?", "Comment on le sait", "Peut-on s'y fier ?"), the skier's vocabulary ("au milieu du domaine", "en haut des pistes", "chances"), a tone that follows the stakes (light humour for pleasure KPIs, sober for safety ones), talking empty states, Rewind figures with telling comparisons; written natively in each language, not translated | New `{fr, en, es}` fields per KPI in `config/kpis.yaml` (`tagline`, `advice` and `verdicts` per value band, a plain `summary` of the method beside the technical `method`), validated like `method` placeholders so figures always match the params; new labels in `lib/i18n/*.json`; `TileBack` with a folded technical section; a short voice guide (tu or vous, humour level, words to avoid) next to TILES.md §9. Open choices: tu or vous (the site says vous today), humour level, order (back labels, descriptions and verdicts first) | 🟢 |
 | Tile effects | The `solo` tiles of the station page already have permanent effects (`effect` option, `tiles/solo/TileSoloEffect.svelte`); still to come on the ranking tiles: a layer between the tile's background (photo or illustration) and its text. **Permanent** effects loop as long as the tile is shown, e.g. falling snow on the Snow tiles; **flash** effects play once, e.g. a sun glint across the Bluebird day tile, only when the visitor actually sees the tile on screen (and again on a later view) | A tile field `effect: { name, mode: permanent \| flash }` (or a default per KPI), one CSS/SVG or canvas component per effect in an effect registry, laid between `TileMedia` and the content (`z-index`), pointer-events off. Flash effects start from an `IntersectionObserver` (e.g. 60 % of the tile visible), at most once per view; permanent ones pause off screen and when the card is turned over. Static or off with `prefers-reduced-motion`; transform/opacity only; text keeps ≥ 4.5:1 over the effect (TILES.md §9). Inside the tile only: the page background stays plain (CONTEXT.md invariant 14). Works with "Animated KPI banners", which replace the illustration itself | 🟢 |
-| Odds that move | An arrow ↑ / ↓ on each odds button when the probability rose or fell since the previous refresh, like moving odds in betting apps | Values of the previous refresh of the same ski day, already restored by `scripts/ci/fetch-gh-pages-data.sh`; a `previous` probability (or a `delta`) per ranking entry in the diamond payload (`schema_version` bump) | 🟢 |
+| Odds that move | An arrow ↑ / ↓ next to each value of the podium when the probability rose or fell since the previous refresh, like moving odds in betting apps | Values of the previous refresh of the same ski day, already restored by `scripts/ci/fetch-gh-pages-data.sh`; a `previous` probability (or a `delta`) per ranking entry in the diamond payload (`schema_version` bump) | 🟢 |
 | Calendar alerts | Subscribe in any calendar app to a station or KPI feed: an event "Journée bluebird probable demain à Cauterets (78 %)" when a probability passes a threshold | The `publish` job writes static `.ics` feeds on `gh-pages` (one per station, one per KPI), updated every refresh; no server, no push service | 🟢 |
 | Mood Côté village | A Sur place mood for those who stay in the village (spa, shops, terraces, bars): village weather, sunny terrace, sunset, the road | Village weather and rain in the village (a base band in the forecast); no shop, restaurant or hotel data (not weather, external sources need the owner's approval) | 🟢/🟡 |
 | Mood Je monte ce week-end | An En route mood for the coming weekend | Weekend periods and KPIs first (`horizon_days`, more forecast days) | 🟡 |

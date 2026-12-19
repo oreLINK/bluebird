@@ -36,7 +36,7 @@ export type Icon = string | null;
  */
 export type Periods = string[] | null;
 /**
- * Tiles of format `full` only: a styled title proper to the KPI (`sunrise`: a sun rising behind the word, font Righteous; `danger_sign`: a tilted yellow danger sign with a glint, font Oswald). Until its font has loaded, or if it never does, the tile shows its standard title.
+ * Tiles of format `full` or `banner`: a styled title proper to the KPI, in the site's font. On `full`, an editorial title (a small capital line, then the strong word large); on `banner`, the standard title led by an emblem, with an edge under the image band. `sunrise`: a warm gradient word, a rising sun, a dawn edge; `danger_sign`: a small yellow danger sign, hazard stripes.
  */
 export type TitleStyle = ('sunrise' | 'danger_sign') | null;
 export type Tiles = Tile[];

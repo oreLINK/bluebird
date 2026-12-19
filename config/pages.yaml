@@ -63,16 +63,16 @@ pages:
         paragraphs:
           - fr: >-
               Chaque probabilité est la part des scénarios de prévision d'ensemble
-              qui remplissent la condition. Le verso de chaque tuile détaille la
-              méthode et la fiabilité du jour.
+              qui remplissent la condition. Le « ? » de chaque tuile agrandie détaille
+              la méthode et la fiabilité du jour.
             en: >-
               Each probability is the share of ensemble forecast scenarios that
-              meet the condition. The back of each tile details the method and
-              today's reliability.
+              meet the condition. The "?" of each enlarged tile details the method
+              and today's reliability.
             es: >-
               Cada probabilidad es la proporción de escenarios de la predicción por
-              conjuntos que cumplen la condición. El reverso de cada tarjeta detalla el
-              método y la fiabilidad del día.
+              conjuntos que cumplen la condición. El «?» de cada tarjeta ampliada
+              detalla el método y la fiabilidad del día.
       - id: disclaimer
         title:
           fr: Avertissement
@@ -132,19 +132,22 @@ pages:
               ordenan de la más favorable a la menos favorable, como las cuotas de
               un partido en una web de apuestas.
           - fr: >-
-              Touchez « ? » pour retourner la tuile et lire son verso, puis « × »
-              pour revenir.
+              Faites glisser une tuile pour passer d'un moment à l'autre. Touchez-la
+              pour l'agrandir et voir le classement complet, puis « ? » pour lire
+              comment l'indicateur est calculé ; « × » la referme.
             en: >-
-              Tap "?" to turn the tile over and read its back, then "×" to come
-              back.
+              Swipe a tile to go from one moment to the next. Tap it to enlarge it
+              and see the full ranking, then "?" to read how the indicator is
+              computed; "×" closes it.
             es: >-
-              Toca «?» para dar la vuelta a la tarjeta y leer su reverso, y «×»
-              para volver.
+              Desliza una tarjeta para pasar de un momento a otro. Tócala para
+              ampliarla y ver la clasificación completa, y luego «?» para leer cómo
+              se calcula el indicador; «×» la cierra.
       - id: front
         title:
-          fr: Le recto
-          en: The front
-          es: El anverso
+          fr: La tuile
+          en: The tile
+          es: La tarjeta
         paragraphs:
           - fr: Les numéros renvoient à la liste ci-dessous.
             en: The numbers refer to the list below.
@@ -152,9 +155,9 @@ pages:
         block: tile_front
       - id: front-marks
         title:
-          fr: Ce que montre le recto
-          en: What the front shows
-          es: Lo que muestra el anverso
+          fr: Ce que montre la tuile
+          en: What the tile shows
+          es: Lo que muestra la tarjeta
         paragraphs:
           - fr: >-
               1. La pastille temporelle : le jour et le moment de la journée de ces
@@ -181,61 +184,65 @@ pages:
               este lugar: REWIND en los balances de temporada, o «Datos de las
               06:00» cuando los valores vienen de una actualización anterior.
           - fr: >-
-              3. « ? » retourne la tuile pour voir comment l'indicateur est
-              calculé.
+              3. Le titre : ce qui est estimé (neige, poudreuse, grand soleil…),
+              avec la rosette bleue quand la donnée est officielle.
             en: >-
-              3. "?" turns the tile over to see how the indicator is computed.
+              3. The title: what is estimated (snow, powder, full sun…), with the
+              blue rosette when the data is official.
             es: >-
-              3. «?» da la vuelta a la tarjeta para ver cómo se calcula el
-              indicador.
+              3. El título: lo que se estima (nieve, nieve polvo, pleno sol…), con
+              la roseta azul cuando el dato es oficial.
           - fr: >-
-              4. Le titre : ce qui est estimé (neige, poudreuse, grand soleil…).
+              4. La valeur de la station en tête, en grand. Selon l'indicateur,
+              c'est une probabilité (82 %), une quantité probable (18 cm, 9 h), un
+              verdict (Oui, Possible, Non) ou un niveau d'une échelle officielle.
             en: >-
-              4. The title: what is estimated (snow, powder, full sun…).
+              4. The value of the leading resort, in large. Depending on the
+              indicator, it is a probability (82 %), a likely amount (18 cm, 9 h),
+              a verdict (Yes, Possible, No) or a level of an official scale.
             es: >-
-              4. El título: lo que se estima (nieve, nieve polvo, pleno sol…).
+              4. El valor de la estación en cabeza, en grande. Según el indicador,
+              es una probabilidad (82 %), una cantidad probable (18 cm, 9 h), un
+              veredicto (Sí, Posible, No) o un nivel de una escala oficial.
           - fr: >-
-              5. Les trois meilleures stations, comme des boutons de cote : leur
-              nom et leur valeur. Selon l'indicateur, la valeur est une
-              probabilité (82 %), une quantité probable (18 cm, 9 h) ou un verdict
-              (Oui, Possible, Non). Touchez une station pour ouvrir sa page.
+              5. Son nom et la fiabilité, en trois points : plus il y a de points
+              pleins, plus les scénarios de prévision sont d'accord entre eux.
             en: >-
-              5. The three best resorts, as odds buttons: their name and their
-              value. Depending on the indicator, the value is a probability
-              (82 %), a likely amount (18 cm, 9 h) or a verdict (Yes, Possible,
-              No). Tap a resort to open its page.
+              5. Its name and the reliability, in three dots: the more filled
+              dots, the more the forecast scenarios agree with each other.
             es: >-
-              5. Las tres mejores estaciones, como botones de cuota: su nombre y
-              su valor. Según el indicador, el valor es una probabilidad (82 %),
-              una cantidad probable (18 cm, 9 h) o un veredicto (Sí, Posible,
-              No). Toca una estación para abrir su página.
+              5. Su nombre y la fiabilidad, en tres puntos: cuantos más puntos
+              llenos, más coinciden entre sí los escenarios de previsión.
+          - fr: "6. La deuxième et la troisième station, avec leur valeur."
+            en: "6. The second and the third resort, with their value."
+            es: "6. La segunda y la tercera estación, con su valor."
           - fr: >-
-              6. La fiabilité, en trois points : plus il y a de points pleins,
-              plus les scénarios de prévision sont d'accord entre eux.
+              7. Les flèches, ou un glissement du doigt, passent aux autres moments
+              du jour et du lendemain. Quand un jour en a plusieurs, la moitié
+              haute de la tuile saute d'un jour à l'autre (double flèche) et la
+              moitié basse passe chaque moment (flèche simple).
             en: >-
-              6. Reliability, in three dots: the more filled dots, the more the
-              forecast scenarios agree with each other.
+              7. The arrows, or a swipe, go to the other moments of today and
+              tomorrow. When a day has several, the top half of the tile jumps
+              from day to day (double arrow) and the bottom half goes through
+              each moment (single arrow).
             es: >-
-              6. La fiabilidad, en tres puntos: cuantos más puntos llenos, más
-              coinciden entre sí los escenarios de previsión.
+              7. Las flechas, o un deslizamiento del dedo, pasan a los otros
+              momentos de hoy y de mañana. Cuando un día tiene varios, la mitad
+              superior de la tarjeta salta de un día a otro (flecha doble) y la
+              mitad inferior pasa por cada momento (flecha simple).
           - fr: >-
-              7. La barre montre la même valeur d'un coup d'œil : plus elle est
-              longue, meilleures sont les chances.
+              8. Touchez la tuile pour l'agrandir : le classement complet du lieu
+              choisi, chaque station menant à sa page, et « ? » en haut à droite
+              pour l'explication du calcul.
             en: >-
-              7. The bar shows the same value at a glance: the longer it is, the
-              better the chances.
+              8. Tap the tile to enlarge it: the full ranking of the chosen place,
+              each resort leading to its page, and "?" in the top right corner for
+              the explanation of the computation.
             es: >-
-              7. La barra muestra el mismo valor de un vistazo: cuanto más larga,
-              mejores son las probabilidades.
-          - fr: >-
-              8. « Voir les stations » déplie le classement complet, avec la
-              fiabilité de chaque station.
-            en: >-
-              8. "See all resorts" opens the full ranking, with the reliability of
-              each resort.
-            es: >-
-              8. «Ver las estaciones» despliega la clasificación completa, con la
-              fiabilidad de cada estación.
+              8. Toca la tarjeta para ampliarla: la clasificación completa del
+              lugar elegido, cada estación lleva a su página, y «?» arriba a la
+              derecha para la explicación del cálculo.
       - id: time-badge
         title:
           fr: La pastille temporelle
@@ -246,19 +253,19 @@ pages:
               La case de gauche donne le jour, dans sa couleur sombre ; celle de
               droite le moment de la journée, dans une couleur claire, avec une
               icône. Une tuile qui couvre toute la journée n'affiche que le jour,
-              et celles de la nuit qui vient affichent « Cette nuit ». Le verso
-              redonne la date exacte et les heures.
+              et celles de la nuit qui vient affichent « Cette nuit ». La tuile
+              agrandie redonne la date exacte et les heures.
             en: >-
               The left box gives the day, in its dark colour; the right box the
               moment of the day, in a light colour, with an icon. A tile for the
               whole day only shows the day, and tiles for the coming night show
-              "Tonight". The back gives the exact date and hours.
+              "Tonight". The enlarged tile gives the exact date and hours.
             es: >-
               La casilla de la izquierda indica el día, en su color oscuro; la de
               la derecha, el momento del día, en un color claro y con un icono.
               Una tarjeta de todo el día solo muestra el día, y las de la noche
-              que llega muestran «Esta noche». El reverso indica la fecha y las
-              horas exactas.
+              que llega muestran «Esta noche». La tarjeta
+              ampliada indica la fecha y las horas exactas.
         block: time_badges
       - id: formats
         title:
@@ -283,9 +290,9 @@ pages:
               página. Todas se leen de la misma manera.
       - id: back
         title:
-          fr: Le verso
-          en: The back
-          es: El reverso
+          fr: L'explication (« ? »)
+          en: The explanation ("?")
+          es: La explicación («?»)
         paragraphs:
           - fr: Les numéros renvoient à la liste ci-dessous.
             en: The numbers refer to the list below.
@@ -293,9 +300,9 @@ pages:
         block: tile_back
       - id: back-marks
         title:
-          fr: Ce que dit le verso
-          en: What the back says
-          es: Lo que dice el reverso
+          fr: Ce que dit l'explication
+          en: What the explanation says
+          es: Lo que dice la explicación
         paragraphs:
           - fr: "1. Ce que ça mesure : la question à laquelle répond l'indicateur."
             en: "1. What it measures: the question the indicator answers."
@@ -342,12 +349,12 @@ pages:
           - fr: "7. Sources : d'où viennent les données."
             en: "7. Sources: where the data comes from."
             es: "7. Fuentes: de dónde vienen los datos."
-          - fr: "8. Crédit photo : l'auteur et la licence de la photo du recto."
-            en: "8. Photo credit: the author and licence of the front photo."
-            es: "8. Crédito de la foto: el autor y la licencia de la foto del anverso."
-          - fr: "9. « × » revient au recto ; toucher le verso fait de même."
-            en: "9. \"×\" goes back to the front; tapping the back does the same."
-            es: "9. «×» vuelve al anverso; tocar el reverso hace lo mismo."
+          - fr: "8. Crédit photo : l'auteur et la licence de la photo de la tuile."
+            en: "8. Photo credit: the author and licence of the tile's photo."
+            es: "8. Crédito de la foto: el autor y la licencia de la foto de la tarjeta."
+          - fr: "9. « ? » ou la flèche de retour reviennent au classement ; « × » referme la tuile."
+            en: "9. \"?\" or the back arrow return to the ranking; \"×\" closes the tile."
+            es: "9. «?» o la flecha de vuelta regresan a la clasificación; «×» cierra la tarjeta."
       - id: rewind
         title:
           fr: Les tuiles Rewind
@@ -387,15 +394,15 @@ pages:
               como el riesgo de aludes del boletín de Météo-France.
           - fr: >-
               Le chiffre de chaque station est un niveau de l'échelle officielle,
-              dans sa couleur. Au verso, l'encadré « Donnée officielle » mène au
+              dans sa couleur. Dans l'explication (« ? »), l'encadré « Donnée officielle » mène au
               bulletin complet, et chaque niveau est expliqué avec un conseil.
             en: >-
               Each resort's number is a level of the official scale, in its
-              colour. On the back, the "Official data" box leads to the full
+              colour. In the explanation ("?"), the "Official data" box leads to the full
               bulletin, and each level is explained with a piece of advice.
             es: >-
               La cifra de cada estación es un nivel de la escala oficial, en su
-              color. En el reverso, el recuadro «Dato oficial» lleva al boletín
+              color. En la explicación («?»), el recuadro «Dato oficial» lleva al boletín
               completo, y cada nivel se explica con un consejo.
         block: certified
 

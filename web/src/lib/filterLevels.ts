@@ -40,12 +40,14 @@ import type { Localized } from './generated/filters';
 import { type HomeOptions, homeFeed, moodFeed } from './homeFeed';
 import {
   type Period,
+  type TileDeck,
   type TileInstance,
   daysBetween,
   expandTiles,
   isLiveTile,
   periodsFile,
   referenceDay,
+  stackTiles,
 } from './periods';
 
 export type LevelKind = NonNullable<Filter['levels']>[number];
@@ -73,8 +75,13 @@ export interface FilterState {
   chips: FilterChip[];
   /** Configured tiles of the selection (placeholders while live data loads). */
   tiles: ResolvedTile[];
-  /** Tiles to show, one per period for live tiles. */
+  /** The periods chosen, one tile instance each (filters, home feed). */
   instances: TileInstance[];
+  /**
+   * Tiles to show: one per configured tile, opening on its first chosen
+   * period and swiping through every period of its KPI (`stackTiles`).
+   */
+  decks: TileDeck[];
   /** The Rewind of the chosen level-1 filter, if any. */
   rewind?: Rewind;
 }
@@ -150,6 +157,32 @@ export function filterState(
   periods: Period[] = periodsFile.periods,
   days: Localized[] = periodsFile.days ?? [],
 ): FilterState {
+  const state = filterSelection(path, filters, resolved, payload, now, home, periods, days);
+  const all = expandTiles(resolved, payload, now, periods);
+  // A time slot chosen in the bar: the tiles open on it. A day chosen (a day
+  // chip, or a sub-mood for tomorrow only): on that day's whole day.
+  // Otherwise by the clock: today's whole day, then tonight, then tomorrow.
+  const pressed = (id: string) => state.chips.some((c) => c.pressed && c.id === id);
+  const exact = periods.some((p) => !p.native_window && pressed(p.id));
+  const dayChosen =
+    days.some((_, offset) => pressed(`d${offset}`)) ||
+    filters.some((f) => (f.moods ?? []).some((g) => g.tomorrow_only && pressed(g.id)));
+  return {
+    ...state,
+    decks: stackTiles(state.instances, all, periods, { exact, byClock: !dayChosen }),
+  };
+}
+
+function filterSelection(
+  path: string[],
+  filters: Filter[],
+  resolved: ResolvedTile[],
+  payload: MassifDaily | null,
+  now: number,
+  home: HomeOptions = {},
+  periods: Period[] = periodsFile.periods,
+  days: Localized[] = periodsFile.days ?? [],
+): Omit<FilterState, 'decks'> {
   const bar = usableFilters(filters, resolved);
   const topic = bar.find((f) => f.id === path[0]);
 
@@ -215,7 +248,7 @@ function moodState(
   now: number,
   home: HomeOptions,
   periods: Period[],
-): FilterState {
+): Omit<FilterState, 'decks'> {
   const hasTile = (kpis: string[]) =>
     resolved.some((r) => isLiveTile(r) && kpis.includes(r.kpis[0]?.id ?? ''));
   const groups = (topic.moods ?? [])

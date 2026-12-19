@@ -43,11 +43,11 @@
   import { displayOf, itemLabel } from '../../lib/kpiView';
   import { type SoloPanel, type SoloTile, effectStrength } from '../../lib/stationPage';
   import { motion } from '../../lib/transitions';
-  import TileSoloArrows from './TileSoloArrows.svelte';
+  import TileArrows from '../parts/TileArrows.svelte';
   import TileSoloEffect from './TileSoloEffect.svelte';
   import TileSoloShare from './TileSoloShare.svelte';
   import { paintsSky } from './tileSoloScene';
-  import { SoloTrack } from './tileSoloTrack.svelte';
+  import { TileTrack } from '../parts/tileTrack.svelte';
   import BadgeTime from '../parts/BadgeTime.svelte';
 
   let {
@@ -70,7 +70,7 @@
   const top = $derived(Math.max(0, ...(display.steps ?? []).map((s) => s.value)));
 
   let card = $state<HTMLElement>();
-  const track = new SoloTrack(() => solo.panels);
+  const track = new TileTrack(() => solo.panels);
 
   const panel = $derived(solo.panels[Math.min(track.index, solo.panels.length - 1)]);
   const tone = $derived(panel?.item?.step?.tone);
@@ -192,7 +192,7 @@
           </button>
         {/each}
       </div>
-      <TileSoloArrows {track} ontap={() => open(track.index)} />
+      <TileArrows {track} ontap={() => open(track.index)} />
       {#if panel?.item}
         <TileSoloShare {solo} {panel} {station} host={card} {effectKind} {strength} {top} />
       {/if}

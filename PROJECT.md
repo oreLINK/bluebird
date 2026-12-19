@@ -24,11 +24,14 @@ the indicators) and, on the right, a magnifier to find a resort (see
 [A page per resort](#a-page-per-resort)), a button for light or dark mode,
 and a button with the flag of the current language, which opens a small
 window to choose another language. The site starts in your phone's or computer's language
-when it is French, English or Spanish, in French otherwise. Below the name, a first row of buttons
-lets you choose **where** (see [Places](#places)), and a second row of the
-same buttons narrows the page step by step (see [Filters](#filters)). Just
-above the tiles, a date tells you which day the data are for (the day of
-their last update), with the update time on a small line below it. Each
+when it is French, English or Spanish, in French otherwise. Below the name, a line with a pin tells
+you **where** you are ("Pyrénées › Hautes-Pyrénées"); tap it to change
+place (see [Places](#places)). Under it, a row of round buttons with an
+icon each (Rewind, Mood and the six categories) narrows the page, then more
+buttons in the same row go further step by step (see [Filters](#filters)). The
+tiles come right after: each one says which moment it is about with its
+small time badge (the update time is in the explanation of each tile and
+on the service status page). Each
 tile then answers one question for one **time slot** (see [Available
 indicators](#available-indicators)) and presents the resorts like the odds of
 a match on a betting site.
@@ -53,7 +56,8 @@ it from the list, with its flag and its département.
   follow the share of the slot that is sunny: two sunny hours over the
   two hours of lunchtime is full sun.
   Swipe a tile to the left for the next time slots, to the right to come
-  back; small arrows on its sides show when there is more. When an
+  back; small arrows on its sides flash briefly every few seconds, with a
+  glint, to show there is more. When an
   indicator has time slots, the tile works in two halves: swipe its top
   half to jump straight to tomorrow, or back to today (the time slots in
   between are never shown on the way); swipe its bottom
@@ -144,42 +148,46 @@ a light one, from dawn to night, so you recognise them at a glance:
 
 An icon (sun rising, sun high, sun setting, moon) repeats the colour of the
 moment. The title of the tile stays short ("Snowfall", "Bluebird") since the
-badge already says when, and the back of the tile repeats the badge with the
+badge already says when, and the enlarged tile repeats the badge with the
 exact date and hours ("Saturday 16 January, 06:00 to 12:00"). Later, the
 week-end and next week will get their own colours too.
 
-Tiles are sorted by time: the slots coming soonest first, then tomorrow's.
-**A tile disappears as soon as its slot is over**, even if the page stays
-open: after noon you no longer see "this morning", after 18:00 you no longer
-see "at lunchtime" or "this afternoon", but "this evening", "tonight" and
-tomorrow's slots remain. The day switches at 06:00: at 00:30, "tonight" is
+There is **one tile per indicator**: swipe it sideways (or use its thin
+arrows, which flash briefly every few seconds) to go through its moments,
+from today to tomorrow; the time badge follows. A tile first shows the
+whole day: today, then, once today's skiing is over, tonight when the
+indicator covers the night, then tomorrow; swipe for the morning,
+lunchtime and the other moments. When a day has several moments, the top half of the tile jumps
+from one day to the next (double arrows) and the bottom half goes through
+every moment (single arrows). The filters choose which tiles you see and
+the day each one opens on when you choose a day (a precise moment when
+you choose one). **A moment disappears as soon as it is
+over**, even if the page stays open: after noon you no longer see "this
+morning", after 18:00 you no longer see "at lunchtime" or "this
+afternoon", but "this evening", "tonight" and tomorrow's moments remain. The day switches at 06:00: at 00:30, "tonight" is
 still the night that has just started, and "tomorrow morning" is the coming
 morning.
 
-Each tile shows:
+Each tile shows, for the moment shown, a **podium**:
 
-- a **banner**: a photo of the
-  ski area ranked first when one is available, otherwise an illustration (the
-  first tile shows it across the whole card). Tiles lower on the page, such as
-  **Off-piste powder**, have no banner and are shorter;
-- the **three most likely resorts** as buttons, each with its percentage,
-  three **reliability dots** (one: low, two: medium, three: high) and a bar
-  below it;
-- optionally, betting-style **odds** (1 ÷ probability), if enabled for a tile;
-- **See all** to list every other resort, from most to least likely, each
-  with its reliability dots. While the list is open, a **See less** button
-  also appears above it, so you can close it without scrolling down.
+- a **picture**: a photo of the ski area ranked first when one is
+  available, otherwise an illustration, across the whole card or as a band
+  at the top. Tiles lower on the page, such as **Off-piste powder**, have no
+  picture and are shorter;
+- the **resort in the lead**, large: its value (a percentage, an amount,
+  Yes / Possible / No, or a level of an official scale in its colour), its
+  name and three **reliability dots** (one: low, two: medium, three: high);
+- the **second and the third**, below, with their value.
 
-For now, the tiles show the probability only: tapping a resort does
-nothing. (A detailed view per resort — expected snow, recent wind and
-temperature, time window, elevation — exists and may come back later.)
-
-Tap the **?** in the top-right corner of a tile, or anywhere on the tile
-outside the resort buttons, to turn it over. The back explains the indicator:
-what it measures, the time window studied, how it is computed, how reliable
-it is today, when it was last updated, where the data comes from and who
-took the photo. Tap the
-**×** (or the back of the card) to turn it again.
+**Tap a tile to enlarge it**: it grows into a window with its picture, the
+place you chose, the resort in the lead with a sentence that says what its
+value means, and the **full ranking** of every resort of the place, from
+the most to the least favourable, each with its reliability dots and a
+bar. Tap a resort to open its page. You can swipe through the moments
+there too. The **?** in the top-right corner explains the indicator: what
+it measures, the time window studied, how it is computed, how reliable it
+is today, when it was last updated, where the data comes from and who took
+the photo. **×** closes the window.
 
 Resorts appear under a short name in the tiles (for example "Cauterets" for
 "Cauterets – Cirque du Lys"). All tiles have the same size, so the page stays
@@ -187,7 +195,10 @@ tidy; switching filter brings the matching tiles in with a short animation.
 
 ### Places
 
-The first row of buttons works like the filters, one level at a time:
+Tap the place line (the pin): a window grows out of it, with a picture of
+the mountains, the place you chose in large and its number of resorts, then
+one list per level, each choice with its number of resorts (the current one
+ticked):
 
 1. **Mountain range**: the Pyrenees for now (Alps and others later).
 2. **Département**, or abroad the region or country, in a single row: in
@@ -204,8 +215,11 @@ The first row of buttons works like the filters, one level at a time:
 Resorts abroad carry their flag in the tiles (🇪🇸 Baqueira), so a ranking of
 the whole massif shows at a glance which side of the border each one is on.
 Every tile then ranks the resorts of the chosen place only ("1. Cauterets,
-2. Luz Ardiden…" in the Hautes-Pyrénées). Tap the **×** of a place to go
-back up; the whole place you chose is remembered on your device.
+2. Luz Ardiden…" in the Hautes-Pyrénées). In the window, a choice applies
+at once; **All resorts**, first of a list, goes back up one level. The
+window stays open while a finer level remains and shrinks back into the
+place line otherwise (or with its **×**); the whole place you chose is
+remembered on your device.
 
 ### Filters
 
@@ -217,15 +231,15 @@ The filters work like those of a music app on the phone, one level at a time:
    ordered automatically: strong values first, at the right time of day,
    when the forecast is reliable (see
    [How the home page is chosen](#how-the-home-page-is-chosen)). The filter row shows
-   **Rewind 25/26**, **Mood** (its name and outline shimmer in moving
+   **Rewind 25/26** (in red), **Mood** (its name and outline shimmer in moving
    colours, see [Moods](#moods)) and the six categories **Snow**, **Snow quality**,
    **Sky**, **Comfort**, **Getting there** and **Safety** (see
    [Categories](#categories)).
 2. Tap a category, for example **Snow quality**: its button fills in, moves
-   to the left with a small **×**, the other categories disappear, and the
-   page shows one tile per indicator **for the whole day**, today and
-   tomorrow. Next to it appear its **sub-categories**: **Powder**, **Snow
-   condition**, **Beginners**.
+   to the left with a small **×** (tap it to go back home), the other
+   categories disappear, and the page shows one tile per indicator **for the
+   whole day**, today and tomorrow. Next to it appear its **sub-categories**:
+   **Powder**, **Snow condition**, **Beginners**.
 3. Tap a sub-category: it joins the row the same way, and **Today** and
    **Tomorrow** appear.
 4. Tap **Today**: only today's whole-day tiles remain, and the time slots
@@ -238,7 +252,7 @@ The time-slot tiles only appear at this last level, so the page stays short:
 above it, each indicator has a single whole-day tile per day ("today",
 "tonight" for the snow cannons, "this evening" for the sunset and the starry
 night), and today's tiles give way to tomorrow's once the day is over. Tap a
-chosen filter (the one with the **×**) to remove it and the ones after it.
+chosen button (the one with the **×**) to remove it and the ones after it.
 **Safety** has a single sub-category, so it goes straight to Today/Tomorrow,
 and stops there (wind-blown snow is computed for the whole day); **Rewind
 25/26** has no further level. Your filter is remembered on your device,
@@ -310,13 +324,12 @@ or an illustration, podium, full ranking), dressed in Christmas red and white
 with a "REWIND 25/26" badge. Their indicators are listed in
 [Available indicators](#available-indicators).
 
-The top three resorts are on the podium; **See all** lists the others with
-their value. Snow totals are in metres (for example 4.43 m), the longest
+The top three resorts are on the podium; tapping the tile lists every
+resort with its value. Snow totals are in metres (for example 4.43 m), the longest
 snowfall in hours and the ideal snow cover as a share of the season's days
 (its bars go from 0 to 100 %; the other bars are relative to the best resort).
-The back of each tile explains the measure, the season dates, how it is
-computed and the sources of that indicator only. The line above the tiles reads "Season 2025/2026"
-instead of the update time.
+The **?** of the enlarged tile explains the measure, the season dates, how
+it is computed and the sources of that indicator only. A line above the tiles reads "Season 2025/2026".
 
 ## Available indicators
 
@@ -359,7 +372,7 @@ way:
   share of the 91 scenarios in which it happens.
 
 The word or time next to a value (risk, sunset time) shows in the full list
-of resorts ("See all").
+of resorts (tap a tile).
 
 | Category | Indicator | Shown as | Slots | Question | How to read it |
 |---|---|---|---|---|---|
@@ -383,7 +396,7 @@ of resorts ("See all").
 | 🧣 Comfort | **Wind chill** | felt °C (median), with the wind chill risk | whole day (09:00–17:00), morning, lunchtime, afternoon | How cold will it feel near the summit at the coldest of the slot (wind chill: temperature and wind together)? With Environment Canada's risk: moderate from −10 °C, high from −28 °C (frostbite in 10 to 30 minutes)… | Cover every bit of skin: frostbite comes fast in the wind. |
 | 🚗 Getting there | **Chains needed** | Yes / Possible / No | today, tomorrow (whole day) | Will at least 2 cm of snow fall on the access road, at the bottom of the resort, from 20:00 the evening before to 10:00? | Fit chains or snow socks; leave earlier. Winter equipment is compulsory in the mountains anyway. |
 | 🚗 Getting there | **Lifts in the wind** | km/h of wind (median), with light / strong / closures likely | whole day (09:00–17:00), morning, lunchtime, afternoon | How strong will the mean wind be near the summit at the windiest of the slot? Gusts are often 1.5 to 2 times stronger: closures likely from 45 km/h. | Top lifts may slow down or close: plan for the lower slopes. |
-| ⚠️ Safety | **Avalanche danger** | level 1 to 5 of the official bulletin, in its European colour | today, tomorrow (whole day) | What danger level does Météo-France's avalanche bulletin give for the resort's massif, at the elevation of its summit? Relayed as is, never computed by Bluebird: a blue rosette in the top corner of the tile says so. Before 4 pm, tomorrow shows the trend given the day before, then the new bulletin. | The back of the tile gives the name of each level and what to do, and a link to the full official bulletin (opens in a new tab). Always read it before going off-piste, and carry a transceiver, shovel and probe. |
+| ⚠️ Safety | **Avalanche danger** | level 1 to 5 of the official bulletin, in its European colour | today, tomorrow (whole day) | What danger level does Météo-France's avalanche bulletin give for the resort's massif, at the elevation of its summit? Relayed as is, never computed by Bluebird: a blue rosette in the top corner of the tile says so. Before 4 pm, tomorrow shows the trend given the day before, then the new bulletin. | The explanation of the tile (**?**) gives the name of each level and what to do, and a link to the full official bulletin (opens in a new tab). Always read it before going off-piste, and carry a transceiver, shovel and probe. |
 | ⚠️ Safety | **Wind-blown snow** | Yes / Possible / No | today, tomorrow (whole day) | Has at least 10 cm of snow fallen near the summit in the 48 hours before 09:00, with wind reaching 30 km/h since? | Wind slabs likely off-piste. Always read the avalanche bulletin first. |
 
 A **white day** ("jour blanc") is a day without visible relief. Hour by hour
@@ -552,7 +565,7 @@ true**. "72 %" means 72 out of 100 scenarios give enough snow.
 
 **Reliability** ("Confidence") reflects how much the scenarios agree: when
 almost all agree (very likely or very unlikely), reliability is high; when
-they split half and half, it is low. The back of each tile also gives a
+they split half and half, it is low. The explanation of each tile (its **?**) also gives a
 **reliability index** for the slot: the average reliability of all resorts
 for that indicator (high counts fully, medium half, low not at all).
 
@@ -560,7 +573,7 @@ The high-resolution Météo-France model (AROME) is also read for snow, as a
 second opinion kept with the data (the resort details that would show it are
 turned off for now).
 
-The back of each tile names only the sources of its own indicator: the
+The explanation of each tile names only the sources of its own indicator: the
 weather indicators cite the ensemble forecasts (and Snow also AROME), the
 avalanche danger cites Météo-France's bulletin alone.
 
@@ -687,24 +700,25 @@ the mean of the three best resorts of your place.
 - Updated every 6 hours; tiles of slots that are over disappear on their own.
 - A service status page (linked from the footer), and the last valid values kept (and flagged)
   when an update fails.
-- Betting-style tiles: top three resorts as odds buttons with their
-  reliability dots, full ranking on demand, optional odds, and a coloured
-  time badge for the day and moment of each tile.
+- Betting-style tiles: one tile per indicator, swiped through its moments,
+  showing the podium of the moment (the leader large, then the second and
+  the third, with reliability dots) and a coloured time badge for the day
+  and moment; a tap enlarges it with the full ranking of the place and the
+  explanation of the indicator.
   Three tile sizes: large tiles whose picture fills the card, tiles with a
   picture band on top, and compact tiles without a picture for the
   indicators lower on the page. The picture is a photo of the leading resort
   when we have one we may publish, otherwise a drawing.
-- **The avalanche tile has its own title**: "Risque d'avalanche" written on
-  a yellow mountain danger sign, slightly crooked, with a glint of light
-  sliding over it now and then. The glint stops if your phone asks to reduce
-  motion, and on a slow connection the tile shows its usual title until the
-  sign's lettering arrives. Its blue "official data" rosette sits in the top
-  corner, under the day.
-- **The Bluebird tile has its own title**: the word "Bluebird" in a
-  retro poster face with warm shadows, and a sun slowly rising behind it.
-  The sun stands still if your phone asks to reduce motion, and on a slow
-  connection the tile simply shows its usual title until the face arrives.
-  The tile is large, with a photo of the leading resort.
+- **The avalanche tile has its own title**, like a magazine headline:
+  "RISQUE D'" in small capitals after a small yellow danger sign, then
+  "Avalanche" in large letters, with its blue "official data" rosette. On a
+  tile with a picture band, the title keeps its usual size, led by the danger
+  sign, and a band of yellow and black stripes underlines the picture.
+- **The Bluebird tile has its own title**: the word "Bluebird" in large
+  letters, white warming to the gold of a sunrise. On a tile with a picture
+  band, a small rising sun leads the title and a dawn-coloured band
+  underlines the picture. The tile is large, with a photo of the leading
+  resort.
 - **Live webcam link**: on the **Bluebird** tile of today, a red LIVE
   badge appears in the top left corner, under the time badge, when the leading resort has a webcam
   at the top of its ski area and a chance of at least 60 %, while the day is
@@ -712,7 +726,7 @@ the mean of the three best resorts of your place.
   (Skaping) in a new tab, to check the sky with your own eyes. Never for
   tomorrow, since a webcam only shows the present. First resort with
   webcams: Cauterets.
-- Two-sided tiles: the back explains the indicator, gives the exact date and hours of its slot, and the reliability for that slot.
+- Enlarged tiles: the full ranking, the exact date and hours of the moment, and a **?** that explains the indicator and the reliability for that moment.
 - Filters in levels, like a music app: category of indicator (Snow, Snow
   quality, Sky, Comfort, Getting there, Safety) or the Rewind, then sub-category, then day (Today, Tomorrow), then time
   slot (the only level showing time-slot tiles); **Moods** for the wish of
@@ -723,17 +737,19 @@ the mean of the three best resorts of your place.
 - **Rewind 25/26**: the review of the 2025/26 season in the Pyrenees (most
   snow, longest snowfall, most snow on the slopes, most off-piste snow, ideal
   snow cover days, fewest white days), behind its own red filter.
-- Place buttons above the filters (mountain range, then département, then
-  linked ski area when there is one), a flag button for the language
+- A place line above the filters (mountain range, then département, then
+  linked ski area when there is one, chosen in a window that grows out of
+  the line), filter buttons with icons, then at the top right, in one
+  frosted capsule, the search, the appearance and a flag button for the language
   (French, English or Spanish), and next to it an appearance button: System
   (follows your phone, the default), Light or Dark, its icon showing your
   choice. All are remembered on your device.
 - More room for the tiles while you scroll: scrolling down folds the place
-  and filter buttons into one line that recalls your choices (the place, and
+  line and the filter buttons into one line that recalls your choices (the place, and
   the filter if you chose one); scrolling up, or tapping that line, brings
   them back. The logo and the appearance and language buttons stay.
 - A clean "starry night" design: midnight blue and electric blue, frosted
-  glass cards and odds buttons, one very legible free typeface (Sora) for
+  glass cards, one very legible free typeface (Sora) for
   titles, numbers and text, and the sporty italic kept for the logo. The large
   tiles show their picture across the whole card. Light and dark mode follow
   your phone's setting unless you choose one, without background animation.
@@ -745,17 +761,17 @@ the mean of the three best resorts of your place.
 - Winter photos of the ski areas under free licences, mostly from Wikimedia
   Commons: 15 of the 18 resorts have two or three; Porté-Puymorens,
   Ascou-Pailhères and Le Mourtis show an illustration until a free winter
-  photo is found. Each photo is credited on the back of its tile and in the
+  photo is found. Each photo is credited in the explanation of its tile and in the
   legal notice.
 - A page per resort (see [A page per resort](#a-page-per-resort)): eight
   indicator tiles for the resort alone, swiped through the time slots,
   each with a button to share it as a picture, and a search by name at the
   top of every page.
 - A short footer: the GitHub logo (link to the project's source code) and
-  small links to **About**, **Reading a tile** (an example tile, front and
-  back, with numbered marks explaining every part: the time badge and its
-  colours, the LIVE badge, the values and reliability dots, the ranking, and
-  each section of the back; then what the blue rosette of certified tiles
+  small links to **About**, **Reading a tile** (an example tile and its
+  explanation, with numbered marks explaining every part: the time badge and
+  its colours, the LIVE badge, the podium and reliability dots, the arrows,
+  the enlarged tile, and each section of the explanation; then what the blue rosette of certified tiles
   means, with the five colours of the avalanche danger scale), **Service status**, **Legal notice** and
   **Privacy** (which lists the settings kept on your device and can delete
   them). Each opens as
@@ -796,7 +812,7 @@ the mean of the three best resorts of your place.
   a tile. Some stay on, like snow falling on the Snow tiles; others play
   once, like a glint of sun across the Bluebird day tile when it comes into
   view. None for people who reduce motion on their phone.
-- **Odds that move**: an arrow ↑ or ↓ on each odds button when the
+- **Odds that move**: an arrow ↑ or ↓ next to each value of the podium when the
   probability rose or fell since the previous update, like the odds of a
   betting app.
 - **Calendar alerts**: subscribe in your calendar app to a resort or an

@@ -725,14 +725,15 @@ def test_the_bluebird_day_tile_is_full_with_a_photo_and_a_webcam(repo_config: Co
     assert tile.title_style == "sunrise"
 
 
-def test_a_styled_title_is_for_full_tiles_only() -> None:
+def test_a_styled_title_is_for_full_and_banner_tiles_only() -> None:
     from bluebird_pipeline.config import Tile
 
     title = {"fr": "x", "en": "x", "es": "x"}
     base = {"id": "t", "kpis": ["k"], "title": title, "title_style": "sunrise"}
     assert Tile.model_validate({**base, "format": "full"}).title_style == "sunrise"
-    with pytest.raises(ValueError, match="`title_style` is for tiles of format `full` only"):
-        Tile.model_validate({**base, "format": "banner"})
+    assert Tile.model_validate({**base, "format": "banner"}).title_style == "sunrise"
+    with pytest.raises(ValueError, match="`title_style` is for tiles of format `full` or `banner`"):
+        Tile.model_validate({**base, "format": "compact"})
 
 
 def test_station_page_tiles_are_solo_tiles_in_the_station_layout(repo_config: Config) -> None:

@@ -2,9 +2,8 @@
   A horizontally scrollable row of choices in the header (touch swipe,
   trackpad, or mouse wheel on desktop). Edges fade when more choices are
   hidden on that side, and the selected one is scrolled into view.
-  Used twice by AppHeader, with the same chips, Spotify-style levels: the
-  massif bar (places, lib/geoLevels.ts) and the filter bar
-  (lib/filterLevels.ts). Chosen chips are filled with a × (`removable`) and
+  Used by AppHeader for the filter levels (lib/filterLevels.ts), as glass
+  pills with an icon (header A), Spotify-style: chosen chips are filled with a × (`removable`) and
   lead the row; the bar scrolls back to its start after each choice, as far
   as the last chosen chip stays visible (`resetScroll`). Chips arriving grow
   in; the others slide to their new place (reduced-motion aware).
@@ -126,9 +125,9 @@
       animate:flip={{ duration: motion(220), easing: cubicOut }}
       in:grow
     >
-      {#if option.icon}<Icon name={option.icon} size={16} />{/if}
+      {#if option.icon}<Icon name={option.icon} size={18} />{/if}
       <span>{i18n.pick(option.name)}</span>
-      {#if option.removable}<Icon name="close" size={14} class="remove" />{/if}
+      {#if option.removable}<Icon name="close" size={15} class="remove" />{/if}
     </button>
   {/each}
 </nav>
@@ -182,18 +181,20 @@
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     flex: none;
     scroll-snap-align: start;
-    min-height: 2.125rem;
-    padding: 0 12px 0 10px;
+    min-height: 2.5rem;
+    padding: 0 14px 0 12px;
     border-radius: 999px;
-    /* Glass chip (design "Nuit étoilée"). */
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--surface) 75%, transparent);
-    box-shadow: inset 0 1px 0 var(--glass-hi);
-    color: var(--ink-soft);
-    font-size: 0.8125rem;
+    /* Glass pill (header A, design "Nuit étoilée"). */
+    border: 1px solid var(--glass-edge);
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      0 2px 8px color-mix(in srgb, var(--ink) 6%, transparent);
+    color: var(--ink);
+    font-size: 0.9375rem;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;

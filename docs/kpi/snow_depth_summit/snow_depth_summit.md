@@ -21,7 +21,7 @@ differs.
 | Category / filter | Snow (Neige) → group On the ground (Au sol) |
 | Periods | `day` only (today, tomorrow) |
 | Display | `value`: median depth in cm (`depth_cm_p50`), likely range p10–p90, tolerance 15 cm |
-| Tiles | `snow_depth_summit` (format `compact`, icon `mountain`, top 3); `station_snow_depth_summit` (station page, `solo`, `effect: summit_stake`, `chart: columns`) |
+| Tiles | `snow_depth_summit` (format `compact`, icon `mountain`, a podium swiped from today to tomorrow); `station_snow_depth_summit` (station page, `solo`, `effect: summit_stake`, `chart: columns`) |
 | Home page | priority 0.55, shown from 60 cm, full strength at 180 cm, no alert |
 | Sources | Météo-France API *DonneesPubliquesBRA* (snow depth) + Open-Meteo ensemble (snowfall, temperature) |
 | Certified | no |
@@ -49,7 +49,7 @@ the base one ([`snow_depth_base`](../snow_depth_base/snow_depth_base.md#tiles-th
 
 | ✅ `compact` (fr, light) | ✅ `solo` (fr, dark) | ✅ `solo` (es, light) | ✅ expanded tile (en, dark) |
 |---|---|---|---|
-| <img src="screenshots/format-compact.jpg" width="240" alt="Compact tile: Neige en haut des pistes, three odds buttons"> | <img src="screenshots/station-solo-dark-fr.jpg" width="220" alt="Solo tile of Cauterets: Neige en haut des pistes, 140 cm, the rimed stake deep in the snow"> | <img src="screenshots/station-solo-light-es.jpg" width="220" alt="Solo tile in Spanish, light mode, with its rimed stake"> | <img src="screenshots/station-zoom-dark-en.jpg" width="200" alt="Expanded tile in English, dark mode: the rimed stake in large under Snow at the top, 140 cm and its sentence; below the Today badge and the date, the description, Median value, Likely range 130 to 150 cm, Confidence and Rank"> |
+| <img src="screenshots/format-compact.jpg" width="240" alt="Compact tile: Neige en haut des pistes, the leader large, then the second and the third"> | <img src="screenshots/station-solo-dark-fr.jpg" width="220" alt="Solo tile of Cauterets: Neige en haut des pistes, 140 cm, the rimed stake deep in the snow"> | <img src="screenshots/station-solo-light-es.jpg" width="220" alt="Solo tile in Spanish, light mode, with its rimed stake"> | <img src="screenshots/station-zoom-dark-en.jpg" width="200" alt="Expanded tile in English, dark mode: the rimed stake in large under Snow at the top, 140 cm and its sentence; below the Today badge and the date, the description, Median value, Likely range 130 to 150 cm, Confidence and Rank"> |
 
 | ✅ Station page, top (en, dark) |
 |---|

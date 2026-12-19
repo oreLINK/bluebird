@@ -19,7 +19,7 @@ apply to every KPI, see [CONTEXT.md](../../../CONTEXT.md); for the tile axes,
 | Category / filter | Safety (Sécurité) → group Off-piste; Mood → Sur place → Freerider |
 | Periods | `day` only (today, tomorrow), whole day |
 | Display | `scale`: the level as a number on its European colour; `certified: true` |
-| Tile | `avalanche_risk`, format `full`, visual `photo` (a photo of the leading resort; the `mountain` scene when it has none), styled title `danger_sign` (a tilted yellow danger sign with a glint), icon `alert`, top 3 |
+| Tile | `avalanche_risk`, format `full`, visual `photo` (a photo of the leading resort; the `mountain` scene when it has none), styled title `danger_sign` (editorial: "RISQUE D'" small after a yellow danger sign, "Avalanche" large), icon `alert`; a podium swiped from today to tomorrow, a tap opens the expanded tile |
 | Home page | priority 0.9, shown from level 3, full strength at 4, **alert from 4** |
 | Source | Météo-France API *DonneesPubliquesBRA*, one request per avalanche massif (9 for the Pyrenees) |
 | Secret | `METEOFRANCE_BRA_API_KEY` (GitHub secret, key of type *API Key*, valid one year) |
@@ -36,7 +36,7 @@ flowchart LR
     G["gold<br>AggregatorAvalancheRisk<br>1 row per station × period"] --> D
     D["diamond<br>massif payload + status"] --> P[publish → gh-pages]
   end
-  P --> W["site<br>kpiView (scale) → TileFull<br>rosette, colours, back"]
+  P --> W["site<br>kpiView (scale) → TileFull (TileRanking)<br>rosette, colours, expanded tile"]
 ```
 
 ### 0. Configuration (hand-written)
@@ -45,7 +45,7 @@ flowchart LR
 |---|---|
 | `config/stations/pyrenees.yaml` | `avalanche_massif` of each resort: the Météo-France massif number (64 Pays-Basque … 73 Capcir Puymorens). Checked against the official massif outlines (`metadata_massifs.geojson`, data.gouv.fr) with a point-in-polygon test. |
 | `config/sources.yaml` | Source `meteofrance_bra` (`schedule: daily`, `min_interval_s: 1.5`, `timeout_s: 30`, attribution). |
-| `config/kpis.yaml` | KPI `avalanche_risk`: name, description, `method` (shown on the back, `{fresh_hours}` filled in), `params.fresh_hours: 24`, `display: scale` with the five `steps` (tone, label, advice), `certified: true`, `certified_source` (the official bulletins page, linked from the back), `visibility`, drivers. |
+| `config/kpis.yaml` | KPI `avalanche_risk`: name, description, `method` (shown in the explanation "?", `{fresh_hours}` filled in), `params.fresh_hours: 24`, `display: scale` with the five `steps` (tone, label, advice), `certified: true`, `certified_source` (the official bulletins page, linked from the back), `visibility`, drivers. |
 | `config/tiles.yaml`, `config/layout.yaml`, `config/filters.yaml` | The tile, its place in the layout (after *Lifts in the wind*, before *Wind-blown snow*), its filter group and mood. |
 
 ### 1. The key and the schedule
@@ -150,15 +150,16 @@ and shown with the "data from HH:MM" badge.
 
 | Step | Code |
 |---|---|
-| The tile template is expanded per period (today, tomorrow) | `lib/periods.ts` (`expandTiles`) |
+| The tile template is expanded per period (today, tomorrow), then gathered into one tile swiped from today to tomorrow, opening on today's whole day (tomorrow once today is over), or on the day the filters chose | `lib/periods.ts` (`expandTiles`, `stackTiles`) |
 | `liveView` reads the `scale` display: value = driver `level`, bar = level / 5, `step` = its tone | `lib/kpiView.ts` (`stepOf`, `scaleMax`) |
-| Odds buttons and pills take the colour of the level (`data-scale`), level 5 a red and black checkerboard with an outlined number | `TileOdds.svelte`, `BadgeValue.svelte`, `styles/base.css`, tokens `--danger-*` |
-| Background photo of the station ranked first (`visual: photo`), drawn at random among its photos at each page load, credited on the back; the `mountain` scene without photo | `lib/photos.ts`, `web/src/assets/photos/pyrenees/<station>/`, `credits.yaml` |
-| Rosette in the corner badges, right under the time badge (`certified`) | `BadgeCertified.svelte` in the badge stack of `TileFull` / `TileBanner` and the badge row of `TileCompact` |
-| Styled title `danger_sign` (full only): the title on a yellow mountain danger sign tilted by −4°, Oswald capitals on two lines ("RISQUE D'" / "AVALANCHE", `splitSignTitle`), two bolts, a white glint sliding over the sheet every 4 s; paused off screen and while turned, no glint with reduced motion; the standard Sora title until Oswald has loaded (3 s at most) | `TileTitleStyled.svelte`, `lib/titleStyles.ts`, `@fontsource/oswald` (latin 700, ~13 KB), `--title-sign-*` tokens |
-| Back, "Sources": Météo-France alone (`source_ids` of the KPI in the payload, derived from the aggregator's `required_datasets`; `kpiSources` in `lib/kpiView.ts`) | `diamond/_payload.py` (`kpi_source_ids`), `TileBack.svelte` |
-| Back: "Certifié" box with the link to the official bulletin (new tab), "Que faire selon le niveau ?" (the five steps and their advice), reliability text about the bulletin's freshness (no scenarios line) | `TileBack.svelte`, strings `back.certified*`, `back.scale`, `back.reliabilityHelpOfficial`, `back.newTab` |
+| The leader's level on a block of its colour, number and step name on one line ("4/5 FORT"), the second and the third with small squares; a `compact` tile filled with the leader's level; in the expanded tile, bars and value pills in the colour of each level (`data-scale`), level 5 a red and black checkerboard | `TileRanking.svelte`, `TileRankingExpanded.svelte`, `TileRankingRow.svelte`, `BadgeValue.svelte`, `styles/base.css`, tokens `--danger-*` |
+| Background photo of the station ranked first (`visual: photo`), drawn at random among its photos at each page load, credited in the explanation; the `mountain` scene without photo | `lib/photos.ts`, `web/src/assets/photos/pyrenees/<station>/`, `credits.yaml` |
+| Rosette right after the title (`certified`), on the tile and in the expanded tile | `BadgeCertified.svelte` in `TileRanking.svelte`, `TileRankingExpanded.svelte` |
+| Styled title `danger_sign`: on `full`, the editorial title ("RISQUE D'" in small capitals after a small yellow danger sign, then "Avalanche" in Sora 800, `splitSignTitle`); on `banner`, the sign before the standard title and a 6px band of hazard stripes under the image; no animation, no extra font | `TileTitleStyled.svelte`, `lib/titleStyles.ts`, `.edge-line` in `TileRanking.svelte`, `--title-sign-*` tokens |
+| Explanation ("?" of the expanded tile), "Sources": Météo-France alone (`source_ids` of the KPI in the payload, derived from the aggregator's `required_datasets`; `kpiSources` in `lib/kpiView.ts`) | `diamond/_payload.py` (`kpi_source_ids`), `TileBack.svelte` |
+| Explanation: "Certifié" box with the link to the official bulletin (new tab), "Que faire selon le niveau ?" (the five steps and their advice), reliability text about the bulletin's freshness (no scenarios line) | `TileBack.svelte`, strings `back.certified*`, `back.scale`, `back.reliabilityHelpOfficial`, `back.newTab` |
 | Page "Lire une tuile", section "Les tuiles certifiées": the rosette and the five levels in their colours with their names, read from this KPI's `steps` (the first certified KPI with a `scale` display) | `components/PageGuide.svelte` (part `certified`), block `certified` in `config/pages.yaml` |
+| Expanded tile (a tap on the tile): the photo, the place, the leader's level with its step name and the sentence of the step, then every resort of the place with its level in its colour, links to the station pages | `TileRankingExpanded.svelte`, `parts/TileExpanded.svelte`, `lib/stationPage.ts` (`verdictOf`) |
 | Screen readers: "1. Gourette, niveau 4 sur 5, fort" | `tiles/summary.ts` (`a11y.scale`) |
 | Home page: level of the top 3 of the place vs floor 3 / strong 4; level ≥ 4 is an alert, shown right after the bluebird day | `lib/homeFeed.ts`, `visibility` in `kpis.yaml` |
 | Station page: solo tile `station_avalanche` (last of `station` in `layout.yaml`), one panel per day (today, tomorrow); a special solo tile with the codes of the scale: the whole tile takes the colour of the level (`data-scale`, no `effect`; level 5 stays red with the official checkerboard rising from the bottom right corner, `--scale-solo-fill`, also in the expanded box; as its only motion a sheen crosses it once when it comes into view or another day is swiped in, `--scale-sheen`, none with reduced motion), the title in normal case, the level number at the size of the other solo values with a small "/5", its step name beside it ("4/5 FORT"; no `verdicts`: each step of `display.steps` has its `verdict`, the official advice condensed to two lines, validated on every step), the sentence of the level below, on the plain colour of the level (no picture), the time badge in the top right corner; the expanded tile adds the five levels as a gauge (the current one raised, `--scale-swatch`), the step advice and the rank of the resort in the massif | `tiles/solo/TileSolo.svelte`, `TileSoloExpanded.svelte`, `lib/stationPage.ts` (`verdictOf`) |
@@ -185,21 +186,21 @@ tile · a format shown in grey and struck through cannot show this KPI.
 certified rosette are generic, so every format renders them (checked with
 temporary banner and compact tiles, titles not cut).
 
-**Large — 416 px high** (`--tile-front-h` + "see all" bar; two grid rows on
-wide screens)
+**Large — 362 px high** (`--tile-front-h`: two compact tiles and the gap;
+two grid rows on wide screens)
 
 | ✅ `full` — image fills the card | ☑️ `banner` — image band on top |
 |---|---|
-| <img src="screenshots/format-full.jpg" width="260" alt="Full tile: the rosette under the time badge, the title on a tilted yellow danger sign over a photo of Cauterets, three red odds buttons with level 4"> | <img src="screenshots/format-banner.jpg" width="260" alt="Banner tile: rosette under the time badge on the mountain scene, standard title and three red odds buttons below"> |
-| `visual: photo` today: a photo of the leading resort drawn at random per page load, credited on the back; the `mountain` scene for a resort without photo (Ascou, Le Mourtis, Porté-Puymorens). Styled title `danger_sign` (full only) | `scene` or `photo`, same size as `full`; standard title (no styled title on `banner`) |
+| <img src="screenshots/format-full.jpg" width="260" alt="Full tile: RISQUE D' in small capitals after a yellow danger sign, Avalanche large with the rosette, Auj. in the top right corner, the leader 4/5 FORT Cauterets, then Gourette and Tourmalet on glass rows with red level squares"> | <img src="screenshots/format-banner.jpg" width="260" alt="Banner tile: the title led by a yellow danger sign and the rosette on the photo band, the leader 4/5 FORT Cauterets, a band of hazard stripes, then two rows below"> |
+| `visual: photo` today: a photo of the leading resort drawn at random per page load, credited in the explanation; the `mountain` scene for a resort without photo (Ascou, Le Mourtis, Porté-Puymorens). Styled title `danger_sign`: editorial | `scene` or `photo`, same size as `full`; styled title `danger_sign`: the sign before the title, hazard stripes under the image band |
 
-**Half — 199 px high** (`--tile-compact-h`: two compact tiles stack beside
-one large tile)
+**Half — 172 px high** (`--tile-compact-h`, the height of a solo tile: two
+compact tiles stack beside one large tile)
 
 | ☑️ `compact` — no image |
 |---|
-| <img src="screenshots/format-compact.jpg" width="260" alt="Compact tile: time badge and rosette on one row, title, three smaller red odds buttons"> |
-| No `visual`, no `webcam` rule and no styled title (refused by `bluebird validate`); rosette 20 px beside the time badge |
+| <img src="screenshots/format-compact.jpg" width="260" alt="Compact tile filled with the red of level 4: title and rosette, Auj., 4/5 FORT Cauterets, then two short rows"> |
+| No `visual`, no `webcam` rule and no styled title (refused by `bluebird validate`); the leader's level fills the tile, like the solo tile |
 
 **Station page — `solo`** (one resort; `--tile-solo-h`, the height of
 every solo tile)
@@ -207,7 +208,7 @@ every solo tile)
 | ✅ `solo` — the level colour fills the tile | ✅ expanded tile (tap) |
 |---|---|
 | <img src="screenshots/station-solo-dark-fr.jpg" width="260" alt="Solo tile of Cauterets at level 4: red tile, title with the rosette, Auj. badge in the top right corner, 4/5 FORT, the sentence of the level, reliability dots and the share button in the bottom right corner"> | <img src="screenshots/station-zoom-light-fr.jpg" width="200" alt="Expanded tile in light mode: the red header with Pyrénées › Cauterets, Risque d'avalanche with the rosette, 4/5 FORT and the sentence; below the Auj. badge and the date, the description, the Niveau box in red with the gauge of the five levels (level 4 raised), Fiabilité Élevée, Classement 1 / 18, then the advice"> |
-| Tile `station_avalanche` at level 4: the level colour fills the tile (at level 5 the tile stays red and the official checkerboard rises from the bottom right corner, away from the text: `--scale-solo-fill`); the share button sits in the bottom right corner | The KPI description, then the level out of 5 with its name, the gauge of the scale, reliability and rank among the massif's resorts, the sentence and advice of the level; the header swipes to tomorrow like the tile. The whole forecast chart (per day the resort's mountain split at the bulletin's elevation limit, tile option `chart: {kind: profile, …}`) is not shown for now; "?" for the back |
+| Tile `station_avalanche` at level 4: the level colour fills the tile (at level 5 the tile stays red and the official checkerboard rises from the bottom right corner, away from the text: `--scale-solo-fill`); the share button sits in the bottom right corner | The KPI description, then the level out of 5 with its name, the gauge of the scale, reliability and rank among the massif's resorts, the sentence and advice of the level; the header swipes to tomorrow like the tile. The whole forecast chart (per day the resort's mountain split at the bulletin's elevation limit, tile option `chart: {kind: profile, …}`) is not shown for now; "?" for the explanation |
 
 
 | ✅ Station page, top (fr, dark) |
@@ -220,11 +221,11 @@ every solo tile)
 | <img src="screenshots/share-post-dark-fr.jpg" width="260" alt="Share image: the red of level 4 fading into the page behind the Bluebird logo, Cauterets and Pyrénées, then Risque d'avalanche with the rosette, 4/5 and a red Fort pill, the sentence, the date badge and high reliability, the site address and the Météo-France source"> |
 | The share button of the solo tile makes this image (`tiles/solo/tileSoloShareRender.ts`): the level's colour instead of a scene, the step name in a pill of that colour, the rosette of a certified value, the bulletin as source |
 
-### Front and back
+### Tile, expanded tile and explanation
 
-| Front (fr, light) | Front (en, dark) | Back, top (fr, light) |
+| Tile (en, dark) | Expanded tile, a tap (fr, light) | Explanation "?", top (fr, light) |
 |---|---|---|
-| <img src="screenshots/format-full.jpg" width="240" alt="Front: the danger sign title, the rosette under the time badge, three odds buttons in red with level 4"> | <img src="screenshots/front-dark-en.jpg" width="240" alt="Front in English, dark mode"> | <img src="screenshots/back-light-fr.jpg" width="240" alt="Back: description and the Certifié box"> |
+| <img src="screenshots/front-dark-en.jpg" width="240" alt="Tile in English, dark mode"> | <img src="screenshots/expanded-light-fr.jpg" width="240" alt="Expanded tile: the photo, Pyrénées, Risque d'avalanche with the rosette, Auj., 4/5 FORT Cauterets, then the date and the full ranking with levels 4 in red and 3 in orange"> | <img src="screenshots/back-light-fr.jpg" width="240" alt="Explanation: description and the Certifié box over the blurred tile"> |
 
 | Official data box and link (fr, dark) | What to do at each level (fr, dark) | Reliability (es, light) |
 |---|---|---|
@@ -255,7 +256,7 @@ uv run bluebird demo                      # synthetic bulletins (demo.py), no ke
 
 - The level does not tell everything: the full bulletin also gives the
   slopes and aspects concerned, how the danger changes during the day and
-  the snowpack. The back links to it and says so.
+  the snowpack. The explanation links to it and says so.
 - One level per resort, at its summit; a resort spanning the altitude limit
   has slopes at both levels.
 - Bluebird is a planning aid, never a replacement for the bulletin.
@@ -270,6 +271,6 @@ uv run bluebird demo                      # synthetic bulletins (demo.py), no ke
 | Gold | `gold/aggregator_avalanche_risk.py`, `gold/base.py` (`empty_ok`, `result(confidence=…)`) |
 | Status | `runner.py` (`run_gold_kpi`), `diamond/_status.py` |
 | Demo | `demo.py` (`demo_bulletins`) |
-| Site | `web/src/lib/kpiView.ts`, `web/src/lib/photos.ts`, `web/src/lib/stationPage.ts`, `web/src/tiles/parts/TileBack.svelte`, `TileFull.svelte`, `TileSolo.svelte`, `TileSoloShare.svelte` and `tileSoloShareRender.ts` (share image: level colour, step pill), `web/src/lib/shareImage.ts`, `TileSoloExpanded.svelte`, `TileOdds.svelte`, `TileRankingRow.svelte`, `web/src/tiles/parts/BadgeCertified.svelte`, `PageGuide.svelte`, `BadgeValue.svelte`, `web/src/styles/tokens.css`, `base.css` |
+| Site | `web/src/lib/kpiView.ts`, `web/src/lib/photos.ts`, `web/src/lib/stationPage.ts`, `web/src/tiles/parts/TileBack.svelte`, `TileExpanded.svelte`, `TileRanking.svelte`, `TileRankingExpanded.svelte`, `TileFull.svelte`, `TileSolo.svelte`, `TileSoloShare.svelte` and `tileSoloShareRender.ts` (share image: level colour, step pill), `web/src/lib/shareImage.ts`, `TileSoloExpanded.svelte`, `TileOdds.svelte`, `TileRankingRow.svelte`, `web/src/tiles/parts/BadgeCertified.svelte`, `PageGuide.svelte`, `BadgeValue.svelte`, `web/src/styles/tokens.css`, `base.css` |
 | Tests | `pipeline/tests/bronze/test_extractor_meteofrance_bra.py`, `tests/silver/test_transformer_meteofrance_bra.py` (+ `fixtures/meteofrance_bra_66.xml`), `tests/gold/test_avalanche_risk.py` |
 | CI | `.github/workflows/refresh.yml` (secret on the bronze job of this source) |

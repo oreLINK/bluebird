@@ -67,40 +67,41 @@ a {
  *   <section class="card"><div class="card-body">…</div></section>
  */
 /*
- * Shared tile dimensions: every banner tile has the same collapsed size, every
- * compact tile a shorter one, and the "see all" bar the same height everywhere.
- * Two compact tiles and the gap between them are exactly as tall as one banner
- * tile, so on wide screens they stack beside it (App.svelte: banner tiles span
- * two grid rows). --tile-compact-h is derived to keep that true: 23rem front
- * gives 151px of compact content, room for the time badge row above the title
- * (BadgeTime.svelte); the banner keeps 160px for title + odds, the image
- * takes the rest.
+ * Shared tile dimensions. A compact ranking tile is as tall as a solo tile
+ * (--tile-compact-h = --tile-solo-h); two compact tiles and the gap between
+ * them are exactly as tall as one `full` or `banner` tile (each height
+ * includes the card's border: `box-sizing: border-box`), so on wide screens
+ * they stack beside it (App.svelte: those tiles span two grid rows).
+ * --tile-front-h is derived to keep that true.
  */
 :root {
-  --tile-banner-h: 13rem; /* illustrated banner of a `banner` tile */
-  --tile-front-h: 23rem; /* banner + title + odds (whole hero of a `full` tile) */
-  --tile-more-h: 2.875rem; /* "see all" bar */
+  --tile-solo-h: 10.75rem; /* every `solo` tile (station page) and every `compact` tile: head, value, two lines */
+  --tile-compact-h: var(--tile-solo-h);
   --tile-gap: 18px; /* between tiles, both ways (App.svelte .tiles) */
-  --tile-frame-h: 2px; /* .card frame: the 2px top and bottom borders of .card-body */
-  /* title + odds of a `compact` tile (no image): half a banner tile, minus the gap */
-  --tile-compact-h: calc(
-    (var(--tile-front-h) - var(--tile-more-h) - var(--tile-frame-h) - var(--tile-gap)) / 2
+  /* `full` and `banner`: two compact tiles and the gap between them */
+  --tile-front-h: calc(2 * var(--tile-compact-h) + var(--tile-gap));
+  --tile-banner-h: 13rem; /* image band of a `banner` tile: its head and leader */
+  --tile-expanded-hero-h: 19rem; /* header of the expanded tiles: the image or effect, larger, under the swiped value */
+  /* Text on a tile image (full, banner, the expanded ranking tile): white over a shade. */
+  --on-image: #ffffff;
+  --image-text-shadow: 0 1px 10px rgba(3, 12, 30, 0.45);
+  --image-shade: linear-gradient(
+    180deg,
+    rgba(3, 12, 30, 0.4) 0%,
+    rgba(3, 12, 30, 0) 30%,
+    rgba(3, 12, 30, 0.45) 62%,
+    rgba(3, 12, 30, 0.85) 100%
   );
-  --tile-solo-h: 10.75rem; /* every `solo` tile (station page): head, value, two lines of sentence, dots */
-  --tile-expanded-hero-h: 19rem; /* header of the expanded solo tile: its effect, larger, under the swiped value */
-  --odds-button-h: 5.25rem; /* odds button: name, percentage, reliability dots */
-  --odds-button-compact-h: 3.625rem; /* same, one line of name (compact tiles) */
-  /* Odds buttons: share of --pill-bg in their glass (100% = solid), and their
-     look on an image (full tiles). Themes may override them. */
-  --odds-glass: 62%;
-  --odds-overlay-bg: rgba(255, 255, 255, 0.18);
-  --odds-overlay-edge: rgba(255, 255, 255, 0.42);
-  --odds-overlay-ink: #ffffff;
+  /* Podium rows on an image (full tiles): white glass; opaque with reduced transparency. Themes may override them. */
+  --podium-glass-bg: rgba(255, 255, 255, 0.18);
+  --podium-glass-edge: rgba(255, 255, 255, 0.42);
+  --podium-glass-ink: #ffffff;
+  --podium-glass-solid: rgba(3, 12, 30, 0.72);
 }
 
 /*
- * Tile themes: token overrides scoped to one card (TileFlip `theme`, set by
- * tiles/tileModel.ts). Components keep using role tokens, so a theme is one
+ * Tile themes: token overrides scoped to one card (`data-tile-theme` on a
+ * ranking tile, from tiles/tileModel.ts). Components keep using role tokens, so a theme is one
  * block here. `rewind`: Christmas red and white for the Rewind tiles.
  */
 [data-tile-theme='rewind'] {
@@ -117,15 +118,15 @@ a {
   --track: var(--rewind-soft);
   --link: var(--rewind-ink);
   --sky: var(--on-rewind); /* bars over photos */
-  --odds-glass: 100%; /* solid red odds buttons */
-  --odds-overlay-bg: var(--rewind-red);
-  --odds-overlay-edge: var(--rewind-red);
-  --odds-overlay-ink: var(--on-rewind);
+  --podium-glass-bg: var(--rewind-red); /* solid red podium rows */
+  --podium-glass-edge: var(--rewind-red);
+  --podium-glass-ink: var(--on-rewind);
+  --podium-glass-solid: var(--rewind-red);
 }
 
 /*
  * Levels of a `scale` display (lib/kpiView.ts `RankItem.step`): `data-scale`
- * on an odds button, a pill or a chip sets its fill and ink. A patterned level
+ * on a level square, a pill or a compact tile sets its fill and ink. A patterned level
  * (avalanche danger 5) also sets the outline of its number and a dark plate
  * under the station name and the dots, so they stay readable on the pattern.
  * `--scale-solo-fill` is the fill of the solo tile and of its expanded box,

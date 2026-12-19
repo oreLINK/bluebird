@@ -1,13 +1,14 @@
 /**
- * Everything a tile shows, derived from its configuration and a KpiView
- * (lib/kpiView.ts). Shared by every tile format, for live and season KPIs.
+ * Everything a ranking tile shows for one of its periods, derived from its
+ * configuration and a KpiView (lib/kpiView.ts). Shared by every tile format
+ * and the expanded tile, for live and season KPIs.
  */
 import { type Filter, type Tile, filters as configFilters, massifs } from '../lib/config';
 import type { Localized } from '../lib/generated/kpis';
-import { type KpiView, type RankItem, showsPercent } from '../lib/kpiView';
+import type { KpiView, RankItem } from '../lib/kpiView';
 import { type Photo, tilePhoto } from '../lib/photos';
-import { type TimeWindow, sharedWindow, splitTop } from '../lib/ranking';
-import { type BannerScene, bannerScene, booleanOption, numberOption, stringOption } from './options';
+import { splitTop } from '../lib/ranking';
+import { type BannerScene, bannerScene, stringOption } from './options';
 
 /** Colour theme of a tile: token overrides on its card (styles/base.css `[data-tile-theme]`). */
 export const TILE_THEMES = ['default', 'rewind'] as const;
@@ -16,18 +17,12 @@ export type TileTheme = (typeof TILE_THEMES)[number];
 export interface TileModel {
   view: KpiView;
   items: RankItem[];
+  /** The podium of the tile: the leader, then the second and the third. */
   top: RankItem[];
-  rest: RankItem[];
-  /** Decimal odds next to probabilities (live KPIs shown as a percent only). */
-  showOdds: boolean;
-  /** Tapping a station shows its details (live only; option `details`, off for now). */
-  details: boolean;
   scene: BannerScene;
   skyline: number[];
   /** Photo of the leading station (`visual: photo`), else undefined: the illustration. */
   photo: Photo | undefined;
-  /** Time window shared by every station (live only). */
-  timeWindow: TimeWindow | null;
   theme: TileTheme;
   /** Small label on the tile, e.g. the Rewind name for season KPIs. */
   badge: Localized | undefined;
@@ -36,6 +31,9 @@ export interface TileModel {
   /** i18n key of the message shown when the ranking is empty. */
   emptyMessage: 'tile.noRanking' | 'rewind.noData';
 }
+
+/** Stations on the front of a ranking tile: the leader and two more. */
+export const PODIUM = 3;
 
 /**
  * Theme of a tile: option `theme` when valid, else the theme of the Rewind's
@@ -53,19 +51,13 @@ export function tileTheme(tile: Pick<Tile, 'options'>, view: KpiView, filters: F
 
 export function tileModel(tile: Tile, view: KpiView, filters: Filter[] = configFilters): TileModel {
   const live = view.kind === 'live';
-  const topCount = Math.min(3, Math.max(1, numberOption(tile.options, 'top', 3)));
-  const { top, rest } = splitTop(view.items, topCount);
   return {
     view,
     items: view.items,
-    top,
-    rest,
-    showOdds: showsPercent(view) && booleanOption(tile.options, 'show_odds', false),
-    details: live && booleanOption(tile.options, 'details', false),
+    top: splitTop(view.items, PODIUM).top,
     scene: bannerScene(tile),
     skyline: massifs.find((m) => m.id === view.massifId)?.skyline ?? [],
     photo: tilePhoto(tile.visual === 'photo' ? 'leader' : 'none', view.massifId, view.items[0]?.stationId),
-    timeWindow: live ? sharedWindow(view.ranking) : null,
     theme: tileTheme(tile, view, filters),
     badge: view.kind === 'season' ? view.rewind.name : undefined,
     staleSince: view.kind === 'live' && view.stale ? view.generatedAt : null,
