@@ -3,13 +3,15 @@
   import AppHeader from './components/AppHeader.svelte';
   import PickerLanguage from './components/PickerLanguage.svelte';
   import PickerTheme from './components/PickerTheme.svelte';
-  import DataFreshness from './components/DataFreshness.svelte';
+  import PickerPlace from './components/PickerPlace.svelte';
+  import AppSeason from './components/AppSeason.svelte';
   import Icon from './components/Icon.svelte';
   import PageInfo from './components/PageInfo.svelte';
   import AppMessage from './components/AppMessage.svelte';
   import PageStation from './components/PageStation.svelte';
   import PickerStation from './components/PickerStation.svelte';
   import TileSoloExpanded from './tiles/solo/TileSoloExpanded.svelte';
+  import TileRankingExpanded from './tiles/ranking/TileRankingExpanded.svelte';
   import { soloTiles } from './lib/stationPage';
   import {
     filters,
@@ -35,8 +37,8 @@
   import { filterState, nextPath, readFilterPath, writeFilterPath } from './lib/filterLevels';
   import { viewFor } from './lib/kpiView';
   import { liveWebcam } from './lib/webcams';
-  import { isLiveTile, nextBoundary, tileTitle } from './lib/periods';
-  import { skeletonVariant, tileComponent, tileRows } from './tiles/registry';
+  import { boundaryDelay, isLiveTile, nextBoundary, tileTitle } from './lib/periods';
+  import { type RankingPanel, skeletonVariant, tileComponent, tileRows } from './tiles/registry';
   import TileFallback from './tiles/parts/TileFallback.svelte';
   import TileSkeleton from './tiles/parts/TileSkeleton.svelte';
 
@@ -54,9 +56,13 @@
   let filterPath = $state<string[]>(readFilterPath(readPref('filter')));
   let languageOpen = $state(false);
   let themeOpen = $state(false);
+  /** The place view (PickerPlace.svelte), grown from the place line's box, if open. */
+  let placeZoom = $state<DOMRect | null>(null);
   let searchOpen = $state(false);
   /** The expanded solo tile of the station page (TileSoloExpanded.svelte), if open. */
   let zoom = $state<{ tile: number; panel: number; from: DOMRect } | null>(null);
+  /** The expanded ranking tile (TileRankingExpanded.svelte), if open: its tile id. */
+  let rankZoom = $state<{ id: string; panel: number; from: DOMRect } | null>(null);
   let status = $state<Status>('loading');
   let payload = $state<MassifDaily | null>(null);
   let serviceStatus = $state<ServiceStatus | null>(null);
@@ -85,8 +91,31 @@
   /** The Rewind of the chosen filter: its tiles do not depend on the live forecasts. */
   const activeRewind = $derived(filtered.rewind);
   const showsLive = $derived(visibleTiles.some(isLiveTile));
-  /** One tile per live tile and period not over yet (filtered by day and slot), then the Rewind tiles. */
-  const instances = $derived(filtered.instances);
+  /**
+   * One tile per configured tile chosen by the filters (or the home feed),
+   * each swiping through the periods of its KPI not over yet, opening on the
+   * period the filters chose (lib/periods.ts `stackTiles`), with the view of
+   * each period narrowed to the chosen place; `panels` is empty while the
+   * data load.
+   */
+  const decks = $derived(
+    filtered.decks.map((deck) => {
+      const panels: RankingPanel[] = [];
+      for (const p of deck.panels) {
+        const view = viewFor(deck.kpis[0], massifId, payload, rewinds, rewindPayload, p.slot, place.stationIds);
+        if (view) panels.push({ ...p, view, webcam: liveWebcam(deck.tile, view, now, stationWebcams) });
+      }
+      const key = deck.panels[deck.start]?.key;
+      const start = Math.max(0, panels.findIndex((p) => p.key === key));
+      return { ...deck, panels, start };
+    }),
+  );
+  /** The chosen place, level by level, for the expanded ranking tile. */
+  const placeNames = $derived.by(() => {
+    const chosen = place.chips.filter((c) => c.pressed).sort((a, b) => a.level - b.level);
+    if (chosen.length > 0) return chosen.map((c) => c.name);
+    return massif ? [massif.name] : [];
+  });
   const massif = $derived(massifs.find((m) => m.id === massifId));
   /** What the "Service status" page needs (config/pages.yaml `service_*` blocks). */
   const serviceContext = $derived({
@@ -140,8 +169,8 @@
   $effect(() => {
     const tick = () => (now = Date.now());
     const rerank = () => (now = rankAt = Date.now());
-    const next = nextBoundary(payload, now);
-    const timeout = next === null ? undefined : setTimeout(rerank, Math.max(0, next - now) + 250);
+    const delay = boundaryDelay(nextBoundary(payload, now), now);
+    const timeout = delay === null ? undefined : setTimeout(rerank, delay);
     const interval = setInterval(tick, 60_000);
     const onVisible = () => {
       if (!document.hidden) rerank();
@@ -176,11 +205,13 @@
   const stationTileList = stationTiles();
   const solos = $derived(routeStation ? soloTiles(stationTileList, payload, routeStation.id, now) : []);
   const zoomed = $derived(zoom ? solos[zoom.tile] : undefined);
+  const rankZoomed = $derived(rankZoom ? decks.find((d) => d.id === rankZoom?.id && d.panels.length > 0) : undefined);
 
   // Another view: the expanded tile closes.
   $effect(() => {
     void router.view;
     zoom = null;
+    rankZoom = null;
   });
 
   // An address naming a station or a page the site does not have: the home page.
@@ -195,10 +226,8 @@
     document.title = name ? `${name} · Bluebird` : 'Bluebird';
   });
 
-  function selectPlace(key: string) {
-    const chip = place.chips.find((c) => c.key === key);
-    if (!chip) return;
-    geoPath = nextPath(place.path, chip);
+  function choosePlace(path: string[]) {
+    geoPath = path;
     if (geoPath[0]) lastMassif = geoPath[0];
     writePref('geo', geoPath.join('/'));
   }
@@ -212,12 +241,14 @@
 
 </script>
 
-<div class="page" inert={languageOpen || themeOpen || searchOpen || sheetOpen || !!zoomed}>
+<div class="page" inert={languageOpen || themeOpen || !!placeZoom || searchOpen || sheetOpen || !!zoomed || !!rankZoomed}>
   <AppHeader
     places={place.chips}
-    onselectplace={selectPlace}
     filters={filtered.chips}
     onselectfilter={selectFilter}
+    {placeNames}
+    placeOpen={!!placeZoom}
+    onplace={(from) => (placeZoom = from)}
     {languageOpen}
     onlanguage={() => (languageOpen = true)}
     {themeOpen}
@@ -238,11 +269,7 @@
   {:else}
   <main class="container main">
     {#if activeRewind}
-      <DataFreshness rewind={activeRewind} />
-    {:else if status === 'ready' && payload}
-      <DataFreshness data={payload} {now} />
-    {:else}
-      <p class="tagline">{i18n.t('app.tagline')}</p>
+      <AppSeason rewind={activeRewind} />
     {/if}
 
     {#if showsLive && status === 'empty'}
@@ -271,22 +298,13 @@
           </div>
         {/each}
       </div>
-    {:else if instances.length === 0}
+    {:else if decks.length === 0}
       <AppMessage icon="info" message={i18n.t('tiles.allOver')} />
     {:else}
       <div class="tiles">
-        {#each instances as instance, index (instance.id)}
-          {@const { tile, kpis, slot, time } = instance}
+        {#each decks as deck, index (deck.id)}
+          {@const { tile, kpis, panels, start } = deck}
           {@const TileComponent = tileComponent(tile.format)}
-          {@const view = viewFor(
-            kpis[0],
-            massifId,
-            payload,
-            rewinds,
-            rewindPayload,
-            slot,
-            place.stationIds,
-          )}
           <div
             class="slot"
             class:tall={tileRows(tile.format) === 2}
@@ -294,7 +312,7 @@
             in:arrive={{ delay: Math.min(index, 8) * 45 }}
             out:leave
           >
-            {#if !view}
+            {#if panels.length === 0}
               <TileSkeleton
                 id={tile.id}
                 title={i18n.pick(tile.title ?? kpis[0]?.name)}
@@ -304,9 +322,9 @@
               <TileComponent
                 {tile}
                 {kpis}
-                {view}
-                {time}
-                webcam={liveWebcam(tile, view, now, stationWebcams)}
+                {panels}
+                {start}
+                onopen={(panel, from) => (rankZoom = { id: tile.id, panel, from })}
               />
             {:else if import.meta.env.DEV}
               <TileFallback id={tile.id} title={i18n.pick(tile.title ?? kpis[0]?.name)} icon={tile.icon}>
@@ -327,6 +345,17 @@
 <PickerTheme open={themeOpen} onclose={() => (themeOpen = false)} />
 <PickerStation open={searchOpen} onclose={() => (searchOpen = false)} stations={siteStations} />
 
+{#if placeZoom}
+  <PickerPlace
+    from={placeZoom}
+    path={place.path}
+    {massifId}
+    names={placeNames}
+    onchoose={choosePlace}
+    onclose={() => (placeZoom = null)}
+  />
+{/if}
+
 {#if zoom && zoomed && routeStation}
   <TileSoloExpanded
     solo={zoomed}
@@ -337,21 +366,28 @@
   />
 {/if}
 
+{#if rankZoom && rankZoomed}
+  <TileRankingExpanded
+    tile={rankZoomed.tile}
+    kpis={rankZoomed.kpis}
+    panels={rankZoomed.panels}
+    start={Math.min(rankZoom.panel, rankZoomed.panels.length - 1)}
+    from={rankZoom.from}
+    place={placeNames}
+    onclose={() => (rankZoom = null)}
+  />
+{/if}
+
 {#each pages as page (page.id)}
   <PageInfo {page} service={serviceContext} />
 {/each}
 
 <style>
   .main {
+    padding-top: 14px;
     padding-bottom: 20px;
   }
 
-  .tagline {
-    padding: 18px 4px 14px;
-    font-size: 1.0625rem;
-    font-weight: 700;
-    color: var(--ink-soft);
-  }
 
   .tiles {
     display: grid;

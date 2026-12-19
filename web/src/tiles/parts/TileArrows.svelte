@@ -1,18 +1,22 @@
 <!--
-  The edge arrows of a solo track (tileSoloTrack.svelte.ts), for the tile
-  and the header of the expanded tile: thin arrows centred on the height of
+  The edge arrows of a tile's track (tileTrack.svelte.ts), for the solo and
+  ranking tiles and the headers of their expanded views: thin arrows centred on the height of
   the box they sit in (its nearest positioned parent), shown on a side only
   while there is a panel that way. A split track (a day with several
   panels) centres its double arrows (days) on the top half, over the layer
   that jumps days with a swipe, and its single arrows (every panel) on the
   bottom half.
+  The arrows are not shown all the time: every 5 s they appear for less
+  than a second with a glint sweeping across them (`edge-hint`), then fade
+  out; hovered or focused, they stay. With reduced motion they stay shown,
+  still. Hidden, they still answer a tap.
 -->
 <script lang="ts">
   import Icon from '../../components/Icon.svelte';
   import { i18n } from '../../lib/i18n/i18n.svelte';
-  import type { SoloTrack } from './tileSoloTrack.svelte';
+  import type { TileTrack } from './tileTrack.svelte';
 
-  let { track, ontap }: { track: SoloTrack; /** A tap on the day layer. */ ontap?: () => void } = $props();
+  let { track, ontap }: { track: TileTrack; /** A tap on the day layer. */ ontap?: () => void } = $props();
 
   let dayZone = $state<HTMLElement>();
 
@@ -114,8 +118,52 @@
   }
 
   .edge.shown {
-    opacity: 0.6;
     transform: translate(0, -50%);
+    animation: edge-hint 5s ease-in-out 1s infinite;
+  }
+
+  /* The glint: a brighter band sweeps across the chevron while it shows. */
+  .edge.shown :global(svg) {
+    -webkit-mask-image: linear-gradient(110deg, rgb(0 0 0 / 0.4) 35%, #000 50%, rgb(0 0 0 / 0.4) 65%);
+    mask-image: linear-gradient(110deg, rgb(0 0 0 / 0.4) 35%, #000 50%, rgb(0 0 0 / 0.4) 65%);
+    -webkit-mask-size: 300% 100%;
+    mask-size: 300% 100%;
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+    animation: edge-glint 5s ease-in-out 1s infinite;
+  }
+
+  /* 0.9 s out of every 5 s: in, held, out. */
+  @keyframes edge-hint {
+    0% {
+      opacity: 0;
+    }
+    4%,
+    13% {
+      opacity: 0.85;
+    }
+    18%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes edge-glint {
+    0%,
+    3% {
+      -webkit-mask-position: 100% 0;
+      mask-position: 100% 0;
+      filter: none;
+    }
+    9% {
+      filter: drop-shadow(0 0 4px currentColor);
+    }
+    15%,
+    100% {
+      -webkit-mask-position: 0% 0;
+      mask-position: 0% 0;
+      filter: none;
+    }
   }
 
   .edge.split {
@@ -126,9 +174,10 @@
     top: 25%;
   }
 
-  .edge:hover,
-  .edge:focus-visible {
+  .edge.shown:hover,
+  .edge.shown:focus-visible {
     opacity: 1;
+    animation: none;
   }
 
   .edge:focus-visible {
@@ -138,6 +187,15 @@
   @media (prefers-reduced-motion: reduce) {
     .edge {
       transition: none;
+    }
+
+    .edge.shown,
+    .edge.shown :global(svg) {
+      animation: none;
+    }
+
+    .edge.shown {
+      opacity: 0.6;
     }
   }
 </style>

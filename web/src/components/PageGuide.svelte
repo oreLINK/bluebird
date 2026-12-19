@@ -1,7 +1,9 @@
 <!--
   Examples of the page "Lire une tuile" (config/pages.yaml, page `guide`):
-    front   an example tile front (banner format) with numbered marks;
-    back    an example tile back, one numbered mark per section;
+    front   an example ranking tile (banner format: podium of the period,
+            edge arrow) with numbered marks;
+    back    an example explanation (the "?" of an expanded tile, TileBack),
+            one numbered mark per section;
     badges  every time badge: the days alone, then each moment of today
             with its hours (lib/periods.ts `timeLegend`, from periods.yaml);
     certified  the rosette of certified tiles beside its label, then the
@@ -31,10 +33,11 @@
   const exampleKpis = kpis.filter((k) => exampleTile?.kpis?.includes(k.id));
   const title = $derived(exampleTile ? i18n.pick(tileTitle(exampleTile, exampleKpis)) : '');
   const kpi = exampleKpis[0];
-  const ODDS: [string, string, 'high' | 'medium' | 'low', number][] = [
-    ['Cauterets', '18', 'high', 1],
-    ['Gourette', '14', 'medium', 0.78],
-    ['Peyragudes', '9', 'medium', 0.5],
+  /** The example podium: the leader, then the second and the third. */
+  const [leader, ...others]: [string, string, 'high' | 'medium' | 'low'][] = [
+    ['Cauterets', '18', 'high'],
+    ['Gourette', '14', 'medium'],
+    ['Peyragudes', '9', 'medium'],
   ];
   /** The certified example: the first certified KPI with an official scale (avalanche danger). */
   const certifiedKpi = kpis.find((k) => k.enabled !== false && k.certified && k.display?.kind === 'scale');
@@ -55,45 +58,43 @@
   <figure class="example" role="img" aria-label={i18n.t('guide.frontAlt')}>
     <div class="card front">
       <div class="banner">
-        <TileArt scene="snowfall" skyline={massifs[0]?.skyline ?? []} />
-        <div class="corner">
-          {#if exampleTime}<span class="mark">
-              <BadgeTime time={exampleTime} onImage /><i class="pin">1</i>
-            </span>{/if}
-          <span class="mark">
-            <span class="live"><span class="dot"></span><Icon name="webcam" size={13} />{i18n.t('webcam.live')}</span>
-            <i class="pin">2</i>
+        <div class="art"><TileArt scene="snowfall" skyline={massifs[0]?.skyline ?? []} /><div class="shade"></div></div>
+        <div class="head">
+          <span class="mark"><h4>{title}</h4><i class="pin">3</i></span>
+          <div class="corner">
+            {#if exampleTime}<span class="mark">
+                <BadgeTime time={exampleTime} onImage /><i class="pin left">1</i>
+              </span>{/if}
+            <span class="mark">
+              <span class="live"><span class="dot"></span><Icon name="webcam" size={13} />{i18n.t('webcam.live')}</span>
+              <i class="pin left">2</i>
+            </span>
+          </div>
+        </div>
+        {#if leader}
+          <div class="lead">
+            <span class="mark"><span class="value">{leader[1]}<small>{' cm'}</small></span><i class="pin">4</i></span>
+            <span class="mark who">
+              <span class="name">{leader[0]}</span>
+              <ReliabilityDots level={leader[2]} size={7} />
+              <i class="pin">5</i>
+            </span>
+          </div>
+        {/if}
+        <span class="mark arrow"><Icon name="chevron-right" size={18} /><i class="pin left">7</i></span>
+      </div>
+      <span class="mark block rows">
+        {#each others as [name, value, level], index (name)}
+          <span class="row">
+            <span class="rank">{index + 2}</span>
+            <span class="name">{name}</span>
+            <ReliabilityDots {level} size={6} />
+            <span class="row-value">{value} cm</span>
           </span>
-        </div>
-        <span class="mark help-mark"><span class="help">?</span><i class="pin left">3</i></span>
-      </div>
-      <div class="content">
-        <span class="mark center"><h4>{title}</h4><i class="pin">4</i></span>
-        <div class="odds">
-          {#each ODDS as [name, value, level, share], index (name)}
-            <div class="cell">
-              <span class="mark block">
-                <span class="odd">
-                  <span class="name">{name}</span>
-                  <span class="value">{value}<small>cm</small></span>
-                  <span class="mark"><ReliabilityDots {level} />{#if index === 0}<i class="pin small">6</i>{/if}</span>
-                </span>
-                {#if index === 0}<i class="pin">5</i>{/if}
-              </span>
-              <span class="mark block">
-                <span class="bar"><i style="width: {share * 100}%"></i></span>
-                {#if index === 0}<i class="pin low">7</i>{/if}
-              </span>
-            </div>
-          {/each}
-        </div>
-      </div>
-      <div class="more">
-        <span class="mark">
-          <span class="see-all">{i18n.t('tile.seeAll', { count: 18 })} <Icon name="chevron" size={15} /></span>
-          <i class="pin">8</i>
-        </span>
-      </div>
+        {/each}
+        <i class="pin">6</i>
+      </span>
+      <i class="pin corner-pin">8</i>
     </div>
   </figure>
 {:else if part === 'back'}
@@ -165,21 +166,56 @@
     overflow: visible;
   }
 
-  /* The marks 1–3 stay inside the image, so it can clip its corners. */
+  /* The image band holds the head and the leader, as on a banner tile. */
   .banner {
     position: relative;
-    height: 9rem;
-    overflow: hidden;
+    display: grid;
+    align-content: space-between;
+    height: 11rem;
+    padding: 14px 16px 14px 20px;
     border-radius: var(--radius-l) var(--radius-l) 0 0;
+    color: var(--on-image);
+    text-shadow: var(--image-text-shadow);
+    --dot-on: currentColor;
+    --dot-off: color-mix(in srgb, currentColor 35%, transparent);
+  }
+
+  .art,
+  .shade {
+    position: absolute;
+    inset: 0;
+  }
+
+  .art {
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .shade {
+    background: var(--image-shade);
+  }
+
+  .head,
+  .lead {
+    position: relative;
+    display: flex;
+    gap: 12px;
+  }
+
+  .head {
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .lead {
+    align-items: flex-end;
   }
 
   .corner {
-    position: absolute;
-    top: 14px;
-    left: 12px;
     display: grid;
-    justify-items: start;
-    gap: 8px;
+    justify-items: end;
+    gap: 6px;
+    text-shadow: none;
   }
 
   .live {
@@ -204,7 +240,6 @@
     background: currentColor;
   }
 
-  .mark.help-mark,
   .mark.close-mark {
     position: absolute;
     top: 10px;
@@ -223,104 +258,99 @@
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 50%;
-    border: 1px solid var(--odds-overlay-edge);
-    background: var(--odds-overlay-bg);
-    color: var(--odds-overlay-ink);
     font-weight: 700;
   }
 
   .help.solid {
-    border-color: var(--pill-border);
+    border: 1px solid var(--pill-border);
     background: var(--pill-bg);
     color: var(--pill-ink);
-  }
-
-  .content {
-    display: grid;
-    gap: 12px;
-    padding: 16px 14px 0;
   }
 
   h4 {
     font-family: var(--font-display);
-    font-size: 1.375rem;
+    font-size: 1.0625rem;
     font-weight: var(--display-weight);
     letter-spacing: var(--display-tracking);
-    color: var(--ink);
-  }
-
-  .center {
-    justify-self: center;
-  }
-
-  .odds {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .cell {
-    display: grid;
-    gap: 7px;
-    min-width: 0;
-  }
-
-  .odd {
-    display: grid;
-    justify-items: center;
-    gap: 2px;
-    padding: 10px 4px 8px;
-    border-radius: var(--radius-m);
-    background: var(--pill-bg);
-    color: var(--pill-ink);
-  }
-
-  .name {
-    font-size: 0.75rem;
-    font-weight: 500;
   }
 
   .value {
     font-family: var(--font-display);
-    font-size: 1.375rem;
+    font-size: 3rem;
     font-weight: var(--display-weight);
-    line-height: 1.1;
+    letter-spacing: var(--display-tracking);
+    line-height: 1;
   }
 
   .value small {
-    font-size: 0.6em;
-    margin-left: 1px;
+    font-size: 0.5em;
   }
 
-  .bar {
-    display: block;
-    height: 5px;
-    border-radius: 999px;
-    background: var(--track);
-    overflow: hidden;
-  }
-
-  .bar i {
-    display: block;
-    height: 100%;
-    background: var(--prob-high);
-  }
-
-  .more {
+  .who {
     display: grid;
-    justify-items: center;
-    margin: 12px 14px 0;
-    padding: 12px 0;
-    border-top: 1px solid var(--line);
+    justify-items: start;
+    gap: 5px;
+    padding-bottom: 0.3rem;
   }
 
-  .see-all {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--link);
-    font-size: 0.875rem;
+  .who .name {
+    font-size: 1rem;
     font-weight: 700;
+  }
+
+  .mark.arrow {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    translate: 0 -50%;
+  }
+
+  .rows {
+    margin: 0 16px 0 20px;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 3rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .row:last-of-type {
+    border-bottom: 0;
+  }
+
+  .rank {
+    width: 0.875rem;
+    font-weight: 700;
+    opacity: 0.75;
+  }
+
+  .row .name {
+    flex: 1;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .row-value {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: var(--display-weight);
+  }
+
+  /* The whole tile is the button that opens it. */
+  /* Beside the title, not over its last letter. */
+  .head > .mark > .pin {
+    top: -4px;
+    right: -24px;
+  }
+
+  .pin.corner-pin {
+    top: auto;
+    right: -9px;
+    bottom: -9px;
   }
 
   .back {
@@ -418,15 +448,6 @@
   .pin.left {
     right: auto;
     left: -12px;
-  }
-
-  .pin.small {
-    top: -6px;
-    right: -20px;
-  }
-
-  .pin.low {
-    top: -6px;
   }
 
   /* Certified tiles: the rosette, then the official scale in its colours

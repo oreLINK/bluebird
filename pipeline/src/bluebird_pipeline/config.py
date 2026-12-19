@@ -926,18 +926,19 @@ class Tile(StrictModel):
     title_style: TitleStyle | None = Field(
         default=None,
         description=(
-            "Tiles of format `full` only: a styled title proper to the KPI (`sunrise`: a sun "
-            "rising behind the word, font Righteous; `danger_sign`: a tilted yellow danger sign "
-            "with a glint, font Oswald). Until its font has loaded, or if it never does, the "
-            "tile shows its standard title."
+            "Tiles of format `full` or `banner`: a styled title proper to the KPI, in the "
+            "site's font. On `full`, an editorial title (a small capital line, then the strong "
+            "word large); on `banner`, the standard title led by an emblem, with an edge under "
+            "the image band. `sunrise`: a warm gradient word, a rising sun, a dawn edge; "
+            "`danger_sign`: a small yellow danger sign, hazard stripes."
         ),
     )
     options: dict[str, Any] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _check_axes(self) -> Tile:
-        if self.title_style is not None and self.format != "full":
-            raise ValueError("`title_style` is for tiles of format `full` only")
+        if self.title_style is not None and self.format == "compact":
+            raise ValueError("`title_style` is for tiles of format `full` or `banner` only")
         if self.format == "compact":
             if "visual" in self.model_fields_set:
                 raise ValueError("a compact tile has no image: remove `visual`")

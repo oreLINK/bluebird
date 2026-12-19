@@ -1,16 +1,17 @@
 /*
- * The sideways track of a solo tile's panels, shared by the tile
- * (TileSolo.svelte) and the header of the expanded tile
- * (TileSoloExpanded.svelte): the panel shown, whether there is one on each
+ * The sideways track of a tile's panels (its periods), shared by the solo
+ * tiles (TileSolo.svelte), the ranking tiles (ranking/Tile*.svelte) and the
+ * headers of their expanded views (TileSoloExpanded.svelte,
+ * TileRankingExpanded.svelte): the panel shown, whether there is one on each
  * side, the slot arrows, and the day jumps of a split track (a day with
  * several panels, `splitsDays`): the top half of its box jumps days
  * (`dayStep`), the bottom half scrolls through every panel (CSS scroll
- * snap). The arrows and the day layer are drawn by TileSoloArrows.svelte.
+ * snap). The arrows and the day layer are drawn by TileArrows.svelte.
  */
 import { prefersReducedMotion } from 'svelte/motion';
-import { type SoloPanel, dayStep, splitsDays } from '../../lib/stationPage';
+import { type DayPanel, dayStep, splitsDays } from '../../lib/stationPage';
 
-export class SoloTrack {
+export class TileTrack {
   /** The scrolling element (one panel per width). */
   el = $state<HTMLElement>();
   /** Panel shown. */
@@ -18,15 +19,15 @@ export class SoloTrack {
   canPrev = $state(false);
   canNext = $state(false);
 
-  readonly #panels: () => readonly SoloPanel[];
+  readonly #panels: () => readonly DayPanel[];
   #swipe: { id: number; x: number; y: number } | null = null;
   #swiped = false;
 
-  constructor(panels: () => readonly SoloPanel[]) {
+  constructor(panels: () => readonly DayPanel[]) {
     this.#panels = panels;
   }
 
-  get panels(): readonly SoloPanel[] {
+  get panels(): readonly DayPanel[] {
     return this.#panels();
   }
 

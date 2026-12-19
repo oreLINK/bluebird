@@ -1,13 +1,19 @@
 <!--
-  Sticky app bar on frosted glass: logo on the left (a link to the home
-  page); on the right, the station search (magnifier, opens
-  PickerStation.svelte), the
-  appearance button (icon of the current choice: system, light, dark; opens
-  PickerTheme.svelte) then the flag of the current language (opens
-  PickerLanguage.svelte), same look; below, the massif bar
-  (place levels of lib/geoLevels.ts: massif, département, linked area), then
-  the filter bar (filter levels of lib/filterLevels.ts), both with the same
-  chips. The station page has no chip bars (`bars` false).
+  Sticky app bar on frosted glass (header A): logo on the left (a link to the
+  home page); on the right, one glass capsule holding three icon buttons
+  split by hairlines: the station search (magnifier, opens
+  PickerStation.svelte), the appearance (icon of the current choice: system,
+  light, dark; opens PickerTheme.svelte) and the flag of the current
+  language (opens PickerLanguage.svelte). Below:
+    - the place line, a breadcrumb of the chosen place levels of
+      lib/geoLevels.ts ("Pyrénées › Hautes-Pyrénées", a pin before, a chevron
+      after): a tap opens the place view (PickerPlace.svelte), which grows out
+      of it;
+    - the filter chips (ChipBar.svelte), glass pills with an icon: every
+      level-1 filter, then once one is chosen (it fills, with a ×, and hides
+      the others) its next levels (sub-category, day, time slot; sub-mood and
+      mood) in the same row.
+  The station page has none of these rows (`bars` false).
 
   Compact mode (lib/compactHeader.ts): while the page scrolls down, the two
   chip bars fold away and one row recalls the chosen place and the chosen
@@ -21,6 +27,7 @@
   import type { FilterChip } from '../lib/filterLevels';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import ChipBar from './ChipBar.svelte';
+  import type { Localized } from '../lib/generated/massifs';
   import { LOCALE_FLAGS, LOCALE_NAMES } from '../lib/i18n/core';
   import { THEME_ICONS } from '../lib/theme';
   import { theme } from '../lib/theme.svelte';
@@ -32,9 +39,11 @@
 
   let {
     places,
-    onselectplace,
     filters,
     onselectfilter,
+    placeNames,
+    placeOpen,
+    onplace,
     languageOpen,
     onlanguage,
     themeOpen,
@@ -43,12 +52,16 @@
     onsearch,
     bars = true,
   }: {
+    /** Chips of the place levels (the folded summary names the deepest chosen one). */
     places: FilterChip[];
-    /** Called with the chip `key`. */
-    onselectplace: (key: string) => void;
     filters: FilterChip[];
     /** Called with the chip `key`. */
     onselectfilter: (key: string) => void;
+    /** The place shown, level by level ("Pyrénées", "Hautes-Pyrénées"). */
+    placeNames: Localized[];
+    placeOpen: boolean;
+    /** Opens the place view, grown from the place line's box. */
+    onplace: (from: DOMRect) => void;
     languageOpen: boolean;
     onlanguage: () => void;
     themeOpen: boolean;
@@ -68,6 +81,7 @@
   let barsEl = $state<HTMLElement>();
 
   const summary = $derived(headerSummary(places, filters));
+  const placeText = $derived(placeNames.map((n) => i18n.pick(n)));
   const filterText = $derived(summary.filter.map((c) => i18n.pick(c.name)).join(' · '));
   const filterIcon = $derived(summary.filter[0]?.icon ?? null);
   const filterRewind = $derived(summary.filter[0]?.theme === 'rewind');
@@ -179,14 +193,23 @@
     <div class="fold" class:closed={collapsed} inert={collapsed} id="{uid}-bars">
       <div class="clip">
         <div class="bars" bind:this={barsEl}>
-          {#if places.length > 0}
-            <ChipBar
-              options={places.map((c) => ({ ...c, removable: c.pressed }))}
-              onselect={onselectplace}
-              resetScroll
-              label={i18n.t('massifs.label')}
-            />
-          {/if}
+          <button
+            type="button"
+            class="place"
+            aria-haspopup="dialog"
+            aria-expanded={placeOpen}
+            aria-label={i18n.t('place.open', { place: placeText.join(', ') })}
+            onclick={(event) => onplace(event.currentTarget.getBoundingClientRect())}
+          >
+            <Icon name="pin" size={18} class="pin" />
+            <span class="trail">
+              {#each placeText as name, i (i)}
+                {#if i > 0}<span class="sep" aria-hidden="true">›</span>{/if}
+                <span class="step" class:last={i === placeText.length - 1}>{name}</span>
+              {/each}
+            </span>
+            <Icon name="chevron" size={16} class="open" />
+          </button>
           {#if filters.length > 0}
             <ChipBar
               options={filters.map((c) => ({ ...c, removable: c.pressed }))}
@@ -268,10 +291,32 @@
     outline-offset: 3px;
   }
 
+  /* One glass capsule for the three buttons (header A), split by hairlines. */
   .actions {
     display: flex;
     flex: none;
-    gap: 8px;
+    align-items: center;
+    padding: 0 2px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-edge);
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      0 4px 14px color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+
+  .actions .header-button + .header-button {
+    position: relative;
+  }
+
+  .actions .header-button + .header-button::before {
+    content: '';
+    position: absolute;
+    left: -0.5px;
+    top: 12px;
+    bottom: 12px;
+    width: 1px;
+    background: var(--line);
   }
 
   .header-button {
@@ -280,11 +325,91 @@
     flex: none;
     width: 44px;
     height: 44px;
-    border-radius: var(--radius-s);
-    border: 1px solid var(--line);
-    background: var(--surface);
+    border: 0;
+    border-radius: 999px;
+    background: none;
     color: var(--brand);
     cursor: pointer;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .actions {
+      background: var(--surface);
+    }
+  }
+
+  @media (hover: hover) {
+    .header-button:hover {
+      background: color-mix(in srgb, var(--brand) 8%, transparent);
+    }
+  }
+
+  .header-button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  /* The place line: a breadcrumb that opens the place popup. */
+  .place {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    max-width: 100%;
+    min-width: 0;
+    width: max-content;
+    min-height: 36px;
+    padding: 0 6px 0 0;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .place :global(.pin) {
+    flex: none;
+    color: var(--prob-high);
+  }
+
+  .place :global(.open) {
+    flex: none;
+    color: var(--ink-faint);
+  }
+
+  .trail {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  /* Upper levels give way first; the deepest one keeps its name longest. */
+  .step {
+    flex: 0 100 auto;
+    min-width: 2.5em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ink-soft);
+  }
+
+  .step.last {
+    flex: 0 1 auto;
+    color: var(--ink);
+  }
+
+  .sep {
+    flex: none;
+    color: var(--ink-faint);
+  }
+
+  .place:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
   }
 
   /*
@@ -325,7 +450,7 @@
   .bars {
     display: grid;
     gap: 6px;
-    padding-top: 10px;
+    padding-top: 6px;
   }
 
   .summary-row {

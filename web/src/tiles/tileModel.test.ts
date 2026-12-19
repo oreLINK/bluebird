@@ -17,12 +17,6 @@ const tile: Tile = { id: 't', format: 'banner', kpis: ['x'] };
 const slot = payloadSlots(demo, 0).find((s) => s.key === demo.kpis[live.id]!.periods[0]!.key)!;
 
 describe('tileModel', () => {
-  it('keeps station details off unless a live tile enables them', () => {
-    const view = liveView(live, demo, slot);
-    expect(tileModel(tile, view).details).toBe(false);
-    expect(tileModel({ ...tile, options: { details: true } }, view).details).toBe(true);
-  });
-
   it('flags live values kept from an earlier refresh', () => {
     const fresh = tileModel(tile, liveView(live, demo, slot));
     expect(fresh.staleSince).toBeNull();
@@ -31,20 +25,18 @@ describe('tileModel', () => {
     expect(tileModel(tile, liveView(live, older, slot)).staleSince).toBe('2027-01-14T23:07:00Z');
   });
 
-  it('splits the ranking into the top stations and the rest', () => {
-    const model = tileModel({ ...tile, options: { top: 2 } }, liveView(live, demo, slot));
-    expect(model.top).toHaveLength(2);
-    expect(model.top.length + model.rest.length).toBe(model.items.length);
+  it('puts the leader and two more stations on the podium', () => {
+    const model = tileModel(tile, liveView(live, demo, slot));
+    expect(model.items.length).toBeGreaterThan(3);
+    expect(model.top).toEqual(model.items.slice(0, 3));
   });
 
-  it('dresses season tiles in their Rewind theme with a badge, without odds or details', () => {
+  it('dresses season tiles in their Rewind theme with a badge', () => {
     const view = viewFor(season, 'pyrenees', null, rewinds, rewindPayload);
     expect(view?.kind).toBe('season');
-    const model = tileModel({ ...tile, options: { show_odds: true, details: true } }, view!);
+    const model = tileModel(tile, view!);
     expect(model.theme).toBe('rewind');
     expect(model.badge?.fr).toBe('Rewind 25/26');
-    expect(model.showOdds).toBe(false);
-    expect(model.details).toBe(false);
     expect(model.emptyMessage).toBe('rewind.noData');
   });
 

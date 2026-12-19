@@ -132,6 +132,24 @@ describe('filterState', () => {
     expect(ids(slot)).toEqual(['snow_t--evening-2026-12-14']);
   });
 
+  it('shows one tile per configured tile, swiping through all its periods', () => {
+    const decks = (path: string[]) =>
+      filterState(path, filters, resolved, payload, morning).decks.map((d) => [
+        d.id,
+        d.panels.map((p) => p.key),
+        d.start,
+      ]);
+    const all = ['day@2026-12-14', 'morning@2026-12-14', 'evening@2026-12-14', 'day@2026-12-15', 'morning@2026-12-15'];
+    // The topic chose today's and tomorrow's whole day: one tile, on today's.
+    expect(decks(['snow'])).toEqual([['snow_t', all, 0]]);
+    expect(decks(['snow', 'd1'])).toEqual([['snow_t', all, 3]]);
+    expect(decks(['snow', 'd0', 'evening'])).toEqual([['snow_t', all, 2]]);
+    // By the clock in the evening: today's whole day is over, tomorrow's opens.
+    const evening = Date.parse(at(D, '19:00'));
+    const late = filterState(['snow'], filters, resolved, payload, evening).decks[0];
+    expect(late?.panels[late.start]?.key).toBe('day@2026-12-15');
+  });
+
   it('only offers the days and slots that still have tiles', () => {
     const afternoon = Date.parse(at(D, '13:00'));
     const today = filterState(['snow', 'd0'], filters, resolved, payload, afternoon);

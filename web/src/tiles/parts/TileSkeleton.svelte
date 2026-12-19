@@ -1,6 +1,8 @@
 <!--
-  Static placeholder shown in place of a tile while its data loads. Mirrors
-  the layout of the tile type (full, banner or compact). No
+  Static placeholder shown in place of a ranking tile while its data loads.
+  Mirrors the layout of the format (TileRanking.svelte): the title, then the
+  podium (the leader's value and name, two rows); on `full` the image is a
+  grey card, on `banner` a grey band. Same heights as the tiles. No
   animation, on purpose.
 -->
 <script lang="ts">
@@ -17,123 +19,114 @@
   } = $props();
 </script>
 
-{#if variant === 'full'}
-  <section class="card" aria-labelledby="{id}-title" aria-busy="true">
-    <div class="card-body">
-      <div class="full">
-        <h2 id="{id}-title">{title}</h2>
-        <div class="odds" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-      </div>
-      <div class="more" aria-hidden="true"></div>
+<section class="card" aria-labelledby="{id}-title" aria-busy="true">
+  <div class="card-body {variant}">
+    <div class="top">
+      <h2 id="{id}-title">{title}</h2>
+      <span class="lead" aria-hidden="true"><i class="value"></i><i class="name"></i></span>
     </div>
-  </section>
-{:else if variant === 'banner'}
-  <section class="card" aria-labelledby="{id}-title" aria-busy="true">
-    <div class="card-body">
-      <div class="banner"></div>
-      <div class="content">
-        <h2 id="{id}-title">{title}</h2>
-        <div class="odds" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-      </div>
-      <div class="more" aria-hidden="true"></div>
-    </div>
-  </section>
-{:else}
-  <section class="card" aria-labelledby="{id}-title" aria-busy="true">
-    <div class="card-body">
-      <div class="content compact">
-        <span class="ticket" aria-hidden="true"></span>
-        <h2 id="{id}-title">{title}</h2>
-        <div class="odds" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-      </div>
-      <div class="more" aria-hidden="true"></div>
-    </div>
-  </section>
-{/if}
+    <div class="rows" aria-hidden="true"><i></i><i></i></div>
+  </div>
+</section>
 
 <style>
-  .full {
+  .card-body {
     display: grid;
-    align-content: end;
-    gap: 14px;
+    grid-template-rows: minmax(0, 1fr) auto;
     height: var(--tile-front-h);
-    padding: 14px;
-    text-align: center;
-    background: var(--track);
   }
 
-  .banner {
-    height: var(--tile-banner-h);
-    background: var(--track);
-  }
-
-  .content {
-    display: grid;
-    align-content: start;
-    gap: 14px;
-    height: calc(var(--tile-front-h) - var(--tile-banner-h));
-    padding: 14px;
-    text-align: center;
-  }
-
-  .content.compact {
-    align-content: start;
-    gap: 6px;
+  .card-body.compact {
     height: var(--tile-compact-h);
-    padding-top: 17px;
-    text-align: left;
   }
 
-  /* Place of the time badge (BadgeTime.svelte) of the compact tile. */
-  .ticket {
-    display: block;
-    width: 6.5rem;
-    height: 1.375rem;
-    border-radius: 5px;
+  .top {
+    display: grid;
+    align-content: space-between;
+    padding: 14px 26px;
+  }
+
+  .full {
     background: var(--track);
   }
 
-  .content.compact h2 {
-    font-size: 1.375rem;
+  .card-body.banner {
+    grid-template-rows: var(--tile-banner-h) minmax(0, 1fr);
   }
 
-  .content.compact .odds span {
-    height: var(--odds-button-compact-h);
-  }
-
-  .more {
-    height: var(--tile-more-h);
-    border-top: 1px solid var(--line);
+  .banner .top {
+    background: var(--track);
   }
 
   h2 {
+    margin: 0;
     font-family: var(--font-display);
-    letter-spacing: var(--display-tracking);
-    font-size: 1.5rem;
+    font-size: 1.0625rem;
     font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
     color: var(--ink-faint);
   }
 
-  .full .odds span {
+  .lead {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  i {
+    display: block;
+    border-radius: var(--radius-s, 8px);
+    background: var(--track);
+  }
+
+  .full i,
+  .banner .lead i {
     background: var(--surface);
   }
 
-  .odds {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+  .value {
+    width: 6rem;
+    height: 3rem;
   }
 
-  .odds span {
-    display: block;
-    height: var(--odds-button-h);
-    border-radius: var(--radius-m);
-    background: var(--track);
+  .compact .value {
+    width: 4.5rem;
+    height: 2.25rem;
+  }
+
+  .name {
+    width: 7rem;
+    height: 1rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .rows {
+    display: grid;
+    gap: 10px;
+    padding: 0 26px 18px;
+  }
+
+  .banner .rows {
+    align-content: center;
+    gap: 2.25rem;
+    padding-block: 0;
+  }
+
+  .rows i {
+    height: 1rem;
+  }
+
+  .full .rows i {
+    height: 2.625rem;
+  }
+
+  .compact .rows {
+    gap: 6px;
+    padding-bottom: 12px;
+  }
+
+  .compact .rows i {
+    width: 70%;
+    height: 0.75rem;
   }
 </style>

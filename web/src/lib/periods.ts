@@ -66,6 +66,8 @@ export interface TileTime {
 export interface TileInstance {
   /** Unique DOM-safe id, e.g. `snowfall_today--evening-2026-12-14`. */
   id: string;
+  /** Id of the configured tile (config/tiles.yaml), shared by its periods. */
+  tileId: string;
   /** The configured tile with `id` and `title` resolved (the title has no period). */
   tile: Tile;
   kpis: Kpi[];
@@ -339,6 +341,7 @@ export function expandTiles(
         const id = `${tile.id}--${slot.periodId}-${slot.skiDay}`;
         instances.push({
           id,
+          tileId: tile.id,
           tile: { ...tile, id, title: tileTitle(tile, kpis) },
           kpis,
           slot,
@@ -348,12 +351,104 @@ export function expandTiles(
     }
   }
   for (const { tile, kpis } of resolved.filter((r) => !isLiveTile(r))) {
-    instances.push({ id: tile.id, tile, kpis, slot: null, time: null });
+    instances.push({ id: tile.id, tileId: tile.id, tile, kpis, slot: null, time: null });
   }
   return instances;
 }
 
+/** One period of a ranking tile (TileDeck); no period for a Rewind tile. */
+export interface DeckPanel {
+  /** Slot key (`evening@2026-12-14`), or the tile id for a Rewind. */
+  key: string;
+  slot: Slot | null;
+  time: TileTime | null;
+}
+
+/**
+ * A ranking tile of the page: one per configured tile, which swipes
+ * through the periods of its KPI still to come, like the solo tiles.
+ */
+export interface TileDeck {
+  /** Id of the configured tile: unique on the page, also its DOM id. */
+  id: string;
+  /** The configured tile, its title resolved (never the period). */
+  tile: Tile;
+  kpis: Kpi[];
+  /** Its periods not over, day by day, the whole day first; one panel without a period for a Rewind. */
+  panels: DeckPanel[];
+  /** Panel shown first: the period the filters or the home feed chose. */
+  start: number;
+}
+
+/**
+ * The ranking tiles for the tile instances a page chose (filters, home
+ * feed): one tile per configured tile, in the order of its first chosen
+ * instance; its panels are every instance of the same tile in `all`
+ * (`expandTiles`), day by day, the whole day first, then the time slots by
+ * start time. A tile opens on the day of its chosen instance, on the
+ * day-grain panel of that day (the whole day, like the solo tiles), so
+ * finer periods are a swipe away; with `exact` (a time slot chosen in the
+ * filters) it opens on the chosen period itself.
+ */
+export function stackTiles(
+  chosen: TileInstance[],
+  all: TileInstance[],
+  periods: Period[] = periodsFile.periods,
+  { exact = false, byClock = false }: { exact?: boolean; byClock?: boolean } = {},
+): TileDeck[] {
+  const dayGrain = new Set(periods.filter((p) => p.native_window).map((p) => p.id));
+  const decks = new Map<string, TileDeck>();
+  for (const instance of chosen) {
+    if (decks.has(instance.tileId)) continue;
+    const own = all.filter((i) => i.tileId === instance.tileId && i.slot);
+    if (instance.slot && !own.some((i) => i.id === instance.id)) own.push(instance);
+    const panels: DeckPanel[] = own
+      .flatMap((i) => (i.slot && i.time ? [{ key: i.slot.key, slot: i.slot, time: i.time }] : []))
+      .sort(
+        (a, b) =>
+          a.slot.skiDay.localeCompare(b.slot.skiDay) ||
+          Number(!dayGrain.has(a.slot.periodId)) - Number(!dayGrain.has(b.slot.periodId)) ||
+          Date.parse(a.slot.start) - Date.parse(b.slot.start),
+      );
+    if (panels.length === 0) panels.push({ key: instance.tileId, slot: null, time: null });
+    const chosen = instance.slot ? panels.findIndex((p) => p.key === instance.slot?.key) : 0;
+    const whole = (p: DeckPanel) => dayGrain.has(p.slot?.periodId ?? '');
+    // Tonight: today's night slot, its badge the day alone ("Cette nuit").
+    const tonight = (p: DeckPanel) => !whole(p) && p.time?.offset === 0 && p.time.moment === null;
+    let day = -1;
+    if (exact) day = -1;
+    else if (byClock) {
+      day = panels.findIndex((p) => whole(p) && p.time?.offset === 0);
+      if (day < 0) day = panels.findIndex(tonight);
+      if (day < 0) day = panels.findIndex(whole);
+    } else day = panels.findIndex((p) => p.slot?.skiDay === instance.slot?.skiDay && whole(p));
+    const start = Math.max(0, day >= 0 ? day : chosen);
+    decks.set(instance.tileId, {
+      id: instance.tileId,
+      tile: { ...instance.tile, id: instance.tileId },
+      kpis: instance.kpis,
+      panels,
+      start,
+    });
+  }
+  return [...decks.values()];
+}
+
 /** When the next visible period ends (ms), to refresh the page then; `null` if none. */
+/** The longest delay `setTimeout` keeps (about 24.8 days): a longer one fires at once. */
+export const MAX_TIMER_MS = 2 ** 31 - 1;
+
+/**
+ * Delay of the timer that moves the clock at the next period end
+ * (`nextBoundary`), a little after it; `null` when there is none. Capped:
+ * data dated more than 24.8 days ahead (the demo payload) would otherwise
+ * fire the timer at once, again and again, and reshuffle the page.
+ */
+export function boundaryDelay(next: number | null, now: number): number | null {
+  if (next === null) return null;
+  return Math.min(MAX_TIMER_MS, Math.max(0, next - now) + 250);
+}
+
 export function nextBoundary(data: MassifDaily | null, now: number): number | null {
   if (!data) return null;
   const ends = payloadSlots(data, now).map((slot) => Date.parse(slot.end));

@@ -66,9 +66,9 @@ const LIVE = [
 // A `scale` display (avalanche danger): the level on the colour of its step.
 const AVALANCHE_TITLE = "Risque d'avalanche";
 const AVALANCHE = [
-  { name: 'Cauterets', value: '5', share: 1, level: 5 },
-  { name: 'Gourette', value: '4', share: 0.8, level: 4 },
-  { name: 'Peyragudes', value: '3', share: 0.6, level: 3 },
+  { name: 'Cauterets', value: '4', level: 4, step: 'FORT' },
+  { name: 'Gourette', value: '4', level: 4, step: 'FORT' },
+  { name: 'Peyragudes', value: '3', level: 3, step: 'MARQUÉ' },
 ];
 const REWIND = [
   { name: 'Cauterets', value: '4,43 m', share: 1 },
@@ -83,7 +83,7 @@ const X = 16; // card left
 const Y = 16; // card top
 const CW = 288; // card width
 const R = 24; // card radius (--radius-l)
-const RI = 14; // odds button radius (--radius-m, scaled)
+const RI = 12; // podium row radius (--radius-m, scaled)
 const FONT = "Sora, 'Segoe UI', Helvetica, Arial, sans-serif";
 const DISPLAY = FONT;
 
@@ -163,12 +163,6 @@ function webcam(y, h, clip) {
 const IMAGES = { scene, photo, webcam };
 
 // ------------------------------------------------------------- parts
-function helpButton(x, y, onImage) {
-  const fill = onImage ? 'rgba(255,255,255,.24)' : C.pillBg;
-  const ink = onImage ? '#fff' : C.pillInk;
-  return `<circle cx="${x}" cy="${y}" r="13" fill="${fill}" stroke="${onImage ? 'rgba(255,255,255,.6)' : C.pillBorder}"/>${text(x, y + 4, '?', { size: 12, weight: 700, fill: ink })}`;
-}
-
 function badge(x, y, label, { bg, ink = '#fff', dot = false, icon = '' }) {
   const w = 18 + label.length * 6.4 + (dot ? 10 : 0) + (icon ? 14 : 0);
   let cx = x + 9;
@@ -203,58 +197,93 @@ function ticket(x, y, { day, color }, onImage) {
   ${text(x + 6, y + 12, day, { size: 8.5, weight: 800, fill: '#fff', anchor: 'start' })}</g>`;
 }
 
-/** The three best stations as odds buttons, with their bars. */
-function odds(y, items, { compact = false, rewind = false, overlay = false } = {}) {
-  const boxH = compact ? 40 : 54;
-  // Glass buttons; white glass on an image (full tiles); solid red for a Rewind.
-  const bg = rewind ? C.rewind : overlay ? 'rgba(255,255,255,.2)' : C.pillBg;
-  const border = rewind ? C.rewind : overlay ? 'rgba(255,255,255,.45)' : C.glassEdge;
-  const ink = rewind || overlay ? '#fff' : C.pillInk;
-  const bar = rewind ? C.rewind : C.probHigh;
+/** The reliability dots (ReliabilityDots.svelte): `filled` of three. */
+function dots(x, y, ink, empty, filled = 3, r = 2.2) {
+  return [0, 1, 2].map((d) => `<circle cx="${x + r + d * (r * 2 + 2.4)}" cy="${y}" r="${r}" fill="${d < filled ? ink : empty}"/>`).join('');
+}
+
+/** "82 %" → number and unit, as the leader's value shows them (`splitValue`). */
+const split = (value) => {
+  const m = /^(-?[\d,.]+)\s*(.*)$/.exec(value);
+  return m ? { number: m[1], unit: m[2] } : { number: value, unit: '' };
+};
+
+/**
+ * The leader of the podium (TileRanking.svelte): its value large with a small
+ * unit, or a level of an official scale on its colour square ("4/5"), then
+ * its step name, its short name and the reliability dots.
+ */
+function lead(y, item, { ink, empty, size = 40, rewind = false, filled = false }) {
+  const x = X + 20;
+  let out = '';
+  let right;
+  if (item.level) {
+    const [bg, lvInk] = C.danger[item.level];
+    // Number, "/5" and step name on one line, on the level's colour.
+    const stepW = item.step.length * 7.5;
+    const w = filled ? 0 : 52 + stepW;
+    if (!filled) out += `<rect x="${x}" y="${y - 32}" width="${w}" height="38" rx="${RI}" fill="${bg}"/>`;
+    const tx = filled ? x : x + 8;
+    const fg = filled ? ink : lvInk;
+    out += text(tx, y - 4, item.value, { size: 28, fill: fg, anchor: 'start', display: true });
+    out += text(tx + 17, y - 4, '/5', { size: 13, weight: 700, fill: fg, anchor: 'start' });
+    out += text(tx + 40, y - 4, item.step, { size: 11, weight: 800, fill: fg, anchor: 'start' });
+    right = filled ? x + 48 + stepW : x + w + 12;
+  } else {
+    const { number, unit } = split(item.value);
+    out += text(x, y, number, { size, fill: ink, anchor: 'start', display: true });
+    const narrow = (number.match(/[,.]/g) ?? []).length;
+    const nw = (number.length - narrow) * size * 0.6 + narrow * size * 0.25;
+    if (unit) out += text(x + nw + 3, y, unit, { size: size * 0.5, weight: 700, fill: ink, anchor: 'start' });
+    right = x + nw + (unit ? unit.length * size * 0.3 + 12 : 8);
+  }
+  out += text(right, y - 12, item.name, { size: 13, weight: 700, fill: ink, anchor: 'start' });
+  if (!rewind) out += dots(right, y - 2, ink, empty);
+  return out;
+}
+
+/**
+ * The second and the third: `glass` rows on an image (`full`), `lined` rows
+ * on the card (`banner`), or two short lines (`compact`).
+ */
+function podiumRows(y, items, { style, ink, empty, rewind = false }) {
   return items
     .map((it, i) => {
-      const x = X + 16 + i * 88;
-      if (it.level) return scaleOdds(x, y, it, boxH, compact);
-      const dots = rewind
-        ? ''
-        : [0, 1, 2]
-            .map((d) => `<circle cx="${x + 34 + d * 6}" cy="${y + boxH - 7}" r="2" fill="${d < 2 || i === 0 ? ink : overlay ? 'rgba(255,255,255,.35)' : '#9fb6d3'}"/>`)
-            .join('');
-      const name = text(x + 40, y + (compact ? 13 : 16), it.name, { size: 9.5, weight: 500, fill: ink });
-      const value = text(x + 40, y + (compact ? 29 : 36), it.value, { size: compact ? 14 : 17, fill: ink, display: true });
-      const trackFill = overlay ? 'rgba(255,255,255,.35)' : C.track;
-      return `<rect x="${x}" y="${y}" width="80" height="${boxH}" rx="${RI}" fill="${bg}" stroke="${border}"/>${name}${value}${dots}
-      <rect x="${x + 6}" y="${y + boxH + 7}" width="68" height="3" rx="1.5" fill="${trackFill}"/>
-      <rect x="${x + 6}" y="${y + boxH + 7}" width="${68 * it.share}" height="3" rx="1.5" fill="${overlay ? '#fff' : bar}"/>`;
+      const rowH = style === 'glass' ? 30 : style === 'lined' ? 38 : 16;
+      const ry = y + i * (rowH + (style === 'glass' ? 7 : 0));
+      const mid = ry + rowH / 2 + 4;
+      let out = '';
+      let fg = ink;
+      if (style === 'glass') {
+        const bg = rewind ? C.rewind : 'rgba(255,255,255,.18)';
+        const edge = rewind ? C.rewind : 'rgba(255,255,255,.45)';
+        out += `<rect x="${X + 20}" y="${ry}" width="${CW - 40}" height="${rowH}" rx="${RI}" fill="${bg}" stroke="${edge}"/>`;
+        fg = '#fff';
+      } else if (style === 'lined' && i === 0) {
+        out += `<line x1="${X + 20}" y1="${ry + rowH}" x2="${X + CW - 20}" y2="${ry + rowH}" stroke="${C.line}"/>`;
+      }
+      const pad = style === 'glass' ? 12 : 0;
+      const size = style === 'compact' ? 10.5 : 12;
+      out += text(X + 20 + pad, mid, String(i + 2), { size, weight: 700, fill: fg, anchor: 'start' });
+      let nx = X + 36 + pad;
+      if (it.level) {
+        const [bg, lvInk] = C.danger[it.level];
+        out += `<rect x="${nx}" y="${mid - 11}" width="15" height="15" rx="4" fill="${bg}"/>${text(nx + 7.5, mid, it.value, { size: 9, weight: 800, fill: lvInk })}`;
+        nx += 22;
+      }
+      out += text(nx, mid, it.name, { size, weight: 600, fill: style === 'compact' && ink === C.ink ? C.inkFaint : fg, anchor: 'start' });
+      const vx = X + CW - 20 - pad;
+      const value = it.level ? it.step : it.value;
+      out += text(vx, mid, value, { size: it.level ? 9.5 : style === 'compact' ? 11.5 : 14, weight: 700, fill: fg, anchor: 'end', display: !it.level });
+      if (!rewind && style !== 'compact') out += dots(vx - (it.level ? 70 : 58), mid - 4, fg, style === 'glass' ? 'rgba(255,255,255,.35)' : '#b9c7de', i === 0 ? 3 : 2, 2);
+      return out;
     })
     .join('');
 }
 
-/**
- * One odds button of a `scale` display: filled with the colour of the level
- * (`data-scale`), level 5 a red and black checkerboard with the number
- * outlined and the name and dots on a dark plate.
- */
-function scaleOdds(x, y, it, boxH, compact) {
-  const [bg, ink] = C.danger[it.level];
-  const five = it.level === 5;
-  const id = `k${++uid}`;
-  const fill = five ? `url(#${id})` : bg;
-  const pattern = five
-    ? `<defs><pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${bg}"/><rect width="6" height="6" fill="${C.danger5Alt}"/><rect x="6" y="6" width="6" height="6" fill="${C.danger5Alt}"/></pattern></defs>`
-    : '';
-  const nameY = y + (compact ? 13 : 16);
-  const valueY = y + (compact ? 27 : 36);
-  const plate = five
-    ? `<rect x="${x + 12}" y="${nameY - 10}" width="56" height="13" rx="4" fill="${C.danger5Alt}" opacity=".84"/>${compact ? '' : `<rect x="${x + 27}" y="${y + boxH - 12}" width="26" height="10" rx="5" fill="${C.danger5Alt}" opacity=".84"/>`}`
-    : '';
-  const outline = five ? ` stroke="${C.danger5Alt}" stroke-width="3" paint-order="stroke"` : '';
-  const value = `<text x="${x + 40}" y="${valueY}" font-family="${DISPLAY}" font-size="${compact ? 14 : 18}" font-weight="700" fill="${ink}" text-anchor="middle"${outline}>${esc(it.value)}</text>`;
-  const dots = [0, 1, 2].map((d) => `<circle cx="${x + 34 + d * 6}" cy="${y + boxH - 7}" r="2" fill="${ink}"/>`).join('');
-  return `${pattern}<rect x="${x}" y="${y}" width="80" height="${boxH}" rx="${RI}" fill="${fill}" stroke="${five ? C.danger5Alt : bg}"/>${plate}
-  ${text(x + 40, nameY, it.name, { size: 9.5, weight: 600, fill: ink })}${value}${dots}
-  <rect x="${x + 6}" y="${y + boxH + 7}" width="68" height="3" rx="1.5" fill="rgba(255,255,255,.35)"/>
-  <rect x="${x + 6}" y="${y + boxH + 7}" width="${68 * it.share}" height="3" rx="1.5" fill="${bg}"/>`;
+/** A thin edge arrow (TileArrows.svelte): more periods to the left. */
+function arrow(y, ink) {
+  return `<path d="M${X + CW - 12},${y - 6} l6,6 -6,6" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
 }
 
 /** The "certified" rosette (BadgeCertified.svelte): ten scallops, white check mark. */
@@ -270,26 +299,38 @@ function rosette(cx, cy, size = 18) {
   return `<path d="M${points.join('L')}Z" fill="${C.verified}"/><path d="M${p(7.7, 12.3)} L${p(10.6, 15.1)} L${p(16.3, 9.3)}" fill="none" stroke="#fff" stroke-width="${(2.3 * k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 
-/**
- * Styled title `danger_sign` (TileTitleStyled.svelte): a yellow danger sign tilted
- * by -4deg, black Oswald capitals on two lines, two bolts. Drawn in a fallback
- * face where the viewer lacks Oswald.
- */
-function dangerSignTitle(y, small, large) {
-  const cx = X + CW / 2;
-  const face = "Oswald, 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif";
-  return `<g transform="rotate(-4 ${cx} ${y})">
-    <rect x="${cx - 74}" y="${y - 34}" width="148" height="56" rx="5" fill="#ffd400" stroke="#111" stroke-width="2.5"/>
-    <circle cx="${cx - 66}" cy="${y - 27}" r="2.2" fill="#3a3f47"/><circle cx="${cx + 66}" cy="${y - 27}" r="2.2" fill="#3a3f47"/>
-    <text x="${cx}" y="${y - 16}" font-family="${face}" font-weight="700" font-size="10" letter-spacing="1" fill="#111" text-anchor="middle">${esc(small)}</text>
-    <text x="${cx}" y="${y + 13}" font-family="${face}" font-weight="700" font-size="25" fill="#111" text-anchor="middle">${esc(large)}</text>
-  </g>`;
+/** The small yellow danger sign of `danger_sign`, or the rising sun of `sunrise`, at (x, y) top left. */
+function emblem(style, x, y, size) {
+  const k = size / 24;
+  const p = (dx, dy) => `${(x + dx * k).toFixed(1)} ${(y + dy * k).toFixed(1)}`;
+  if (style === 'danger_sign') {
+    return `<path d="M${p(12, 2.6)} L${p(22.4, 20.8)} L${p(1.6, 20.8)}Z" fill="#ffd400" stroke="#111" stroke-width="${(1.6 * k).toFixed(2)}" stroke-linejoin="round"/><path d="M${p(12, 9.2)} L${p(12, 14.8)} M${p(12, 17.4)} L${p(12, 17.7)}" stroke="#111" stroke-width="${(2.4 * k).toFixed(2)}" stroke-linecap="round"/>`;
+  }
+  return `<path d="M${p(6.2, 18.5)} A${(5.8 * k).toFixed(1)} ${(5.8 * k).toFixed(1)} 0 0 1 ${p(17.8, 18.5)}Z" fill="#ffd166"/><path d="M${p(12, 4.5)} L${p(12, 6.7)} M${p(5, 8.2)} L${p(6.5, 9.7)} M${p(19, 8.2)} L${p(17.5, 9.7)} M${p(2.5, 18.5)} L${p(21.5, 18.5)}" stroke="#ffd166" stroke-width="${(2 * k).toFixed(2)}" stroke-linecap="round"/>`;
 }
 
-function seeAll(y, onImage = false) {
-  const line = onImage ? 'rgba(255,255,255,.3)' : C.line;
-  return `<line x1="${X + 14}" y1="${y}" x2="${X + CW - 14}" y2="${y}" stroke="${line}"/>
-  ${text(X + CW / 2, y + 21, 'Voir les 18 stations  ⌄', { size: 11, weight: 700, fill: onImage ? '#fff' : C.link })}`;
+/**
+ * Editorial title of a `full` tile (TileTitleStyled.svelte): `danger_sign`
+ * = a small capital line with the danger sign, then the strong word large;
+ * `sunrise` = the word large, white warming to gold. Sora 800.
+ * Returns the markup and the right end of the large word (for the rosette).
+ */
+function editorialTitle(style, small, large) {
+  const x = X + 20;
+  let out = '';
+  let y = Y + 38;
+  let fill = '#fff';
+  if (small) {
+    out += emblem(style, x, Y + 13, 12);
+    out += text(x + 16, Y + 23, small.toUpperCase(), { size: 8.5, weight: 700, fill: '#fff', anchor: 'start' }).replace('<text ', '<text letter-spacing="1.3" ');
+    y = Y + 48;
+  } else {
+    const id = `sunrise${++uid}`;
+    out += `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#ffd166"/><stop offset="1" stop-color="#fb8500"/></linearGradient></defs>`;
+    fill = `url(#${id})`;
+  }
+  out += text(x, y, large, { size: 25, weight: 800, fill, anchor: 'start', display: true });
+  return { out, end: x + large.length * 14.6, y };
 }
 
 function caption(s, planned) {
@@ -315,20 +356,6 @@ ${body}
  * `visual`: scene | photo | webcam; `kind`: live | season; `badge`:
  * webcam | stale | undefined; `planned`: grey caption tag.
  */
-/**
- * Styled title `sunrise` (TileTitleStyled.svelte): Righteous with three warm
- * stacked shadows, a sun behind the word. Drawn in a fallback face where the
- * viewer lacks Righteous.
- */
-function sunriseTitle(y, title) {
-  const id = `sun${++uid}`;
-  const face = "Righteous, Sora, 'Segoe UI', Helvetica, Arial, sans-serif";
-  const layer = (dx, fill) => `<text x="${X + CW / 2 + dx}" y="${y + dx}" font-family="${face}" font-size="27" fill="${fill}" text-anchor="middle">${esc(title)}</text>`;
-  return `<defs><radialGradient id="${id}"><stop offset=".26" stop-color="#fffbe6"/><stop offset=".42" stop-color="#ffd166"/><stop offset=".6" stop-color="#ffb703" stop-opacity=".3"/><stop offset=".7" stop-color="#ffb703" stop-opacity="0"/></radialGradient></defs>
-  <circle cx="${X + CW / 2}" cy="${y - 16}" r="40" fill="url(#${id})"/>
-  ${layer(3, '#e85d04')}${layer(2, '#fb8500')}${layer(1, '#ffb703')}${layer(0, '#ffffff')}`;
-}
-
 /**
  * A `solo` tile of the station page (TileSolo.svelte), the same height for
  * all: title on the left and time badge on the right, the resort's value,
@@ -383,64 +410,84 @@ function tile({ format = 'banner', visual = 'scene', kind = 'live', badge: corne
   if (format === 'solo') return solo(scale);
   const items = rewind ? REWIND : scale ? AVALANCHE : LIVE;
   const title = rewind ? 'Le plus de neige' : scale ? AVALANCHE_TITLE : TITLE;
-  const titleInk = rewind ? C.rewindInk : C.ink;
   const clip = `c${++uid}`;
-  // Same proportions as the site: image 13rem of a 23rem front (+ "see all"),
-  // and one compact tile = half a banner tile minus half the gap.
+  // Same proportions as the site: one compact tile is as tall as a solo
+  // tile; two compact tiles and the gap make one full or banner tile; the
+  // image band of a banner holds the head and the leader.
   const cardH = format === 'compact' ? 140 : 292;
-  const imageH = 150;
+  const imageH = 166;
   let body = card(cardH);
   const clipPath = format === 'full' ? rounded(X, Y, CW, cardH, R) : topRounded(X, Y, CW, imageH, R);
   body += `<defs><clipPath id="${clip}"><path d="${clipPath}"/></clipPath></defs>`;
+  const onImage = format !== 'compact';
+  // A compact tile of a scale KPI is filled with the leader's level.
+  const filled = format === 'compact' && scale;
+  const [fillBg, fillInk] = filled ? C.danger[items[0].level] : [null, null];
+  if (filled) body += `<rect x="${X}" y="${Y}" width="${CW}" height="${cardH}" rx="${R}" fill="${fillBg}"/>`;
 
-  /** Corner stack: time badge first (live tiles), then LIVE, Rewind or stale under it. */
-  const corners = (onImage) => {
-    const out = [];
-    const x = X + 12;
-    let y = Y + 12;
+  /** The image under its shade (darker behind the head and the values). */
+  const image = (h) => {
+    let out = IMAGES[visual](Y, h, clip);
+    out += `<defs><linearGradient id="${clip}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030c1e" stop-opacity=".4"/><stop offset=".3" stop-color="#030c1e" stop-opacity="0"/><stop offset=".62" stop-color="#030c1e" stop-opacity=".45"/><stop offset="1" stop-color="#030c1e" stop-opacity=".85"/></linearGradient></defs>`;
+    out += `<path d="${format === 'full' ? rounded(X, Y, CW, h, R) : topRounded(X, Y, CW, h, R)}" fill="url(#${clip}g)"/>`;
+    return out;
+  };
+
+  /** Head: the title on the left (the rosette after it), the badges stacked on the right. */
+  const head = (ink) => {
+    let out = '';
+    // A styled title: editorial on `full`, led by its emblem on `banner`.
+    let rosetteAt = [X + 20 + title.length * 7.6 + 12, Y + 24];
+    if (titleStyle && format === 'full') {
+      const split = titleStyle === 'danger_sign' ? ["Risque d'", 'Avalanche'] : ['', title];
+      const styled = editorialTitle(titleStyle, split[0], split[1]);
+      out += styled.out;
+      rosetteAt = [styled.end + 10, styled.y - 16];
+    } else if (titleStyle) {
+      out += emblem(titleStyle, X + 20, Y + 16, 15);
+      out += text(X + 40, Y + 28, title, { size: 13.5, fill: ink, anchor: 'start', display: true });
+      rosetteAt = [X + 40 + title.length * 7.6 + 12, Y + 24];
+    } else out += text(X + 20, Y + 28, title, { size: 13.5, fill: rewind && !onImage ? C.rewindInk : ink, anchor: 'start', display: true });
+    if (scale) out += rosette(rosetteAt[0], rosetteAt[1], 14);
+    const right = X + CW - 14;
+    let y = Y + 15;
     if (!rewind) {
-      out.push(ticket(x, y, time, onImage));
+      out += ticket(right - (12 + time.day.length * 6), y, time, onImage);
       y += 23;
     }
-    // A certified KPI (the avalanche danger): the rosette under the time badge.
-    if (scale) {
-      out.push(rosette(x + 9, y + 9, 17));
-      y += 23;
-    }
-    if (rewind) out.push(badge(x, y, 'REWIND 25/26', { bg: C.rewind, icon: 'rewind' }));
-    if (corner === 'webcam') out.push(badge(x, y, 'LIVE', { bg: C.live, dot: true, icon: 'webcam' }));
-    if (corner === 'stale') out.push(badge(x, y, 'Données de 06:00', { bg: C.staleBg, ink: C.staleInk, icon: 'clock' }));
-    return out.join('');
+    const at = (label, options) => badge(right - (18 + label.length * 6.4 + (options.dot ? 10 : 0) + (options.icon ? 14 : 0)), y, label, options);
+    if (rewind) out += at('REWIND 25/26', { bg: C.rewind, icon: 'rewind' });
+    if (corner === 'webcam') out += at('LIVE', { bg: C.live, dot: true, icon: 'webcam' });
+    if (corner === 'stale') out += at('Données de 06:00', { bg: C.staleBg, ink: C.staleInk, icon: 'clock' });
+    return out;
   };
 
   if (format === 'compact') {
-    // A badge row level with the "?" button, then the title, then the odds.
-    body += rewind ? badge(X + 12, Y + 13, 'REWIND 25/26', { bg: C.rewind, icon: 'rewind' }) : ticket(X + 12, Y + 15, time, false);
-    body += helpButton(X + CW - 22, Y + 23, false);
-    body += text(X + 14, Y + 54, title, { size: 15, fill: titleInk, anchor: 'start', display: true });
-    // The rosette after the time badge, on the same row (ticket width: 12 + 6 per letter).
-    if (scale) body += rosette(X + 12 + (12 + time.day.length * 6) + 6 + 7.5, Y + 23.5, 15);
-    body += odds(Y + 62, items, { compact: true, rewind });
-    body += seeAll(Y + 114);
+    const ink = filled ? fillInk : C.ink;
+    body += head(ink);
+    body += lead(Y + 86, items[0], { ink, empty: filled ? 'rgba(255,255,255,.35)' : '#b9c7de', size: 32, rewind, filled });
+    body += podiumRows(Y + 98, items.slice(1), { style: 'compact', ink, empty: '#b9c7de', rewind });
+    body += arrow(Y + cardH / 2, ink);
   } else if (format === 'full') {
-    // The image runs down to the bottom of the card, under the "see all" bar.
-    body += IMAGES[visual](Y, cardH, clip);
-    body += `<defs><linearGradient id="${clip}g" x1="0" y1="0" x2="0" y2="1"><stop offset=".28" stop-color="#050b1e" stop-opacity="0"/><stop offset=".68" stop-color="#050b1e" stop-opacity=".62"/><stop offset="1" stop-color="#050b1e" stop-opacity=".88"/></linearGradient></defs>`;
-    body += `<path d="${rounded(X, Y, CW, cardH, R)}" fill="url(#${clip}g)"/>`;
-    body += helpButton(X + CW - 24, Y + 24, true) + corners(true);
-    body += titleStyle === 'sunrise'
-      ? sunriseTitle(Y + 164, title)
-      : titleStyle === 'danger_sign'
-        ? dangerSignTitle(Y + 150, "RISQUE D'", 'AVALANCHE')
-        : text(X + CW / 2, Y + 162, title, { size: 17, fill: '#fff', display: true });
-    body += odds(Y + 176, items, { rewind, overlay: true });
-    body += seeAll(Y + 258, true);
+    body += image(cardH);
+    body += head('#fff');
+    body += lead(Y + 192, items[0], { ink: '#fff', empty: 'rgba(255,255,255,.35)', rewind });
+    body += podiumRows(Y + 208, items.slice(1), { style: 'glass', ink: '#fff', empty: 'rgba(255,255,255,.35)', rewind });
+    body += arrow(Y + cardH / 2, '#fff');
   } else {
-    body += IMAGES[visual](Y, imageH, clip);
-    body += helpButton(X + CW - 24, Y + 24, true) + corners(true);
-    body += text(X + CW / 2, Y + 178, title, { size: 16, fill: titleInk, display: true });
-    body += odds(Y + 188, items, { rewind });
-    body += seeAll(Y + 258);
+    body += image(imageH);
+    // The edge of a styled banner: hazard stripes or a dawn gradient.
+    if (titleStyle === 'danger_sign') {
+      const id = `edge${++uid}`;
+      body += `<defs><pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="#ffd400"/><rect x="5" width="5" height="10" fill="#111"/></pattern></defs><rect x="${X}" y="${Y + imageH - 4}" width="${CW}" height="4" fill="url(#${id})"/>`;
+    } else if (titleStyle === 'sunrise') {
+      const id = `edge${++uid}`;
+      body += `<defs><linearGradient id="${id}"><stop offset="0" stop-color="#fb8500"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs><rect x="${X}" y="${Y + imageH - 4}" width="${CW}" height="4" fill="url(#${id})"/>`;
+    }
+    body += head('#fff');
+    body += lead(Y + imageH - 16, items[0], { ink: '#fff', empty: 'rgba(255,255,255,.35)', rewind });
+    body += podiumRows(Y + imageH + 22, items.slice(1), { style: 'lined', ink: C.ink, empty: '#b9c7de', rewind });
+    body += arrow(Y + cardH / 2, '#fff');
   }
   return body;
 }
@@ -461,6 +508,7 @@ const FILES = {
   'display-scale': [{ format: 'full', display: 'scale' }, 'display: scale · certified (full)'],
   'title-sunrise': [{ format: 'full', visual: 'photo', titleStyle: 'sunrise' }, 'title_style: sunrise (full)'],
   'title-danger-sign': [{ format: 'full', visual: 'photo', display: 'scale', titleStyle: 'danger_sign' }, 'title_style: danger_sign (full)'],
+  'title-banner-edge': [{ format: 'banner', visual: 'photo', display: 'scale', titleStyle: 'danger_sign' }, 'title_style: danger_sign (banner)'],
   'display-scale-compact': [{ format: 'compact', display: 'scale' }, 'display: scale · certified (compact)'],
 };
 

@@ -127,6 +127,56 @@ export function geoState(
   return done(new Set(members(area.id).map((s) => s.id)));
 }
 
+/** One level of the place view (PickerPlace.svelte): every option, the chosen one marked. */
+export interface PlaceLevel {
+  /** Position in the path: 0 = massif. */
+  depth: number;
+  kind: 'massif' | 'zone' | 'area';
+  /** Stations of the level above (the "every station" row of a zone or area level). */
+  total: number;
+  options: { id: string; name: Localized; count: number; chosen: boolean }[];
+}
+
+/**
+ * Every place level of `path` with all its options, not only the chosen
+ * ones (geoState hides the siblings of a chosen chip): the massifs, the zones
+ * of the chosen massif, the linked areas of the chosen zone, each with its
+ * number of stations. Choosing option `id` of level `depth` gives the path
+ * `[...path.slice(0, depth), id]`.
+ */
+export function placeLevels(
+  path: string[],
+  massifs: Massif[],
+  stations: SiteStation[],
+  skiAreas: SiteSkiArea[],
+  fallback: string,
+): PlaceLevel[] {
+  const state = (p: string[]) => geoState(p, massifs, stations, skiAreas, fallback);
+  const count = (s: GeoState) => s.stationIds?.size ?? stations.filter((x) => x.massifId === s.massifId).length;
+  const applied = state(path).path;
+  const levels: PlaceLevel[] = [];
+  for (let depth = 0; depth <= applied.length; depth++) {
+    const prefix = applied.slice(0, depth);
+    const above = state(prefix);
+    const chips = above.chips.filter((c) => !c.pressed && c.level === depth + 1);
+    if (chips.length === 0) continue;
+    const massif = massifs.find((m) => m.id === applied[0]);
+    const kind = depth === 0 ? 'massif' : massif?.zones?.some((z) => z.id === chips[0]?.id) ? 'zone' : 'area';
+    levels.push({
+      depth,
+      kind,
+      total: depth === 0 ? 0 : count(above),
+      options: chips.map((c) => ({
+        id: c.id,
+        name: c.name,
+        count: count(state([...prefix, c.id])),
+        chosen: applied[depth] === c.id,
+      })),
+    });
+  }
+  return levels;
+}
+
 /** The place path stored in the preferences (`pyrenees/hautes-pyrenees`). */
 export function readGeoPath(stored: string | null, legacyMassif: string | null): string[] {
   if (stored) return stored.split('/').filter(Boolean);

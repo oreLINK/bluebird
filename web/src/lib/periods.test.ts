@@ -6,7 +6,9 @@ import type { MassifDaily } from './data';
 import type { Localized } from './generated/periods';
 import { liveView } from './kpiView';
 import {
+  MAX_TIMER_MS,
   addDays,
+  boundaryDelay,
   daysBetween,
   expandTiles,
   instanceTitle,
@@ -19,6 +21,7 @@ import {
   slotDates,
   slotWhen,
   slotTime,
+  stackTiles,
   timeLegend,
   tileTitle,
   TONE_ICONS,
@@ -258,9 +261,61 @@ describe('periods', () => {
     expect(tiles.at(-1)?.tile.title).toBeUndefined();
   });
 
+  it('stacks the periods of a tile into one tile, opening on the day of the chosen period', () => {
+    const resolved = [tile('powder_tile', powderKpi), tile('snow_tile', snowKpi)];
+    const all = expandTiles(resolved, payload, ms(at(D, '18:30')));
+    // The filters chose tomorrow's morning of the snow tile, then the powder tile.
+    const chosen = [all[4]!, all[3]!];
+    const decks = stackTiles(chosen, all);
+    expect(decks.map((d) => d.id)).toEqual(['snow_tile', 'powder_tile']);
+    const snow = decks[0]!;
+    expect(snow.tile.id).toBe('snow_tile');
+    // Day by day, the whole day first, then by start.
+    expect(snow.panels.map((p) => p.key)).toEqual([
+      'evening@2026-12-14',
+      'night@2026-12-14',
+      'day@2026-12-15',
+      'morning@2026-12-15',
+    ]);
+    // It opens on tomorrow's whole day, the morning a swipe away…
+    expect(snow.start).toBe(2);
+    // …or on the morning itself when a time slot was chosen in the filters.
+    expect(stackTiles(chosen, all, undefined, { exact: true })[0]?.start).toBe(3);
+    // By the clock (no day chosen): today's whole day is over at 18:30, so
+    // tonight ("Cette nuit") comes before tomorrow.
+    const byClock = stackTiles(chosen, all, undefined, { byClock: true })[0]!;
+    expect(byClock.start).toBe(1);
+    expect(byClock.panels[1]?.time).toMatchObject({ offset: 0, moment: null });
+    // Without a night left, tomorrow's whole day.
+    const noNight = all.filter((i) => i.slot?.periodId !== 'night');
+    expect(stackTiles([all[4]!], noNight, undefined, { byClock: true })[0]?.start).toBe(1);
+    expect(snow.panels[2]?.time?.label.fr).toBe('demain');
+    expect(decks[1]?.panels.map((p) => p.key)).toEqual(['morning@2026-12-15']);
+  });
+
+  it('gives a Rewind tile a single panel without a period', () => {
+    const seasonKpi: Kpi = { ...snowKpi, id: 'season', kind: 'season' };
+    const all = expandTiles([tile('rewind_tile', seasonKpi)], null, 0);
+    expect(stackTiles(all, all)).toEqual([
+      expect.objectContaining({
+        id: 'rewind_tile',
+        start: 0,
+        panels: [{ key: 'rewind_tile', slot: null, time: null }],
+      }),
+    ]);
+  });
+
   it('wakes the page up when the next period ends', () => {
     expect(nextBoundary(payload, ms(at(D, '18:30')))).toBe(ms(at(T, '00:00')));
     expect(nextBoundary(null, 0)).toBeNull();
+  });
+
+  it('caps the wake-up delay so a far boundary never fires at once', () => {
+    expect(boundaryDelay(null, 0)).toBeNull();
+    expect(boundaryDelay(10_000, 0)).toBe(10_250);
+    expect(boundaryDelay(0, 10_000)).toBe(250);
+    // Data 27 days ahead (the demo payload): beyond what setTimeout keeps.
+    expect(boundaryDelay(27 * 86_400_000, 0)).toBe(MAX_TIMER_MS);
   });
 
   it('bundles periods that cover the ski day with a label for each day', () => {

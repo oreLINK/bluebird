@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type Massif, type SiteSkiArea, type SiteStation, massifs, siteStations } from './config';
 import { nextPath } from './filterLevels';
-import { flagOf, geoState, readGeoPath } from './geoLevels';
+import { flagOf, geoState, placeLevels, readGeoPath } from './geoLevels';
 
 const name = (fr: string) => ({ fr, en: fr });
 const alps = {
@@ -85,6 +85,23 @@ describe('geoState', () => {
   it('removes a chosen place with the levels after it', () => {
     const pds = geoState(['alpes-du-nord', 'haute-savoie', 'portes-du-soleil'], all, stations, skiAreas, '');
     expect(nextPath(pds.path, pds.chips[1]!)).toEqual(['alpes-du-nord']);
+  });
+
+  it('lists every option of every chosen level, with station counts', () => {
+    const view = (path: string[]) =>
+      placeLevels(path, all, stations, skiAreas, '').map((l) => [
+        l.kind,
+        l.total,
+        l.options.map((o) => `${o.id}:${o.count}${o.chosen ? '*' : ''}`),
+      ]);
+    expect(view([])).toEqual([['massif', 0, ['alpes-du-nord:9', 'jura:1']]]);
+    expect(view(['alpes-du-nord', 'savoie'])).toEqual([
+      ['massif', 0, ['alpes-du-nord:9*', 'jura:1']],
+      ['zone', 9, ['haute-savoie:3', 'savoie:3*', 'ain:1', 'valais:1', 'aoste:1']],
+      ['area', 3, ['trois-vallees:2']],
+    ]);
+    // A single zone is skipped: the Jura has its massif level only.
+    expect(view(['jura'])).toEqual([['massif', 0, ['alpes-du-nord:9', 'jura:1*']]]);
   });
 
   it('turns a country code into its flag', () => {

@@ -43,15 +43,16 @@ How many stations the tile shows.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/tiles/banner.svg" width="300" alt="Ranking tile: the three best stations as odds buttons"></td>
+<td width="50%"><img src="docs/tiles/banner.svg" width="300" alt="Ranking tile: the podium of the period, the leader large"></td>
 <td width="50%"><img src="docs/tiles/scope-station.svg" width="300" alt="Station tile: one resort and its own value, on its station page"></td>
 </tr>
 <tr>
 <td valign="top">
 
-**`ranking`** (default) — every station ranked on one KPI: the three best
-as odds buttons, the others behind "Voir les 18 stations". Narrowed to the
-place chosen in the massif bar.
+**`ranking`** (default) — every station ranked on one KPI: the tile shows
+the podium (the leader large, the second and the third below); a tap opens
+the expanded tile with the whole ranking. Narrowed to the place chosen on
+the place line of the header.
 
 </td>
 <td valign="top">
@@ -80,34 +81,82 @@ Size and layout. One Svelte component per format, registered in
 <tr>
 <td valign="top">
 
-**`full`** — `TileFull.svelte`. The image fills the whole collapsed card,
-down to its bottom edge: title, odds and "see all" sit on it (the "live
-match" card of betting apps). The full ranking opens below the image. Two
-grid rows on wide screens.
+**`full`** — `TileFull.svelte`. The image fills the whole card behind
+the head and the podium; white text over a shade (`--image-shade`), the
+second and the third on glass rows. Two grid rows on wide screens.
 
 </td>
 <td valign="top">
 
-**`banner`** — `TileBanner.svelte`. Image band on top, then title, odds
-buttons and "see all". Two grid rows on wide screens.
+**`banner`** — `TileBanner.svelte`. An image band on top
+(`--tile-banner-h`) holds the head and the leader; the second and the
+third sit below on the card, a line between them. Two grid rows on wide
+screens.
 
 </td>
 <td valign="top">
 
-**`compact`** — `TileCompact.svelte`. No image, half the height
-(`--tile-compact-h`): two compact tiles stack beside one `banner` tile. A
-badge row level with the "?" button (time badge, or Rewind / "data from"),
-then the title. For the KPIs lower on the page.
+**`compact`** — `TileCompact.svelte`. No image, the height of a solo tile
+(`--tile-compact-h` = `--tile-solo-h`): two compact tiles and the gap equal
+one `full` or `banner` tile. The leader smaller, the others on two short
+lines. A `scale` KPI fills it with the leader's level, like a solo tile.
+For the KPIs lower on the page.
 
 </td>
 </tr>
 </table>
 
-All ranking formats share the same front parts (`TileOdds`, `TileRankingList`), the same
-back (`TileBack`, turned with the "?" button) and the same sizes per format
-(`--tile-*` tokens in `web/src/styles/base.css`). On a ranking tile, each
-odds button and each row of the full ranking is a link to the station page
-of its resort (while the option `details` is off).
+The three formats are one component, `TileRanking.svelte`, in the manner
+of the solo tiles:
+
+- **one tile per configured tile**, not per period: its **panels** are the
+  periods of its KPI not over yet, day by day, the whole day first
+  (`stackTiles` in `web/src/lib/periods.ts`, a `TileDeck`). The filters,
+  the home feed and the mood pages choose which tiles show and the
+  **panel each opens on** (`filterState(...).decks` in
+  `lib/filterLevels.ts`): by the clock, today's whole-day panel, like the
+  solo tiles, then tonight's ("Cette nuit", a night slot of today) once
+  today's day is over, then tomorrow's whole day; the chosen day's whole
+  day when a day chip (or the tomorrow-only sub-mood) is chosen; the time
+  slot itself once a slot chip is chosen (`stackTiles(…, { exact, byClock })`); a Rewind tile has one panel;
+- the **head**: the title on the left (icon, or the styled title of a
+  `full` tile, the rosette of a certified KPI), the badges on the right:
+  the time badge of the panel shown (fading to the next one), then LIVE,
+  REWIND or "Données de 06:00";
+- each **panel is a podium**: the leader's value large (3.5rem; `banner`
+  3.25rem, `compact` 2.75rem; a scale level as a number with "/5" and its
+  step name on one line, on the level's colour), its short name and reliability dots, then the
+  second and the third (rank, name, dots except on `compact`, value; a
+  scale level as a small square in its colour and the step name);
+- the panels **slide sideways** with the solo tiles' track
+  (`parts/tileTrack.svelte.ts`) and arrows (`parts/TileArrows.svelte`):
+  thin arrows on the edges; when a day has several panels, the top half
+  of the tile jumps days (double arrows, at a quarter of the height), the
+  bottom half goes through every panel (single arrows, at three quarters);
+  the arrows **flash** for 0.9 s every 5 s with a glint (a brighter band
+  sweeping the chevron, `edge-hint` / `edge-glint` in `TileArrows.svelte`),
+  stay while hovered or focused, and stay shown, still, with reduced
+  motion; hidden, they still answer a tap;
+- the whole panel is **one button**: a tap opens the **expanded ranking
+  tile** (`TileRankingExpanded.svelte`) on that period, in the window shared
+  with the expanded solo tile (`parts/TileExpanded.svelte`: the same morph,
+  "?" and × at the top right). Its header: the tile's image under the
+  shade, the chosen place pill ("Pyrénées › Hautes-Pyrénées"), then for
+  each period the title and time badge, the leader's value, name and dots,
+  and the KPI's sentence for that value when it has `verdicts`; it swipes
+  through the periods like the tile. Below: the time badge and exact date
+  (`slotWhen`), "Classement complet" with the number of resorts, and every
+  resort of the place (`TileRankingRow.svelte`: rank, name and dots, bar,
+  value pill; the leader's row tinted), each a link to its station page.
+  "?" blurs it and shows the explanation (`TileBack`): description, period,
+  method, reliability, update, sources, photo credit;
+- the image and the colour theme come from the period the tile opens on,
+  so they stay put while swiping; the photo credit is only in the
+  explanation.
+
+Sizes are the `--tile-*` tokens of `web/src/styles/base.css`. There is no
+flip, no "see all" and no station details any more (the options `top`,
+`show_odds` and `details` are gone).
 
 ### `solo` (scope `station`)
 
@@ -131,7 +180,7 @@ resort, in the manner of a weather widget:
 - then one **panel** per period of the KPI not over yet (`soloPanels` in
   `web/src/lib/stationPage.ts`): day by day, the whole day first ("Auj."),
   then its time slots;
-- each panel: the value as on the odds buttons ("12 cm", "18 %"), a
+- each panel: the value as on the ranking tiles ("12 cm", "18 %"), a
   **sentence** written in advance in `config/kpis.yaml` (`verdicts`: one per
   band of the value, or of the KPI's `verdict_driver` when the value shown
   does not compare across periods: the sunshine tile shows hours of sun
@@ -227,8 +276,8 @@ resort, in the manner of a weather widget:
   "?" and × (44px, same glass); at the bottom the title (icon, rosette),
   the value (3.75rem, clear of the snow stakes; a scale level "4/5" and its
   name) and its sentence. It **swipes through the periods** like the tile,
-  with the same track (`tileSoloTrack.svelte.ts`) and arrows
-  (`TileSoloArrows.svelte`): when a day has several panels, the top half
+  with the same track (`parts/tileTrack.svelte.ts`) and arrows
+  (`parts/TileArrows.svelte`): when a day has several panels, the top half
   of the header jumps days (double arrows), the bottom half goes through
   every slot (single arrows). Everything below follows the period shown.
   **Below**: the time badge and the exact date ("Vendredi 15 janvier,
@@ -353,37 +402,36 @@ today only. Needs the written agreement of the webcam's owner (README.md
 </tr>
 </table>
 
-### Styled title (`full` only)
+### Styled title (`full` and `banner`)
 
 <table>
 <tr>
-<td width="50%"><img src="docs/tiles/title-sunrise.svg" width="300" alt="Full tile Bluebird: the title in Righteous with warm stacked shadows and a sun behind it"></td>
+<td width="50%"><img src="docs/tiles/title-sunrise.svg" width="300" alt="Full tile Bluebird: the word Bluebird large, white warming to gold"></td>
 <td valign="top">
 
-**`title_style`** — a title proper to one KPI, WordArt-like but legible,
-in a free self-hosted font, on `full` tiles only (refused elsewhere by
-`bluebird validate`), drawn by `TileTitleStyled.svelte`. Two styles today:
+**`title_style`** — a title proper to one KPI, in the site's font (Sora, no
+extra face to load), on `full` and `banner` tiles (refused on `compact` by
+`bluebird validate`), drawn by `TileTitleStyled.svelte`. No animation.
 
-- **`sunrise`** (the Bluebird tile): Righteous (`@fontsource/righteous`,
-  latin, ~13 KB) with three warm stacked shadows, and a sun rising behind
-  the word in an 8 s loop.
-- **`danger_sign`** (the avalanche danger tile): the title on a yellow
-  mountain danger sign tilted by −4°, black Oswald capitals
-  (`@fontsource/oswald`, latin 700, ~13 KB) on two lines (small "RISQUE D'",
-  large "AVALANCHE": `splitSignTitle` breaks after the apostrophe, else
-  before the last word), two steel bolts, and a white glint sliding over the
-  sheet every 4 s.
-
-- **Fallback**: the tile shows its standard Sora title until the style's
-  font has loaded, and keeps it if the font fails or takes more than 3 s
-  (`titleFontReady` in `web/src/lib/titleStyles.ts`).
-- **Motion**: only the sun or the glint moves (transform, opacity); paused
-  off screen and while the card is turned; the sun stands still and the
-  glint is gone with reduced motion.
+- **On `full`, the editorial title**: a small capital line (0.75rem, 700,
+  tracking 0.14em), then the strong word large (2.125rem, 800, one line,
+  ellipsis), first letter in capital. `danger_sign` splits the title with
+  `splitSignTitle` (after the apostrophe, else before the last word):
+  "RISQUE D'" after a small yellow danger sign, then "Avalanche";
+  `sunrise` shows its one word ("Bluebird") white warming to gold
+  (`--title-sunrise-1`, `-2`, a drop shadow, never `text-shadow` on
+  gradient text).
+- **On `banner`, the edge ("liseré")**: the standard title (1.0625rem)
+  led by the style's emblem (the danger sign, a rising sun), and a 6px
+  band at the foot of the image band, under the leader: yellow and black
+  hazard stripes (`danger_sign`) or a dawn gradient, orange to gold to
+  blue (`sunrise`).
 - The title stays a real text node of the `<h2>` (screen readers,
-  translation); the sun, bolts and glint are decoration (`aria-hidden`).
+  translation); emblems and the edge are decoration (`aria-hidden`).
 
-<img src="docs/tiles/title-danger-sign.svg" width="300" alt="Full tile Risque d'avalanche: the rosette under the time badge, the title on a tilted yellow danger sign, odds 5, 4, 3 in the colours of the scale">
+<img src="docs/tiles/title-danger-sign.svg" width="300" alt="Full tile Risque d'avalanche: RISQUE D' in small capitals after a yellow danger sign, Avalanche large, the rosette beside it">
+
+<img src="docs/tiles/title-banner-edge.svg" width="300" alt="Banner tile Risque d'avalanche: the title led by a yellow danger sign, a band of hazard stripes under the picture">
 
 </td>
 </tr>
@@ -403,10 +451,10 @@ both kinds; only the data and the theme change.
 <tr>
 <td valign="top">
 
-**`live`** — forecasts, refreshed every 6 hours. The tile is a template
-expanded once per period; the title stays the same ("Bluebird") and
-the [time badge](#5-corner-badges) names the period ("Auj.", "Dem. |
-Matin"); the back of the tile repeats it with its exact date. Values are
+**`live`** — forecasts, refreshed every 6 hours. The tile swipes through
+the periods of its KPI; the title stays the same ("Bluebird") and the
+[time badge](#5-corner-badges) names the period shown ("Auj.", "Dem. |
+Matin"); the expanded tile repeats it with its exact date. Values are
 probabilities, amounts, Oui/Possible/Non or a level of an official scale
 (see [below](#values-on-an-official-scale-and-certified-kpis)), with
 reliability dots.
@@ -416,7 +464,7 @@ reliability dots.
 
 **`season`** — a closed season (Rewind), shown once, only under its
 filter. Red theme of the Rewind's filter, "REWIND 25/26" badge, values in
-the KPI unit (4,43 m), no reliability dots, odds or details.
+the KPI unit (4,43 m), no reliability dots, a single panel.
 
 </td>
 </tr>
@@ -431,31 +479,30 @@ danger** (`avalanche_risk`, a `full` tile; its page:
 
 <table>
 <tr>
-<td width="50%"><img src="docs/tiles/display-scale.svg" width="300" alt="Full tile Risque d'avalanche with the blue rosette under the time badge; odds buttons 5 on a red and black checkerboard, 4 in red, 3 in orange"></td>
-<td width="50%"><img src="docs/tiles/display-scale-compact.svg" width="300" alt="Compact tile Risque d'avalanche with the rosette beside the time badge and the same three coloured levels"></td>
+<td width="50%"><img src="docs/tiles/display-scale.svg" width="300" alt="Full tile Risque d'avalanche with the blue rosette beside the title; the leader's level 4 in red, then two rows with red squares"></td>
+<td width="50%"><img src="docs/tiles/display-scale-compact.svg" width="300" alt="Compact tile Risque d'avalanche filled with the red of the leader's level"></td>
 </tr>
 <tr>
 <td valign="top">
 
-**Scale values** (`display: scale`) — the level as a number on an odds button
-filled with the colour of its step (`data-scale` on the button and the
-ranking pill; tokens `--danger-*`): 1 green, 2 yellow, 3 orange, 4 red,
-5 red and black checkerboard with the number outlined and the station name
-and dots on a dark plate. The bar shows level / 5 in the same colour. The
-back lists every step with its number on the same colour, its name and its
-advice ("Que faire selon le niveau ?", `steps` of `config/kpis.yaml`).
+**Scale values** (`display: scale`) — the leader's level as a number on a
+square filled with the colour of its step ("4/5", then the step name
+"FORT"), the second and the third as small squares in their colours
+(`data-scale`; tokens `--danger-*`): 1 green, 2 yellow, 3 orange, 4 red,
+5 red and black checkerboard. A `compact` tile is filled with the leader's
+level instead, like a solo tile. In the expanded tile each row's bar and
+pill take the colour of the level. The explanation ("?") lists every step
+with its number on the same colour, its name and its advice ("Que faire
+selon le niveau ?", `steps` of `config/kpis.yaml`).
 
 </td>
 <td valign="top">
 
-**Certified rosette** (`certified: true`) — a corner badge: a blue
-scalloped rosette with a white check mark, right under the time badge in the
-corner stack of `full` and `banner` tiles, beside it in the badge row of
-`compact` tiles (`BadgeCertified.svelte`, 22px, 20px on `compact`), so the
-title (and a styled title's motion) has the middle of the tile to itself.
-For a value relayed as is
-from an official source (the Météo-France avalanche bulletin). A tap flips
-the card like anywhere else on it. The back explains it in a "Certifié" box
+**Certified rosette** (`certified: true`) — a blue scalloped rosette with
+a white check mark, right after the title (`BadgeCertified.svelte`, 16px;
+white-edged on an image). For a value relayed as is from an official
+source (the Météo-France avalanche bulletin). A tap opens the expanded tile
+like anywhere else on it. The explanation ("?") shows a "Certifié" box
 ("Donnée officielle"), with a link to the source itself when the KPI has an
 `certified_source` ("Lire le bulletin officiel", new tab, brand colours); the
 reliability text then speaks of the bulletin's freshness and the scenarios
@@ -470,10 +517,9 @@ example tile, which is a snow tile and not certified.
 
 ## 5. Corner badges
 
-Stacked in the top left corner of the image of `full` and `banner` tiles,
-one under the other: the time badge first, then LIVE, Rewind or "data from".
-On `compact` tiles they share one row level with the "?" button, above the
-title (the time badge, or the Rewind / "data from" badge; never LIVE).
+Stacked on the right of the head of every ranking tile, one under the
+other: the time badge of the panel shown first, then LIVE, Rewind or
+"data from" (LIVE only on `full` and `banner`).
 
 <table>
 <tr>
@@ -499,8 +545,9 @@ title (the time badge, or the Rewind / "data from" badge; never LIVE).
 Tile titles never contain the period (`{period}` is refused by
 `bluebird validate`); screen readers get it in words from a hidden part of
 the title ("Bluebird aujourd'hui"), the badge itself is hidden from
-them. The back of every live tile has a "Quand ?" section: the badge, the
-period in words and its exact date ("Samedi 16 janvier, de 06:00 à 12:00").
+them. The expanded tile repeats the badge with the exact date, and its
+explanation ("?") has a "Quand ?" section: the badge, the period in words
+and its exact date ("Samedi 16 janvier, de 06:00 à 12:00").
 
 </td>
 <td valign="top">
@@ -533,20 +580,17 @@ because the KPI could not be recomputed (`BadgeStale.svelte`).
 ## 6. Fields and options
 
 ```yaml
-- id: bluebird_day                 # unique; DOM id <id>--<period>-<ski_day>
+- id: bluebird_day                 # unique; also the DOM id of its ranking tile
   scope: ranking                   # optional, default ranking; station = solo only
   format: full                     # full | banner | compact | solo
   visual: photo                    # optional, scene (default) | photo; not on compact
   webcam: { positions: [summit], min_probability: 0.6 }   # optional, live full/banner only
   kpis: [bluebird_day_chance]      # the tile shows the first KPI
   title: { fr: Bluebird, en: Bluebird, es: Bluebird }   # never the period
-  title_style: sunrise             # optional, full only: sunrise | danger_sign (§3), standard title as fallback
+  title_style: sunrise             # optional, full or banner: sunrise | danger_sign (§3)
   icon: sun                        # optional, web/src/components/Icon.svelte
   periods: [day]                   # optional, live only; default: every period of the KPI
   options:                         # free-form, read by the components
-    top: 3                         # odds buttons, 1–3 (default 3)
-    show_odds: false               # decimal odds 1/p next to percentages
-    details: false                 # tap a station for its details (off for now)
     scene: mountain                # illustration of the `scene` visual
     theme: default                 # default | rewind (overrides the theme)
     # effect: snow                 # solo only: snow | sun | bluebird | wind | cold | stake | summit_stake | none
@@ -630,9 +674,9 @@ Totals: 36 tiles — 4 `full`, 7 `banner`, 17 `compact`, 8 `solo`; 30 live, 6 se
 | Add a visual or a scope | the `Tile*` literal in `config.py`, the components, this file (§1/§3 + a picture) |
 | Add or reorder a station page tile | a `scope: station`, `format: solo` tile in `config/tiles.yaml` (one live KPI, option `effect`), its id in `station` of `config/layout.yaml`, the KPI `verdicts` in `config/kpis.yaml` (three languages; none for a `scale` display), this file (§7), README.md "Station page" |
 | Link a station webcam | `webcams` in `config/stations/<massif>.yaml`, tile `webcam` rule, this file (§5, §7) |
-| Change what a tile shows (a badge, the odds, a back section) | the components, then the page "Lire une tuile" for users: `PageGuide.svelte` (example front and back with numbered marks) and the numbered paragraphs of the page `guide` in `config/pages.yaml` (`front-marks`, `back-marks`, same count as the marks) |
+| Change what a tile shows (a badge, the podium, a section of the explanation) | the components, then the page "Lire une tuile" for users: `PageGuide.svelte` (example tile and explanation with numbered marks) and the numbered paragraphs of the page `guide` in `config/pages.yaml` (`front-marks`, `back-marks`, same count as the marks) |
 | Show a KPI on an official scale, or as certified | `display: scale` with its `steps`, `certified`, `certified_source` in `config/kpis.yaml`; colours `--danger-*` / `--verified-*` in `tokens.css`, `[data-scale]` in `base.css`; this file (§4) and `render.mjs` (`display: 'scale'`) |
-| Add a styled title | `TitleStyle` in `config.py`, its font face in `TITLE_STYLES` (`web/src/lib/titleStyles.ts`) and `@fontsource` import in `main.ts`, its look in `TileTitleStyled.svelte` with `--title-*` tokens, tile `title_style`; this file (§3, §9) and `render.mjs` |
+| Add a styled title | `TitleStyle` in `config.py`, its editorial split, emblem and edge in `TileTitleStyled.svelte` / `TileRanking.svelte` (`.edge-line`) with `--title-*` tokens, tile `title_style`; this file (§3, §9) and `render.mjs` (`emblem`, `editorialTitle`) |
 | Change the time badge | labels and `tone` of the periods in `config/periods.yaml`, colours `--when-*` / `--tone-*` / `--ticket-*` in `tokens.css`, `BadgeTime.svelte`, `TONE_ICONS` in `web/src/lib/periods.ts`, this file (§5, §9) |
 | Change the look | `tokens.css` / `base.css` first, then the components, §9 of this file, and `render.mjs` so the pictures stay true |
 
@@ -648,19 +692,18 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 
 ### Principles
 
-1. **Data first.** The three leading stations and their values are the
-   biggest, most contrasted things on a tile; everything else is quieter.
+1. **Data first.** The leader's value is the biggest, most contrasted thing
+   on a tile, the second and the third next; everything else is quieter.
 2. **One accent.** Midnight blue for chosen states, electric blue for links
    and bars. Semantic colours (Rewind red, LIVE red, stale amber, service
    states) are separate and never decorative.
-3. **Glass only where it adds depth**: cards, odds buttons, chips, and
+3. **Glass only where it adds depth**: cards, podium rows on an image, chips, and
    controls laid on an image. The page background stays plain, never a
    gradient or an animation (CONTEXT.md invariant 14).
 4. **Same face, two weights.** Sora for everything: 700 with tight tracking
    for titles and values, 400–600 for text. The sport italic (Barlow Semi
-   Condensed 800) is kept for the logo only. A styled title (`title_style`,
-   §3) is the one exception, one free face per style, and always falls back
-   to the Sora title.
+   Condensed 800) is kept for the logo only. Styled titles (`title_style`,
+   §3) are Sora too (800 for the editorial word).
 5. **Equal sizes.** Every tile of a format has the same collapsed size, so the
    grid stays calm whatever the data.
 
@@ -673,8 +716,8 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 | Lines, separators | `--line` | `#d8e0ee` | `#1a2850` |
 | Text / soft / faint | `--ink` · `--ink-soft` · `--ink-faint` | `#0a1630` · `#3b4d70` · `#56688a` | `#e8eeff` · `#b7c4e0` · `#8fa0c4` |
 | Chosen state (chips) | `--brand` / `--on-brand` | `#0a1f5c` / white | `#4f8cff` / `#04122a` |
-| Links, "see all" | `--link` | `#1d4ed8` | `#8db4ff` |
-| Odds buttons | `--pill-bg` · `--pill-ink` · `--pill-border` | `#e3ebfb` · `#0a1f5c` · `#cfdcf6` | `#13224a` · `#e8eeff` · `#1f3366` |
+| Links | `--link` | `#1d4ed8` | `#8db4ff` |
+| Value pills (expanded ranking) | `--pill-bg` · `--pill-ink` · `--pill-border` | `#e3ebfb` · `#0a1f5c` · `#cfdcf6` | `#13224a` · `#e8eeff` · `#1f3366` |
 | Bars (graphics only) | `--prob-low` → `--prob-high`, `--track` | `#a9bde6` → `#1d4ed8`, `#dce4f2` | `#2a4a92` → `#4f8cff`, `#1a2850` |
 | Glass edge / top highlight | `--glass-edge` · `--glass-hi` | white 75 % · white 90 % | white 14 % · white 16 % |
 | Rewind | `--rewind-red` · `--rewind-ink` | `#c8102e` · `#b00d27` | `#c8102e` · `#ff8a98` |
@@ -682,8 +725,8 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 | Mood chip chosen (fill) | `--mood-fill-1` … `--mood-fill-5` / `--on-mood` | `#be185d` · `#b45309` · `#047857` · `#1d4ed8` · `#6d28d9` / white | same |
 | LIVE badge | `--live-bg` / `--on-live` | `#d0021b` / white | same |
 | Certified rosette | `--verified-bg` / `--verified-ink` | `#1d6ff2` / white | `#3b82f6` / white |
-| Styled title `danger_sign` (on the image) | `--title-sign-bg` / `--title-sign-ink`, `--title-sign-bolt` / `-bolt-hi`, `--title-sign-glint`, `--title-sign-shade` | `#ffd400` / `#111111` (≥ 12:1); bolts `#3a3f47` · `#9aa4b2`; glint white 75 % | same |
-| Styled title `sunrise` (on the image) | `--title-sunrise-1…3`, `--title-sun-core` / `-glow` / `-halo` | `#ffb703` · `#fb8500` · `#e85d04`; sun `#fffbe6` · `#ffd166` · amber 30 % | same |
+| Styled title `danger_sign` (danger sign, hazard stripes of the banner edge) | `--title-sign-bg` / `--title-sign-ink` | `#ffd400` / `#111111` (≥ 12:1) | same |
+| Styled title `sunrise` (gradient word, rising sun, dawn edge) | `--title-sunrise-1` · `-2`, `--title-sunrise-shade`, `--title-sun-glow` | `#ffd166` · `#fb8500`, black 40 %, `#ffd166` | same |
 | Effects of `solo` tiles (snow, wind streaks, clouds and overcast sky of the snow) | `--solo-snow` · `--solo-wind` · `--solo-cloud` · `--solo-overcast` | slate blue 90 % (flakes read grey against a bright sky) · white 60 % (on the painted sky) · slate 30 % · slate 20 % | white 85 % · ice 55 % · ice 20 % · ice 24 % |
 | Windsock of `solo` tiles (wind): stripes, shade of the folds and inside, light, pole | `--solo-sock-1` · `--solo-sock-2` · `--solo-sock-shade` · `--solo-sock-light` · `--solo-pole` | `#ec5a24` (airfield orange) · `#f6f7f9` · `#3b4352` · white · `#8b96a6` | `#cf5223` · `#c3ccd8` · `#0e131c` · `#e6edf6` · `#66717f` |
 | Frozen pane of `solo` tiles (cold): ice, fog of the edges, glass mild and frozen, reflection | `--solo-frost` · `--solo-frost-fog` · `--solo-pane-1` · `--solo-pane-2` · `--solo-sheen` | white 95 % · white 60 % · `#dbe3ec` · `#a8c3e3` · white 45 % | ice 58 % · ice 24 % · `#172338` · `#183457` · ice 7 % |
@@ -696,10 +739,12 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 | Snow stake: rim of the crust, ripples, shadows, grain, spindrift, glints; rocks, dry grass | `--solo-drift-rim` · `-ripple` · `-shade` · `-grain` · `-spin` · `-glint`; `--solo-rock-1…2` · `--solo-grass` | white · `#a9bbd8` · `#8ea3c6` · white 35 % · white 85 % · `#7fa8ec`; `#6b707a` · `#8c929c` · `#9a8f63` | ice 75 % · `#132039` · `#0b1428` · white 22 % · ice 60 % · `#eef4ff`; `#3a414d` · `#59616e` · `#6c6a4e` |
 | Snow stake at the summit: rime ice, its outline, frost over the stake, glaze of the crust | `--solo-ice` · `--solo-ice-edge` · `--solo-ice-frost` · `--solo-ice-glaze` | `#f5faff` · `#8fb2dd` · white · white 95 % | `#dbe9ff` · ice 90 % · `#cfe0f5` · ice 55 % |
 | Charts of the expanded solo tile (not shown for now): marks, sunshine fill, chosen period | `--chart-mark` · `--chart-sun` · `--chart-chosen` | `--prob-high` (`#1d4ed8`) · `#c77700` · blue 9 % | `#4f8cff` · `#cc8714` · blue 14 % |
-| Place pill and buttons over the header of the expanded solo tile (blurred) | `--expanded-glass` | white 62 % | midnight 55 % |
+| Place pill and buttons over the header of the expanded tiles (blurred) | `--expanded-glass` | white 62 % | midnight 55 % |
 | Gauge of a `scale` level in the expanded solo tile | `--scale-swatch` (set by every `data-scale` level) | level colours; level 5 chequered at 6px | same |
 | Sheen of a `scale` solo tile (once when it comes into view or another day is shown) | `--scale-sheen` · `--scale-sheen-tail` | white 34 % · white 10 % | same |
 | Fill of a patterned `scale` level on a solo tile and its expanded box | `--scale-solo-fill` (level 5 only) | red, the red and black chequer (22px) rising from the bottom right corner | same |
+| Text on a tile image (`full`, the band of `banner`, header of the expanded ranking tile), its shadow and the shade under it | `--on-image` · `--image-text-shadow` · `--image-shade` | white · midnight shadow 45 % · midnight 40 % at the top, clear at 30 %, 45 % at 62 %, 85 % at the bottom | same |
+| Podium rows on an image (`full`) | `--podium-glass-bg` · `-edge` · `-ink` · `-solid` (reduced transparency) | white 18 % · white 42 % · white · midnight 72 % | same; Rewind theme: solid red |
 | Station page hero (text on the photo) | `--hero-ink` · `--hero-soft` · `--hero-scrim` · `--hero-shade` | white · white 74 % (elevations) · midnight 62 % · black 45 % | same |
 | Flags of Andorra (civil) | `--flag-ad-blue` · `--flag-ad-yellow` · `--flag-ad-red` | `#10069f` · `#fedd00` · `#d50032` | same |
 | Scale levels (avalanche danger, European colours) | `--danger-1-bg` … `--danger-5-bg` / `-ink` | `#3fa34d` · `#ffe11a` · `#ff9317` · `#dc0712` · `#dc0712` with `#120a0a` checkerboard / dark ink on 1–3, white on 4–5 | same (official colours) |
@@ -743,14 +788,14 @@ Sora Variable, self-hosted (`@fontsource-variable/sora`, `--font-sans`,
 
 | Element | Size | Weight | Notes |
 |---|---|---|---|
-| Tile title, `full` and `banner` | 1.5rem | 700 | long titles (> 24 chars) 1.25rem, two lines max; never the period |
-| Styled title `danger_sign` (`full`) | 1rem / 2.3rem | 700 (Oswald) | capitals, two lines on a sign tilted −4°, border 3px, radius 7px |
-| Styled title `sunrise` (`full`) | 2.6rem | 400 (Righteous) | shadows 2 / 4 / 6px in `--title-sunrise-1…3`, sun 6.5rem; one line |
-| Tile title, `compact` | 1.375rem | 700 | long titles (> 20 chars) 1.125rem, one line, ellipsis |
-| Odds value | 1.5rem | 700 | `compact`: 1.1875rem; unit at the same size |
-| Station name in an odds button | 0.75rem | 600 | two lines max (`compact`: 0.6875rem, one line) |
-| "See all" / "see less" | 0.875rem | 700 | `--link`, white on an image |
-| Ranking row: rank, name / value pill | 0.9375rem / 1.1875rem | 700, 600 / 700 | pill unit 0.6875rem |
+| Tile title (every format) | 1.0625rem | 700 | long titles (> 22 chars) 0.9375rem, one line, ellipsis; never the period |
+| Styled title on `full` (editorial) | 0.75rem / 2.125rem | 700 / 800 | small line in capitals, tracking 0.14em, emblem 15px; the word on one line, ellipsis |
+| Styled title on `banner` | 1.0625rem | 700 | emblem 19px before the title; edge 6px under the image band |
+| Leader's value | 3.5rem (`banner` 3.25rem, `compact` 2.75rem) | 700 | unit at 0.5em; a scale level 2.25rem on its colour block (2.75rem alone on a filled `compact`), its step name at 0.4em in capitals on the same line, after "/5" |
+| Leader's name | 1.0625rem (`compact` 0.9375rem) | 700 | reliability dots 7px below |
+| Podium rows (second, third) | rank 0.875rem, name 0.9375rem, value 1.1875rem | 700 / 600 / 700 | `full`: glass rows 2.625rem high; `banner`: rows 3.25rem with a line; `compact`: 0.8125rem / 0.875rem, no dots |
+| Expanded ranking: leader's value / name / sentence | 3.75rem / 1.125rem / 1rem | 700 / 700 / 600 | list title 1.0625rem 700, count 0.8125rem 600 |
+| Ranking row (expanded): rank, name / value pill | 0.9375rem / 1.1875rem | 700, 600 / 700 | pill unit 0.6875rem |
 | Corner badge | 0.6875rem | 800 | uppercase, 0.1em tracking |
 | Time badge | 0.625rem | 700 | uppercase, 0.06em tracking, icon 12px; label line-height 1.4 so accents (MAÑ., APRÈM) are not clipped |
 | Data date (above the tiles) | 1.625rem | 700 | sub-line 0.8125rem |
@@ -762,50 +807,46 @@ Sora Variable, self-hosted (`@fontsource-variable/sora`, `--font-sans`,
 | What | Token / value |
 |---|---|
 | Card radius | `--radius-l` 24px |
-| Odds buttons, inner boxes | `--radius-m` 16px |
+| Podium rows, inner boxes | `--radius-m` 16px |
 | Chips, badges, pills | 999px |
 | Time badge | 5px, height 1.375rem, cells padded 6px (rectangular on purpose) |
-| Image band of `banner` | `--tile-banner-h` 13rem |
-| Front of `full` / `banner` (image + title + odds) | `--tile-front-h` 23rem (title + odds of `banner`: 160px) |
-| "See all" bar | `--tile-more-h` 2.875rem |
+| Image band of `banner` | `--tile-banner-h` 13rem (head and leader) |
+| `compact` tile | `--tile-compact-h` = `--tile-solo-h` (10.75rem, 172px) |
 | Gap between tiles | `--tile-gap` 18px |
-| Front of `compact` | `--tile-compact-h` = (front − more − frame − gap) / 2 = 151px: badge row (17px from the top, centred on "?"), title, odds |
-| Card frame | `--tile-frame-h` 2px (top and bottom borders) |
-| Odds button | `--odds-button-h` 5.25rem (`compact`: 3.625rem) |
+| `full` / `banner` tile | `--tile-front-h` = 2 × `--tile-compact-h` + `--tile-gap` (362px); heights include the card's border |
+| Ranking tile head | padding 14px 16px 0 26px; badges in a column on the right, 6px apart |
+| Ranking tile panel | padding 6px 26px 18px (room for the edge arrows; `compact` 4px 26px 12px) |
 | `solo` tile | `--tile-solo-h` 10.75rem for every solo tile; head: title 1.0625rem 700 left, time badge right; padding 26px on the sides (room for the edge arrows, centred on the height); value 2.75rem (a scale level too, with "/5" at 0.45em and its step name 1.25rem beside it), sentence 0.9375rem 600 on two lines at most, dots 7px; one column, two from 768px, three from 1100px |
-| Expanded solo tile | the window inset 16px (+ safe areas) and `--gutter`, at most 560px wide, `--surface`; header `--tile-expanded-hero-h` 19rem: place pill 2rem high at 16px, "?" and "×" 44px round at 10px, value 3.75rem, sentence 1.0625rem 600; below: padding 16px 18px, facts in 2 columns 10px apart, cards 14px padding, radius `--radius-m`, label 0.75rem 600, figure 1.375rem 700 |
-| Inner padding | 14px |
-| Corner badge slot | top 17px (time badge centred on "?"), left 12px, right 56px (clear of "?"); badges stacked, 6px apart |
-| "?" / "×" button | 2.25rem round, top and right 10px |
+| Expanded tiles (solo and ranking) | the window inset 16px (+ safe areas) and `--gutter`, at most 560px wide, `--surface`; header `--tile-expanded-hero-h` 19rem: place pill 2rem high at 16px, "?" and "×" 44px round at 10px, value 3.75rem, sentence 1.0625rem 600; below: padding 16px 18px, facts in 2 columns 10px apart, cards 14px padding, radius `--radius-m`, label 0.75rem 600, figure 1.375rem 700 |
+| "?" / "×" buttons (expanded tiles) | 44px round, top and right 10px |
 
-Two `compact` tiles plus one gap equal one `full` / `banner` tile (2 × 199
-+ 18 = 416px with the "see all" bar and the frame): on wide screens `full`
-and `banner` span two grid rows (`tileRows`).
+Two `compact` tiles plus one gap equal one `full` / `banner` tile (2 × 172
++ 18 = 362px): on wide screens `full` and `banner` span two grid rows
+(`tileRows`).
 
 ### Surfaces (glass recipes)
 
 | Surface | Recipe |
 |---|---|
 | Card (`.card-body`) | `--card-bg` (surface at 78 %), 1px `--glass-edge`, `inset 0 1px 0 --glass-hi` + `--shadow`, `backdrop-filter: blur(20px) saturate(1.6)` |
-| Odds button | `--pill-bg` at `--odds-glass` (62 %), 1px `--glass-edge`, inset highlight, blur 12px |
-| Odds button on an image | `--odds-overlay-bg` (white 18 %), `--odds-overlay-edge` (white 42 %), white text; reliability dots in the text colour (filled 100 %, empty 35 %), never `--prob-high` on a photo |
+| Podium row on an image (`full`) | `--podium-glass-bg`, 1px `--podium-glass-edge`, `--podium-glass-ink`, blur 12px saturate(1.4), no text shadow; `--podium-glass-solid` with reduced transparency; reliability dots in the text colour (filled 100 %, empty 35 %), never `--prob-high` on a photo |
 | Chip | surface at 75 %, 1px `--line`, inset highlight; chosen: `--brand`, no glass |
 | Mood chip | `--surface` inside a 1px border of the `--mood-*` band, text in the same band (`background-clip: text`), both sliding left to right over 4 s (the band repeats once over 200 % of the chip); chosen: the `--mood-fill-*` band with white text; static with reduced motion. The only moving chip, never a page background |
-| "?" on an image | white 20 %, white 50 % edge, blur 10px; on the card: `--pill-bg` |
-| Place pill and buttons of the expanded solo tile | `--expanded-glass` (white 62 % light, midnight 55 % dark), blur 12px saturate(140%), buttons with a 1px `--glass-edge`; opaque `--surface` with reduced transparency |
+| Place pill and buttons of the expanded tiles | `--expanded-glass` (white 62 % light, midnight 55 % dark), blur 12px saturate(140%), buttons with a 1px `--glass-edge`; opaque `--surface` with reduced transparency |
 | Floating menu (share menu) | `--menu-glass` (white 62 % light, midnight 52 % dark), 1px `--glass-edge`, `inset 0 1px 0 --glass-hi` + `--menu-shadow`, `backdrop-filter: blur(24px) saturate(180%)`, radius `--radius-l`; rows on `--menu-row` when hovered or focused; opaque `--surface` with reduced transparency |
 
 Every glass surface falls back to its opaque colour with
 `prefers-reduced-transparency: reduce` and without `backdrop-filter`.
-A theme may make the buttons solid: the Rewind theme sets `--odds-glass:
-100%` and red overlay tokens (`[data-tile-theme='rewind']` in `base.css`).
+A theme may make the rows solid: the Rewind theme sets red
+`--podium-glass-*` tokens (`[data-tile-theme='rewind']` in `base.css`).
 
 ### Images
 
-- `banner`: the image is a 13rem band at the top of the card.
-- `full`: the image covers the whole collapsed card, down to the bottom edge,
-  under the "see all" bar; a shade (transparent at the top, 88 % midnight at
-  the bottom) keeps white text legible. The ranking opens below the image.
+- `banner`: the image is a 13rem band at the top of the card, under the
+  head and the leader, with the shade.
+- `full`: the image covers the whole card; a shade (`--image-shade`:
+  darker behind the head and the values) keeps white text legible.
+- The expanded ranking tile shows the same image, larger, in its header.
 - White text and white glass appear only on an image with its shade; marks
   laid on an image (reliability dots, bars) are white too.
 - Photos (`visual: photo`) are free-licence pictures of the leading station;
@@ -813,18 +854,16 @@ A theme may make the buttons solid: the Rewind theme sets `--odds-glass:
 
 ### Motion and states
 
-- Turning a card: 0.55s with a symmetric easing; the faces swap at mid-turn
-  (card edge-on), so text is never seen reversed; none with
-  `prefers-reduced-motion`.
+- Panels slide with native scroll snap; the time badge of the head fades
+  to the next one (180 ms). A tap grows the tile into its expanded window
+  (460 ms morph, 380 ms back); a plain fade with reduced motion.
 - Tiles arrive and leave with the `arrive` / `leave` transitions; nothing else
   moves, and never the page background. `solo` tiles have the first tile
   effects (`TileSoloEffect.svelte`): an animated background between the
   background and the text, its level set by the value, inside the tile,
-  paused off screen, a still frame with reduced motion; their panels slide with native scroll snap, and the expanded tile
-  grows from the tile in 0.32s (none with reduced motion). Planned: effects
+  paused off screen, a still frame with reduced motion. Planned: effects
   on ranking tiles, permanent or flash (a sun glint, once per view; README.md
   "Roadmap").
-- Chosen odds button: `--pill-active-bg` / `--pill-active-ink`, solid.
 - Focus: 3px `--focus` ring, 2px offset.
 
 ### Checklist for a new axis, value or format

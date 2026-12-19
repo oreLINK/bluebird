@@ -28,7 +28,7 @@ schedule, request) is described in
 | Category / filter | Snow (Neige) → group On the ground (Au sol) |
 | Periods | `day` only (today, tomorrow): the depth on the morning of the ski day (06:00 local) |
 | Display | `value`: median depth in cm (`depth_cm_p50`), likely range p10–p90, tolerance 15 cm |
-| Tiles | `snow_depth_base` (format `compact`, icon `mountain`, top 3); `station_snow_depth_base` (station page, `solo`, `effect: stake`, `chart: columns`) |
+| Tiles | `snow_depth_base` (format `compact`, icon `mountain`, a podium swiped from today to tomorrow); `station_snow_depth_base` (station page, `solo`, `effect: stake`, `chart: columns`) |
 | Home page | priority 0.6, shown from 30 cm, full strength at 100 cm, no alert |
 | Sources | Météo-France API *DonneesPubliquesBRA* (snow depth, same answer as the avalanche danger) + Open-Meteo ensemble (ECMWF IFS ENS, DWD ICON-EPS: snowfall, temperature) |
 | Certified | no |
@@ -45,7 +45,7 @@ flowchart LR
     G["gold<br>AggregatorSnowDepth<br>level: base | summit"] --> D
     D["diamond<br>massif payload + status"] --> P[publish → gh-pages]
   end
-  P --> W["site<br>kpiView (value) → TileCompact<br>TileSolo, TileSoloExpanded"]
+  P --> W["site<br>kpiView (value) → TileCompact (TileRanking), TileRankingExpanded<br>TileSolo, TileSoloExpanded"]
 ```
 
 ### 0. Configuration (hand-written)
@@ -137,12 +137,15 @@ archive.
 As every live KPI: one entry per period in `diamond/<massif>/latest.json`,
 ranked by `depth_cm_p50`. `kpi_source_ids` reads the aggregator's datasets
 (`snow_cover`, `ensemble_hourly`) and finds both sources through
-`Transformer.datasets()`, so the back cites Open-Meteo and Météo-France.
+`Transformer.datasets()`, so the explanation ("?") cites Open-Meteo and Météo-France.
 
 ### 5. On the site
 
-- **Ranking tile** (`compact`): the three resorts with the most snow at the
-  base ("70 cm"), then "see all".
+- **Ranking tile** (`compact`): the podium of the resorts with the most
+  snow at the base (the leader "70 cm" large, then the second and the
+  third), swiped from today to tomorrow; a tap opens the expanded tile:
+  the leader with its sentence ("Bonne base pour skier."), then every
+  resort of the chosen place.
 - **Station page** (`solo`): the value, its sentence (≤ 20 cm "Neige rare :
   les cailloux affleurent.", ≤ 50 "Sous-couche fine : restez sur les
   pistes.", ≤ 100 "Bonne base pour skier.", ≤ 200 "Bel enneigement
@@ -160,8 +163,8 @@ ranked by `depth_cm_p50`. `kpi_source_ids` reads the aggregator's datasets
   (swiped day by day like the tile), the date, the description, then the
   median, the likely range ("Fourchette", p10–p90), reliability and rank.
   Its chart (`columns`, one per day) is not shown for now.
-- **Back**: description, method with the fitted coefficients, reliability,
-  sources (Open-Meteo and Météo-France).
+- **Explanation** ("?" of the expanded tiles): description, method with the
+  fitted coefficients, reliability, sources (Open-Meteo and Météo-France).
 
 ## What the visitor sees during a day
 
@@ -182,18 +185,18 @@ slopes).
 tile. **None is excluded**: a `value` display renders in every format
 (checked with temporary `full` and `banner` tiles).
 
-**Large — 416 px high**
+**Large — 362 px high**
 
 | ☑️ `full` — image fills the card | ☑️ `banner` — image band on top |
 |---|---|
-| <img src="screenshots/format-full.jpg" width="260" alt="Full tile: Neige en bas des pistes over a snowy photo, three odds buttons"> | <img src="screenshots/format-banner.jpg" width="260" alt="Banner tile: a photo on top, the title and three odds buttons below"> |
+| <img src="screenshots/format-full.jpg" width="260" alt="Full tile: Neige en bas des pistes over a snowy photo, the leader 70 cm Cauterets, then two glass rows"> | <img src="screenshots/format-banner.jpg" width="260" alt="Banner tile: the title and the leader 70 cm Cauterets on the photo band, two rows below"> |
 | `visual: photo` or `scene` | same size as `full` |
 
-**Half — 199 px high**
+**Half — 172 px high** (the height of a solo tile)
 
 | ✅ `compact` — no image (fr, light) | ✅ `compact` (en, dark) |
 |---|---|
-| <img src="screenshots/format-compact.jpg" width="260" alt="Compact tile: Auj. badge, title, three odds buttons with their bars"> | <img src="screenshots/front-dark-en.jpg" width="260" alt="Compact tile in English, dark mode"> |
+| <img src="screenshots/format-compact.jpg" width="260" alt="Compact tile: title, Auj. badge, the leader 70 cm Cauterets, then Luz Ardiden and Saint-Lary"> | <img src="screenshots/front-dark-en.jpg" width="260" alt="Compact tile in English, dark mode"> |
 
 **Station page — `solo`**
 
@@ -211,11 +214,11 @@ tile. **None is excluded**: a `value` display renders in every format
 | <img src="screenshots/share-post-dark-fr.jpg" width="260" alt="Share image: the snow stake scene fading into the page behind the Bluebird logo, Cauterets and Pyrénées, then Neige en bas des pistes, 70 cm, Bonne base pour skier., the date badge and high reliability, the site address and the sources"> |
 | Made by the share button of the solo tile (`tiles/solo/tileSoloShareRender.ts`): the stake scene drawn still at the tile's proportions, then the value, its sentence, the exact date and the reliability |
 
-### Back
+### Expanded tile and explanation
 
-| Back (fr, dark) |
-|---|
-| <img src="screenshots/back-dark-fr.jpg" width="260" alt="Back: description, time window, studied period, method with the coefficients, reliability"> |
+| Expanded tile, a tap (fr, dark) | Explanation "?" (fr, dark) |
+|---|---|
+| <img src="screenshots/expanded-dark-fr.jpg" width="240" alt="Expanded tile: the photo, Pyrénées, Neige en bas des pistes, Auj., 70 cm Cauterets and its sentence, then the date and the full ranking with bars and value pills"> | <img src="screenshots/back-dark-fr.jpg" width="240" alt="Explanation: description, time window, studied period, method with the coefficients, reliability"> |
 
 ## Failures and edge cases
 
@@ -258,7 +261,7 @@ uv run bluebird demo                      # synthetic snow cover (demo.py), no k
 | Config models | `pipeline/src/bluebird_pipeline/config.py` (`Station.avalanche_massif`, `Elevation`) |
 | Silver | `silver/base.py` (`extra_datasets`, `transform_extra`, `datasets`), `silver/transformer_meteofrance_bra.py` (`parse_snow_cover`), `silver/_snow_cover.py`, `runner.py` (`run_silver`) |
 | Gold | `gold/aggregator_snow_depth.py` (`SnowDepthParams.level`, `depth_at`), `gold/_ensemble.py` (`member_table`) |
-| Sources on the back | `diamond/_payload.py` (`kpi_source_ids`), `checks.py` |
+| Sources in the explanation | `diamond/_payload.py` (`kpi_source_ids`), `checks.py` |
 | Demo | `demo.py` (`demo_snow_cover`) |
-| Site | `web/src/lib/kpiView.ts`, `web/src/lib/stationPage.ts`, `web/src/lib/zoomChart.ts`, `web/src/tiles/ranking/TileCompact.svelte`, `TileSolo.svelte`, `TileSoloEffect.svelte`, `tileSoloScene.ts` (`sceneOf`: `stake`), `tileSoloStake.ts` (the stake and the snow), `TileSoloExpanded.svelte`, `charts/ChartValue.svelte` (not shown for now), `TileSoloShare.svelte` and `tileSoloShareRender.ts` (share image), `web/src/lib/shareImage.ts` |
+| Site | `web/src/lib/kpiView.ts`, `web/src/lib/stationPage.ts`, `web/src/lib/zoomChart.ts`, `web/src/tiles/ranking/TileCompact.svelte`, `TileRanking.svelte`, `TileRankingExpanded.svelte`, `TileSolo.svelte`, `TileSoloEffect.svelte`, `tileSoloScene.ts` (`sceneOf`: `stake`), `tileSoloStake.ts` (the stake and the snow), `TileSoloExpanded.svelte`, `charts/ChartValue.svelte` (not shown for now), `TileSoloShare.svelte` and `tileSoloShareRender.ts` (share image), `web/src/lib/shareImage.ts` |
 | Tests | `pipeline/tests/silver/test_transformer_meteofrance_bra.py`, `tests/bronze/test_extractor_meteofrance_bra.py` (silver step writes both datasets), `tests/gold/test_snow_depth.py`, `tests/diamond/test_kpi_sources.py` |
