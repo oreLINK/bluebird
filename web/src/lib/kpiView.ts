@@ -25,7 +25,10 @@ import type { MassifDaily, RankingEntry, StationInfo } from './data';
 import type { Slot } from './periods';
 import { formatDriver, formatPercent } from './format';
 import { type Locale, pickLocalized } from './i18n/core';
-import type { KpiDisplay, Localized, ScaleStep } from './generated/kpis';
+import type { DisplayBand, KpiDisplay, Localized, ScaleStep } from './generated/kpis';
+
+/** Medal tone of a value band (`tone` in config/kpis.yaml). */
+export type BandTone = NonNullable<DisplayBand['tone']>;
 
 export type Reliability = RankingEntry['reliability'];
 
@@ -66,6 +69,8 @@ export interface RankItem {
   note?: Localized | string;
   /** `scale` display only: the step of the value (its tone colours the odds button and the pill). */
   step?: ScaleStep;
+  /** `value` display only: the `tone` of the value's band (a medal: `data-band`, styles/base.css). */
+  tone?: BandTone;
 }
 
 interface ViewBase {
@@ -104,10 +109,14 @@ export function displayOf(kpi: Kpi): KpiDisplay & { kind: 'percent' | 'value' | 
   return { ...kpi.display, kind: kpi.display?.kind ?? 'percent' };
 }
 
-/** Label of the band a value falls in (bands sorted by `max`, the last without). */
+/** The band a value falls in (bands sorted by `max`, the last without). */
+export function bandAt(display: KpiDisplay, value: number): DisplayBand | undefined {
+  return display.bands?.find((band) => band.max === undefined || band.max === null || value <= band.max);
+}
+
+/** Label of the band a value falls in. */
 export function bandOf(display: KpiDisplay, value: number): Localized | undefined {
-  return display.bands?.find((band) => band.max === undefined || band.max === null || value <= band.max)
-    ?.label;
+  return bandAt(display, value)?.label;
 }
 
 /** Label of the level of a probability (levels sorted by decreasing `min`). */
@@ -155,13 +164,15 @@ function liveItems(kpi: Kpi, ranking: RankingEntry[]): RankItem[] {
     return ranking.map((entry) => {
       const value = raw(entry);
       const known = typeof value === 'number';
+      const band = known ? bandAt(display, round(value, decimals)) : undefined;
       return {
         stationId: entry.station_id,
         value: known ? value : Number.NaN,
         share: known && full !== 0 ? Math.max(0, Math.min(1, value / full)) : 0,
         reliability: entry.reliability,
         entry,
-        note: known ? bandOf(display, round(value, decimals)) : undefined,
+        note: band?.label,
+        tone: band?.tone ?? undefined,
       };
     });
   }

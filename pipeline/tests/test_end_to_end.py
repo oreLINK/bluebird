@@ -149,6 +149,42 @@ def test_demo_data_covers_every_kpi(repo_config, tmp_path) -> None:
     probabilities = [e.probability for e in morning.ranking]
     assert max(probabilities) > min(probabilities)  # rankings are not flat
     assert (tmp_path / "diamond" / "status.json").is_file()
+    check_millesime_matches_its_inputs(repo_config, payload)
+
+
+def check_millesime_matches_its_inputs(config, payload) -> None:
+    """The published rating is the one its published input KPIs give."""
+    from bluebird_pipeline.gold.aggregator_millesime import DayInputs, MillesimeParams, rate_day
+
+    params = MillesimeParams.model_validate(config.kpi("millesime").params)
+    roles = params.inputs.roles()
+
+    def entries(kpi_id: str, key: str) -> dict:
+        period = next(p for p in payload.kpis[kpi_id].periods if p.key == key)
+        return {e.station_id: e for e in period.ranking}
+
+    checked = 0
+    for period in payload.kpis["millesime"].periods:
+        inputs = {role: entries(kpi_id, period.key) for role, kpi_id in roles.items()}
+        for entry in period.ranking:
+            got = {role: rows[entry.station_id] for role, rows in inputs.items()}
+            day = DayInputs(
+                depth_base_cm=got["depth_base"].drivers["depth_cm_p50"],
+                depth_summit_cm=got["depth_summit"].drivers["depth_cm_p50"],
+                powder=got["powder"].probability,
+                spring=got["spring"].probability,
+                hard=got["hard"].probability,
+                heavy=got["heavy"].probability,
+                sunny_pct=got["sun"].drivers["sunny_pct_p50"],
+                whiteout=got["whiteout"].probability,
+                lift_wind=got["lift_wind"].probability,
+                wind_chill=got["wind_chill"].probability,
+                mild=got["mild"].probability,
+                avalanche_level=got["avalanche"].drivers["level"],
+            )
+            assert entry.drivers["rating"] == rate_day(day, params).rating, entry.station_id
+            checked += 1
+    assert checked >= 18
 
 
 def test_cli_refuses_to_fetch_live_data_for_another_date(tmp_path, capsys) -> None:

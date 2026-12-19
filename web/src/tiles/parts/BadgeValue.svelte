@@ -4,13 +4,19 @@
   conveyed by the bar next to it, so the pill keeps one high-contrast colour
   pair (--pill-*, overridden by tile themes). A `scale` value ("4", avalanche
   danger) takes the colour of its level instead (`scale`: the step tone,
-  tokens in styles/base.css).
+  tokens in styles/base.css), a value band with a `tone` ("8,6 /10", a
+  grand cru) the chip of its band (`band`, `data-band`).
 -->
 <script lang="ts">
-  let { label, odds = '', scale }: { label: string; odds?: string; scale?: string } = $props();
+  let {
+    label,
+    odds = '',
+    scale,
+    band,
+  }: { label: string; odds?: string; scale?: string; band?: string } = $props();
 </script>
 
-<span class="pill tabular" data-scale={scale}>
+<span class="pill tabular" data-scale={scale} data-band={band}>
   <span class="value">{label}</span>
   {#if odds}<span class="odds">{odds}</span>{/if}
 </span>
@@ -33,6 +39,12 @@
     border-color: var(--scale-edge, color-mix(in srgb, var(--scale-bg) 70%, #000000));
     background: var(--scale-fill, var(--scale-bg));
     color: var(--scale-ink);
+  }
+
+  .pill[data-band] {
+    border-color: var(--band-chip-edge);
+    background: var(--band-chip);
+    color: var(--band-chip-ink);
   }
 
   .pill[data-scale] .value {

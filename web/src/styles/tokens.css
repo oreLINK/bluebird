@@ -140,6 +140,46 @@
   --danger-5-alt: #120a0a;
   --danger-5-ink: #ffffff;
   --danger-5-plate: rgba(18, 10, 10, 0.84);
+  /* Named bands of a `value` display with a `tone` (config/kpis.yaml, the
+     crus of the Millésime; TILES.md §9): wine-medal codes. On an image (full,
+     banner, expanded header) the value is drawn in its -metal gradient and
+     the band name on a -medal pill (dark ink >= 4.5:1 on the whole gradient);
+     the value pills of the expanded ranking use the -chip colours (light
+     here, dark below). neutral = no medal; wine = a poor band. */
+  --band-gold-metal: linear-gradient(160deg, #fff3c4 0%, #f2cf62 35%, #c8961f 70%, #f6dc84 100%);
+  --band-gold-medal: linear-gradient(160deg, #fff1bd, #e9c04f 55%, #c8961f);
+  --band-gold-medal-ink: #2b1d00;
+  --band-gold-medal-edge: #fff4c8;
+  --band-silver-metal: linear-gradient(160deg, #ffffff 0%, #dfe4ec 35%, #a4adbc 70%, #eef1f6 100%);
+  --band-silver-medal: linear-gradient(160deg, #ffffff, #d5dbe5 55%, #a4adbc);
+  --band-silver-medal-ink: #1b2230;
+  --band-silver-medal-edge: #ffffff;
+  --band-bronze-metal: linear-gradient(160deg, #ffd9b8 0%, #e0a06a 35%, #a5622f 70%, #f0bf93 100%);
+  --band-bronze-medal: linear-gradient(160deg, #ffd9b8, #d88f55 55%, #a5622f);
+  --band-bronze-medal-ink: #2a1405;
+  --band-bronze-medal-edge: #ffe2c8;
+  --band-neutral-metal: linear-gradient(160deg, #ffffff, #ffffff);
+  --band-neutral-medal: rgba(255, 255, 255, 0.18);
+  --band-neutral-medal-ink: #ffffff;
+  --band-neutral-medal-edge: rgba(255, 255, 255, 0.42);
+  --band-wine-metal: linear-gradient(160deg, #f3b6cb 0%, #d9779b 45%, #b74d73 100%);
+  --band-wine-medal: linear-gradient(160deg, #8e2a4a, #6a1d37);
+  --band-wine-medal-ink: #ffffff;
+  --band-wine-medal-edge: #c25b80;
+  --band-metal-shadow: drop-shadow(0 1px 8px rgba(3, 12, 30, 0.55));
+  --band-medal-shadow: 0 2px 6px rgba(3, 12, 30, 0.35);
+  --band-gold-chip: #f8ecc0;
+  --band-gold-chip-edge: #d9ae3a;
+  --band-gold-chip-ink: #4a3500;
+  --band-silver-chip: #eceff4;
+  --band-silver-chip-edge: #aeb6c3;
+  --band-silver-chip-ink: #2e3646;
+  --band-bronze-chip: #f6dfcb;
+  --band-bronze-chip-edge: #c9895a;
+  --band-bronze-chip-ink: #552b0d;
+  --band-wine-chip: #f4dbe4;
+  --band-wine-chip-edge: #a8436a;
+  --band-wine-chip-ink: #5e1730;
   /* Sheen of a scale solo tile (certified value): the band of light that
      crosses it once when it comes into view, on every level colour. */
   --scale-sheen: rgba(255, 255, 255, 0.34);
@@ -478,6 +518,18 @@
     --stale-mark: #ff9a3c;
     --state-down-bg: #4d1a18;
     --state-down-ink: #ffc4bd;
+    --band-gold-chip: rgba(217, 174, 58, 0.18);
+    --band-gold-chip-edge: #d9ae3a;
+    --band-gold-chip-ink: #f3d27a;
+    --band-silver-chip: rgba(191, 198, 209, 0.14);
+    --band-silver-chip-edge: #aeb6c3;
+    --band-silver-chip-ink: #e3e8f0;
+    --band-bronze-chip: rgba(194, 124, 69, 0.2);
+    --band-bronze-chip-edge: #c9895a;
+    --band-bronze-chip-ink: #f0b98e;
+    --band-wine-chip: rgba(168, 67, 106, 0.24);
+    --band-wine-chip-edge: #b4557a;
+    --band-wine-chip-ink: #f2a9c4;
   }
 }
 
@@ -629,4 +681,16 @@
   --stale-mark: #ff9a3c;
   --state-down-bg: #4d1a18;
   --state-down-ink: #ffc4bd;
+  --band-gold-chip: rgba(217, 174, 58, 0.18);
+  --band-gold-chip-edge: #d9ae3a;
+  --band-gold-chip-ink: #f3d27a;
+  --band-silver-chip: rgba(191, 198, 209, 0.14);
+  --band-silver-chip-edge: #aeb6c3;
+  --band-silver-chip-ink: #e3e8f0;
+  --band-bronze-chip: rgba(194, 124, 69, 0.2);
+  --band-bronze-chip-edge: #c9895a;
+  --band-bronze-chip-ink: #f0b98e;
+  --band-wine-chip: rgba(168, 67, 106, 0.24);
+  --band-wine-chip-edge: #b4557a;
+  --band-wine-chip-ink: #f2a9c4;
 }

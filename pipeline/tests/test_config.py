@@ -219,10 +219,10 @@ def test_filters_have_at_most_four_levels(repo_config: Config) -> None:
     assert all(1 + len(f.levels) <= MAX_FILTER_LEVELS for f in repo_config.filters)
 
 
-def test_bluebird_today_leads_the_home_page(repo_config: Config) -> None:
+def test_millesime_then_bluebird_lead_the_home_page(repo_config: Config) -> None:
     home = repo_config.layout.home
-    first = home.pinned[0]
-    assert (first.tile, first.period) == ("bluebird_day", "day")
+    pinned = [(p.tile, p.period) for p in home.pinned]
+    assert pinned[:2] == [("millesime", "day"), ("bluebird_day", "day")]
     assert home.mode == "scored"
     assert home.limit == 50
 
@@ -548,6 +548,11 @@ def test_tile_guide_page_explains_every_mark(repo_config: Config) -> None:
             " { fr: risque grave, en: severe risk, es: riesgo severo } }\n",
             "increasing `max`",
         ),
+        (
+            "        - { max: -48, label:",
+            "        - { max: -48, tone: copper, label:",
+            "Input should be 'gold'",
+        ),
     ],
 )
 def test_invalid_kpi_displays_are_rejected(
@@ -559,6 +564,12 @@ def test_invalid_kpi_displays_are_rejected(
     (config_dir / "kpis.yaml").write_text(text.replace(old, new, 1), encoding="utf-8")
     with pytest.raises(ConfigError, match=message):
         load_config(config_dir)
+
+
+def test_millesime_bands_carry_their_medal(repo_config: Config) -> None:
+    display = repo_config.kpi("millesime").display
+    assert display is not None
+    assert [band.tone for band in display.bands] == ["wine", "neutral", "bronze", "silver", "gold"]
 
 
 def test_value_displays_rank_by_value_and_rate_the_spread() -> None:

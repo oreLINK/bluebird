@@ -42,7 +42,7 @@
   import { TileTrack } from '../parts/tileTrack.svelte';
   import { sameInAll } from '../../lib/i18n/core';
   import { i18n } from '../../lib/i18n/i18n.svelte';
-  import { type RankItem, displayOf, fullName, itemLabel, scaleMax, shortName } from '../../lib/kpiView';
+  import { type RankItem, displayOf, fullName, itemLabel, itemNote, scaleMax, shortName } from '../../lib/kpiView';
   import { splitValue } from '../../lib/shareImage';
   import { motion } from '../../lib/transitions';
   import type { RankingPanel, TileProps } from '../registry';
@@ -104,11 +104,20 @@
 
 {#snippet lead(p: RankingPanel, item: RankItem)}
   {@const value = parts(p, item)}
+  <!-- The named band of a value (e.g. "premier cru"), under the value; not
+       on compact tiles, whose height is fixed. A band with a `tone` turns
+       the value into its metal and the name into a medal (TILES.md §9). -->
+  {@const tier = format !== 'compact' && typeof item.note === 'object' ? itemNote(item, i18n.locale) : ''}
   <span class="lead" class:stacked={!!item.step && !tone}>
     {#if item.step}
       <span class="level" data-scale={tone ? undefined : item.step.tone}>
         <span class="tabular">{value.number}<small>/{top}</small></span>
         <span class="step">{i18n.pick(item.step.label)}</span>
+      </span>
+    {:else if tier}
+      <span class="score" data-band={item.tone}>
+        <span class="value tabular">{value.number}{#if value.unit}<small>{` ${value.unit}`}</small>{/if}</span>
+        <span class="tier">{tier}</span>
       </span>
     {:else}
       <span class="value tabular">{value.number}{#if value.unit}<small>{` ${value.unit}`}</small>{/if}</span>
@@ -488,6 +497,61 @@
     max-width: 100%;
     font-size: 1.0625rem;
     font-weight: 700;
+  }
+
+  /* A value with its named band under it (7,7 /10, then PREMIER CRU). */
+  .score {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  /* The resort stays level with the value, not with the band under it. */
+  .score + .who {
+    padding-bottom: calc(0.3rem + 0.75rem * 1.3 + 2px);
+  }
+
+  .score[data-band] {
+    gap: 4px;
+  }
+
+  .score[data-band] + .who {
+    padding-bottom: calc(0.3rem + 0.75rem * 1.3 + 10px);
+  }
+
+  /* The value in the metal of its band; gradient text takes a drop-shadow,
+     never a text-shadow (CONTEXT.md §8). */
+  .score[data-band] .value {
+    background: var(--band-metal);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: var(--band-metal-shadow);
+    text-shadow: none;
+  }
+
+  .score[data-band] .tier {
+    padding: 3px 10px;
+    border: 1px solid var(--band-medal-edge);
+    border-radius: 999px;
+    background: var(--band-medal);
+    box-shadow: var(--band-medal-shadow);
+    color: var(--band-medal-ink);
+    text-shadow: none;
+  }
+
+  /* Accents of capitals need line-height >= 1.3 (CONTEXT.md §8). */
+  .tier {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
 
   .compact .who .name {

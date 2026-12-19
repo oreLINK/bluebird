@@ -25,7 +25,8 @@ home:
   limit: 50                 # tiles in all, pinned included: the footer stays reachable
   top: 3                    # stations averaged by the measure (the odds buttons)
   pinned:
-    - { tile: bluebird_day, period: day }   # always first: the base of the site
+    - { tile: millesime, period: day }      # always first: the rating of the day
+    - { tile: bluebird_day, period: day }   # then the base of the site
   fallback:
     - { tile: snowfall_today, period: day }
     - { tile: onpiste_powder, period: day }
@@ -67,6 +68,7 @@ home:
 # order of their periods. `default` applies to every massif; `overrides`
 # replaces it for one massif.
 default:
+  - millesime
   - snowfall_today
   - onpiste_powder
   - offpiste_powder

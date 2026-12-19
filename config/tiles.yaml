@@ -54,6 +54,16 @@
 #
 # Tile order on the page is defined in config/layout.yaml, not here.
 tiles:
+  # Millésime: the rating of the ski day out of 10, from the other KPIs.
+  - id: millesime
+    format: full
+    visual: photo
+    kpis: [millesime]
+    title: { fr: Millésime, en: Vintage, es: Añada }
+    icon: glass
+    options:
+      scene: mountain
+
   - id: snowfall_today
     format: full
     visual: photo

@@ -129,7 +129,11 @@ of the solo tiles:
   3.25rem, `compact` 2.75rem), its short name and reliability dots beside
   it (a scale level: the number with "/5" and its step name on their own
   line, on the level's colour, the short name and dots on the line below;
-  on a filled `compact`, the number and step name beside the name), then the
+  on a filled `compact`, the number and step name beside the name; a
+  `value` with named `bands` on `full` / `banner`: the band name in small
+  capitals under the value, `.tier`, e.g. the cru of the Millésime; a band
+  with a `tone` draws the value in its metal and the name on its medal,
+  §9 "Medal tones"), then the
   second and the third (rank, name, dots except on `compact`, value; a
   scale level as a small square in its colour and the step name);
 - the panels **slide sideways** with the solo tiles' track
@@ -631,8 +635,8 @@ Every tile of `config/tiles.yaml`, in the order of `config/layout.yaml`
 station page). Titles, filters and periods are in
 README.md "Tiles on the site". Checked by `web/src/lib/tilesDoc.test.ts`.
 
-The home page does not follow this order: the bluebird day is pinned first,
-then live tiles are ranked by an invisible visibility score (KPI
+The home page does not follow this order: the Millésime (the rating of the
+day out of 10) then the bluebird day are pinned first, then live tiles are ranked by an invisible visibility score (KPI
 `visibility` in `config/kpis.yaml`, `home` in `config/layout.yaml`, at most
 50 tiles; README.md "Home page visibility score"). The mood pages (Mood
 filter, hidden for now, README.md "Moods") use the same score over the KPIs of the mood,
@@ -640,6 +644,7 @@ without pin and without hiding any. Nothing about it is drawn on a tile.
 
 | Tile | KPI | Scope | Format | Visual | Kind | Webcam |
 |---|---|---|---|---|---|---|
+| `millesime` | `millesime` | ranking | full | photo | live | — |
 | `snowfall_today` | `snowfall_chance` | ranking | full | photo | live | — |
 | `onpiste_powder` | `onpiste_powder_chance` | ranking | banner | photo | live | — |
 | `offpiste_powder` | `offpiste_powder_chance` | ranking | compact | — | live | — |
@@ -677,7 +682,7 @@ without pin and without hiding any. Nothing about it is drawn on a tile.
 | `station_lift_wind` | `lift_wind_chance` | station | solo | — | live | — |
 | `station_avalanche` | `avalanche_risk` | station | solo | — | live | — |
 
-Totals: 36 tiles — 4 `full`, 7 `banner`, 17 `compact`, 8 `solo`; 30 live, 6 season;
+Totals: 37 tiles — 5 `full`, 7 `banner`, 17 `compact`, 8 `solo`; 31 live, 6 season;
 1 with a webcam rule.
 
 ## 8. Changing tiles
@@ -764,6 +769,18 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 | Station page hero (text on the photo; the photo runs up under the logo) | `--hero-ink` · `--hero-soft` · `--hero-scrim` · `--hero-shade` · `--hero-top` · `--hero-logo-a` / `-b` / `-frame` | white · white 74 % (elevations) · midnight 62 % · black 45 % · midnight 50 % at the top, clear at `--header-h` + 3rem (veil behind the logo) · logo on the photo: white, `#5db4ff`, white frame, `drop-shadow` black 45 % | same |
 | Flags of Andorra (civil) | `--flag-ad-blue` · `--flag-ad-yellow` · `--flag-ad-red` | `#10069f` · `#fedd00` · `#d50032` | same |
 | Scale levels (avalanche danger, European colours) | `--danger-1-bg` … `--danger-5-bg` / `-ink` | `#3fa34d` · `#ffe11a` · `#ff9317` · `#dc0712` · `#dc0712` with `#120a0a` checkerboard / dark ink on 1–3, white on 4–5 | same (official colours) |
+
+**Medal tones** (`tone` of a band of a `value` display: `gold`, `silver`,
+`bronze`, `neutral`, `wine`; `data-band` in `base.css` maps the
+`--band-<tone>-*` tokens of `tokens.css` to role variables). Any `value`
+KPI may give its bands a tone; the Millésime does (grand cru gold, premier
+cru silver, bon cru bronze, petit cru neutral, piquette wine).
+
+| Where | Role variables | Recipe |
+|---|---|---|
+| Leader's value on an image (`full`, `banner` band, header of the expanded ranking) | `--band-metal`, `--band-metal-shadow` | gradient text (`background-clip: text`, transparent colour) at 160°, light / mid / dark / light stops of the metal; `filter: drop-shadow` midnight 55 %, never `text-shadow`; `neutral` = plain white |
+| Band name under it | `--band-medal` · `--band-medal-ink` · `--band-medal-edge` · `--band-medal-shadow` | a pill (radius 999px, 3px 10px), metal gradient with dark ink (gold `#2b1d00`, ≥ 7:1), 1px edge, midnight 35 % shadow; `neutral` = white 18 % glass with white ink |
+| Value pill of the expanded ranking rows (no band name) | `--band-chip` · `--band-chip-edge` · `--band-chip-ink` | light: pale tint of the metal with a dark ink of its hue (≥ 7:1); dark: the metal at 14–24 % with a light ink; `neutral` = the usual `--pill-*` |
 
 **Day colours** (`--when-<tone>`, the day cell of the time badge): dark, with
 white text (`--when-ink`), at 88 % over the card, or at 80 % with a blur on

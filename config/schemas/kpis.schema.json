@@ -42,6 +42,26 @@
         },
         "label": {
           "$ref": "#/$defs/Localized"
+        },
+        "tone": {
+          "anyOf": [
+            {
+              "enum": [
+                "gold",
+                "silver",
+                "bronze",
+                "neutral",
+                "wine"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Colour of the band on the tiles (`--band-<tone>-*` tokens): the leader's value in its metal and its name on a medal pill on `full` / `banner` tiles, the value pills of the expanded ranking tinted, without the band name (e.g. the crus of the Millésime: gold, silver, bronze, neutral, wine).",
+          "title": "Tone"
         }
       },
       "required": [

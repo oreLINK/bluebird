@@ -109,8 +109,11 @@ describe('filterState', () => {
     ]);
   });
 
-  it('pins the bluebird day first on the repository home page, at most 50 tiles', () => {
-    expect(layout.home?.pinned?.[0]).toEqual({ tile: 'bluebird_day', period: 'day' });
+  it('pins the Millésime then the bluebird day on the repository home page, at most 50 tiles', () => {
+    expect(layout.home?.pinned?.slice(0, 2)).toEqual([
+      { tile: 'millesime', period: 'day' },
+      { tile: 'bluebird_day', period: 'day' },
+    ]);
     expect(layout.home?.mode).toBe('scored');
     expect(layout.home?.limit).toBe(50);
   });

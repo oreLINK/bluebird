@@ -142,7 +142,7 @@
                     <span class="step">{i18n.pick(leader.step.label)}</span>
                   </span>
                 {:else}
-                  <span class="value tabular">{value.number}{#if value.unit}<small>{` ${value.unit}`}</small>{/if}</span>
+                  <span class="value tabular" data-band={leader.tone}>{value.number}{#if value.unit}<small>{` ${value.unit}`}</small>{/if}</span>
                 {/if}
                 <span class="who">
                   <span class="station">{shortName(p.view, leader.stationId)}</span>
@@ -331,6 +331,16 @@
   .level small {
     font-size: 0.5em;
     letter-spacing: 0;
+  }
+
+  /* A band with a `tone`: the value in its metal, as on the tile front. */
+  .value[data-band] {
+    background: var(--band-metal);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: var(--band-metal-shadow);
+    text-shadow: none;
   }
 
   /* The level's number and name on one line, on its colour. */

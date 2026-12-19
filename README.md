@@ -40,6 +40,8 @@ read [PROJECT.md](PROJECT.md); AI agents read [AGENTS.md](AGENTS.md) and
 
 ## Highlights
 
+- **Millésime**, a rating of the ski day out of 10 (grand cru to piquette)
+  built from the live indicators below, pinned first on the home page.
 - **22 live indicators** in six categories (snow, snow quality, sky, comfort,
   getting there, safety), each computed for today and tomorrow, per time slot
   (morning, lunchtime, afternoon, evening, night) and for the whole day; the
@@ -441,7 +443,14 @@ The probability is always computed, but a tile shows what speaks best:
   (`order`, `asc` for the coldest first) and the reliability dots come from
   the p10–p90 spread of `range` (high within `tolerance`, medium within
   twice it, `spread_confidence` in `gold/base.py`); `bands` name the value's
-  range (Environment Canada wind chill risk, light / strong wind).
+  range (Environment Canada wind chill risk, light / strong wind, the crus of
+  the Millésime). On `full` and `banner` tiles the leader's band is written
+  under its value ("PREMIER CRU"); `compact` tiles leave it out (fixed height).
+  A band may carry a medal `tone` (`gold`, `silver`, `bronze`, `neutral`,
+  `wine`; `RankItem.tone` in `lib/kpiView.ts`): the leader's value is then
+  drawn in the metal of its band and the band name on a medal, and the
+  value pills of the expanded ranking take the band's chip without its name
+  (`data-band`, `--band-<tone>-*` tokens, TILES.md §9 "Medal tones").
 - `levels`: Yes / Possible / No from the probability (`min` thresholds).
 - `scale`: a level of an official scale, from `driver` (the avalanche danger,
   1 to 5); `steps` give each level its `tone` (`danger-1` … `danger-5`,
@@ -456,7 +465,7 @@ certified KPI.
 The site reads the display in `lib/kpiView.ts` (`displayOf`, `itemLabel`,
 `itemNote`, `stepOf`); decimal odds only exist for `percent`. Values: Snow,
 Snow alert, Snow cannons, Powder on piste, Full sun, Wind chill, Lifts in the
-wind; levels: Chains, Hard snow, Wind-blown snow; scale: Avalanche danger;
+wind, Millésime (a rating out of 10); levels: Chains, Hard snow, Wind-blown snow; scale: Avalanche danger;
 the others are percentages.
 
 </details>
@@ -547,6 +556,46 @@ A transformer can write more than one dataset: `extra_datasets` (name →
 schema) and `transform_extra()` in `silver/base.py`, written by the same
 silver step (`run_silver`) and listed by `Transformer.datasets()` for the
 sources on the tile back and `bluebird validate`.
+
+</details>
+
+<details>
+<summary><strong>Millésime: a rating of the day from the other KPIs</strong></summary>
+
+`millesime` (Millésime / Vintage / Añada) rates the ski day of each resort
+out of 10 (`gold/aggregator_millesime.py`, period `day`: today and
+tomorrow). It reads no silver table of its own: for each station and day it
+runs the aggregators of its input KPIs (param `inputs`, role → KPI id,
+defaults in `MillesimeInputs`) with their own params, on the same silver
+tables. The gold step thus keeps one independent CI job per KPI, with no
+order between jobs (`refresh.yml` unchanged); `AggregatorMillesime.config_errors`
+checks that each input is an enabled live KPI computed for `day`
+(`bluebird validate`, through the `Aggregator.config_errors` hook of
+`checks.py`).
+
+| Pillar (weight) | From | 0..1 |
+|---|---|---|
+| Snow cover (30 %) | `snow_depth_base` (40 %), `snow_depth_summit` (60 %), median cm | 0 cm → 0, 50 cm → 0.6, 100 cm and more → 1, linear between |
+| Snow quality (25 %) | on-piste powder, spring, hard, heavy snow (probabilities) | 0.5 + 0.5 × (max(powder, spring) − max(hard, heavy)) |
+| Sky (20 %) | `sunny_slot_chance` (`sunny_pct_p50`), `whiteout_chance` | 70 % sunny share + 30 % (1 − white day) |
+| Wind (15 %) | `lift_wind_chance` | 1 − probability |
+| Comfort (10 %) | `wind_chill_chance`, `mild_day_chance` | mean of (1 − wind chill) and mild day |
+
+Rating = weighted sum / 10 (weights in %, they must add up to 100), then
+the lowest cap that applies: 2 when the base has less than 20 cm **and**
+the top less than 30 cm, 3 at avalanche danger 5 and 7 at 4, 4 when lifts
+in the wind reach 70 %, 5 when a white day reaches 70 %. Drivers: `rating`
+(the display driver, one decimal, `value: {unit: /10, max: 10}`),
+`rating_low` / `rating_high` (the p10 / p90 snow depths and sunny hours),
+`rating_before_cap`, `cap` / `cap_value`, the five `*_score` out of 10.
+Reliability: the lowest of the two snow depths, the most likely snow
+quality KPI and the sunshine. Bands (`display.bands`): piquette (≤ 2.9),
+petit cru (≤ 4.9), bon cru (≤ 6.9), premier cru (≤ 8.4), grand cru, with
+medal tones wine, neutral, bronze, silver, gold. No
+rating without both snow depths (no bulletin: `empty_ok`); the avalanche
+level is optional. Weights, curve and caps are starting values, to be
+fitted on season 2025/26 so that grand cru stays rare (≈ 10 % of
+station-days). Page: [docs/kpi/millesime](docs/kpi/millesime/millesime.md).
 
 </details>
 
@@ -954,7 +1003,7 @@ rendering in `PageInfo.svelte`.
 Edit `config/layout.yaml`:
 
 - `home`: the home page (no filter selected). `pinned` tiles come first
-  whatever their score (today: bluebird day), then every live tile competes
+  whatever their score (today: Millésime, then bluebird day), then every live tile competes
   by its [visibility score](#home-page-visibility-score), at most `limit`
   (50) tiles. `fallback` is used when no tile is significant, and alone in
   `mode: fixed`. Entries are a live tile id and one of its periods
@@ -1597,6 +1646,7 @@ choose the period it opens on).
 
 | Tile id | Format | KPI (kind: periods) | Filter | Title (fr / en / es) | Visual and options |
 |---|---|---|---|---|---|
+| `millesime` | `full` | `millesime` (live: day) | — (home page, pinned first) | Millésime / Vintage / Añada | `visual: photo`, `scene: mountain`, icon `glass`; the leader's cru under its value |
 | `snowfall_today` | `full` | `snowfall_chance` (live: day, morning, midday, afternoon, evening, night) | Snow | Chutes de neige / Snowfall / Nevadas | `visual: photo`, `scene: snowfall` |
 | `onpiste_powder` | `banner` | `onpiste_powder_chance` (live: day, morning, midday, afternoon) | Snow quality | Poudreuse sur piste / On-piste powder / Nieve polvo en pista | `visual: photo`, `scene: piste` |
 | `offpiste_powder` | `compact` | `offpiste_powder_chance` (live: day, morning, midday, afternoon) | Snow quality | Poudreuse hors-piste / Off-piste powder / Nieve polvo fuera de pista | — |
@@ -1641,8 +1691,8 @@ under a filter; each has the share button, see [Station page](#station-page)):
 | `station_lift_wind` | `lift_wind_chance` | Vent en altitude / Summit wind / Viento en altura | `effect: wind`, icon `wind` |
 | `station_avalanche` | `avalanche_risk` | Risque d'avalanche / Avalanche danger / Peligro de aludes | `effect: none` (the level colour fills the tile), icon `alert`; certified rosette |
 
-The home page (no filter) shows `bluebird_day` first (pinned), then up to 49
-live tiles ranked by their [visibility score](#home-page-visibility-score);
+The home page (no filter) shows `millesime` then `bluebird_day` first
+(pinned), then up to 48 live tiles ranked by their [visibility score](#home-page-visibility-score);
 `snowfall_today`, `onpiste_powder` and `whiteout` (day) are the fallback
 when no tile is significant. Under a filter, live tiles show once
 per day-grain period of today and tomorrow not over yet ("aujourd'hui",
@@ -1710,13 +1760,14 @@ impact is full. When `strong` is below `floor`, lower is stronger (a colder
 wind chill). Time slots (morning, midday…) can have their own `slots`
 thresholds (snow: less falls in a slot than in a day). Example: snow with a
 top 3 at 50 cm has impact 1; a bluebird day with a top 3 at 12 % is not
-significant (but stays pinned first, see below).
+significant (but stays pinned, see below).
 
 ### Priorities and thresholds per KPI
 
 | Rank | KPI | Tile | Priority | Measure | Floor | Strong | Alert |
 |---|---|---|---|---|---|---|---|
-| 1 | `bluebird_day_chance` | Bluebird | 1.0 (pinned) | probability | 25 % | 70 % | — |
+| 0 | `millesime` | Millésime | 1.0 (pinned first) | rating /10 | 5 | 8.5 | — |
+| 1 | `bluebird_day_chance` | Bluebird | 1.0 (pinned second) | probability | 25 % | 70 % | — |
 | 2 | `powder_alert_chance` | Snow alert | 1.0 | cm over 36 h (median) | 20 cm | 50 cm | — |
 | 3 | `snowfall_chance` | Snow | 1.0 | cm (median) | 5 cm (slots: 2 cm) | 30 cm (slots: 15 cm) | — |
 | 4 | `onpiste_powder_chance` | On-piste powder | 0.95 | cm after grooming (median) | 5 cm | 20 cm | — |
@@ -1777,8 +1828,9 @@ reliability = mean confidence of the top 3 (high 1.0, medium 0.85, low 0.65)
 ### Order of the page
 
 1. **Pinned** tiles (`home.pinned`), whatever their score, even when not
-   significant: the bluebird day, the base of the site (today's, or
-   tomorrow's once today's day is over). Their KPIs are not ranked again.
+   significant: the Millésime (the rating of the day), then the bluebird
+   day, the base of the site (today's, or tomorrow's once today's day is
+   over). Their KPIs are not ranked again.
 2. **Alerts**: a measure at or beyond the KPI's `alert` threshold, by score.
 3. **The other tiles** by score. Among the first `diversity.first` (6)
    ranked tiles, at most `per_category` (2) of one category (the KPI's first

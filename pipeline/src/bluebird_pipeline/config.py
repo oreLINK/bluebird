@@ -84,6 +84,8 @@ TimeTone = Literal["morning", "midday", "afternoon", "evening", "night"]
 # Colours of the levels of a `scale` display (`--scale-<tone>-*` tokens): the
 # European avalanche danger scale, 1 (green) to 5 (red and black checkerboard).
 ScaleTone = Literal["danger-1", "danger-2", "danger-3", "danger-4", "danger-5"]
+BandTone = Literal["gold", "silver", "bronze", "neutral", "wine"]
+"""Colours of the named bands of a `value` display: medals, neutral, wine (TILES.md §9)."""
 """Colour of the moment cell of the tile time badge (`--tone-<tone>-*` tokens of the site)."""
 
 DayTone = Literal["today", "tonight", "tomorrow"]
@@ -356,6 +358,15 @@ class DisplayBand(StrictModel):
 
     max: float | None = None
     label: Localized
+    tone: BandTone | None = Field(
+        default=None,
+        description=(
+            "Colour of the band on the tiles (`--band-<tone>-*` tokens): the leader's value in "
+            "its metal and its name on a medal pill on `full` / `banner` tiles, the value pills "
+            "of the expanded ranking tinted, without the band name (e.g. the crus of the "
+            "Millésime: gold, silver, bronze, neutral, wine)."
+        ),
+    )
 
 
 VERDICT_MAX_CHARS = 56

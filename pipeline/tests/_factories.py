@@ -121,7 +121,7 @@ def without_avalanche_source(config_dir: Path) -> None:
     The source needs the Météo-France API key (and the network), so the
     weather pipeline tests run without it; the source and the KPIs have their
     own tests (tests/bronze, tests/silver, tests/gold/test_avalanche_risk.py
-    and tests/gold/test_snow_depth.py).
+    tests/gold/test_snow_depth.py and tests/gold/test_millesime.py).
     """
     for name, old, new in [
         (
@@ -138,6 +138,11 @@ def without_avalanche_source(config_dir: Path) -> None:
             "kpis.yaml",
             "  - id: snow_depth_summit\n",
             "  - id: snow_depth_summit\n    enabled: false\n",
+        ),
+        (
+            "kpis.yaml",
+            "  - id: millesime\n",
+            "  - id: millesime\n    enabled: false\n",
         ),
         (
             "sources.yaml",
