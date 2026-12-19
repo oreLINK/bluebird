@@ -209,17 +209,47 @@ resort, in the manner of a weather widget:
   the text (1.7 s) when it comes into view and again when another day is
   swiped in (`--scale-sheen`, `--scale-sheen-tail`); none with reduced
   motion;
-- a tap opens the **expanded tile** (`TileSoloExpanded.svelte`):
-  it grows from the tile to almost the whole window, shows the period chosen
-  (value, sentence; for a scale level "4/5", its name, the gauge of the
-  five colours with the current one raised (`--scale-swatch`) and the
-  advice; reliability, **rank** of the
-  resort among those of its massif, shown nowhere else) and the whole
-  forecast. Order from the top: the KPI `description`; the value block of
-  the chosen period (time badge, value, scale level and gauge, reliability,
-  rank); its sentence (and a scale's advice); then **"Toute la prévision"**,
-  drawn after the tile option **`chart`** (`lib/zoomChart.ts`,
-  `tiles/solo/charts/`, checked against the KPI by `bluebird validate`):
+- a tap opens the **expanded tile** (`TileSoloExpanded.svelte`), on the
+  period shown. **Morph**: the tile grows into it and shrinks back into
+  the tile when it closes (FLIP: the window is laid out at its own size, a
+  `clip-path` opens it from the tile's box while the frame slides from the
+  tile's place, 460 ms on `cubic-bezier(0.2, 0.9, 0.25, 1.04)`; transform
+  and clip only, so the effect's canvas is never resized). The effect,
+  behind, grows with it; the text and controls (`[data-fade]`, the arrows)
+  fade in after 180 ms. Closing plays it back (380 ms): the text fades
+  first, the window shrinks into the tile's box and fades out over its
+  last 30 % on the tile; the backdrop fades out with it. A plain fade with
+  reduced motion. The frame is solid (`--surface`), like the tile, so the
+  page never shows through it while the blur behind fades in.
+  **Header** (`--tile-expanded-hero-h`, 19rem): the tile's effect, larger,
+  full width (a scale level: its colour); at the top left the place pill
+  "Pyrénées › Cauterets" (`--expanded-glass`, blurred), at the top right
+  "?" and × (44px, same glass); at the bottom the title (icon, rosette),
+  the value (3.75rem, clear of the snow stakes; a scale level "4/5" and its
+  name) and its sentence. It **swipes through the periods** like the tile,
+  with the same track (`tileSoloTrack.svelte.ts`) and arrows
+  (`TileSoloArrows.svelte`): when a day has several panels, the top half
+  of the header jumps days (double arrows), the bottom half goes through
+  every slot (single arrows). Everything below follows the period shown.
+  **Below**: the time badge and the exact date ("Vendredi 15 janvier,
+  toute la journée.", `slotWhen`), the KPI `description`, then a **grid of
+  facts** (2 columns, an odd last one spans the row): the value ("Valeur
+  médiane", "Probabilité", "Réponse"; a scale "Niveau" with the gauge of the
+  five colours, the current one raised, `--scale-swatch`, the card in the
+  level's colour); the **likely range** ("Fourchette", p10–p90 of a `value`
+  display, 8 chances in 10; one value when both ends round alike,
+  `panelRange`) or, for a `percent` or `levels` display, the **scenarios**
+  giving the condition ("21 sur 51", `favourableScenarios`); **reliability**
+  (word and dots); the **rank** of the resort among those of its massif
+  (shown nowhere else); then a scale's official advice. The whole
+  forecast chart ("Toute la prévision", option `chart`, below) is **not
+  shown for now**: the data truly useful per KPI are being reviewed; the
+  option is still validated and its code kept (`lib/zoomChart.ts`,
+  `tiles/solo/charts/`). Its "?" blurs it and lays the explanation of the
+  KPI on top (`TileBack`, the back of the ranking tiles).
+
+  Charts of the option `chart` (disabled for now, see above), checked
+  against the KPI by `bluebird validate`:
 
   | `chart` | Needs | Draws | Tiles |
   |---|---|---|---|
@@ -236,10 +266,8 @@ resort, in the manner of a weather widget:
   `visibility.strong` is above `floor`, `≤` otherwise); the axis always
   reaches the next threshold beyond the data. The chosen period sits on a
   tinted band (`--chart-chosen`, never a fade: it would alter the official
-  colours); every mark is a button (a tap shows its period on top), every
-  day caption too (the whole day), hover or keyboard focus gives a
-  tooltip. Its "?" blurs it and lays the explanation of
-  the KPI on top (`TileBack`, the back of the ranking tiles).
+  colours); every mark is a button, every day caption too (the whole day),
+  hover or keyboard focus gives a tooltip.
 
 A solo tile has exactly one KPI, live, with `verdicts` (or a `scale`
 display); no `visual`, no `webcam`. Height: `--tile-solo-h` (10.75rem) for
@@ -667,7 +695,8 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 | Snow stake: snow (crust, body, deep shade; the summit's colder snow), farther snow, crest behind the summit | `--solo-drift-1…3`; `--solo-drift-summit-1…3`; `--solo-drift-far-1…2`; `--solo-crest-1…2` | white · `#f1f5fb` · `#c8d5ea`; white · `#ecf3fd` · `#b9cbe8`; `#dbe4f2` · `#cdd8ea`; `#dfe7f3` · `#9fb0c9` | `#9db2d6` · `#4a6290` · `#1f2f52`; `#b8ccef` · `#4f6a9e` · `#1b2c54`; `#2a3c62` · `#16233f`; `#3b5079` · `#16233f` |
 | Snow stake: rim of the crust, ripples, shadows, grain, spindrift, glints; rocks, dry grass | `--solo-drift-rim` · `-ripple` · `-shade` · `-grain` · `-spin` · `-glint`; `--solo-rock-1…2` · `--solo-grass` | white · `#a9bbd8` · `#8ea3c6` · white 35 % · white 85 % · `#7fa8ec`; `#6b707a` · `#8c929c` · `#9a8f63` | ice 75 % · `#132039` · `#0b1428` · white 22 % · ice 60 % · `#eef4ff`; `#3a414d` · `#59616e` · `#6c6a4e` |
 | Snow stake at the summit: rime ice, its outline, frost over the stake, glaze of the crust | `--solo-ice` · `--solo-ice-edge` · `--solo-ice-frost` · `--solo-ice-glaze` | `#f5faff` · `#8fb2dd` · white · white 95 % | `#dbe9ff` · ice 90 % · `#cfe0f5` · ice 55 % |
-| Charts of the expanded solo tile: marks, sunshine fill, chosen period | `--chart-mark` · `--chart-sun` · `--chart-chosen` | `--prob-high` (`#1d4ed8`) · `#c77700` · blue 9 % | `#4f8cff` · `#cc8714` · blue 14 % |
+| Charts of the expanded solo tile (not shown for now): marks, sunshine fill, chosen period | `--chart-mark` · `--chart-sun` · `--chart-chosen` | `--prob-high` (`#1d4ed8`) · `#c77700` · blue 9 % | `#4f8cff` · `#cc8714` · blue 14 % |
+| Place pill and buttons over the header of the expanded solo tile (blurred) | `--expanded-glass` | white 62 % | midnight 55 % |
 | Gauge of a `scale` level in the expanded solo tile | `--scale-swatch` (set by every `data-scale` level) | level colours; level 5 chequered at 6px | same |
 | Sheen of a `scale` solo tile (once when it comes into view or another day is shown) | `--scale-sheen` · `--scale-sheen-tail` | white 34 % · white 10 % | same |
 | Fill of a patterned `scale` level on a solo tile and its expanded box | `--scale-solo-fill` (level 5 only) | red, the red and black chequer (22px) rising from the bottom right corner | same |
@@ -744,6 +773,7 @@ Sora Variable, self-hosted (`@fontsource-variable/sora`, `--font-sans`,
 | Card frame | `--tile-frame-h` 2px (top and bottom borders) |
 | Odds button | `--odds-button-h` 5.25rem (`compact`: 3.625rem) |
 | `solo` tile | `--tile-solo-h` 10.75rem for every solo tile; head: title 1.0625rem 700 left, time badge right; padding 26px on the sides (room for the edge arrows, centred on the height); value 2.75rem (a scale level too, with "/5" at 0.45em and its step name 1.25rem beside it), sentence 0.9375rem 600 on two lines at most, dots 7px; one column, two from 768px, three from 1100px |
+| Expanded solo tile | the window inset 16px (+ safe areas) and `--gutter`, at most 560px wide, `--surface`; header `--tile-expanded-hero-h` 19rem: place pill 2rem high at 16px, "?" and "×" 44px round at 10px, value 3.75rem, sentence 1.0625rem 600; below: padding 16px 18px, facts in 2 columns 10px apart, cards 14px padding, radius `--radius-m`, label 0.75rem 600, figure 1.375rem 700 |
 | Inner padding | 14px |
 | Corner badge slot | top 17px (time badge centred on "?"), left 12px, right 56px (clear of "?"); badges stacked, 6px apart |
 | "?" / "×" button | 2.25rem round, top and right 10px |
@@ -762,6 +792,7 @@ and `banner` span two grid rows (`tileRows`).
 | Chip | surface at 75 %, 1px `--line`, inset highlight; chosen: `--brand`, no glass |
 | Mood chip | `--surface` inside a 1px border of the `--mood-*` band, text in the same band (`background-clip: text`), both sliding left to right over 4 s (the band repeats once over 200 % of the chip); chosen: the `--mood-fill-*` band with white text; static with reduced motion. The only moving chip, never a page background |
 | "?" on an image | white 20 %, white 50 % edge, blur 10px; on the card: `--pill-bg` |
+| Place pill and buttons of the expanded solo tile | `--expanded-glass` (white 62 % light, midnight 55 % dark), blur 12px saturate(140%), buttons with a 1px `--glass-edge`; opaque `--surface` with reduced transparency |
 | Floating menu (share menu) | `--menu-glass` (white 62 % light, midnight 52 % dark), 1px `--glass-edge`, `inset 0 1px 0 --glass-hi` + `--menu-shadow`, `backdrop-filter: blur(24px) saturate(180%)`, radius `--radius-l`; rows on `--menu-row` when hovered or focused; opaque `--surface` with reduced transparency |
 
 Every glass surface falls back to its opaque colour with

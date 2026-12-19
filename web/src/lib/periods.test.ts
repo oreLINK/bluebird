@@ -17,6 +17,7 @@ import {
   skiDayAt,
   slotLabel,
   slotDates,
+  slotWhen,
   slotTime,
   timeLegend,
   tileTitle,
@@ -194,6 +195,15 @@ describe('periods', () => {
     expect(slotDates(morning!, 'Europe/Paris')).toMatchObject({ kind: 'slot', date: T });
     const overnight = { ...day!, periodId: 'overnight', skiDay: D };
     expect(slotDates(overnight, 'Europe/Paris')).toEqual({ kind: 'night', date: D, next: T });
+  });
+
+  it('writes the exact date of a slot, capitalised', () => {
+    const at1830 = ms(at(D, '18:30'));
+    const [evening, , day] = payloadSlots(payload, at1830);
+    const t = (key: string, vars: Record<string, string>) => `${key}|${Object.values(vars).join('|')}`;
+    expect(slotWhen(day!, 'Europe/Paris', 'fr', t)).toMatch(/^Back\.whenDay\|/);
+    const slot = slotWhen(evening!, 'Europe/Paris', 'fr', (key, vars) => `${vars.date}, ${vars.start} – ${vars.end}`);
+    expect(slot).toMatch(/^[A-ZÉ]\S* \d+ \S+, \d\d:\d\d – \d\d:\d\d$/);
   });
 
   it('lists every time badge for the guide page, from the config', () => {

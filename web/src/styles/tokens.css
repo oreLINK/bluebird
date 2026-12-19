@@ -304,6 +304,7 @@
 
   /* Full-window sheets (pages): stronger Liquid Glass over the blurred page */
   --sheet-bg: rgba(241, 245, 252, 0.72);
+  --expanded-glass: rgba(255, 255, 255, 0.62); /* place pill and buttons over the header of the expanded solo tile */
   --sheet-blur: 42px;
 
   --focus: #1d4ed8;
@@ -370,6 +371,8 @@
     --glass-solid: #0b1530;
     --glass-border: rgba(160, 190, 255, 0.12);
     --sheet-bg: rgba(5, 11, 24, 0.74);
+  --expanded-glass: rgba(8, 18, 38, 0.55);
+    --expanded-glass: rgba(8, 18, 38, 0.55);
     --rewind-red: #c8102e;
     --on-rewind: #ffffff;
     --live-bg: #d0021b;
@@ -514,6 +517,7 @@
   --glass-solid: #0b1530;
   --glass-border: rgba(160, 190, 255, 0.12);
   --sheet-bg: rgba(5, 11, 24, 0.74);
+  --expanded-glass: rgba(8, 18, 38, 0.55);
   --rewind-red: #c8102e;
   --on-rewind: #ffffff;
   --live-bg: #d0021b;

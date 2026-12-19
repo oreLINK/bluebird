@@ -230,8 +230,8 @@ bluebird/
 │   │   │   └── generated/     # GENERATED TypeScript types (npm run gen:types)
 │   │   ├── tiles/             # registry.ts, tileModel.ts, options.ts, summary.ts (see "Naming" below)
 │   │   │   ├── ranking/       # TileFull, TileBanner, TileCompact and their parts: TileOdds, TileRanking*, TileTitleStyled
-│   │   │   ├── solo/          # TileSolo (station page), TileSoloExpanded, TileSoloEffect, TileSoloShare, tileSolo*.ts
-│   │   │   │   └── charts/    # Chart* of the expanded solo tile
+│   │   │   ├── solo/          # TileSolo (station page), TileSoloExpanded, TileSoloArrows, TileSoloEffect, TileSoloShare, tileSolo*.ts
+│   │   │   │   └── charts/    # Chart* of the expanded solo tile (not shown for now)
 │   │   │   └── parts/         # shared by every format: TileFlip, TileBack, TileArt, TileMedia, TileSkeleton, TileFallback, Badge*, ReliabilityDots
 │   │   ├── components/        # the app around the tiles: App*, Page*, Picker*, ChipBar, DataFreshness, Flag, FlagCountry, Icon
 │   │   ├── assets/photos/     # banner photos + credits.yaml (see its README)
@@ -1133,22 +1133,34 @@ resort's massif, `dataMassif`). The chip bars are hidden (`AppHeader` `bars`).
   accepts the file, otherwise a download; a share refused because the tap
   is too old (`NotAllowedError`) leaves a "Partager" button in the menu.
   Nothing is sent anywhere.
-- **Expanded tile** (`tiles/solo/TileSoloExpanded.svelte`): a tap on a panel; it grows
-  from the tile (opening transition only: App drops it with its data) and
-  shows, from the top: the KPI description, the chosen period (value, scale
-  level and gauge, reliability, rank), its sentence (and a scale's advice),
-  then "Toute la prévision", a chart chosen by the tile option `chart`
-  (`config/tiles.yaml`; `lib/zoomChart.ts`, `tiles/solo/charts/`): `columns`
-  (median columns with a p10–p90 whisker: snow, summit wind), `range`
-  (p10–p90 bar and median dot: wind chill), `timeline` (each day along its
-  hours, slots filled by the `verdict_driver` share: sunshine), `rings`
-  (one ring per day with the drivers that have a unit: bluebird),
-  `profile` (the resort's mountain split at the bulletin's elevation limit,
-  in the official colours: avalanche); without the option, one row per
-  period. Thresholds of `display.bands` are dashed lines named in a legend
-  after their notable side (`visibility.strong`); a tap on a mark or a day
-  caption shows that period on top. "?" blurs it and lays `TileBack` on top.
-  Drawn by `App.svelte` outside the inert page.
+- **Expanded tile** (`tiles/solo/TileSoloExpanded.svelte`): a tap on a panel. The
+  tile grows into it and shrinks back into the tile on close (a FLIP morph
+  with the Web Animations API: `clip-path` from the tile's box plus a
+  translation of the frame; the text fades in once grown and out before
+  shrinking; a fade with reduced motion; `close()` plays the animation,
+  then calls App's `onclose`, so no Svelte outro reads removed data).
+  Header: the tile's effect, larger, the place pill ("Pyrénées ›
+  Cauterets"), "?" and ×, then title, value and sentence; it swipes
+  through the periods with the tile's track (`tiles/solo/tileSoloTrack.svelte.ts`,
+  `SoloTrack`, shared with `TileSolo`) and arrows
+  (`tiles/solo/TileSoloArrows.svelte`): days in the top half, slots in the
+  bottom half. Below: time badge and exact date (`slotWhen` in
+  `lib/periods.ts`, also used by `TileBack`), description, then a grid of
+  facts: value (a scale level with its gauge), likely range (`panelRange`)
+  or favourable scenarios (`favourableScenarios`, both in
+  `lib/stationPage.ts`), reliability, rank in the massif; a scale's advice.
+  "?" blurs it and lays `TileBack` on top. Drawn by `App.svelte` outside
+  the inert page.
+  The whole forecast chart ("Toute la prévision") is **not shown for now**
+  (which data are truly useful per KPI is still open); the tile option
+  `chart` is still validated and its code kept (`lib/zoomChart.ts`,
+  `tiles/solo/charts/`): `columns` (median columns with a p10–p90 whisker:
+  snow, summit wind), `range` (p10–p90 bar and median dot: wind chill),
+  `timeline` (each day along its hours, slots filled by the
+  `verdict_driver` share: sunshine), `rings` (one ring per day with the
+  drivers that have a unit: bluebird), `profile` (the resort's mountain
+  split at the bulletin's elevation limit, in the official colours:
+  avalanche); without the option, one row per period.
 - **Search** (`components/PickerStation.svelte`, the magnifier of the
   header): every resort of every massif, `searchStations` (accents, case and
   hyphens ignored, short names starting with the query first), flags and

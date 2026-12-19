@@ -16,7 +16,8 @@ import periodsYaml from '@config/periods.yaml';
 import type { Kpi, ResolvedTile, Tile } from './config';
 import type { MassifDaily } from './data';
 import type { BadgeDay, Localized, Period, PeriodsFile } from './generated/periods';
-import { localizedFrom, sameInAll } from './i18n/core';
+import { formatLongDate, formatTime } from './format';
+import { type Locale, localizedFrom, sameInAll } from './i18n/core';
 
 export type { Period };
 /** Colour of the moment cell of the time badge (`--tone-<tone>-*` tokens). */
@@ -218,6 +219,37 @@ export function slotDates(
   }
   const date = new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(slot.start));
   return { kind: 'slot', date, start: slot.start, end: slot.end };
+}
+
+type WhenKey = 'back.whenDay' | 'back.whenNight' | 'back.whenDate' | 'back.whenSlot';
+
+/**
+ * The exact date of a slot in words, capitalised: "Samedi 16 janvier, toute
+ * la journée.", "Samedi 16 janvier, de 06:00 à 12:00." (the tile back and
+ * the expanded solo tile). `t` is the translator (`i18n.t`).
+ */
+export function slotWhen(
+  slot: Slot,
+  timeZone: string,
+  locale: Locale,
+  t: (key: WhenKey, vars: Record<string, string>) => string,
+  periods: Period[] = periodsFile.periods,
+): string {
+  const dates = slotDates(slot, timeZone, periods);
+  const date = formatLongDate(dates.date, locale);
+  const text =
+    dates.kind === 'day'
+      ? t('back.whenDay', { date })
+      : dates.kind === 'night'
+        ? t('back.whenNight', { date, next: formatLongDate(dates.next, locale) })
+        : dates.kind === 'date'
+          ? t('back.whenDate', { date })
+          : t('back.whenSlot', {
+              date,
+              start: formatTime(dates.start, locale, timeZone),
+              end: formatTime(dates.end, locale, timeZone),
+            });
+  return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 }
 
 /** One line of the time badge legend (page "Lire une tuile", block `time_badges`). */

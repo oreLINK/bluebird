@@ -29,7 +29,7 @@
   } from '../../lib/format';
   import { i18n } from '../../lib/i18n/i18n.svelte';
   import { displayOf, type KpiView } from '../../lib/kpiView';
-  import { slotDates, type TileTime } from '../../lib/periods';
+  import { slotWhen, type TileTime } from '../../lib/periods';
   import type { Photo } from '../../lib/photos';
   import BadgeTime from './BadgeTime.svelte';
   import { reliability, sharedWindow } from '../../lib/ranking';
@@ -43,23 +43,9 @@
 
   const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(i18n.locale) + text.slice(1);
   /** The exact date of the period shown, in words. */
-  const when = $derived.by(() => {
-    if (view.kind !== 'live' || !view.slot) return '';
-    const dates = slotDates(view.slot, view.timezone);
-    const date = formatLongDate(dates.date, i18n.locale);
-    if (dates.kind === 'day') return capitalize(i18n.t('back.whenDay', { date }));
-    if (dates.kind === 'night') {
-      return capitalize(i18n.t('back.whenNight', { date, next: formatLongDate(dates.next, i18n.locale) }));
-    }
-    if (dates.kind === 'date') return capitalize(i18n.t('back.whenDate', { date }));
-    return capitalize(
-      i18n.t('back.whenSlot', {
-        date,
-        start: formatTime(dates.start, i18n.locale, view.timezone),
-        end: formatTime(dates.end, i18n.locale, view.timezone),
-      }),
-    );
-  });
+  const when = $derived(
+    view.kind === 'live' && view.slot ? slotWhen(view.slot, view.timezone, i18n.locale, i18n.t) : '',
+  );
 
   const kpi = $derived(view.kpi);
   const ranking = $derived(view.kind === 'live' ? view.ranking : []);

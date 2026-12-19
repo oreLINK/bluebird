@@ -83,19 +83,23 @@ it from the list, with its flag and its département.
   les pistes."); at level 5 the official red and black chequer rises from
   a corner of the red tile; a soft band of light crosses the tile once
   when it appears or another day is shown (nothing for visitors who turn
-  animations off); the expanded tile adds the five levels of the scale with
+  animations off); the enlarged tile adds the five levels of the scale with
   the current one raised and the whole advice; its text stays readable
   on every colour.
-- Tap a tile to enlarge it: what the indicator measures, the value of the
-  period chosen with where the resort ranks among those of its massif
-  ("1 / 18"), its sentence, then the whole forecast as a chart: snow and
-  summit wind in columns with their likely range, wind chill as ranges
-  with the risk thresholds, sunshine as a strip of the day filled by the
-  sunny share of each slot, bluebird as one ring per day with fresh snow
-  and sunny hours, avalanche danger as the resort's mountain split at the
-  bulletin's elevation in the official colours. Tap a bar, a point or a
-  day to show it on top. Its **?** explains how the
-  indicator is computed.
+- Tap a tile to enlarge it: the tile grows to almost the whole screen
+  and shrinks back into its place when closed. At the top, its animation
+  in large with the massif and the resort, the name of the indicator, the
+  value and its sentence; swipe it sideways to go through the periods,
+  exactly as on the tile (the top half jumps from day to day, the bottom
+  half goes through the times of the day). Below, for the period shown:
+  its exact date, what the indicator measures, then four boxes: the value
+  (for avalanche danger, the five levels of the scale with the current one
+  raised), the likely range of the value (8 chances in 10) or how many
+  weather scenarios out of all give the condition, the reliability, and
+  where the resort ranks among those of its massif ("1 / 18"); for
+  avalanche danger, the whole official advice. Its **?** explains how the
+  indicator is computed. The detailed forecast chart is set aside for now,
+  while we choose the data truly useful for each indicator.
 - The sentences are written in advance by the Bluebird team, in French,
   English and Spanish, one per range of values: nothing is generated on
   the fly.
