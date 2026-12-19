@@ -6,7 +6,6 @@ import '@fontsource-variable/sora';
 import '@fontsource/barlow-semi-condensed/800-italic.css';
 import './styles/tokens.css';
 import './styles/base.css';
-import './styles/glass.css';
 
 document.documentElement.lang = i18n.locale;
 

@@ -34,7 +34,7 @@ describe('prefs', () => {
   it('deletes every site preference and nothing else', () => {
     for (const key of PREF_KEYS) writePref(key, 'v');
     window.localStorage.setItem('other-site', 'x');
-    expect(clearPrefs()).toBe(4);
+    expect(clearPrefs()).toBe(PREF_KEYS.length);
     expect(storedPrefs()).toEqual([]);
     expect(readPref('locale')).toBeNull();
     expect(window.localStorage.getItem('other-site')).toBe('x');

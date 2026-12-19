@@ -11,7 +11,8 @@ on or off the pistes.
 
 Once a season is over, a **Rewind** looks back at it: which resort got the
 most snow, the longest snowfall, the snowiest slopes and the snowiest
-off-piste terrain around them. The first one is **Rewind 25/26**.
+off-piste terrain around them. The first one is **Rewind 25/26** (hidden
+for now, with the Mood filter: both come back later).
 
 It is built for your phone, in French, English or Spanish.
 
@@ -19,16 +20,15 @@ It is built for your phone, in French, English or Spanish.
 
 ## What you see
 
-At the top, the Bluebird logo sits on the left (it always leads back to
-the indicators) and, on the right, a magnifier to find a resort (see
-[A page per resort](#a-page-per-resort)), a button for light or dark mode,
-and a button with the flag of the current language, which opens a small
-window to choose another language. The site starts in your phone's or computer's language
-when it is French, English or Spanish, in French otherwise. Below the name, a line with a pin tells
-you **where** you are ("Pyrénées › Hautes-Pyrénées"); tap it to change
-place (see [Places](#places)). Under it, a row of round buttons with an
-icon each (Rewind, Mood and the six categories) narrows the page, then more
-buttons in the same row go further step by step (see [Filters](#filters)). The
+At the top sits the Bluebird logo, centred (it always leads back to the
+indicators). There is no bar around it: the page simply fades away under
+it as you scroll. Scrolling down, the logo shrinks into a small glass
+island; scrolling up, it grows back. Below it floats one row of glass
+buttons that stays in place while the page scrolls: first the place you
+chose, with a pin ("Pyrénées"); tap it to change place (see
+[Places](#places)). Then the buttons with an icon each (the six
+categories) narrow the page, and more buttons in the same row go further
+step by step (see [Filters](#filters)). The
 tiles come right after: each one says which moment it is about with its
 small time badge (the update time is in the explanation of each tile and
 on the service status page). Each
@@ -36,12 +36,46 @@ tile then answers one question for one **time slot** (see [Available
 indicators](#available-indicators)) and presents the resorts like the odds of
 a match on a betting site.
 
+### The navigation bar
+
+A floating glass bar at the bottom of the screen goes from one view to
+another: **KPI** (the rankings above), **Stations** (the list of resorts),
+**Menu**, and, just beside it, a round **search** button, the two centred
+on the screen. A glass lens sits under the current view; when you pick
+another one, the lens flows there like a drop of liquid glass (it
+stretches on the way and settles with a small bounce), as on the latest
+iPhones. Tapping the current view again brings you back to the top. The
+bar shrinks while you scroll down (the current view and the search only)
+and grows back as soon as you scroll up. On a computer it becomes a glass column on the left of the screen,
+which can be narrowed to its icons; Ctrl K (⌘K on a Mac) opens the search.
+The end of every page keeps room under the last tile so the bar never
+hides it.
+
+- **Stations**: every resort, under its mountain range (the Pyrenees for
+  now; tap the range's name to fold or unfold it, remembered on your
+  device), then by département or region, each with its country's flag.
+  Tap one to open its page.
+- **Search**: a large field that finds **everything** as you type:
+  resorts, indicators, settings (light or dark mode, language) and the
+  pages and their sections. Capitals, accents and hyphens don't matter, and
+  a word in any of the three languages works ("nieve" finds Snowfall). The
+  phone keyboard opens without word suggestions. A result leads to the
+  right place: a resort opens its page, an indicator opens its category
+  with its tile briefly outlined, a setting is applied at once, a page
+  opens at the right section. With nothing typed, your last ten searches
+  are listed (a button clears them).
+- **Menu**: appearance (System, Light or Dark), language (the site starts
+  in your phone's or computer's language when it is French, English or
+  Spanish, in French otherwise), then the pages: **About**, **Reading a
+  tile**, **Service status** (with a coloured dot), **Legal notice**,
+  **Privacy**, and a link to the project's source code on GitHub.
+
 ### A page per resort
 
 Every resort has its own page (for example `…/bluebird/stations/pyrenees/cauterets/`),
-reached by tapping a resort in any ranking or by the magnifier at the top:
-type a few letters of its name (accents and hyphens don't matter) and pick
-it from the list, with its flag and its département.
+reached by tapping a resort in any ranking, in the **Stations** list or
+in the search: type a few letters of its name (accents and hyphens don't
+matter) and pick it from the list, with its flag and its département.
 
 - At the top, a photo of the resort fading into the page, its name in large
   letters, its country's flag (several for a ski area across a border),
@@ -195,7 +229,7 @@ tidy; switching filter brings the matching tiles in with a short animation.
 
 ### Places
 
-Tap the place line (the pin): a window grows out of it, with a picture of
+Tap the place button (the pin): a window grows out of it, with a picture of
 the mountains, the place you chose in large and its number of resorts, then
 one list per level, each choice with its number of resorts (the current one
 ticked):
@@ -218,7 +252,7 @@ Every tile then ranks the resorts of the chosen place only ("1. Cauterets,
 2. Luz Ardiden…" in the Hautes-Pyrénées). In the window, a choice applies
 at once; **All resorts**, first of a list, goes back up one level. The
 window stays open while a finer level remains and shrinks back into the
-place line otherwise (or with its **×**); the whole place you chose is
+place button otherwise (or with its **×**); the whole place you chose is
 remembered on your device.
 
 ### Filters
@@ -231,8 +265,7 @@ The filters work like those of a music app on the phone, one level at a time:
    ordered automatically: strong values first, at the right time of day,
    when the forecast is reliable (see
    [How the home page is chosen](#how-the-home-page-is-chosen)). The filter row shows
-   **Rewind 25/26** (in red), **Mood** (its name and outline shimmer in moving
-   colours, see [Moods](#moods)) and the six categories **Snow**, **Snow quality**,
+   the six categories **Snow**, **Snow quality**,
    **Sky**, **Comfort**, **Getting there** and **Safety** (see
    [Categories](#categories)).
 2. Tap a category, for example **Snow quality**: its button fills in, moves
@@ -260,6 +293,8 @@ down to its last level (for example Mood, On site, Freerider): next time the
 site opens straight on it.
 
 ### Moods
+
+*Hidden for now: the Mood filter comes back later, as described here.*
 
 **Mood** answers the wish of the day, not your skiing level: the same skier
 can be a Freerider on a powder day and pick Dolce vita when the sun is out.
@@ -315,6 +350,8 @@ tile.
 
 
 ### Rewind 25/26
+
+*Hidden for now: the Rewind filter comes back later, as described here.*
 
 The red **Rewind 25/26** filter, the first of the filter row, replaces the
 day's tiles with a review of the 2025/26 season (1 December 2025 to 1 May
@@ -698,7 +735,7 @@ the mean of the three best resorts of your place.
   chill; chains needed, lifts in the wind; avalanche danger (the official
   Météo-France level), wind-blown snow.
 - Updated every 6 hours; tiles of slots that are over disappear on their own.
-- A service status page (linked from the footer), and the last valid values kept (and flagged)
+- A service status page (in the Menu), and the last valid values kept (and flagged)
   when an update fails.
 - Betting-style tiles: one tile per indicator, swiped through its moments,
   showing the podium of the moment (the leader large, then the second and
@@ -723,26 +760,27 @@ the mean of the three best resorts of your place.
   webcams: Cauterets.
 - Enlarged tiles: the full ranking, the exact date and hours of the moment, and a **?** that explains the indicator and the reliability for that moment.
 - Filters in levels, like a music app: category of indicator (Snow, Snow
-  quality, Sky, Comfort, Getting there, Safety) or the Rewind, then sub-category, then day (Today, Tomorrow), then time
+  quality, Sky, Comfort, Getting there, Safety), then sub-category, then day (Today, Tomorrow), then time
   slot (the only level showing time-slot tiles); **Moods** for the wish of
   the day (On site: Freerider, Carver, Dolce vita, Snowplough, Little ones;
-  On the way: heading up or down tomorrow); a home page led by the
+  On the way: heading up or down tomorrow; hidden for now); a home page led by the
   bluebird day, then the tiles that matter most right now (big snowfalls,
   alerts, the next time slot, tomorrow from the evening), up to 50.
 - **Rewind 25/26**: the review of the 2025/26 season in the Pyrenees (most
   snow, longest snowfall, most snow on the slopes, most off-piste snow, ideal
-  snow cover days, fewest white days), behind its own red filter.
-- A place line above the filters (mountain range, then département, then
-  linked ski area when there is one, chosen in a window that grows out of
-  the line), filter buttons with icons, then at the top right, in one
-  frosted capsule, the search, the appearance and a flag button for the language
-  (French, English or Spanish), and next to it an appearance button: System
-  (follows your phone, the default), Light or Dark, its icon showing your
-  choice. All are remembered on your device.
-- More room for the tiles while you scroll: scrolling down folds the place
-  line and the filter buttons into one line that recalls your choices (the place, and
-  the filter if you chose one); scrolling up, or tapping that line, brings
-  them back. The logo and the appearance and language buttons stay.
+  snow cover days, fewest white days), behind its own red filter (hidden
+  for now).
+- A row of floating glass buttons under the logo: the place (mountain
+  range, then département, then linked ski area when there is one, chosen
+  in a window that grows out of the button) and the filter buttons with
+  icons; the language (French, English
+  or Spanish) and the appearance (System, the default, Light or Dark) are
+  in the Menu. All are remembered on your device.
+- A header that melts into the page: the logo centred, the page fading
+  away under it; scrolling down, the logo and the bottom bar shrink to leave
+  room for the tiles, while the place and the filters stay at hand under
+  it; scrolling up brings everything back. Every movement is
+  smooth and still when your phone asks for reduced motion.
 - A clean "starry night" design: midnight blue and electric blue, frosted
   glass cards, one very legible free typeface (Sora) for
   titles, numbers and text, and the sporty italic kept for the logo. The large
@@ -760,10 +798,10 @@ the mean of the three best resorts of your place.
   legal notice.
 - A page per resort (see [A page per resort](#a-page-per-resort)): eight
   indicator tiles for the resort alone, swiped through the time slots,
-  each with a button to share it as a picture, and a search by name at the
-  top of every page.
-- A short footer: the GitHub logo (link to the project's source code) and
-  small links to **About**, **Reading a tile** (an example tile and its
+  each with a button to share it as a picture.
+- A navigation bar at the bottom (see [The navigation bar](#the-navigation-bar)):
+  KPI, Stations, Menu and a search that finds everything. No footer: the
+  Menu lists the pages **About**, **Reading a tile** (an example tile and its
   explanation, with numbered marks explaining every part: the time badge and
   its colours, the LIVE badge, the podium and reliability dots, the arrows,
   the enlarged tile, and each section of the explanation; then what the blue rosette of certified tiles
@@ -814,13 +852,9 @@ the mean of the three best resorts of your place.
   indicator, and get an event such as "Journée bluebird probable demain à
   Cauterets (78 %)".
 - **My resorts**: a star on your favourite resorts, remembered on your
-  device, and a "Mes stations" button in the place line.
+  device, and a "Mes stations" button next to the place.
 - **Share a tile**: send a tile as an image, or a link that reopens the
   same place and filters.
-- **A menu bar at the bottom**: a floating glass bar at the bottom of the
-  screen, like on the latest iPhones, to go from the rankings to the resort
-  pages, to the search, and to everything now at the bottom of the page
-  (about, legal notice, privacy, service status, language and appearance).
 - **Offline mode**: install the site on your phone; it keeps the last update
   for when there is no network in the mountains.
 - **Yesterday's verdict**: what we forecast against what really happened

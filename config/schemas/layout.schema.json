@@ -87,7 +87,7 @@
         },
         "limit": {
           "default": 50,
-          "description": "Most tiles on the home page, pinned included (the footer stays reachable).",
+          "description": "Most tiles on the home page, pinned included (the page stays short).",
           "minimum": 1,
           "title": "Limit",
           "type": "integer"

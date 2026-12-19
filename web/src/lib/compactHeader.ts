@@ -1,12 +1,12 @@
 /**
- * Compact header (pure, unit-tested): the two chip bars of the header fold
- * away while the page scrolls down and come back when it scrolls up; folded,
- * one row recalls the chosen place and the chosen filter (two pills at most).
+ * Compact chrome (pure, unit-tested): while the page scrolls down, the
+ * header's logo shrinks into its glass island and the bottom bar shrinks to
+ * its current tab; both grow back as soon as the page scrolls up. One state
+ * for both, kept by App.svelte.
  */
-import type { FilterChip } from './filterLevels';
 
 export interface ScrollState {
-  /** The chip bars are folded. */
+  /** The header and the bottom bar are shrunk. */
   collapsed: boolean;
   /**
    * Scroll position the next move is measured from: the lowest point reached
@@ -17,9 +17,9 @@ export interface ScrollState {
 }
 
 export interface ScrollOptions {
-  /** Above this scroll position (px) the bars always stay open. */
+  /** Above this scroll position (px) nothing is shrunk. */
   minY: number;
-  /** Distance (px) to scroll in one direction before folding or opening. */
+  /** Distance (px) to scroll in one direction before shrinking or growing back. */
   threshold: number;
 }
 
@@ -38,20 +38,4 @@ export function nextScrollState(
   // Follow the current direction: open → lowest point, folded → highest point.
   if (state.collapsed ? y > state.anchor : y < state.anchor) return { ...state, anchor: y };
   return state;
-}
-
-export interface HeaderSummary {
-  /** The deepest chosen place (massif, zone or linked area), if any. */
-  place: FilterChip | null;
-  /** The chosen filter levels, level 1 first; empty when no filter is chosen. */
-  filter: FilterChip[];
-}
-
-/** What the folded header recalls: at most one place pill and one filter pill. */
-export function headerSummary(places: FilterChip[], filters: FilterChip[]): HeaderSummary {
-  const chosenPlaces = places.filter((c) => c.pressed).sort((a, b) => a.level - b.level);
-  return {
-    place: chosenPlaces.at(-1) ?? null,
-    filter: filters.filter((c) => c.pressed).sort((a, b) => a.level - b.level),
-  };
 }

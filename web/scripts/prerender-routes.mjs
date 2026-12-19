@@ -4,6 +4,8 @@
 // Each copy is the built index.html with its own <title> and description;
 // the app reads the path (src/lib/routes.ts) and shows the right view.
 //
+//   dist/stations/index.html, dist/search/index.html, dist/menu/index.html
+//                                                 the views of the bottom bar
 //   dist/stations/<massif>/<station>/index.html   every station of an enabled massif
 //   dist/<page>/index.html                        every page of config/pages.yaml
 //   dist/404.html                                 any other path: the app sends it home
@@ -51,6 +53,16 @@ for (const massif of massifs.filter((m) => m.enabled !== false)) {
     );
     count++;
   }
+}
+
+const VIEWS = [
+  ['stations', 'Stations', 'Toutes les stations de ski, massif par massif.'],
+  ['search', 'Rechercher', 'Rechercher une station, un KPI, une page ou un réglage.'],
+  ['menu', 'Menu', 'Réglages et pages de Bluebird.'],
+];
+for (const [path, title, description] of VIEWS) {
+  await write(path, withHead(index, `${title} · Bluebird`, description));
+  count++;
 }
 
 for (const page of pages) {

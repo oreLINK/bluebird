@@ -1,566 +1,315 @@
 <!--
-  Sticky app bar on frosted glass (header A): logo on the left (a link to the
-  home page); on the right, one glass capsule holding three icon buttons
-  split by hairlines: the station search (magnifier, opens
-  PickerStation.svelte), the appearance (icon of the current choice: system,
-  light, dark; opens PickerTheme.svelte) and the flag of the current
-  language (opens PickerLanguage.svelte). Below:
-    - the place line, a breadcrumb of the chosen place levels of
-      lib/geoLevels.ts ("Pyrénées › Hautes-Pyrénées", a pin before, a chevron
-      after): a tap opens the place view (PickerPlace.svelte), which grows out
-      of it;
-    - the filter chips (ChipBar.svelte), glass pills with an icon: every
-      level-1 filter, then once one is chosen (it fills, with a ×, and hides
-      the others) its next levels (sub-category, day, time slot; sub-mood and
-      mood) in the same row.
-  The station page has none of these rows (`bars` false).
-
-  Compact mode (lib/compactHeader.ts): while the page scrolls down, the two
-  chip bars fold away and one row recalls the chosen place and the chosen
-  filter (two pills at most); scrolling up, or tapping that row, opens the
-  bars again. Logo and language button never move. Both rows fold and unfold
-  with a height + fade transition (instant with reduced motion).
+  The header, melted into the page (design "Nuit étoilée", Liquid Glass):
+    - the logo, centred and large, a link to the home page; fixed at the top.
+      While the page scrolls down (`compact`, lib/compactHeader.ts, the same
+      state as the bottom bar) it shrinks into a small glass island, and grows
+      back as soon as the page scrolls up. Under it, once the page has moved
+      (`scrolled`), the page fades into the background colour (`.edge`): no
+      bar, no line.
+    - on the KPI view, a row of floating Liquid Glass pills, fixed under the
+      logo (it follows the island up when the page scrolls down): the chosen
+      place (pin, deepest level of lib/geoLevels.ts, chevron; a tap opens the
+      place view, PickerPlace.svelte, grown out of it), then the filter chips
+      (ChipBar.svelte; a chosen chip fills, with a ×, and hides the others,
+      then its next levels follow in the same row). The page starts below it.
+  Only transforms and opacity move (smooth on phones); all still with reduced
+  motion, opaque with reduced transparency. The other views (stations, a
+  station, search, menu) only keep the logo (`bars` false).
 -->
 <script lang="ts">
-  import { tick } from 'svelte';
-  import { SCROLL_OPTIONS, type ScrollState, headerSummary, nextScrollState } from '../lib/compactHeader';
-  import type { FilterChip } from '../lib/filterLevels';
   import { i18n } from '../lib/i18n/i18n.svelte';
-  import ChipBar from './ChipBar.svelte';
+  import type { FilterChip } from '../lib/filterLevels';
   import type { Localized } from '../lib/generated/massifs';
-  import { LOCALE_FLAGS, LOCALE_NAMES } from '../lib/i18n/core';
-  import { THEME_ICONS } from '../lib/theme';
-  import { theme } from '../lib/theme.svelte';
-  import Flag from './Flag.svelte';
-  import Icon from './Icon.svelte';
-  import AppLogo from './AppLogo.svelte';
   import { router } from '../lib/router.svelte';
   import { HOME } from '../lib/routes';
+  import AppLogo from './AppLogo.svelte';
+  import ChipBar from './ChipBar.svelte';
+  import Icon from './Icon.svelte';
 
   let {
-    places,
     filters,
     onselectfilter,
     placeNames,
     placeOpen,
     onplace,
-    languageOpen,
-    onlanguage,
-    themeOpen,
-    ontheme,
-    searchOpen,
-    onsearch,
     bars = true,
+    compact = false,
+    scrolled = false,
   }: {
-    /** Chips of the place levels (the folded summary names the deepest chosen one). */
-    places: FilterChip[];
     filters: FilterChip[];
     /** Called with the chip `key`. */
     onselectfilter: (key: string) => void;
     /** The place shown, level by level ("Pyrénées", "Hautes-Pyrénées"). */
     placeNames: Localized[];
     placeOpen: boolean;
-    /** Opens the place view, grown from the place line's box. */
+    /** Opens the place view, grown from the place pill's box. */
     onplace: (from: DOMRect) => void;
-    languageOpen: boolean;
-    onlanguage: () => void;
-    themeOpen: boolean;
-    ontheme: () => void;
-    searchOpen: boolean;
-    onsearch: () => void;
-    /** Show the place and filter bars (the KPI pages); not on a station page. */
+    /** Show the place and the filters (the KPI view only). */
     bars?: boolean;
+    /** The page scrolls down: the logo shrinks into its island. */
+    compact?: boolean;
+    /** The page is no longer at its top: it fades under the logo. */
+    scrolled?: boolean;
   } = $props();
 
-  const THEME_LABELS = { system: 'theme.system', light: 'theme.light', dark: 'theme.dark' } as const;
-
-  const uid = $props.id();
-
-  /** The chip bars are folded (page scrolled down). */
-  let collapsed = $state(false);
-  let barsEl = $state<HTMLElement>();
-
-  const summary = $derived(headerSummary(places, filters));
   const placeText = $derived(placeNames.map((n) => i18n.pick(n)));
-  const filterText = $derived(summary.filter.map((c) => i18n.pick(c.name)).join(' · '));
-  const filterIcon = $derived(summary.filter[0]?.icon ?? null);
-  const filterRewind = $derived(summary.filter[0]?.theme === 'rewind');
-  const filterMood = $derived(summary.filter[0]?.theme === 'mood');
+  const placeLabel = $derived(i18n.t('place.open', { place: placeText.join(', ') }));
+  const chips = $derived(filters.map((c) => ({ ...c, removable: c.pressed })));
 
-  /** While the bars fold or unfold, the page height changes: ignore scroll events. */
-  const SETTLE_MS = 420;
-  let scroll: ScrollState = { collapsed: false, anchor: 0 };
-  let settleUntil = 0;
-
-  function setCollapsed(value: boolean) {
-    collapsed = value;
-    scroll = { collapsed: value, anchor: window.scrollY };
-    settleUntil = performance.now() + SETTLE_MS;
-  }
-
-  $effect(() => {
-    scroll = { collapsed: false, anchor: window.scrollY };
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const y = window.scrollY;
-        if (performance.now() < settleUntil) {
-          scroll = { ...scroll, anchor: y };
-          return;
-        }
-        // Never fold the bars under a keyboard user's focus. A chip tapped with
-        // a finger or a mouse keeps the focus too, but not `:focus-visible`:
-        // that one must not block folding.
-        if (!scroll.collapsed && keyboardFocusIn(barsEl)) {
-          scroll = { ...scroll, anchor: Math.min(scroll.anchor, y) };
-          return;
-        }
-        const next = nextScrollState(scroll, y, SCROLL_OPTIONS);
-        if (next.collapsed !== scroll.collapsed) setCollapsed(next.collapsed);
-        else scroll = next;
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(frame);
-    };
-  });
-
-  function keyboardFocusIn(element: HTMLElement | undefined): boolean {
-    const active = document.activeElement;
-    return !!element && !!active && element.contains(active) && active.matches(':focus-visible');
-  }
-
-  async function expand(event: MouseEvent) {
-    setCollapsed(false);
-    // Keyboard activation (Enter / Space: no pointer, detail 0): the summary
-    // button becomes inert, so move the focus to the chosen chip.
-    if (event.detail !== 0) return;
-    await tick();
-    barsEl?.querySelector<HTMLElement>('button[aria-pressed="true"], button')?.focus({ preventScroll: true });
-  }
+  const openPlace = (event: MouseEvent) =>
+    onplace((event.currentTarget as HTMLElement).getBoundingClientRect());
 </script>
 
-<header class="header glass" class:collapsed>
-  <div class="container inner">
-    <div class="top">
-      <h1 class="brand">
+{#snippet placePill()}
+  <button
+    type="button"
+    class="place-pill"
+    aria-haspopup="dialog"
+    aria-expanded={placeOpen}
+    aria-label={placeLabel}
+    onclick={openPlace}
+  >
+    <Icon name="pin" size={16} class="pin" />
+    <span class="place-pill-text">{placeText.at(-1)}</span>
+    <Icon name="chevron" size={14} class="open" />
+  </button>
+  <span class="divider" aria-hidden="true"></span>
+{/snippet}
+
+<header class="header" class:compact class:scrolled class:floating={bars}>
+  <div class="edge" aria-hidden="true"></div>
+
+  <div class="top">
+    <div class="lockup">
+      <span class="island" aria-hidden="true"></span>
+      <!-- The KPI view's heading; the other views have a title of their own. -->
+      <svelte:element this={bars ? 'h1' : 'div'} class="brand">
         <a
           class="home"
           href={router.href(HOME)}
           aria-label={i18n.t('header.home')}
-          onclick={(event) => router.follow(event, HOME)}><AppLogo /></a
+          onclick={(event) => router.follow(event, HOME)}><AppLogo scale={1.12} /></a
         >
-      </h1>
-      <div class="actions">
-        <button
-          type="button"
-          class="header-button"
-          aria-label={i18n.t('header.search')}
-          aria-haspopup="dialog"
-          aria-expanded={searchOpen}
-          onclick={onsearch}
-        >
-          <Icon name="search" size={22} />
-        </button>
-        <button
-          type="button"
-          class="header-button"
-          aria-label={i18n.t('theme.open', { theme: i18n.t(THEME_LABELS[theme.choice]) })}
-          aria-haspopup="dialog"
-          aria-expanded={themeOpen}
-          onclick={ontheme}
-        >
-          <Icon name={THEME_ICONS[theme.choice]} size={22} />
-        </button>
-        <button
-          type="button"
-          class="header-button"
-          aria-label={i18n.t('language.open', { language: LOCALE_NAMES[i18n.locale] })}
-          aria-haspopup="dialog"
-          aria-expanded={languageOpen}
-          onclick={onlanguage}
-        >
-          <Flag country={LOCALE_FLAGS[i18n.locale]} width={26} />
-        </button>
-      </div>
+      </svelte:element>
     </div>
-
-    {#if bars}
-    <div class="fold" class:closed={collapsed} inert={collapsed} id="{uid}-bars">
-      <div class="clip">
-        <div class="bars" bind:this={barsEl}>
-          <button
-            type="button"
-            class="place"
-            aria-haspopup="dialog"
-            aria-expanded={placeOpen}
-            aria-label={i18n.t('place.open', { place: placeText.join(', ') })}
-            onclick={(event) => onplace(event.currentTarget.getBoundingClientRect())}
-          >
-            <Icon name="pin" size={18} class="pin" />
-            <span class="trail">
-              {#each placeText as name, i (i)}
-                {#if i > 0}<span class="sep" aria-hidden="true">›</span>{/if}
-                <span class="step" class:last={i === placeText.length - 1}>{name}</span>
-              {/each}
-            </span>
-            <Icon name="chevron" size={16} class="open" />
-          </button>
-          {#if filters.length > 0}
-            <ChipBar
-              options={filters.map((c) => ({ ...c, removable: c.pressed }))}
-              onselect={onselectfilter}
-              resetScroll
-              label={i18n.t('filters.label')}
-            />
-          {/if}
-        </div>
-      </div>
-    </div>
-
-    <div class="fold summary-fold" class:closed={!collapsed} inert={!collapsed}>
-      <div class="clip">
-        <div class="summary-row">
-          <button
-            type="button"
-            class="summary"
-            aria-controls="{uid}-bars"
-            aria-expanded="false"
-            aria-label={i18n.t('header.showFilters')}
-            onclick={expand}
-          >
-            {#if summary.place}
-              <span class="pill place"><span class="pill-text">{i18n.pick(summary.place.name)}</span></span>
-            {/if}
-            {#if summary.filter.length > 0}
-              <span class="pill" class:rewind={filterRewind} class:mood={filterMood}>
-                {#if filterIcon}<Icon name={filterIcon} size={15} />{/if}
-                <span class="pill-text">{filterText}</span>
-              </span>
-            {/if}
-            <Icon name="chevron" size={16} class="more" />
-          </button>
-        </div>
-      </div>
-    </div>
-    {/if}
   </div>
+
+  {#if bars}
+    <div class="float">
+      <div class="container">
+        <ChipBar options={chips} onselect={onselectfilter} resetScroll floating lead={placePill} label={i18n.t('filters.label')} />
+      </div>
+    </div>
+  {/if}
+
+  <div class="spacer" aria-hidden="true"></div>
+
 </header>
 
 <style>
   .header {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 10;
-    padding-top: env(safe-area-inset-top);
   }
 
-  .inner {
-    display: grid;
-    padding-top: 10px;
-    padding-bottom: 10px;
+  .spacer {
+    height: var(--header-h);
   }
 
+  /* The KPI view starts under the floating row. */
+  .floating .spacer {
+    height: calc(var(--header-float-top) + 2.25rem + 4px);
+  }
+
+  /* The page fades into the background under the logo once it has moved. */
+  .edge {
+    position: fixed;
+    z-index: 28;
+    top: 0;
+    left: var(--content-left, 0px);
+    right: 0;
+    height: calc(var(--header-h) + 20px);
+    background: linear-gradient(
+      to bottom,
+      var(--bg) 0%,
+      var(--bg) 45%,
+      color-mix(in srgb, var(--bg) 85%, transparent) 70%,
+      color-mix(in srgb, var(--bg) 0%, transparent) 100%
+    );
+    opacity: 0;
+    transform-origin: 50% 0;
+    pointer-events: none;
+    transition:
+      opacity 0.3s ease,
+      transform 0.55s var(--ease-out-soft);
+  }
+
+  .scrolled .edge {
+    opacity: 1;
+  }
+
+  .compact .edge {
+    transform: scaleY(0.74);
+  }
+
+  .floating .edge {
+    transform: scaleY(1.9);
+  }
+
+  .compact.floating .edge {
+    transform: scaleY(1.6);
+  }
+
+  /* The logo: centred, fixed at the top, shrinking into its island. */
   .top {
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    left: var(--content-left, 0px);
+    right: 0;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: center;
+    padding-top: calc(env(safe-area-inset-top) + 12px);
+    pointer-events: none;
+  }
+
+  .lockup {
+    position: relative;
+    display: flex;
+    pointer-events: auto;
+    transform-origin: 50% 0;
+    transition: transform 0.55s var(--ease-spring);
+  }
+
+  .compact .lockup {
+    transform: translateY(4px) scale(0.6);
+  }
+
+  /* Lengths below are scaled by 0.6 once shown: about 8 × 15 px of room, a 1 px rim. */
+  .island {
+    position: absolute;
+    inset: -14px -26px;
+    border-radius: 999px;
+    border: 1.6px solid var(--glass-edge);
+    background: var(--nav-glass);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    box-shadow:
+      inset 0 1.6px 0 var(--glass-hi),
+      var(--nav-shadow);
+    opacity: 0;
+    transform: scale(0.86);
+    transition:
+      opacity 0.22s ease,
+      transform 0.55s var(--ease-spring);
+  }
+
+  .compact .island {
+    opacity: 1;
+    transform: none;
   }
 
   .brand {
+    position: relative;
     display: flex;
+    margin: 0;
     min-width: 0;
+    font-size: inherit;
   }
 
-  /* The logo leads back to the home page (the KPIs). */
   .home {
     display: flex;
     min-width: 0;
-    border-radius: 12px;
+    border-radius: 14px;
     color: inherit;
     text-decoration: none;
   }
 
   .home:focus-visible {
     outline: 3px solid var(--focus);
-    outline-offset: 3px;
+    outline-offset: 4px;
   }
 
-  /* One glass capsule for the three buttons (header A), split by hairlines. */
-  .actions {
-    display: flex;
+  /* The floating row: the place pill, then the chips, under the logo. */
+  .float {
+    position: fixed;
+    z-index: 29;
+    top: var(--header-float-top);
+    left: var(--content-left, 0px);
+    right: 0;
+    transition: transform 0.55s var(--ease-spring);
+  }
+
+  .compact .float {
+    transform: translateY(-12px);
+  }
+
+  .place-pill {
+    display: inline-flex;
     flex: none;
-    align-items: center;
-    padding: 0 2px;
-    border-radius: 999px;
-    border: 1px solid var(--glass-edge);
-    background: color-mix(in srgb, var(--surface) 80%, transparent);
-    box-shadow:
-      inset 0 1px 0 var(--glass-hi),
-      0 4px 14px color-mix(in srgb, var(--ink) 8%, transparent);
-  }
-
-  .actions .header-button + .header-button {
-    position: relative;
-  }
-
-  .actions .header-button + .header-button::before {
-    content: '';
-    position: absolute;
-    left: -0.5px;
-    top: 12px;
-    bottom: 12px;
-    width: 1px;
-    background: var(--line);
-  }
-
-  .header-button {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    color: var(--brand);
-    cursor: pointer;
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .actions {
-      background: var(--surface);
-    }
-  }
-
-  @media (hover: hover) {
-    .header-button:hover {
-      background: color-mix(in srgb, var(--brand) 8%, transparent);
-    }
-  }
-
-  .header-button:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: -2px;
-  }
-
-  /* The place line: a breadcrumb that opens the place popup. */
-  .place {
-    display: flex;
     align-items: center;
     gap: 6px;
-    justify-self: start;
-    max-width: 100%;
-    min-width: 0;
-    width: max-content;
-    min-height: 36px;
-    padding: 0 6px 0 0;
-    border: 0;
-    border-radius: var(--radius-s);
-    background: none;
+    min-height: 2.25rem;
+    max-width: 14rem;
+    padding: 0 12px 0 10px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: var(--nav-glass);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      var(--float-shadow);
     color: var(--ink);
     font: inherit;
-    font-size: 0.9375rem;
-    font-weight: 600;
+    font-size: 0.875rem;
+    font-weight: 700;
+    white-space: nowrap;
     cursor: pointer;
   }
 
-  .place :global(.pin) {
+  .place-pill-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .place-pill :global(.pin) {
     flex: none;
     color: var(--prob-high);
   }
 
-  .place :global(.open) {
+  .place-pill :global(.open) {
     flex: none;
     color: var(--ink-faint);
   }
 
-  .trail {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    white-space: nowrap;
-  }
-
-  /* Upper levels give way first; the deepest one keeps its name longest. */
-  .step {
-    flex: 0 100 auto;
-    min-width: 2.5em;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: var(--ink-soft);
-  }
-
-  .step.last {
-    flex: 0 1 auto;
-    color: var(--ink);
-  }
-
-  .sep {
-    flex: none;
-    color: var(--ink-faint);
-  }
-
-  .place:focus-visible {
+  .place-pill:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
 
-  /*
-   * A row that folds: its grid track goes from 1fr to 0fr while it fades and
-   * rises a little, so the header shrinks smoothly. The two folds cross-fade.
-   */
-  .fold {
-    display: grid;
-    /* minmax(0, …): long nowrap pills must shrink, not widen the header. */
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 1fr;
-    opacity: 1;
-    transform: none;
-    transition:
-      grid-template-rows 0.36s cubic-bezier(0.2, 0.7, 0.2, 1),
-      opacity 0.26s ease 0.06s,
-      transform 0.36s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  .fold.closed {
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transform: translateY(-6px);
-    transition:
-      grid-template-rows 0.36s cubic-bezier(0.2, 0.7, 0.2, 1),
-      opacity 0.18s ease,
-      transform 0.36s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  .clip {
-    min-width: 0;
-    min-height: 0;
-    /* Clip the height only: the chip bars bleed to the screen edges. */
-    overflow-x: visible;
-    overflow-y: clip;
-  }
-
-  .bars {
-    display: grid;
-    gap: 6px;
-    padding-top: 6px;
-  }
-
-  .summary-row {
-    padding-top: 8px;
-  }
-
-  /* Folded: one line only, two pills at most, each shortened with an ellipsis. */
-  .summary {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    flex: 0 1 auto;
-    min-width: 0;
-    min-height: 2.125rem;
-    padding: 0 12px;
-    border-radius: 999px;
-    border: 1px solid var(--brand);
-    background: var(--brand);
-    color: var(--on-brand);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  /* When both are too long, the filter pill gives way first. */
-  .pill.place {
-    flex-shrink: 1;
-    max-width: 60%;
-  }
-
-  .pill:not(.place) {
-    flex-shrink: 4;
-  }
-
-  .pill :global(svg) {
+  .divider {
     flex: none;
+    align-self: stretch;
+    width: 1px;
+    margin: 8px 2px;
+    background: var(--line);
   }
 
-  .pill-text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .pill.rewind {
-    border-color: var(--rewind-red);
-    background: var(--rewind-red);
-    color: var(--on-rewind);
-  }
-
-  /* Mood filter: filled like its chosen chip (ChipBar), colours sliding left to right. */
-  .pill.mood {
-    border-color: transparent;
-    background: linear-gradient(
-      90deg,
-      var(--mood-fill-1),
-      var(--mood-fill-2),
-      var(--mood-fill-3),
-      var(--mood-fill-4),
-      var(--mood-fill-5),
-      var(--mood-fill-1),
-      var(--mood-fill-2),
-      var(--mood-fill-3),
-      var(--mood-fill-4),
-      var(--mood-fill-5),
-      var(--mood-fill-1)
-    );
-    background-size: 200% 100%;
-    color: var(--on-mood);
-    animation: pill-mood 4s linear infinite;
-  }
-
-  @keyframes pill-mood {
-    from {
-      background-position: 100% 0;
-    }
-    to {
-      background-position: 0% 0;
+  @media (prefers-reduced-transparency: reduce) {
+    .island,
+    .place-pill {
+      background: var(--surface);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pill.mood {
-      animation: none;
+    .edge,
+    .lockup,
+    .island,
+    .float {
+      transition: opacity 0.15s ease;
     }
-  }
-
-  .summary :global(.more) {
-    flex: none;
-    margin-left: auto;
-    color: var(--ink-faint);
-  }
-
-  .summary:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: 3px;
-    border-radius: 999px;
   }
 </style>

@@ -146,6 +146,11 @@
     <path d="m12 6-6 6 6 6M18 6l-6 6 6 6" />
   {:else if name === 'chevrons-right'}
     <path d="m6 6 6 6-6 6M12 6l6 6-6 6" />
+  {:else if name === 'podium'}
+    <path d="M3.5 20v-7h5v7M9.5 20V8h5v12M15.5 20v-5h5v5M2.5 20h19" />
+  {:else if name === 'panel-left'}
+    <rect x="3" y="4" width="18" height="16" rx="3" />
+    <path d="M9 4v16" />
   {:else}
     <circle cx="12" cy="12" r="3" />
   {/if}

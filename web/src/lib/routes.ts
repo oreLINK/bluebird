@@ -4,8 +4,11 @@
  * locally), and each path has its own prerendered `index.html` at build time
  * (scripts/prerender-routes.mjs), so a shared link or a refresh answers 200.
  *
- *   home      {base}                                the KPI page (default)
+ *   home      {base}                                the KPI view (default)
+ *   stations  {base}stations/                       the list of resorts
  *   station   {base}stations/{massif}/{station}/    one resort
+ *   search    {base}search/                         search everything
+ *   menu      {base}menu/                           settings and pages
  *   page      {base}{page}/                         a page of config/pages.yaml,
  *                                                   shown in a sheet over a view
  *
@@ -16,13 +19,44 @@
 
 export type Route =
   | { kind: 'home' }
+  | { kind: 'stations' }
   | { kind: 'station'; massif: string; station: string }
+  | { kind: 'search' }
+  | { kind: 'menu' }
   | { kind: 'page'; page: string };
 
 export const HOME: Route = { kind: 'home' };
 
+/** Tabs of the bottom bar and the side rail (components/AppNav.svelte). */
+export type NavTab = 'kpi' | 'stations' | 'search' | 'menu';
+
+export const TAB_ROUTES: Record<NavTab, Route> = {
+  kpi: HOME,
+  stations: { kind: 'stations' },
+  search: { kind: 'search' },
+  menu: { kind: 'menu' },
+};
+
+/**
+ * The tab shown as current for a view. A station page keeps the tab it was
+ * opened from (`from`): KPI from a ranking, Stations otherwise (the list or
+ * the search), so "back" and the bar agree.
+ */
+export function tabOf(view: Route, from: NavTab): NavTab {
+  switch (view.kind) {
+    case 'home':
+      return 'kpi';
+    case 'station':
+      return from === 'kpi' ? 'kpi' : 'stations';
+    case 'page':
+      return 'menu';
+    default:
+      return view.kind;
+  }
+}
+
 /** First path segments the site keeps for itself: never a page id (`bluebird validate`). */
-export const RESERVED_SEGMENTS = ['stations', 'data', 'assets'] as const;
+export const RESERVED_SEGMENTS = ['stations', 'search', 'menu', 'data', 'assets'] as const;
 
 const SLUG = /^[a-z0-9]+(?:[_-][a-z0-9]+)*$/;
 
@@ -39,8 +73,10 @@ export function parsePath(pathname: string, base: string): Route | null {
   if (!parts.every((part) => SLUG.test(part))) return null;
   const [first, massif, station] = parts;
   if (first === 'stations') {
+    if (parts.length === 1) return { kind: 'stations' };
     return parts.length === 3 && massif && station ? { kind: 'station', massif, station } : null;
   }
+  if (parts.length === 1 && (first === 'search' || first === 'menu')) return { kind: first };
   if (parts.length === 1 && first && !(RESERVED_SEGMENTS as readonly string[]).includes(first)) {
     return { kind: 'page', page: first };
   }
@@ -53,6 +89,10 @@ export function pathOf(route: Route, base: string): string {
   switch (route.kind) {
     case 'home':
       return root;
+    case 'stations':
+    case 'search':
+    case 'menu':
+      return `${root}${route.kind}/`;
     case 'station':
       return `${root}stations/${route.massif}/${route.station}/`;
     case 'page':

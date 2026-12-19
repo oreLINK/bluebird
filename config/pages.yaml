@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=./schemas/pages.schema.json
 #
-# Footer and full-window pages (opened over the site, like a sheet).
+# The Menu view's links and the full-window pages (opened over the site, like a sheet).
 #
-#   footer.repository  link behind the GitHub logo of the footer.
-#   footer.pages       ids of the pages linked on the small line below it.
-#   pages              each page opens at <site>/#<id>. A section has a title
+#   menu.pages         ids of the pages listed in the Menu view (bottom bar), in order.
+#   menu.repository    link to the source code, at the end of the Menu view.
+#   pages              each page opens at <site>/<id>/. A section has a title
 #                      and paragraphs, links and/or a built-in `block`:
 #                        data_sources   attribution of every enabled source
 #                                       (config/sources.yaml)
@@ -26,7 +26,7 @@
 #                                       the current mountain range
 #
 # Write long texts with the `>-` folded style, one {fr, en, es} set per paragraph.
-footer:
+menu:
   repository: https://github.com/oreLINK/bluebird
   pages: [about, guide, status, legal, privacy]
 
@@ -355,24 +355,26 @@ pages:
           - fr: "9. « ? » ou la flèche de retour reviennent au classement ; « × » referme la tuile."
             en: "9. \"?\" or the back arrow return to the ranking; \"×\" closes the tile."
             es: "9. «?» o la flecha de vuelta regresan a la clasificación; «×» cierra la tarjeta."
-      - id: rewind
-        title:
-          fr: Les tuiles Rewind
-          en: Rewind tiles
-          es: Las tarjetas Rewind
-        paragraphs:
-          - fr: >-
-              Sous le filtre rouge Rewind, les tuiles font le bilan d'une saison
-              terminée : des valeurs mesurées (4,43 m de neige, 46 h de chute), en
-              rouge, sans pastille temporelle ni points de fiabilité.
-            en: >-
-              Under the red Rewind filter, tiles review a closed season: measured
-              values (4.43 m of snow, 46 h of snowfall), in red, without a time
-              badge or reliability dots.
-            es: >-
-              Con el filtro rojo Rewind, las tarjetas hacen balance de una
-              temporada terminada: valores medidos (4,43 m de nieve, 46 h de
-              nevada), en rojo, sin etiqueta de tiempo ni puntos de fiabilidad.
+      # The Rewind filter is hidden for now (config/filters.yaml `enabled: false`):
+      # uncomment this section when it comes back.
+      # - id: rewind
+      #   title:
+      #     fr: Les tuiles Rewind
+      #     en: Rewind tiles
+      #     es: Las tarjetas Rewind
+      #   paragraphs:
+      #     - fr: >-
+      #         Sous le filtre rouge Rewind, les tuiles font le bilan d'une saison
+      #         terminée : des valeurs mesurées (4,43 m de neige, 46 h de chute), en
+      #         rouge, sans pastille temporelle ni points de fiabilité.
+      #       en: >-
+      #         Under the red Rewind filter, tiles review a closed season: measured
+      #         values (4.43 m of snow, 46 h of snowfall), in red, without a time
+      #         badge or reliability dots.
+      #       es: >-
+      #         Con el filtro rojo Rewind, las tarjetas hacen balance de una
+      #         temporada terminada: valores medidos (4,43 m de nieve, 46 h de
+      #         nevada), en rojo, sin etiqueta de tiempo ni puntos de fiabilidad.
       - id: certified
         title:
           fr: Les tuiles certifiées
@@ -620,25 +622,28 @@ pages:
         paragraphs:
           - fr: >-
               Pour retrouver vos choix à la prochaine visite, le site enregistre
-              quatre réglages dans le stockage local de votre navigateur (ce ne sont
+              six réglages dans le stockage local de votre navigateur (ce ne sont
               pas des cookies) : la langue, l'apparence (Système, Clair ou Sombre),
-              le lieu choisi et le filtre choisi (jusqu'à son quatrième niveau, par
-              exemple Mood, Sur place, Freerider). Ils ne quittent jamais votre
-              appareil et ne sont envoyés à personne.
+              le lieu choisi, le filtre choisi (jusqu'à son quatrième niveau, par
+              exemple Neige, Aujourd'hui, Matin), vos dix dernières recherches et
+              les massifs repliés de la liste des stations. Ils ne quittent jamais
+              votre appareil et ne sont envoyés à personne.
             en: >-
-              To remember your choices for your next visit, the site saves four
+              To remember your choices for your next visit, the site saves six
               settings in your browser's local storage (these are not cookies): the
-              language, the appearance (System, Light or Dark), the chosen place and
-              the chosen filter (down to its fourth level, for example Mood, On
-              site, Freerider). They never leave your device and are sent to no
+              language, the appearance (System, Light or Dark), the chosen place,
+              the chosen filter (down to its fourth level, for example Snow, Today,
+              Morning), your last ten searches and the mountain ranges folded in
+              the list of resorts. They never leave your device and are sent to no
               one.
             es: >-
               Para recordar tus elecciones en la próxima visita, el sitio guarda
-              cuatro ajustes en el almacenamiento local de tu navegador (no son
+              seis ajustes en el almacenamiento local de tu navegador (no son
               cookies): el idioma, la apariencia (Sistema, Claro u Oscuro), el lugar
-              elegido y el filtro elegido (hasta su cuarto nivel, por ejemplo Mood,
-              En la estación, Freerider). Nunca salen de tu dispositivo y no se
-              envían a nadie.
+              elegido, el filtro elegido (hasta su cuarto nivel, por ejemplo Nieve,
+              Hoy, Por la mañana), tus diez últimas búsquedas y los macizos plegados de la
+              lista de estaciones. Nunca salen de tu dispositivo y no se envían a
+              nadie.
           - fr: >-
               Ces réglages n'ont pas de date d'expiration : ils restent jusqu'à ce que
               vous les supprimiez. Safari (iPhone, iPad, Mac) les efface toutefois

@@ -6,9 +6,10 @@ import {
   enabledMassifs,
   filterTiles,
   filters,
-  footer,
-  footerLinks,
-  footerPages,
+  enabledFilters,
+  menu,
+  menuLinks,
+  menuPages,
   enabledRewinds,
   indexRewinds,
   kpis,
@@ -104,16 +105,22 @@ describe('filters', () => {
   });
 });
 
-describe('pages and footer', () => {
+describe('pages and menu', () => {
   const title = { fr: 'x', en: 'x', es: 'x' };
   const page = (id: string) => ({ id, title, sections: [{ id: 's', title, paragraphs: [title] }] });
 
-  it('lists footer pages in footer order and skips unknown ids', () => {
+  it('lists menu pages in menu order and skips unknown ids', () => {
     const file = {
-      footer: { repository: 'https://example.org', pages: ['b', 'missing', 'a'] },
+      menu: { repository: 'https://example.org', pages: ['b', 'missing', 'a'] },
       pages: [page('a'), page('b')],
     };
-    expect(footerPages(file as never).map((p) => p.id)).toEqual(['b', 'a']);
+    expect(menuPages(file as never).map((p) => p.id)).toEqual(['b', 'a']);
+  });
+
+  it('hides disabled filters', () => {
+    const name = { fr: 'x', en: 'x', es: 'x' };
+    const file = { filters: [{ id: 'a', name }, { id: 'b', name, enabled: false }, { id: 'c', name, enabled: true }] };
+    expect(enabledFilters(file as never).map((f) => f.id)).toEqual(['a', 'c']);
   });
 
   it('lists the attribution of enabled sources once', () => {
@@ -126,9 +133,9 @@ describe('pages and footer', () => {
     ]);
   });
 
-  it('bundles a footer with a repository link and existing pages', () => {
-    expect(footer.repository).toMatch(/^https:\/\/github\.com\//);
-    expect(footerLinks.length).toBe(footer.pages.length);
+  it('bundles a menu with a repository link and existing pages', () => {
+    expect(menu.repository).toMatch(/^https:\/\/github\.com\//);
+    expect(menuLinks.length).toBe(menu.pages.length);
     expect(pages.map((p) => p.id)).toEqual(expect.arrayContaining(['legal', 'privacy']));
   });
 
@@ -157,12 +164,12 @@ describe('rewinds', () => {
     expect(rewind?.end).toBe('2026-05-01');
   });
 
-  it('bundles the Rewind 25/26 behind the first level-1 filter, without levels', () => {
+  it('keeps the Rewind 25/26 behind its filter, hidden for now with the Mood filter', () => {
     const rewind = rewinds.find((r) => r.id === '2025-26');
     expect(rewind).toBeDefined();
     expect(rewindOfFilter(rewind!.filter)).toBe(rewind);
-    expect(filters[0]?.id).toBe(rewind!.filter);
-    expect(filters[0]?.levels ?? []).toEqual([]);
+    expect(filters.map((f) => f.id)).not.toContain(rewind!.filter);
+    expect(filters.map((f) => f.id)).not.toContain('mood');
   });
 });
 

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FilterChip } from './filterLevels';
-import { type ScrollState, headerSummary, nextScrollState } from './compactHeader';
+import { type ScrollState, nextScrollState } from './compactHeader';
 
 const opts = { minY: 100, threshold: 10 };
 const run = (ys: number[], start: ScrollState = { collapsed: false, anchor: 0 }) =>
@@ -36,32 +35,5 @@ describe('nextScrollState', () => {
 
   it('opens when the page jumps back to the top', () => {
     expect(nextScrollState({ collapsed: true, anchor: 800 }, 0, opts)).toEqual({ collapsed: false, anchor: 0 });
-  });
-});
-
-const chip = (key: string, level: number, pressed: boolean): FilterChip => ({
-  key,
-  id: key,
-  level,
-  name: { fr: key, en: key, es: key },
-  pressed,
-});
-
-describe('headerSummary', () => {
-  it('recalls the deepest chosen place and every chosen filter level', () => {
-    const places = [chip('pyrenees', 1, true), chip('hautes-pyrenees', 2, true), chip('ariege', 2, false)];
-    const filters = [chip('d0', 3, true), chip('sky', 1, true), chip('sun', 2, true), chip('d1', 3, false)];
-    const summary = headerSummary(places, filters);
-    expect(summary.place?.key).toBe('hautes-pyrenees');
-    expect(summary.filter.map((c) => c.key)).toEqual(['sky', 'sun', 'd0']);
-  });
-
-  it('has no filter pill when no filter is chosen', () => {
-    const summary = headerSummary([chip('pyrenees', 1, true)], [chip('snow', 1, false), chip('sky', 1, false)]);
-    expect(summary).toEqual({ place: chip('pyrenees', 1, true), filter: [] });
-  });
-
-  it('has no place pill when no place is chosen', () => {
-    expect(headerSummary([chip('pyrenees', 1, false)], []).place).toBeNull();
   });
 });

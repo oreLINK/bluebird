@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { HOME, RESERVED_SEGMENTS, pageFromHash, parsePath, pathOf, sameRoute } from './routes';
+import { HOME, RESERVED_SEGMENTS, TAB_ROUTES, pageFromHash, parsePath, pathOf, sameRoute, tabOf } from './routes';
 
 describe('parsePath', () => {
   it('reads the home page under any base', () => {
@@ -18,6 +18,12 @@ describe('parsePath', () => {
     expect(parsePath('/bluebird/guide/', '/bluebird/')).toEqual({ kind: 'page', page: 'guide' });
   });
 
+  it('reads the views of the bottom bar', () => {
+    expect(parsePath('/bluebird/stations/', '/bluebird/')).toEqual({ kind: 'stations' });
+    expect(parsePath('/search', '/')).toEqual({ kind: 'search' });
+    expect(parsePath('/menu/index.html', '/')).toEqual({ kind: 'menu' });
+  });
+
   it('names nothing outside the base, malformed or reserved paths', () => {
     expect(parsePath('/other/guide/', '/bluebird/')).toBeNull();
     expect(parsePath('/stations/pyrenees/', '/')).toBeNull();
@@ -30,7 +36,14 @@ describe('parsePath', () => {
 
 describe('pathOf', () => {
   it('writes every route back to the path it was read from', () => {
-    for (const path of ['/bluebird/', '/bluebird/stations/pyrenees/font-romeu/', '/bluebird/privacy/']) {
+    for (const path of [
+      '/bluebird/',
+      '/bluebird/stations/',
+      '/bluebird/stations/pyrenees/font-romeu/',
+      '/bluebird/search/',
+      '/bluebird/menu/',
+      '/bluebird/privacy/',
+    ]) {
       const route = parsePath(path, '/bluebird/');
       expect(route).not.toBeNull();
       expect(pathOf(route!, '/bluebird/')).toBe(path);
@@ -61,5 +74,16 @@ describe('RESERVED_SEGMENTS', () => {
     const python = readFileSync(new URL('../../../pipeline/src/bluebird_pipeline/config.py', import.meta.url), 'utf8');
     const tuple = python.match(/^RESERVED_PATHS = \(([^)]*)\)/m)?.[1] ?? '';
     expect([...tuple.matchAll(/"([^"]+)"/g)].map((m) => m[1])).toEqual([...RESERVED_SEGMENTS]);
+  });
+});
+
+describe('tabOf', () => {
+  it('names the tab of each view, a station page keeping the tab it came from', () => {
+    for (const [tab, route] of Object.entries(TAB_ROUTES)) expect(tabOf(route, 'menu')).toBe(tab);
+    const station = { kind: 'station', massif: 'pyrenees', station: 'cauterets' } as const;
+    expect(tabOf(station, 'kpi')).toBe('kpi');
+    expect(tabOf(station, 'stations')).toBe('stations');
+    expect(tabOf(station, 'search')).toBe('stations');
+    expect(tabOf({ kind: 'page', page: 'guide' }, 'kpi')).toBe('menu');
   });
 });

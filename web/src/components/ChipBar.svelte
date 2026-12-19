@@ -7,6 +7,9 @@
   lead the row; the bar scrolls back to its start after each choice, as far
   as the last chosen chip stays visible (`resetScroll`). Chips arriving grow
   in; the others slide to their new place (reduced-motion aware).
+  `floating`: the copy of the row floating under the header island (Liquid
+  Glass chips over the page); `lead` is drawn first, scrolling with the chips
+  (the place pill there).
 -->
 <script lang="ts" module>
   import type { Filter } from '../lib/config';
@@ -28,7 +31,7 @@
 </script>
 
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { type Snippet, tick } from 'svelte';
   import { flip } from 'svelte/animate';
   import { cubicOut } from 'svelte/easing';
   import { i18n } from '../lib/i18n/i18n.svelte';
@@ -40,6 +43,8 @@
     onselect,
     label,
     resetScroll = false,
+    floating = false,
+    lead,
   }: {
     options: BarOption[];
     /** Called with the option `key` (or `id`). */
@@ -47,6 +52,10 @@
     label: string;
     /** Scroll back to the start after a choice (chosen chips lead the row). */
     resetScroll?: boolean;
+    /** Glass chips floating over the page (the header's floating row). */
+    floating?: boolean;
+    /** Drawn before the chips (the place pill of the floating row). */
+    lead?: Snippet;
   } = $props();
 
   const keyOf = (option: BarOption) => option.key ?? option.id;
@@ -104,12 +113,14 @@
 <nav
   bind:this={bar}
   class="bar"
+  class:floating
   class:fade-start={fadeStart}
   class:fade-end={fadeEnd}
   aria-label={label}
   onscroll={updateFades}
   {onwheel}
 >
+  {@render lead?.()}
   {#each options as option (keyOf(option))}
     <button
       type="button"
@@ -202,6 +213,29 @@
 
   .chip :global(svg) {
     color: var(--prob-high);
+  }
+
+  /* Floating over the page: Liquid Glass, like the island and the bottom bar. */
+  .floating {
+    padding-top: 4px;
+    padding-bottom: 12px;
+  }
+
+  .floating .chip {
+    min-height: 2.25rem;
+    background: var(--nav-glass);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      var(--float-shadow);
+    font-size: 0.875rem;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .floating .chip {
+      background: var(--surface);
+    }
   }
 
   .chip[aria-pressed='true'] {

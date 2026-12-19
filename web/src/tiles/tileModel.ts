@@ -3,7 +3,7 @@
  * configuration and a KpiView (lib/kpiView.ts). Shared by every tile format
  * and the expanded tile, for live and season KPIs.
  */
-import { type Filter, type Tile, filters as configFilters, massifs } from '../lib/config';
+import { type Filter, type Tile, allFilters as configFilters, massifs } from '../lib/config';
 import type { Localized } from '../lib/generated/kpis';
 import type { KpiView, RankItem } from '../lib/kpiView';
 import { type Photo, tilePhoto } from '../lib/photos';
