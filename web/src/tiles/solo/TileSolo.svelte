@@ -41,11 +41,13 @@
   import type { SiteStation } from '../../lib/config';
   import { i18n } from '../../lib/i18n/i18n.svelte';
   import { displayOf, itemLabel } from '../../lib/kpiView';
-  import { type SoloPanel, type SoloTile, dayStep, effectStrength, splitsDays } from '../../lib/stationPage';
+  import { type SoloPanel, type SoloTile, effectStrength } from '../../lib/stationPage';
   import { motion } from '../../lib/transitions';
+  import TileSoloArrows from './TileSoloArrows.svelte';
   import TileSoloEffect from './TileSoloEffect.svelte';
   import TileSoloShare from './TileSoloShare.svelte';
   import { paintsSky } from './tileSoloScene';
+  import { SoloTrack } from './tileSoloTrack.svelte';
   import BadgeTime from '../parts/BadgeTime.svelte';
 
   let {
@@ -68,20 +70,12 @@
   const top = $derived(Math.max(0, ...(display.steps ?? []).map((s) => s.value)));
 
   let card = $state<HTMLElement>();
-  let track = $state<HTMLElement>();
-  let index = $state(0);
-  let canPrev = $state(false);
-  let canNext = $state(false);
+  const track = new SoloTrack(() => solo.panels);
 
-  const panel = $derived(solo.panels[Math.min(index, solo.panels.length - 1)]);
+  const panel = $derived(solo.panels[Math.min(track.index, solo.panels.length - 1)]);
   const tone = $derived(panel?.item?.step?.tone);
   const strength = $derived(effectStrength(effectKind, panel?.band));
   const painted = $derived(!isScale && paintsSky(effectKind) && strength !== null);
-  /** Day jumps in the top half: only when a day has several panels. */
-  const split = $derived(splitsDays(solo.panels));
-  const prevDay = $derived(split ? dayStep(solo.panels, index, -1) : null);
-  const nextDay = $derived(split ? dayStep(solo.panels, index, 1) : null);
-
   /*
    * The sheen of a scale tile (a certified value: nothing louder): one band
    * of light crosses it when it comes into view, and again when another day
@@ -114,109 +108,7 @@
     shownKey = key;
   });
 
-  function measure() {
-    const el = track;
-    if (!el) return;
-    const width = el.clientWidth || 1;
-    index = Math.max(0, Math.min(solo.panels.length - 1, Math.round(el.scrollLeft / width)));
-    canPrev = el.scrollLeft > 4;
-    canNext = el.scrollLeft + width < el.scrollWidth - 4;
-  }
-
-  $effect(() => {
-    void solo.panels.length;
-    measure();
-    const el = track;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  });
-
-  function step(direction: -1 | 1) {
-    track?.scrollBy({
-      left: direction * (track.clientWidth || 0),
-      behavior: prefersReducedMotion.current ? 'auto' : 'smooth',
-    });
-  }
-
-  /*
-   * A day jump never shows the time slots it skips: the track moves at once
-   * to the day's panel, which then slides in from the side it comes from
-   * (and fades in), as if the days were next to each other. Instant with
-   * reduced motion.
-   */
-  function jumpDay(i: number | null) {
-    const el = track;
-    if (i === null || !el) return;
-    const from = index;
-    el.scrollTo({ left: i * (el.clientWidth || 0), behavior: 'instant' });
-    measure();
-    const landed = el.children[i];
-    if (prefersReducedMotion.current || !(landed instanceof HTMLElement) || typeof landed.animate !== 'function') return;
-    // Its content moves, not the panel: scroll snap would follow a moving
-    // snap target and show the neighbouring time slot.
-    const side = i > from ? 1 : -1;
-    for (const part of landed.children) {
-      part.animate(
-        [
-          { transform: `translateX(${side * 56}px)`, opacity: 0 },
-          { transform: 'none', opacity: 1 },
-        ],
-        { duration: 320, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
-      );
-    }
-  }
-
-  /*
-   * The top half of a split tile jumps days: a layer over it takes the
-   * pointer (`touch-action: pan-y`: vertical moves still scroll the page,
-   * sideways ones are its own). A swipe is mostly sideways and long enough;
-   * a tap opens the expanded tile like a tap on the panel below.
-   */
-  let swipe: { id: number; x: number; y: number } | null = null;
-  let swiped = false;
-  let dayZone = $state<HTMLElement>();
-
-  function swipeStart(e: PointerEvent) {
-    swiped = false;
-    swipe = split && e.isPrimary ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
-  }
-
-  function swipeEnd(e: PointerEvent) {
-    const s = swipe;
-    swipe = null;
-    if (!s || s.id !== e.pointerId) return;
-    const dx = e.clientX - s.x;
-    const dy = e.clientY - s.y;
-    // Any real move is not a tap, even one too short to jump.
-    swiped = Math.hypot(dx, dy) > 10;
-    if (Math.abs(dx) < 32 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
-    jumpDay(dx < 0 ? nextDay : prevDay);
-  }
-
-  function tap() {
-    if (!swiped) open(index);
-    swiped = false;
-  }
-
-  // A pointer layer only: keyboards and screen readers use the panels and
-  // the double arrows, real buttons, so the layer has no role.
-  $effect(() => {
-    const el = dayZone;
-    if (!el) return;
-    const cancel = () => (swipe = null);
-    el.addEventListener('pointerdown', swipeStart);
-    el.addEventListener('pointerup', swipeEnd);
-    el.addEventListener('pointercancel', cancel);
-    el.addEventListener('click', tap);
-    return () => {
-      el.removeEventListener('pointerdown', swipeStart);
-      el.removeEventListener('pointerup', swipeEnd);
-      el.removeEventListener('pointercancel', cancel);
-      el.removeEventListener('click', tap);
-    };
-  });
+  $effect(() => track.observe());
 
   function valueOf(p: SoloPanel): string {
     return p.item ? itemLabel(p.view, p.item, i18n.locale) : i18n.t('solo.noValue');
@@ -251,7 +143,7 @@
 </script>
 
 <section class="card solo" bind:this={card} aria-labelledby="{solo.tile.id}-title">
-  <div class="card-body" class:scale={isScale} class:painted class:split data-scale={tone}>
+  <div class="card-body" class:scale={isScale} class:painted class:split={track.split} data-scale={tone}>
     {#if isScale && sheen > 0 && !prefersReducedMotion.current}
       {#key sheen}<span class="sheen" aria-hidden="true"></span>{/key}
     {/if}
@@ -277,7 +169,7 @@
     {#if solo.panels.length === 0}
       <p class="empty">{i18n.t('solo.noPeriod')}</p>
     {:else}
-      <div class="track" bind:this={track} onscroll={measure}>
+      <div class="track" bind:this={track.el} onscroll={track.measure}>
         {#each solo.panels as p, i (p.key)}
           <button type="button" class="panel" aria-label={label(p)} onclick={() => open(i)}>
             {#if isScale && p.item?.step}
@@ -300,49 +192,7 @@
           </button>
         {/each}
       </div>
-      {#if split}
-        <div class="days" bind:this={dayZone} aria-hidden="true"></div>
-        <button
-          type="button"
-          class="edge day prev"
-          class:shown={prevDay !== null}
-          inert={prevDay === null}
-          aria-label={i18n.t('solo.prevDay')}
-          onclick={() => jumpDay(prevDay)}
-        >
-          <Icon name="chevrons-left" size={18} />
-        </button>
-        <button
-          type="button"
-          class="edge day next"
-          class:shown={nextDay !== null}
-          inert={nextDay === null}
-          aria-label={i18n.t('solo.nextDay')}
-          onclick={() => jumpDay(nextDay)}
-        >
-          <Icon name="chevrons-right" size={18} />
-        </button>
-      {/if}
-      <button
-        type="button"
-        class="edge prev"
-        class:shown={canPrev}
-        inert={!canPrev}
-        aria-label={i18n.t('solo.prev')}
-        onclick={() => step(-1)}
-      >
-        <Icon name="chevron-left" size={18} />
-      </button>
-      <button
-        type="button"
-        class="edge next"
-        class:shown={canNext}
-        inert={!canNext}
-        aria-label={i18n.t('solo.next')}
-        onclick={() => step(1)}
-      >
-        <Icon name="chevron-right" size={18} />
-      </button>
+      <TileSoloArrows {track} ontap={() => open(track.index)} />
       {#if panel?.item}
         <TileSoloShare {solo} {panel} {station} host={card} {effectKind} {strength} {top} />
       {/if}
@@ -386,18 +236,6 @@
     justify-content: space-between;
     gap: 10px;
     padding: 14px 16px 0 26px;
-  }
-
-  /* Split tile: the top half jumps days. Its layer lies over the head and
-     the top of the panels; sideways moves are its own, vertical ones scroll
-     the page; no text selection while dragging with a mouse. */
-  .days {
-    position: absolute;
-    inset: 0 0 50%;
-    z-index: 2;
-    touch-action: pan-y;
-    user-select: none;
-    cursor: pointer;
   }
 
   .title {
@@ -581,69 +419,8 @@
     color: var(--ink-soft);
   }
 
-  /* Thin arrows, centred on the height of the tile: shown only while there
-     is a period that way. A split tile centres its double arrows (days) on
-     its top half, the single ones (time slots) on its bottom half. */
-  .edge {
-    position: absolute;
-    top: 50%;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    color: inherit;
-    opacity: 0;
-    z-index: 3;
-    transform: translate(var(--edge-shift), -50%);
-    transition:
-      opacity 0.25s ease,
-      transform 0.25s ease;
-    cursor: pointer;
-  }
-
-  .edge.prev {
-    left: 2px;
-    --edge-shift: 4px;
-  }
-
-  .edge.next {
-    right: 2px;
-    --edge-shift: -4px;
-  }
-
-  .edge.shown {
-    opacity: 0.6;
-    transform: translate(0, -50%);
-  }
-
-  .edge {
-    z-index: 3;
-  }
-
-  .split .edge {
-    top: 75%;
-  }
-
-  .split .edge.day {
-    top: 25%;
-  }
-
-  .edge:hover,
-  .edge:focus-visible {
-    opacity: 1;
-  }
-
-  .edge:focus-visible {
-    outline: 3px solid var(--focus);
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .card-body,
-    .edge {
+    .card-body {
       transition: none;
     }
 

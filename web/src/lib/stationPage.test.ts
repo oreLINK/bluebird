@@ -6,6 +6,8 @@ import {
   bandOf,
   dayStep,
   effectStrength,
+  favourableScenarios,
+  panelRange,
   searchKey,
   searchStations,
   soloPanels,
@@ -223,6 +225,29 @@ describe('station page', () => {
       }
     }
     expect(tiles.filter((t) => t.format === 'solo').every((t) => t.scope === 'station')).toBe(true);
+  });
+});
+
+describe('expanded solo tile facts', () => {
+  const item = (value: number, drivers: Record<string, number>, members = 51) =>
+    ({ stationId: 'a', value, share: value, entry: { station_id: 'a', probability: value, reliability: 'high', members, drivers } }) as unknown as RankItem;
+  const chance = { ...snow, display: { kind: 'percent' } } as Kpi;
+  const scale = { ...snow, display: { kind: 'scale', steps: [] } } as unknown as Kpi;
+
+  it('gives the likely range of a value KPI, lowest first', () => {
+    expect(panelRange(snow, item(0.5, { cm: 2, lo: 0, hi: 6 }))).toEqual({ low: 0, high: 6 });
+    // The felt cold: p10 is the colder side.
+    expect(panelRange(snow, item(0.5, { cm: -12, lo: -18, hi: -9 }))).toEqual({ low: -18, high: -9 });
+    expect(panelRange(snow, item(0.5, { cm: 2, lo: 0 }))).toBeNull();
+    expect(panelRange(chance, item(0.5, { lo: 0, hi: 6 }))).toBeNull();
+    expect(panelRange(snow, undefined)).toBeNull();
+  });
+
+  it('counts the scenarios giving the condition, only where the probability is shown', () => {
+    expect(favourableScenarios(chance, item(0.41, {}))).toEqual({ count: 21, of: 51 });
+    expect(favourableScenarios(chance, item(0.41, {}, 0))).toBeNull();
+    expect(favourableScenarios(snow, item(0.41, {}))).toBeNull();
+    expect(favourableScenarios(scale, item(3, {}))).toBeNull();
   });
 });
 

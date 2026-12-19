@@ -87,6 +87,7 @@ a {
     (var(--tile-front-h) - var(--tile-more-h) - var(--tile-frame-h) - var(--tile-gap)) / 2
   );
   --tile-solo-h: 10.75rem; /* every `solo` tile (station page): head, value, two lines of sentence, dots */
+  --tile-expanded-hero-h: 19rem; /* header of the expanded solo tile: its effect, larger, under the swiped value */
   --odds-button-h: 5.25rem; /* odds button: name, percentage, reliability dots */
   --odds-button-compact-h: 3.625rem; /* same, one line of name (compact tiles) */
   /* Odds buttons: share of --pill-bg in their glass (100% = solid), and their

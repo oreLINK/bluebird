@@ -332,7 +332,7 @@
     solo={zoomed}
     start={zoom.panel}
     from={zoom.from}
-    stationName={routeStation.shortName ?? routeStation.id}
+    station={routeStation}
     onclose={() => (zoom = null)}
   />
 {/if}

@@ -154,6 +154,34 @@ export function dayStep(panels: readonly SoloPanel[], index: number, direction: 
 }
 
 /**
+ * The likely range of a `value` KPI for a panel: its `range` drivers
+ * (p10 – p90, 8 chances in 10), lowest first; `null` for another display
+ * or without both drivers.
+ */
+export function panelRange(kpi: Kpi, item: RankItem | undefined): { low: number; high: number } | null {
+  const display = displayOf(kpi);
+  const [lowKey, highKey] = display.kind === 'value' ? (display.range ?? []) : [];
+  const drivers = (item?.entry?.drivers ?? {}) as Record<string, unknown>;
+  const a = lowKey ? drivers[lowKey] : undefined;
+  const b = highKey ? drivers[highKey] : undefined;
+  if (typeof a !== 'number' || typeof b !== 'number' || !Number.isFinite(a) || !Number.isFinite(b)) return null;
+  return { low: Math.min(a, b), high: Math.max(a, b) };
+}
+
+/**
+ * The weather scenarios that give the condition, out of all of them
+ * (probability × members, rounded); `null` without scenarios (an official
+ * value) or for a `value` or `scale` display, whose probability is not what
+ * the tile shows.
+ */
+export function favourableScenarios(kpi: Kpi, item: RankItem | undefined): { count: number; of: number } | null {
+  const kind = displayOf(kpi).kind;
+  const members = item?.entry?.members ?? 0;
+  if (!item || kind === 'value' || kind === 'scale' || members <= 0 || !Number.isFinite(item.value)) return null;
+  return { count: Math.round(item.value * members), of: members };
+}
+
+/**
  * Effects whose strength grows towards the lowest band: the cold, whose
  * extreme is the lowest felt temperature. The others grow with the value.
  */
