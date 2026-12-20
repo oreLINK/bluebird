@@ -4,7 +4,8 @@
  * locally), and each path has its own prerendered `index.html` at build time
  * (scripts/prerender-routes.mjs), so a shared link or a refresh answers 200.
  *
- *   home      {base}                                the KPI view (default)
+ *   home      {base}                                the Spot page (default)
+ *   kpi       {base}kpi/                            the KPI view (rankings)
  *   stations  {base}stations/                       the list of resorts
  *   station   {base}stations/{massif}/{station}/    one resort
  *   search    {base}search/                         search everything
@@ -19,6 +20,7 @@
 
 export type Route =
   | { kind: 'home' }
+  | { kind: 'kpi' }
   | { kind: 'stations' }
   | { kind: 'station'; massif: string; station: string }
   | { kind: 'search' }
@@ -26,12 +28,14 @@ export type Route =
   | { kind: 'page'; page: string };
 
 export const HOME: Route = { kind: 'home' };
+export const KPI: Route = { kind: 'kpi' };
 
 /** Tabs of the bottom bar and the side rail (components/AppNav.svelte). */
-export type NavTab = 'kpi' | 'stations' | 'search' | 'menu';
+export type NavTab = 'spot' | 'kpi' | 'stations' | 'search' | 'menu';
 
 export const TAB_ROUTES: Record<NavTab, Route> = {
-  kpi: HOME,
+  spot: HOME,
+  kpi: KPI,
   stations: { kind: 'stations' },
   search: { kind: 'search' },
   menu: { kind: 'menu' },
@@ -39,15 +43,15 @@ export const TAB_ROUTES: Record<NavTab, Route> = {
 
 /**
  * The tab shown as current for a view. A station page keeps the tab it was
- * opened from (`from`): KPI from a ranking, Stations otherwise (the list or
- * the search), so "back" and the bar agree.
+ * opened from (`from`): Spot from a card, KPI from a ranking, Stations
+ * otherwise (the list or the search), so "back" and the bar agree.
  */
 export function tabOf(view: Route, from: NavTab): NavTab {
   switch (view.kind) {
     case 'home':
-      return 'kpi';
+      return 'spot';
     case 'station':
-      return from === 'kpi' ? 'kpi' : 'stations';
+      return from === 'kpi' || from === 'spot' ? from : 'stations';
     case 'page':
       return 'menu';
     default:
@@ -56,7 +60,7 @@ export function tabOf(view: Route, from: NavTab): NavTab {
 }
 
 /** First path segments the site keeps for itself: never a page id (`bluebird validate`). */
-export const RESERVED_SEGMENTS = ['stations', 'search', 'menu', 'data', 'assets'] as const;
+export const RESERVED_SEGMENTS = ['stations', 'search', 'menu', 'kpi', 'data', 'assets'] as const;
 
 const SLUG = /^[a-z0-9]+(?:[_-][a-z0-9]+)*$/;
 
@@ -76,7 +80,7 @@ export function parsePath(pathname: string, base: string): Route | null {
     if (parts.length === 1) return { kind: 'stations' };
     return parts.length === 3 && massif && station ? { kind: 'station', massif, station } : null;
   }
-  if (parts.length === 1 && (first === 'search' || first === 'menu')) return { kind: first };
+  if (parts.length === 1 && (first === 'search' || first === 'menu' || first === 'kpi')) return { kind: first };
   if (parts.length === 1 && first && !(RESERVED_SEGMENTS as readonly string[]).includes(first)) {
     return { kind: 'page', page: first };
   }
@@ -92,6 +96,7 @@ export function pathOf(route: Route, base: string): string {
     case 'stations':
     case 'search':
     case 'menu':
+    case 'kpi':
       return `${root}${route.kind}/`;
     case 'station':
       return `${root}stations/${route.massif}/${route.station}/`;
@@ -108,4 +113,25 @@ export function pageFromHash(hash: string): string | null {
 
 export function sameRoute(a: Route, b: Route): boolean {
   return pathOf(a, '/') === pathOf(b, '/');
+}
+
+/**
+ * What a tap on the tab `id` of the bar does from `route` (the address, a
+ * page sheet included): back to the tab's own view (the Spot or KPI page
+ * from a station page opened there, the list from a station page, the Menu
+ * from one of its pages), or `'top'` (scroll to the top) when already there.
+ */
+/**
+ * Where the back button of a view leads: the previous history entry when the
+ * site pushed this one (`pushed` in its state), else `fallback`, the view of
+ * its tab (a link opened from outside: going back would leave the site).
+ */
+export function backStep(state: unknown, fallback: Route): 'history' | Route {
+  const pushed = !!state && typeof state === 'object' && (state as { pushed?: unknown }).pushed === true;
+  return pushed ? 'history' : fallback;
+}
+
+export function tabTap(id: NavTab, route: Route): Route | 'top' {
+  const root = TAB_ROUTES[id];
+  return sameRoute(route, root) ? 'top' : root;
 }

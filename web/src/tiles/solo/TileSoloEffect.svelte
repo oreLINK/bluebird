@@ -26,6 +26,10 @@
       scour and shadow, spindrift, glints; rocks and dry grass through a
       thin cover), a few flakes; at the summit a crest behind, a stronger
       wind and the stake rimed with ice (tiles/tileSoloStake.ts);
+    - bubbles: champagne bubbles rising on the right in the colour of the
+      cru (`--solo-bubble-*` per `data-band`), a few slow flat ones for a
+      piquette, more, faster and brighter cru by cru, a golden sparkling
+      stream for a grand cru (tiles/tileSoloBubbles.ts);
   Particles, the sun and wind scenes and the frozen pane are drawn on a canvas
   (tiles/tileSoloScene.ts), the sky and clouds of the snow in CSS; a swipe to another period eases from one scene to the next.
   Inside the tile only (invariant 14); paused off screen; a still frame with
@@ -96,6 +100,8 @@
     const p = painter;
     const goal = target;
     if (!p) return;
+    // The colours can change with the scene (the bubbles take the colour of the band shown).
+    readColours(p);
     if (prefersReducedMotion.current || (!usesCanvas(goal) && !usesCanvas(p.scene))) {
       p.scene = goal;
       p.draw();

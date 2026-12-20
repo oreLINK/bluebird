@@ -4,10 +4,13 @@
   conveyed by the bar next to it, so the pill keeps one high-contrast colour
   pair (--pill-*, overridden by tile themes). A `scale` value ("4", avalanche
   danger) takes the colour of its level instead (`scale`: the step tone,
-  tokens in styles/base.css), a value band with a `tone` ("8,6 /10", a
-  grand cru) the chip of its band (`band`, `data-band`).
+  tokens in styles/base.css), a value band with a `tone` ("96/100", a
+  grand cru) the chip of its band (`band`, `data-band`), its unit much
+  smaller (`TileValue`).
 -->
 <script lang="ts">
+  import TileValue from './TileValue.svelte';
+
   let {
     label,
     odds = '',
@@ -17,7 +20,7 @@
 </script>
 
 <span class="pill tabular" data-scale={scale} data-band={band}>
-  <span class="value">{label}</span>
+  <span class="value">{#if band}<TileValue {label} />{:else}{label}{/if}</span>
   {#if odds}<span class="odds">{odds}</span>{/if}
 </span>
 
@@ -42,6 +45,7 @@
   }
 
   .pill[data-band] {
+    --value-unit-size: 0.45em;
     border-color: var(--band-chip-edge);
     background: var(--band-chip);
     color: var(--band-chip-ink);

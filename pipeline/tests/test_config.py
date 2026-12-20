@@ -219,12 +219,26 @@ def test_filters_have_at_most_four_levels(repo_config: Config) -> None:
     assert all(1 + len(f.levels) <= MAX_FILTER_LEVELS for f in repo_config.filters)
 
 
-def test_millesime_then_bluebird_lead_the_home_page(repo_config: Config) -> None:
+def test_millesime_bluebird_and_avalanche_lead_the_home_page(repo_config: Config) -> None:
     home = repo_config.layout.home
     pinned = [(p.tile, p.period) for p in home.pinned]
-    assert pinned[:2] == [("millesime", "day"), ("bluebird_day", "day")]
-    assert home.mode == "scored"
+    assert pinned == [("millesime", "day"), ("bluebird_day", "day"), ("avalanche_risk", "day")]
+    assert home.mode == "layout"
     assert home.limit == 50
+
+
+def test_the_layout_groups_live_tiles_by_category(repo_config: Config) -> None:
+    """After the three pinned tiles, the live tiles follow the categories in their order."""
+    tiles = {t.id: t for t in repo_config.tiles}
+    order = ["snow", "snow-quality", "sky", "comfort", "access", "safety"]
+    live = [
+        repo_config.kpi(tiles[t].kpis[0])
+        for t in repo_config.layout.default[3:]
+        if repo_config.kpi(tiles[t].kpis[0]).kind == "live"
+    ]
+    ranks = [order.index(k.filters[0]) for k in live]
+    assert ranks == sorted(ranks)
+    assert repo_config.layout.default[:3] == ["millesime", "bluebird_day", "avalanche_risk"]
 
 
 def test_every_live_kpi_competes_for_the_home_page(repo_config: Config) -> None:
@@ -751,7 +765,7 @@ def test_station_page_tiles_are_solo_tiles_in_the_station_layout(repo_config: Co
     """The station page shows `solo` tiles only, in `station` order, never on the home page."""
     tiles = {t.id: t for t in repo_config.tiles}
     station = repo_config.layout.station
-    assert station[0] == "station_snow" and "station_avalanche" in station
+    assert station[:3] == ["station_millesime", "station_bluebird", "station_avalanche"]
     assert all(tiles[t].scope == "station" for t in station)
     assert not set(station) & set(repo_config.layout.default)
     kpis = {k.id: k for k in repo_config.kpis}
@@ -785,6 +799,14 @@ SOLO = {
         ({"options": {"chart": {"kind": "profile", "low": "a"}}}, "needs the drivers"),
         ({"options": {"chart": {"kind": "columns", "low": "a"}}}, "takes no `low`"),
         ({"scope": "ranking", "format": "full", "options": {"chart": "columns"}}, "solo tiles"),
+        (
+            {"options": {"breakdown": {"max": 10, "items": [{"driver": "a"}]}}},
+            "option `breakdown`",
+        ),
+        (
+            {"scope": "ranking", "format": "full", "options": {"breakdown": {"max": 10}}},
+            "option `breakdown` is for solo tiles",
+        ),
     ],
 )
 def test_invalid_solo_tiles_are_rejected(change: dict[str, object], message: str) -> None:
@@ -860,6 +882,18 @@ def test_invalid_solo_tiles_are_rejected(change: dict[str, object], message: str
             "low: level_min, high: level_high",
             "driver 'level_min' is not in KPI 'avalanche_risk'",
         ),
+        (
+            "tiles.yaml",
+            "{ driver: sky_score, weight: weight_sky }",
+            "{ driver: sky_points, weight: weight_sky }",
+            "breakdown: driver 'sky_points' is not in KPI 'millesime'",
+        ),
+        (
+            "tiles.yaml",
+            "{ driver: sky_score, weight: weight_sky }",
+            "{ driver: sky_score, weight: weight_air }",
+            "breakdown: weight 'weight_air' is not in KPI 'millesime' `params`",
+        ),
     ],
 )
 def test_invalid_station_pages_are_rejected(
@@ -869,6 +903,33 @@ def test_invalid_station_pages_are_rejected(
     _edit(config_dir, name, old, new)
     with pytest.raises(ConfigError, match=message):
         load_config(config_dir)
+
+
+def test_the_millesime_breakdown_explains_every_cap(repo_config: Config) -> None:
+    """The station tile names its five pillars and every cap the aggregator can apply."""
+    from bluebird_pipeline.config import solo_breakdown
+    from bluebird_pipeline.gold.aggregator_millesime import DayInputs, MillesimeParams, caps_of
+
+    tile = next(t for t in repo_config.tiles if t.id == "station_millesime")
+    breakdown = solo_breakdown(tile.options)
+    assert breakdown is not None and breakdown.cap is not None
+    assert len(breakdown.items) == 5
+    params = MillesimeParams.model_validate(repo_config.kpi("millesime").params)
+    worst = DayInputs(
+        depth_base_cm=0,
+        depth_summit_cm=0,
+        powder=0,
+        spring=0,
+        hard=1,
+        heavy=1,
+        sunny_pct=0,
+        whiteout=1,
+        lift_wind=1,
+        wind_chill=1,
+        mild=0,
+        avalanche_level=5,
+    )
+    assert {cap for cap, _ in caps_of(worst, params)} <= set(breakdown.cap.reasons)
 
 
 def test_a_station_can_reach_other_countries() -> None:
@@ -899,3 +960,52 @@ def test_scale_step_sentences_hold_in_two_lines() -> None:
         ScaleStep.model_validate(
             {**step, "verdict": {**short, "fr": "x" * (VERDICT_MAX_CHARS + 1)}}
         )
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("      kpi: snow_depth_summit\n", "      kpi: snow_depth\n", "unknown KPI 'snow_depth'"),
+        (
+            "      kpi: onpiste_powder_chance\n",
+            "      kpi: season_total_snowfall\n",
+            "KPI 'season_total_snowfall' is not a live KPI",
+        ),
+        (
+            "      kpi: sunny_slot_chance\n      sort: value\n",
+            "      kpi: snowmaking_chance\n      sort: value\n",
+            "KPI 'snowmaking_chance' has no period 'day'",
+        ),
+        (
+            "    kpi: millesime\n    free_min:",
+            "    kpi: bluebird_day_chance\n    free_min:",
+            "'spot.hero': KPI 'bluebird_day_chance' needs a `value` display",
+        ),
+        (
+            "{ kpi: avalanche_risk, min: 4 }",
+            "{ kpi: chains_chance, min: 4 }",
+            "'spot.alert': KPI 'chains_chance' needs a `scale` display",
+        ),
+        ("    - id: nearest\n", "    - id: best\n", "duplicate layout 'spot' section id 'best'"),
+        (
+            "    - { id: bordeaux,",
+            "    - { id: toulouse,",
+            "duplicate layout 'spot' origin id 'toulouse'",
+        ),
+        ("      sort: drive\n", "      sort: distance\n", "sort"),
+    ],
+)
+def test_invalid_spot_pages_are_rejected(tmp_path: Path, old: str, new: str, message: str) -> None:
+    config_dir = tiny_config_dir(tmp_path)
+    _edit(config_dir, "layout.yaml", old, new)
+    with pytest.raises(ConfigError, match=message):
+        load_config(config_dir)
+
+
+def test_the_spot_page_ranks_resorts_within_three_hours(repo_config: Config) -> None:
+    spot = repo_config.layout.spot
+    assert spot is not None
+    assert spot.radius_min == 180
+    assert spot.hero.kpi == "millesime"
+    assert [s.id for s in spot.sections] == ["best", "nearest", "snowiest", "powder", "sunny"]
+    assert [s.sort for s in spot.sections].count("drive") == 1

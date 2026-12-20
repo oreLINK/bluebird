@@ -305,6 +305,12 @@ kpis:
     filters: [snow-quality]
     periods: [day, morning, midday, afternoon]
     visibility: { priority: 0.95, floor: 5, strong: 20 }
+    verdicts:
+      - { max: 0, text: { fr: Pas de fraîche sur les pistes., en: No fresh snow on the pistes., es: Nada de nieve fresca en las pistas. } }
+      - { max: 4, text: { fr: Un voile de neige sur le damé., en: A dusting on the groomed snow., es: Un velo de nieve sobre la pisada. } }
+      - { max: 14, text: { fr: De la poudreuse sur les pistes., en: Powder on the pistes., es: Nieve polvo en las pistas. } }
+      - { max: 29, text: { fr: Belle poudreuse sur les pistes., en: Lovely powder on the pistes., es: Buena nieve polvo en las pistas. } }
+      - { text: { fr: "Poudreuse profonde, même sur piste.", en: "Deep powder, even on the pistes.", es: "Nieve polvo profunda, incluso en pista." } }
     name: { fr: Poudreuse sur piste, en: On-piste powder, es: Nieve polvo en pista }
     description:
       fr: Neige tombée sur les pistes depuis la fin du damage, au début du créneau, à mi-altitude.
@@ -1278,37 +1284,39 @@ kpis:
   - id: millesime
     aggregator: millesime
     periods: [day]
-    visibility: { priority: 1.0, floor: 5, strong: 8.5 }
+    visibility: { priority: 1.0, floor: 75, strong: 93 }
     verdicts:
-      - { max: 2.9, text: { fr: "Piquette : mieux vaut attendre.", en: "Plonk: better wait.", es: "Peleón: mejor esperar." } }
-      - { max: 4.9, text: { fr: "Petit cru : skiable, sans plus.", en: "Table wine: skiable, no more.", es: "Joven: esquiable, sin más." } }
-      - { max: 6.9, text: { fr: "Bon cru : une bonne journée, avec un bémol.", en: "Fine vintage: a good day, with a catch.", es: "Crianza: buen día, con algún pero." } }
-      - { max: 8.4, text: { fr: "Premier cru : tout est réuni.", en: "Premier cru: everything comes together.", es: "Reserva: se reúne todo." } }
+      - { max: 64, text: { fr: "Piquette : mieux vaut attendre.", en: "Plonk: better wait.", es: "Peleón: mejor esperar." } }
+      - { max: 74, text: { fr: "Petit cru : skiable, sans plus.", en: "Table wine: skiable, no more.", es: "Joven: esquiable, sin más." } }
+      - { max: 84, text: { fr: "Bon cru : une bonne journée, avec un bémol.", en: "Fine vintage: a good day, with a catch.", es: "Crianza: buen día, con algún pero." } }
+      - { max: 92, text: { fr: "Premier cru : tout est réuni.", en: "Premier cru: everything comes together.", es: "Reserva: se reúne todo." } }
       - { text: { fr: "Grand cru : une journée à ne pas manquer.", en: "Grand cru: a day not to be missed.", es: "Gran reserva: un día que no hay que perderse." } }
     name: { fr: Millésime, en: Vintage, es: Añada }
     description:
-      fr: Note sur 10 de la journée de ski, de l'enneigement au confort, pour choisir sa station d'un coup d'œil.
-      en: A rating out of 10 of the ski day, from snow cover to comfort, to pick a resort at a glance.
-      es: Nota sobre 10 de la jornada de esquí, de la innivación al confort, para elegir estación de un vistazo.
+      fr: Note sur 100 de la journée de ski, comme celle des vins, de l'enneigement au confort, pour choisir sa station d'un coup d'œil.
+      en: A rating out of 100 of the ski day, like a wine's, from snow cover to comfort, to pick a resort at a glance.
+      es: Nota sobre 100 de la jornada de esquí, como la de los vinos, de la innivación al confort, para elegir estación de un vistazo.
     method:
       fr: >-
         Bluebird note la journée de chaque station à partir de ses autres indicateurs,
-        calculés pour la journée entière. Cinq piliers, notés de 0 à 100 % : l'enneigement
-        ({weight_snow_cover} % de la note : la neige en bas des pistes compte pour
-        {base_share_pct} %, en haut pour le reste ; 0 cm vaut 0 %, {depth_mid_cm} cm valent
+        calculés pour la journée entière. Cinq piliers, notés de 0 à 100 % : l'enneigement
+        ({weight_snow_cover} % de la note : la neige en bas des pistes compte pour
+        {base_share_pct} %, en haut pour le reste ; 0 cm vaut 0 %, {depth_mid_cm} cm valent
         {depth_mid_pct} % et {depth_full_cm} cm ou plus valent 100 %), la qualité de la neige
-        ({weight_snow_quality} % : la meilleure probabilité de poudreuse ou de neige de
-        printemps, moins la plus forte de neige dure ou lourde), le ciel ({weight_sky} % : la
+        ({weight_snow_quality} % : la meilleure probabilité de poudreuse ou de neige de
+        printemps, moins la plus forte de neige dure ou lourde), le ciel ({weight_sky} % : la
         part d'heures de ski au soleil pour {sun_share_pct} %, l'absence de jour blanc pour le
-        reste), le vent ({weight_wind} % : l'absence de remontées gênées) et le confort
-        ({weight_comfort} % : l'absence de froid ressenti intense et la journée douce). La
-        note est la somme pondérée ramenée sur 10, plafonnée quand un problème la rendrait
-        trompeuse : {thin_cap} avec moins de {thin_base_cm} cm en bas et {thin_summit_cm} cm
+        reste), le vent ({weight_wind} % : l'absence de remontées gênées) et le confort
+        ({weight_comfort} % : l'absence de froid ressenti intense et la journée douce). La
+        note va de {rating_floor} à 100, comme celle des guides du vin : {rating_floor} quand
+        tous les piliers sont à 0 %, 100 quand ils sont tous à 100 %, la somme pondérée entre
+        les deux, arrondie à l'unité. Elle est plafonnée quand un problème la rendrait
+        trompeuse : {thin_cap} avec moins de {thin_base_cm} cm en bas et {thin_summit_cm} cm
         en haut, {avalanche_5_cap} en risque d'avalanche 5 et {avalanche_4_cap} en risque 4,
         {lift_wind_cap} avec au moins {lift_wind_min_pct} % de chances de remontées gênées
         par le vent, {whiteout_cap} avec au moins {whiteout_min_pct} % de chances de jour
-        blanc. De 8,5 à 10 : grand cru ; de 7 à 8,4 : premier cru ; de 5 à 6,9 : bon cru ;
-        de 3 à 4,9 : petit cru ; en dessous : piquette. La fiabilité est la plus faible de
+        blanc. De 93 à 100 : grand cru ; de 85 à 92 : premier cru ; de 75 à 84 : bon cru ;
+        de 65 à 74 : petit cru ; en dessous : piquette. La fiabilité est la plus faible de
         celles de l'enneigement, de la qualité de neige et du soleil.
       en: >-
         Bluebird rates each resort's day from its other indicators, computed for the whole
@@ -1319,14 +1327,16 @@ kpis:
         probability of powder or spring snow, less the highest of hard or heavy snow), sky
         ({weight_sky} %: the share of ski hours in the sun for {sun_share_pct} %, no white day
         for the rest), wind ({weight_wind} %: no lifts slowed by the wind) and comfort
-        ({weight_comfort} %: no intense wind chill, and a mild day). The rating is the
-        weighted sum brought to 10, capped when a problem would make it misleading:
+        ({weight_comfort} %: no intense wind chill, and a mild day). The rating runs
+        from {rating_floor} to 100, as in the wine guides: {rating_floor} with every pillar at
+        0 %, 100 with every pillar at 100 %, the weighted sum in between, rounded to a whole
+        number. It is capped when a problem would make it misleading:
         {thin_cap} with less than {thin_base_cm} cm at the base and {thin_summit_cm} cm at
         the top, {avalanche_5_cap} at avalanche danger 5 and {avalanche_4_cap} at danger 4,
         {lift_wind_cap} with at least {lift_wind_min_pct} % chance of lifts slowed by the
         wind, {whiteout_cap} with at least {whiteout_min_pct} % chance of a white day. From
-        8.5 to 10: grand cru; from 7 to 8.4: premier cru; from 5 to 6.9: fine vintage; from
-        3 to 4.9: table wine; below: plonk. Reliability is the lowest of those of the snow
+        93 to 100: grand cru; from 85 to 92: premier cru; from 75 to 84: fine vintage; from
+        65 to 74: table wine; below: plonk. Reliability is the lowest of those of the snow
         cover, the snow quality and the sunshine.
       es: >-
         Bluebird puntúa la jornada de cada estación a partir de sus otros indicadores,
@@ -1338,14 +1348,16 @@ kpis:
         la más alta de nieve dura o pesada), el cielo ({weight_sky} %: la proporción de horas
         de esquí al sol para un {sun_share_pct} %, la ausencia de día blanco para el resto),
         el viento ({weight_wind} %: remontes sin molestias por el viento) y el confort
-        ({weight_comfort} %: sin sensación térmica intensa, y un día templado). La nota es la
-        suma ponderada llevada a 10, con un tope cuando un problema la haría engañosa:
+        ({weight_comfort} %: sin sensación térmica intensa, y un día templado). La nota va de
+        {rating_floor} a 100, como la de las guías de vinos: {rating_floor} con todos los
+        pilares a 0 %, 100 con todos a 100 %, la suma ponderada entre ambos, redondeada a la
+        unidad. Tiene un tope cuando un problema la haría engañosa:
         {thin_cap} con menos de {thin_base_cm} cm en la base y {thin_summit_cm} cm arriba,
         {avalanche_5_cap} con peligro de aludes 5 y {avalanche_4_cap} con peligro 4,
         {lift_wind_cap} con al menos {lift_wind_min_pct} % de probabilidad de remontes
         frenados por el viento, {whiteout_cap} con al menos {whiteout_min_pct} % de
-        probabilidad de día blanco. De 8,5 a 10: gran reserva; de 7 a 8,4: reserva; de 5 a
-        6,9: crianza; de 3 a 4,9: joven; por debajo: peleón. La fiabilidad es la más baja de
+        probabilidad de día blanco. De 93 a 100: gran reserva; de 85 a 92: reserva; de 75 a
+        84: crianza; de 65 a 74: joven; por debajo: peleón. La fiabilidad es la más baja de
         las de la innivación, la calidad de la nieve y el sol.
     params:
       weight_snow_cover: 30
@@ -1360,36 +1372,37 @@ kpis:
       sun_share_pct: 70
       thin_base_cm: 20
       thin_summit_cm: 30
-      thin_cap: 2
-      avalanche_5_cap: 3
-      avalanche_4_cap: 7
+      rating_floor: 50
+      thin_cap: 60
+      avalanche_5_cap: 65
+      avalanche_4_cap: 85
       lift_wind_min_pct: 70
-      lift_wind_cap: 4
+      lift_wind_cap: 70
       whiteout_min_pct: 70
-      whiteout_cap: 5
+      whiteout_cap: 75
     display:
       kind: value
       driver: rating
       range: [rating_low, rating_high]
-      tolerance: 1
+      tolerance: 5
       bands:
-        - { max: 2.9, tone: wine, label: { fr: piquette, en: plonk, es: peleón } }
-        - { max: 4.9, tone: neutral, label: { fr: petit cru, en: table wine, es: joven } }
-        - { max: 6.9, tone: bronze, label: { fr: bon cru, en: fine vintage, es: crianza } }
-        - { max: 8.4, tone: silver, label: { fr: premier cru, en: premier cru, es: reserva } }
+        - { max: 64, tone: wine, label: { fr: piquette, en: plonk, es: peleón } }
+        - { max: 74, tone: neutral, label: { fr: petit cru, en: table wine, es: joven } }
+        - { max: 84, tone: bronze, label: { fr: bon cru, en: fine vintage, es: crianza } }
+        - { max: 92, tone: silver, label: { fr: premier cru, en: premier cru, es: reserva } }
         - { tone: gold, label: { fr: grand cru, en: grand cru, es: gran reserva } }
-    value: { unit: /10, decimals: 1, max: 10 }
+    value: { unit: /100, decimals: 0, max: 100 }
     drivers:
-      rating: { label: { fr: Note du jour, en: Rating of the day, es: Nota del día }, unit: /10, decimals: 1 }
-      rating_low: { label: { fr: Note – scénario bas, en: Rating – low scenario, es: Nota – escenario bajo }, unit: /10, decimals: 1 }
-      rating_high: { label: { fr: Note – scénario haut, en: Rating – high scenario, es: Nota – escenario alto }, unit: /10, decimals: 1 }
-      rating_before_cap: { label: { fr: Note avant plafond, en: Rating before cap, es: Nota antes del tope }, unit: /10, decimals: 1 }
-      cap_value: { label: { fr: Note plafonnée à, en: Rating capped at, es: Nota con tope de }, unit: /10, decimals: 1 }
-      snow_cover_score: { label: { fr: Enneigement, en: Snow cover, es: Innivación }, unit: /10, decimals: 1 }
-      snow_quality_score: { label: { fr: Qualité de neige, en: Snow quality, es: Calidad de la nieve }, unit: /10, decimals: 1 }
-      sky_score: { label: { fr: Ciel, en: Sky, es: Cielo }, unit: /10, decimals: 1 }
-      wind_score: { label: { fr: Vent, en: Wind, es: Viento }, unit: /10, decimals: 1 }
-      comfort_score: { label: { fr: Confort, en: Comfort, es: Confort }, unit: /10, decimals: 1 }
+      rating: { label: { fr: Note du jour, en: Rating of the day, es: Nota del día }, unit: /100, decimals: 0 }
+      rating_low: { label: { fr: Note – scénario bas, en: Rating – low scenario, es: Nota – escenario bajo }, unit: /100, decimals: 0 }
+      rating_high: { label: { fr: Note – scénario haut, en: Rating – high scenario, es: Nota – escenario alto }, unit: /100, decimals: 0 }
+      rating_before_cap: { label: { fr: Note avant plafond, en: Rating before cap, es: Nota antes del tope }, unit: /100, decimals: 0 }
+      cap_value: { label: { fr: Note plafonnée à, en: Rating capped at, es: Nota con tope de }, unit: /100, decimals: 0 }
+      snow_cover_score: { label: { fr: Enneigement, en: Snow cover, es: Innivación }, unit: /100, decimals: 0 }
+      snow_quality_score: { label: { fr: Qualité de neige, en: Snow quality, es: Calidad de la nieve }, unit: /100, decimals: 0 }
+      sky_score: { label: { fr: Ciel, en: Sky, es: Cielo }, unit: /100, decimals: 0 }
+      wind_score: { label: { fr: Vent, en: Wind, es: Viento }, unit: /100, decimals: 0 }
+      comfort_score: { label: { fr: Confort, en: Comfort, es: Confort }, unit: /100, decimals: 0 }
       members: { label: { fr: Scénarios analysés, en: Scenarios analysed, es: Escenarios analizados } }
 
   # ------------------------------------------------------------ season KPIs

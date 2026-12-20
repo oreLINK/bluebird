@@ -23,6 +23,7 @@
   import TileBack from '../parts/TileBack.svelte';
   import TileExpanded from '../parts/TileExpanded.svelte';
   import TileMedia from '../parts/TileMedia.svelte';
+  import TileValue from '../parts/TileValue.svelte';
   import { TileTrack } from '../parts/tileTrack.svelte';
   import type { Localized } from '../../lib/generated/massifs';
   import { sameInAll } from '../../lib/i18n/core';
@@ -142,7 +143,9 @@
                     <span class="step">{i18n.pick(leader.step.label)}</span>
                   </span>
                 {:else}
-                  <span class="value tabular" data-band={leader.tone}>{value.number}{#if value.unit}<small>{` ${value.unit}`}</small>{/if}</span>
+                  <span class="value tabular" data-band={leader.tone}
+                    >{#if leader.tone}<TileValue label={valueOf(p, leader)} />{:else}{value.number}{#if value.unit}<small>{` ${value.unit}`}</small>{/if}{/if}</span
+                  >
                 {/if}
                 <span class="who">
                   <span class="station">{shortName(p.view, leader.stationId)}</span>

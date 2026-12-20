@@ -230,6 +230,8 @@ export interface SiteStation {
   elevation?: { base: number; summit: number };
   /** Other countries of a cross-border ski area (`countries`), after the zone's. */
   countries?: string[];
+  /** Where the resort is (its stations file), for driving times on the Spot page. */
+  position?: { lat: number; lon: number };
 }
 
 /** A linked ski area of a massif (config/stations/<massif>.yaml `ski_areas`). */
@@ -254,6 +256,7 @@ export function siteStationsOf(files: Record<string, StationsFile>): SiteStation
         name: s.name,
         elevation: { base: s.elevation.base, summit: s.elevation.summit },
         countries: s.countries ?? [],
+        position: { lat: s.lat, lon: s.lon },
       }));
   });
 }

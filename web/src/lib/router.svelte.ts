@@ -7,6 +7,9 @@
  *   router.view            the view on screen (under a sheet: the view the
  *                          sheet was opened over; home when opened directly)
  *   router.go(route)       push a view (scrolls to the top)
+ *   router.back(fallback)  the back button of a view: the previous entry
+ *                          when the site pushed this one, else `fallback`
+ *                          in its place (a link opened from outside)
  *   router.follow(e, r)    click handler of an <a href={router.href(r)}>:
  *                          keeps new-tab clicks, pushes the route otherwise
  *   sheets.open('legal')   push the page path and show its sheet
@@ -15,14 +18,19 @@
  *
  * Any component can show a sheet for an id: `open={sheets.current === id}`.
  */
-import { HOME, type Route, pageFromHash, parsePath, pathOf, sameRoute } from './routes';
+import { HOME, TAB_ROUTES, type Route, backStep, pageFromHash, parsePath, pathOf, sameRoute } from './routes';
 
 const BASE = import.meta.env.BASE_URL;
 
-/** What each history entry keeps: the view under a sheet, the scroll position to restore. */
+/**
+ * What each history entry keeps: the view under a sheet, the scroll position
+ * to restore, and whether the site pushed it (`go`), so its back button can
+ * step back in the history instead of leaving the site.
+ */
 interface EntryState {
   under?: Route;
   scroll?: number;
+  pushed?: boolean;
 }
 
 function entryState(): EntryState {
@@ -74,10 +82,26 @@ class Router {
       return;
     }
     history.replaceState({ ...entryState(), scroll: window.scrollY }, '');
-    history.pushState({}, '', pathOf(route, BASE));
+    history.pushState({ pushed: true } satisfies EntryState, '', pathOf(route, BASE));
     this.route = route;
     this.view = route;
     this.#pushedPage = false;
+    window.scrollTo(0, 0);
+  }
+
+  /**
+   * The back button of a view: the previous entry when the site pushed this
+   * one (a reload keeps the mark), else `fallback` in place of this entry (a
+   * link opened from outside: going back would leave the site).
+   */
+  back(fallback: Route): void {
+    const step = backStep(history.state, fallback);
+    if (step === 'history') {
+      history.back();
+      return;
+    }
+    history.replaceState(null, '', pathOf(step, BASE));
+    this.#read();
     window.scrollTo(0, 0);
   }
 
@@ -132,7 +156,8 @@ class Router {
       return;
     }
     this.route = route;
-    this.view = route.kind === 'page' ? (entryState().under ?? HOME) : route;
+    // A page opened directly (a link, a reload) sits over the Menu view, where it is listed.
+    this.view = route.kind === 'page' ? (entryState().under ?? TAB_ROUTES.menu) : route;
   }
 }
 

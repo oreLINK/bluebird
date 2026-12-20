@@ -20,8 +20,13 @@ It is built for your phone, in French, English or Spanish.
 
 ## What you see
 
+The site opens on the **Spot** page (see [The Spot page](#the-spot-page)),
+which answers "where should I go skiing?" for where you are. The **KPI**
+page, one tab further, shows the rankings indicator by indicator; this
+section describes it.
+
 At the top sits the Bluebird logo, centred (it always leads back to the
-indicators). There is no bar around it: the page simply fades away under
+Spot page). There is no bar around it: the page simply fades away under
 it as you scroll. Scrolling down, the logo shrinks into a small glass
 island; scrolling up, it grows back. Below it floats one row of glass
 buttons that stays in place while the page scrolls: first the place you
@@ -36,15 +41,56 @@ tile then answers one question for one **time slot** (see [Available
 indicators](#available-indicators)) and presents the resorts like the odds of
 a match on a betting site.
 
+### The Spot page
+
+The home page answers one question: where should I go skiing, today or
+tomorrow, from where I am?
+
+- **Where you start**: at the top, a glass button with your starting point:
+  a city (Toulouse, Bordeaux, Montpellier, Pau, Tarbes, Perpignan, Bayonne,
+  Carcassonne, Foix, Barcelona) or **Autour de moi**, your position. The
+  position is asked only when you tap the locate button or "Autour de moi";
+  it stays in your phone's memory for the visit and is never sent nor
+  saved (only the words "Autour de moi" are remembered, so it is asked
+  again next time). If it is refused, the page goes back to a city and says
+  so. Beside it: **Aujourd'hui** or **Demain** (today leaves once the ski
+  day is over) and the radius, **3 hours of driving**.
+- **Avalanche warning**: when a resort within reach is at danger 4 or 5 on
+  the Météo-France scale, a band in the scale's colour names it.
+- **Your spot of the day**: the resort with the best Millésime once the
+  drive is counted. The first hour of driving costs nothing, then every
+  quarter of an hour costs one point, only to choose (the rating shown is
+  the real one): a resort rated 90 two and a half hours away loses to one
+  rated 88 an hour away. Its photo, its rating and cru, its sentence, then
+  why: powder on the pistes, hours of sun, driving time.
+- **Rows of resorts**, five cards each to swipe sideways (five side by side
+  on a computer), "Tout voir" for all of them: **Best resorts** (the
+  Millésime), **Closest** (driving time, every resort of the range), **Most
+  snow** (snow on the ground at the top of the slopes), **Fresh powder**
+  (snow fallen on the pistes since grooming) and **Blue skies** (hours of
+  full sun). Each card shows the resort's photo, its rank, the driving
+  time, the value of the day with its sentence and reliability; a tap
+  opens the resort's page.
+- **Driving times** are estimates for now: the distance as the crow flies
+  × 1.3 at 75 km/h, plus 10 minutes, rounded to 5 minutes. The page says so
+  at the bottom. Real road times are planned (see [Coming next](#coming-next)).
+- The resorts are those of the range nearest your starting point (the
+  Pyrenees for now); when none is within 3 hours, the whole range is shown
+  with a note.
+
 ### The navigation bar
 
 A floating glass bar at the bottom of the screen goes from one view to
-another: **KPI** (the rankings above), **Stations** (the list of resorts),
+another: **Spot** (the home page), **KPI** (the rankings above),
+**Stations** (the list of resorts),
 **Menu**, and, just beside it, a round **search** button, the two centred
 on the screen. A glass lens sits under the current view; when you pick
 another one, the lens flows there like a drop of liquid glass (it
 stretches on the way and settles with a small bounce), as on the latest
-iPhones. Tapping the current view again brings you back to the top. The
+iPhones. Tapping a tab always brings you back to its own page: Spot or
+KPI from a resort page opened there, the list of resorts from a resort page,
+the Menu from one of its pages (the bar stays at the bottom of those pages
+too); tapping it again on that page brings you back to the top. The
 bar shrinks while you scroll down (the current view and the search only)
 and grows back as soon as you scroll up. On a computer it becomes a glass column on the left of the screen,
 which can be narrowed to its icons; Ctrl K (⌘K on a Mac) opens the search.
@@ -64,7 +110,8 @@ hides it.
   with its tile briefly outlined, a setting is applied at once, a page
   opens at the right section. With nothing typed, your last ten searches
   are listed (a button clears them).
-- **Menu**: appearance (System, Light or Dark), language (the site starts
+- **Menu**: appearance (System, Light or Dark), the start page (Spot, the
+  default; KPI; or the last page you saw), language (the site starts
   in your phone's or computer's language when it is French, English or
   Spanish, in French otherwise), then the pages: **About**, **Reading a
   tile**, **Service status** (with a coloured dot), **Legal notice**,
@@ -80,10 +127,19 @@ matter) and pick it from the list, with its flag and its département.
 - At the top, a photo of the resort fading into the page, its name in large
   letters, its country's flag (several for a ski area across a border),
   and one line with its massif then its lowest and highest points
-  (Pyrénées ↓ 1,850 m ↑ 2,415 m).
+  (Pyrénées ↓ 1,850 m ↑ 2,415 m). Once you scroll past the name, the logo
+  shrinks into its glass island and, just under it, a second glass island
+  keeps the massif, the resort's name and its flag in view ("Pyrénées ›
+  Cauterets 🇫🇷"); it goes away when you scroll back up to the name.
+  A round glass button on the left of the logo takes you back where you
+  came from (the list of resorts, the search or the ranking, where you
+  left it); from a link opened outside the site, it leads to the home page
+  or the list of resorts, the tab lit in the bottom bar.
 - Then one tile per indicator, like a weather widget, all the same size:
-  snow, snow at the bottom and the top of the slopes, bluebird day, sunshine, wind chill, summit
-  wind and avalanche danger. Each shows its name with the time badge of the slot in its top
+  the Millésime first (the rating of the day, tinted with its cru), then
+  bluebird day and avalanche danger, then by category as on the home page:
+  snow, snow at the bottom and the top of the slopes, sunshine, wind chill
+  and summit wind. Each shows its name with the time badge of the slot in its top
   right corner, the resort's own value, a short sentence of two lines at
   most ("Une belle couche de fraîche.") and the three reliability dots.
   The sunshine tile shows the hours of sun, but its sentence and its sky
@@ -217,7 +273,8 @@ Each tile shows, for the moment shown, a **podium**:
 place you chose, the resort in the lead with a sentence that says what its
 value means, and the **full ranking** of every resort of the place, from
 the most to the least favourable, each with its reliability dots and a
-bar. Tap a resort to open its page. You can swipe through the moments
+bar. A small round arrow at the end of each line shows it opens the
+resort's page: tap a resort to go there. You can swipe through the moments
 there too. The **?** in the top-right corner explains the indicator: what
 it measures, the time window studied, how it is computed, how reliable it
 is today, when it was last updated, where the data comes from and who took
@@ -259,11 +316,10 @@ remembered on your device.
 
 The filters work like those of a music app on the phone, one level at a time:
 
-1. **Home page** (no filter chosen): the most useful tiles of the moment for
-   the place you chose, up to 50, always led by the **bluebird day** (today,
-   or tomorrow once today's ski day is over). The others are picked and
-   ordered automatically: strong values first, at the right time of day,
-   when the forecast is reliable (see
+1. **Home page** (no filter chosen): every indicator for the place you
+   chose, led by the **Millésime**, the **bluebird day** and the
+   **avalanche danger**, then category by category: Snow, Snow quality,
+   Sky, Comfort, Getting there, Safety (see
    [How the home page is chosen](#how-the-home-page-is-chosen)). The filter row shows
    the six categories **Snow**, **Snow quality**,
    **Sky**, **Comfort**, **Getting there** and **Safety** (see
@@ -391,9 +447,12 @@ about light and sky. The season reviews (Rewinds) keep their own filter.
 
 ### The rating of the day: Millésime
 
-**Millésime** (Vintage, Añada) rates each resort's ski day out of 10, like
-a wine, for today and tomorrow, so you can pick a resort at a glance. It
-sits at the top of the home page, then the bluebird day. It is built from
+**Millésime** (Vintage, Añada) rates each resort's ski day out of 100, like
+a wine in the wine guides: the scale starts at 50, so a day that is poor
+but skiable reads in the sixties, never "3 out of 10". It covers today
+and tomorrow, so you can pick a resort at a glance. It
+sits at the top of the home page (then the bluebird day and the avalanche
+danger) and at the top of each resort's page. It is built from
 the other indicators, so it is only as good as they are:
 
 | Part of the rating | Weight | What counts |
@@ -405,25 +464,45 @@ the other indicators, so it is only as good as they are:
 | Comfort | 10 % | No biting wind chill, and a mild day |
 
 A good average must not hide a real problem, so some situations cap the
-rating, whatever the rest: **2** when there is less than 20 cm at the bottom
-and 30 cm at the top, **3** at avalanche danger 5 and **7** at danger 4,
-**4** when lifts are likely slowed by the wind (70 % or more), **5** when a
+rating, whatever the rest: **60** when there is less than 20 cm at the bottom
+and 30 cm at the top, **65** at avalanche danger 5 and **85** at danger 4,
+**70** when lifts are likely slowed by the wind (70 % or more), **75** when a
 white day is likely (70 % or more). The explanation of the tile (**?**)
 gives the whole method; road chains do not count (they are about getting
 there, not skiing).
 
 | Rating | Name (fr / en / es) | Colour |
 |---|---|---|
-| 8.5 – 10 | Grand cru / Grand cru / Gran reserva | gold |
-| 7 – 8.4 | Premier cru / Premier cru / Reserva | silver |
-| 5 – 6.9 | Bon cru / Fine vintage / Crianza | bronze |
-| 3 – 4.9 | Petit cru / Table wine / Joven | plain |
-| below 3 | Piquette / Plonk / Peleón | burgundy |
+| 93 – 100 | Grand cru / Grand cru / Gran reserva | gold |
+| 85 – 92 | Premier cru / Premier cru / Reserva | silver |
+| 75 – 84 | Bon cru / Fine vintage / Crianza | bronze |
+| 65 – 74 | Petit cru / Table wine / Joven | plain |
+| below 65 | Piquette / Plonk / Peleón | burgundy |
+
+What each cru means (also listed in the explanation **?** of the tile, with
+the same colours):
+
+| Cru | Meaning |
+|---|---|
+| Grand cru | A day not to be missed. |
+| Premier cru | Everything comes together. |
+| Bon cru | A good day, with a catch. |
+| Petit cru | Skiable, no more. |
+| Piquette | Better wait. |
 
 On the tile, the leading resort's rating is written in the colour of its
 cru, like a medal, with the cru's name on a medal below it. In the full
 list each rating sits on a label tinted with its cru; the name of the cru
 is not repeated on every line.
+
+On a resort's page, the Millésime tile comes first, its rating in the
+metal of its cru as on the indicator page (gold, silver, bronze…), the
+rating large and its "/100" small, the cru's name on a medal beside it, with champagne bubbles rising behind it: a few flat
+bubbles for a piquette, more and more lively cru by cru, a golden
+sparkling stream for a grand cru. Tap it to see **the detail of the rating**: the five
+parts, each out of 100 with its weight, and, when a problem capped the
+rating, the cap and why ("Capped at 70 instead of 88: lifts slowed by the
+wind").
 
 The reliability dots are those of the least reliable of snow cover, snow
 quality and sunshine. Without the snow depths (no avalanche bulletin, out of
@@ -704,12 +783,24 @@ whole, not the resort's own snow report.
 
 ### How the home page is chosen
 
-With no filter chosen, Bluebird picks the tiles itself. You never see a
-score: the tiles simply come in the right order.
+This is the KPI page with no filter chosen (the site itself opens on the
+Spot page). It always shows the same order:
 
-1. **The Millésime (the rating of the day) then the bluebird day always
-   come first**, whatever their values: the first sums up the day, the
-   second is what the site is about.
+1. **The Millésime** (the rating of the day), **the bluebird day** and
+   **the avalanche danger**;
+2. then every other indicator, **category by category**: Snow, Snow
+   quality, Sky, Comfort, Getting there, Safety, in the same order as under
+   each category's filter.
+
+Each tile opens on today's whole day, or on tomorrow's once today's ski day
+is over; swipe it to see the other moments.
+
+*Not used for now:* the home page can also pick the tiles itself, by a
+score you never see, as described below. That score still orders the mood
+pages (hidden for now).
+
+1. **The Millésime (the rating of the day), the bluebird day and the
+   avalanche danger always come first**, whatever their values.
 2. **Alerts** come next: an avalanche danger of 4 (high) or 5, lifts in
    strong wind (60 km/h or more), chains needed ("Oui"), wind-blown snow
    ("Oui"), a felt temperature of −28 °C or colder.
@@ -737,13 +828,13 @@ while you are looking at it.
 
 | Indicator | Shown on the home page from | Full strength at | Alert from |
 |---|---|---|---|
-| Millésime | always (first) | 8.5 / 10 | — |
+| Millésime | always (first) | 93 / 100 | — |
 | Bluebird | always (second) | 70 % | — |
+| Avalanche danger | always (third) | level 4 (high) | level 4 |
 | Snow alert | 20 cm in 36 h | 50 cm | — |
 | Snow | 5 cm in the day (2 cm in a time slot) | 30 cm (15 cm in a slot) | — |
 | On-piste powder | 5 cm since grooming | 20 cm | — |
 | Off-piste powder | 30 % | 70 % | — |
-| Avalanche danger | level 3 (considerable) | level 4 (high) | level 4 |
 | Lifts in the wind | 45 km/h | 70 km/h | 60 km/h |
 | Chains needed | Possible | Oui | Oui |
 | Wind-blown snow | Possible | Oui | Oui |
@@ -775,8 +866,12 @@ the mean of the three best resorts of your place.
 ### Available now
 
 - Pyrenees: 18 French resorts, from La Pierre Saint-Martin to Formiguères.
-- The Millésime, a rating of the day out of 10 for each resort (grand cru
-  to piquette), first on the home page, built from the indicators below.
+- The Spot page, the home page: the best resorts within reach of a city or
+  of where you are, today or tomorrow, with your spot of the day and rows
+  of photo cards (see [The Spot page](#the-spot-page)).
+- The Millésime, a rating of the day out of 100 for each resort (grand cru
+  to piquette), first on the Spot page, the KPI page and each resort's page, built
+  from the indicators below.
 - 22 indicators in six categories, for each time slot or day of today and
   tomorrow (see [Available indicators](#available-indicators)), each shown
   as an amount (cm, hours, °C, km/h), a Yes / Possible / No, a level of an
@@ -865,7 +960,9 @@ the mean of the three best resorts of your place.
   **Privacy** (which lists the settings kept on your device and can delete
   them). Each opens as
   a full-screen page over a blurred background, sliding up from the bottom;
-  close it with the **×**, the Escape key or your phone's back gesture.
+  go back to the Menu with the round **‹** button on the left of its title,
+  the Escape key or your phone's back gesture (a page opened from a link
+  also goes back to the Menu).
   Each page has its own web address (for example `…/bluebird/guide/`), so it
   can be shared or bookmarked; the Bluebird logo always leads back to the
   indicators.
@@ -916,7 +1013,11 @@ the mean of the three best resorts of your place.
 - **Yesterday's verdict**: what we forecast against what really happened
   ("we said 12 cm, 9 cm fell"), resort by resort, kept day after day to
   make the percentages better over time.
-- **Around me**: a first button "Autour de moi" at the far left of the place
+- **Real road times on the Spot page**: driving times are estimated from
+  the distance as the crow flies for now; they will come from road times
+  computed in advance, passes closed in winter excluded. Then favourite
+  resorts and alerts on the Spot page.
+- **Around me on the KPI page**: a first button "Autour de moi" at the far left of the place
   line. It keeps the resorts less than one hour away **by road** from where
   you are, the nearest first, and every ranking then covers only them. Road
   time, not distance: in the mountains, 10 minutes as the crow flies is often

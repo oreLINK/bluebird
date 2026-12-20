@@ -57,13 +57,14 @@
     },
     "HomePage": {
       "additionalProperties": false,
-      "description": "The home page (no filter selected): pinned tiles, then tiles by visibility score.",
+      "description": "The home page (no filter selected): pinned tiles, then the other live tiles.",
       "properties": {
         "mode": {
           "default": "scored",
-          "description": "scored: pinned tiles, alerts, then by visibility; fixed: pinned + fallback.",
+          "description": "scored: pinned tiles, alerts, then by visibility score; layout: pinned tiles, then every other live tile in the order of the layout (`default` or the massif's override), on its first day-grain period; fixed: pinned + fallback.",
           "enum": [
             "scored",
+            "layout",
             "fixed"
           ],
           "title": "Mode",
@@ -240,6 +241,34 @@
       "title": "HomeTile",
       "type": "object"
     },
+    "Localized": {
+      "additionalProperties": false,
+      "description": "A user-facing string in every supported UI language.",
+      "properties": {
+        "fr": {
+          "minLength": 1,
+          "title": "Fr",
+          "type": "string"
+        },
+        "en": {
+          "minLength": 1,
+          "title": "En",
+          "type": "string"
+        },
+        "es": {
+          "minLength": 1,
+          "title": "Es",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fr",
+        "en",
+        "es"
+      ],
+      "title": "Localized",
+      "type": "object"
+    },
     "RelevanceStep": {
       "additionalProperties": false,
       "description": "From local time `from`, the relevance factor is `factor` (until the next step).",
@@ -291,6 +320,246 @@
         }
       },
       "title": "SlotRelevance",
+      "type": "object"
+    },
+    "SpotAlert": {
+      "additionalProperties": false,
+      "description": "A warning band when a resort within reach reaches `min` on a `scale` KPI.",
+      "properties": {
+        "kpi": {
+          "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+          "title": "Kpi",
+          "type": "string"
+        },
+        "min": {
+          "minimum": 1,
+          "title": "Min",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kpi",
+        "min"
+      ],
+      "title": "SpotAlert",
+      "type": "object"
+    },
+    "SpotDrive": {
+      "additionalProperties": false,
+      "description": "Driving time estimated from the distance as the crow flies (road times come later).",
+      "properties": {
+        "road_factor": {
+          "description": "Road length over the distance as the crow flies.",
+          "minimum": 1,
+          "title": "Road Factor",
+          "type": "number"
+        },
+        "speed_kmh": {
+          "description": "Mean speed on that road length.",
+          "exclusiveMinimum": 0,
+          "title": "Speed Kmh",
+          "type": "number"
+        },
+        "fixed_min": {
+          "description": "Minutes added to every trip (town, parking).",
+          "minimum": 0,
+          "title": "Fixed Min",
+          "type": "number"
+        },
+        "round_min": {
+          "description": "Times are rounded to this many minutes.",
+          "minimum": 1,
+          "title": "Round Min",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "road_factor",
+        "speed_kmh",
+        "fixed_min",
+        "round_min"
+      ],
+      "title": "SpotDrive",
+      "type": "object"
+    },
+    "SpotHero": {
+      "additionalProperties": false,
+      "description": "\"Ton spot du jour\": the best value of `kpi` once the drive is counted.",
+      "properties": {
+        "kpi": {
+          "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+          "title": "Kpi",
+          "type": "string"
+        },
+        "free_min": {
+          "description": "Minutes of driving that cost nothing.",
+          "minimum": 0,
+          "title": "Free Min",
+          "type": "integer"
+        },
+        "minutes_per_point": {
+          "description": "Beyond `free_min`, one point of the value lost per this many minutes.",
+          "exclusiveMinimum": 0,
+          "title": "Minutes Per Point",
+          "type": "number"
+        },
+        "reasons": {
+          "description": "KPIs whose values explain the choice (chips).",
+          "items": {
+            "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kpi",
+        "free_min",
+        "minutes_per_point"
+      ],
+      "title": "SpotHero",
+      "type": "object"
+    },
+    "SpotOrigin": {
+      "additionalProperties": false,
+      "description": "A starting point offered by the place pill of the Spot page (a city).",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Localized"
+        },
+        "lat": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lon": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Lon",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "lat",
+        "lon"
+      ],
+      "title": "SpotOrigin",
+      "type": "object"
+    },
+    "SpotPage": {
+      "additionalProperties": false,
+      "description": "The Spot page (the site's home): the best resorts within reach of a starting point.",
+      "properties": {
+        "radius_min": {
+          "description": "Resorts within this driving time are shown.",
+          "minimum": 15,
+          "title": "Radius Min",
+          "type": "integer"
+        },
+        "per_section": {
+          "description": "Cards of a row before 'See all'.",
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Per Section",
+          "type": "integer"
+        },
+        "drive": {
+          "$ref": "#/$defs/SpotDrive"
+        },
+        "hero": {
+          "$ref": "#/$defs/SpotHero"
+        },
+        "alert": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpotAlert"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "origins": {
+          "items": {
+            "$ref": "#/$defs/SpotOrigin"
+          },
+          "minItems": 1,
+          "title": "Origins",
+          "type": "array"
+        },
+        "sections": {
+          "items": {
+            "$ref": "#/$defs/SpotSection"
+          },
+          "minItems": 1,
+          "title": "Sections",
+          "type": "array"
+        }
+      },
+      "required": [
+        "radius_min",
+        "per_section",
+        "drive",
+        "hero",
+        "origins",
+        "sections"
+      ],
+      "title": "SpotPage",
+      "type": "object"
+    },
+    "SpotSection": {
+      "additionalProperties": false,
+      "description": "A row of the Spot page: resorts within reach, by a KPI's value or by driving time.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kpi": {
+          "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+          "title": "Kpi",
+          "type": "string"
+        },
+        "sort": {
+          "description": "value: best value first (the KPI's order); drive: nearest first.",
+          "enum": [
+            "value",
+            "drive"
+          ],
+          "title": "Sort",
+          "type": "string"
+        },
+        "icon": {
+          "title": "Icon",
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Localized"
+        },
+        "subtitle": {
+          "$ref": "#/$defs/Localized"
+        }
+      },
+      "required": [
+        "id",
+        "kpi",
+        "sort",
+        "icon",
+        "title",
+        "subtitle"
+      ],
+      "title": "SpotSection",
       "type": "object"
     },
     "TomorrowRelevance": {
@@ -372,6 +641,18 @@
       },
       "title": "Station",
       "type": "array"
+    },
+    "spot": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SpotPage"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The Spot page, the site's home (resorts within reach)."
     }
   },
   "required": [

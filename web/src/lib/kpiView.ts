@@ -119,6 +119,41 @@ export function bandOf(display: KpiDisplay, value: number): Localized | undefine
   return bandAt(display, value)?.label;
 }
 
+/** A band of a `value` display with its bounds as shown: `low` is absent for the first band, `high` for an open last one. */
+export interface BandRange {
+  band: DisplayBand;
+  low?: number;
+  high?: number;
+  /** The KPI's sentence for that band (`verdicts` with the same `max`), if any. */
+  verdict?: Localized;
+}
+
+/**
+ * The bands of a `value` display whose bands carry a medal `tone` (the crus
+ * of the Millésime), best first, each with its bounds at the shown decimals
+ * (7 – 8,4) and its sentence: the "?" explains what each band means. Empty
+ * for another display or bands without tones.
+ */
+export function bandRanges(kpi: Kpi): BandRange[] {
+  const display = displayOf(kpi);
+  const bands = display.kind === 'value' ? (display.bands ?? []) : [];
+  if (!bands.some((band) => band.tone)) return [];
+  const step = 10 ** -(kpi.value?.decimals ?? 0);
+  const top = kpi.value?.max ?? undefined;
+  const ranges = bands.map((band, i): BandRange => {
+    const previous = bands[i - 1]?.max;
+    const max = band.max ?? undefined;
+    const verdict = kpi.verdicts?.find((v) => (v.max ?? undefined) === max)?.text;
+    return {
+      band,
+      low: typeof previous === 'number' ? round(previous + step, 6) : undefined,
+      high: max ?? top,
+      verdict,
+    };
+  });
+  return kpi.order === 'asc' ? ranges : ranges.reverse();
+}
+
 /** Label of the level of a probability (levels sorted by decreasing `min`). */
 export function levelOf(display: KpiDisplay, probability: number): Localized | undefined {
   return display.levels?.find((level) => probability >= level.min)?.label;

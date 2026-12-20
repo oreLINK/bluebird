@@ -84,6 +84,24 @@ a {
      the image band (its head and leader) takes the rest */
   --tile-banner-rows-h: 7rem;
   --tile-banner-h: calc(var(--tile-front-h) - var(--tile-banner-rows-h));
+  /* Spot page (PageSpot.svelte): the cards of a row (a photo, scrolled
+     sideways) and the "spot of the day" above them. */
+  --tile-spot-w: 13.375rem;
+  --tile-spot-h: 16.5rem;
+  --tile-spot-hero-h: 26rem;
+  /* The shade of a Spot card's photo: the name and value sit at the bottom. */
+  --spot-shade: linear-gradient(
+    180deg,
+    rgba(3, 12, 30, 0.35) 0%,
+    rgba(3, 12, 30, 0.02) 26%,
+    rgba(3, 12, 30, 0.55) 52%,
+    rgba(3, 12, 30, 0.92) 100%
+  );
+  /* Wide screens: the spot of the day is darker on the left, under its text. */
+  --spot-shade-side: linear-gradient(90deg, rgba(3, 12, 30, 0.8) 0%, rgba(3, 12, 30, 0.5) 45%, rgba(3, 12, 30, 0) 80%);
+  /* "Voir la station" on a photo: a white pill. */
+  --spot-open-bg: #ffffff;
+  --spot-open-ink: #0a1630;
   /* Navigation (AppNav.svelte): the bottom bar below 1024 px, the side rail above. */
   --nav-h: 3.875rem; /* bottom bar, open */
   --nav-h-compact: 3.125rem; /* bottom bar, shrunk while the page scrolls down */
@@ -200,6 +218,10 @@ a {
  */
 [data-band='gold'] {
   --band-metal: var(--band-gold-metal);
+  --band-ink-metal: var(--band-gold-ink-metal);
+  --solo-bubble: var(--band-gold-bubble);
+  --solo-bubble-glow: var(--band-gold-bubble-glow);
+  --solo-bubble-spark: var(--band-gold-bubble-spark);
   --band-medal: var(--band-gold-medal);
   --band-medal-ink: var(--band-gold-medal-ink);
   --band-medal-edge: var(--band-gold-medal-edge);
@@ -209,6 +231,10 @@ a {
 }
 [data-band='silver'] {
   --band-metal: var(--band-silver-metal);
+  --band-ink-metal: var(--band-silver-ink-metal);
+  --solo-bubble: var(--band-silver-bubble);
+  --solo-bubble-glow: var(--band-silver-bubble-glow);
+  --solo-bubble-spark: var(--band-silver-bubble-spark);
   --band-medal: var(--band-silver-medal);
   --band-medal-ink: var(--band-silver-medal-ink);
   --band-medal-edge: var(--band-silver-medal-edge);
@@ -218,6 +244,10 @@ a {
 }
 [data-band='bronze'] {
   --band-metal: var(--band-bronze-metal);
+  --band-ink-metal: var(--band-bronze-ink-metal);
+  --solo-bubble: var(--band-bronze-bubble);
+  --solo-bubble-glow: var(--band-bronze-bubble-glow);
+  --solo-bubble-spark: var(--band-bronze-bubble-spark);
   --band-medal: var(--band-bronze-medal);
   --band-medal-ink: var(--band-bronze-medal-ink);
   --band-medal-edge: var(--band-bronze-medal-edge);
@@ -227,15 +257,26 @@ a {
 }
 [data-band='neutral'] {
   --band-metal: var(--band-neutral-metal);
+  --band-ink-metal: var(--band-neutral-ink-metal);
+  --solo-bubble: var(--band-neutral-bubble);
+  --solo-bubble-glow: var(--band-neutral-bubble-glow);
+  --solo-bubble-spark: var(--band-neutral-bubble-spark);
   --band-medal: var(--band-neutral-medal);
   --band-medal-ink: var(--band-neutral-medal-ink);
   --band-medal-edge: var(--band-neutral-medal-edge);
+  --band-ink-medal: var(--band-neutral-ink-medal);
+  --band-ink-medal-ink: var(--band-neutral-ink-medal-ink);
+  --band-ink-medal-edge: var(--band-neutral-ink-medal-edge);
   --band-chip: var(--pill-bg);
   --band-chip-edge: var(--pill-border);
   --band-chip-ink: var(--pill-ink);
 }
 [data-band='wine'] {
   --band-metal: var(--band-wine-metal);
+  --band-ink-metal: var(--band-wine-ink-metal);
+  --solo-bubble: var(--band-wine-bubble);
+  --solo-bubble-glow: var(--band-wine-bubble-glow);
+  --solo-bubble-spark: var(--band-wine-bubble-spark);
   --band-medal: var(--band-wine-medal);
   --band-medal-ink: var(--band-wine-medal-ink);
   --band-medal-edge: var(--band-wine-medal-edge);
@@ -293,6 +334,48 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * A round Liquid Glass control: the back buttons (header of a station page,
+ * pages of the Menu) and, smaller and decorative, the arrow of each row of
+ * the expanded ranking (a link to the station page). Size from
+ * `--glass-round-size` (2.75rem, the 44 px touch target). Opaque with
+ * reduced transparency.
+ */
+.glass-round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--glass-round-size, 2.75rem);
+  height: var(--glass-round-size, 2.75rem);
+  padding: 0;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: var(--nav-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    var(--float-shadow);
+  color: var(--ink);
+}
+
+button.glass-round {
+  cursor: pointer;
+}
+
+button.glass-round:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-round {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Kpi, Rewind } from './config';
 import {
+  bandRanges,
   fullName,
   seasonView,
   itemLabel,
@@ -267,6 +268,38 @@ describe('live displays', () => {
     // 8.46 shows 8.5, a grand cru; a band without a tone has none.
     expect(view.items.map((i) => i.tone)).toEqual(['gold', undefined, 'bronze']);
     expect(itemNote(view.items[0]!, 'es')).toBe('gran reserva');
+  });
+
+  it('lists toned bands best first, with their bounds and sentences', () => {
+    const rating = kpi(
+      {
+        kind: 'value',
+        driver: 'rating',
+        range: ['lo', 'hi'],
+        tolerance: 1,
+        bands: [
+          { max: 4.9, tone: 'wine', label: { fr: 'piquette', en: 'plonk', es: 'peleón' } },
+          { max: 8.4, tone: 'silver', label: { fr: 'premier cru', en: 'premier cru', es: 'reserva' } },
+          { tone: 'gold', label: { fr: 'grand cru', en: 'grand cru', es: 'gran reserva' } },
+        ],
+      },
+      {
+        value: { unit: '/10', decimals: 1, max: 10 },
+        verdicts: [
+          { max: 4.9, text: { fr: 'Piquette : attendre.', en: 'Plonk: wait.', es: 'Peleón: esperar.' } },
+          { text: { fr: 'Grand cru : y aller.', en: 'Grand cru: go.', es: 'Gran reserva: ir.' } },
+        ],
+      },
+    );
+    const ranges = bandRanges(rating);
+    expect(ranges.map((r) => [r.band.tone, r.low, r.high])).toEqual([
+      ['gold', 8.5, 10],
+      ['silver', 5, 8.4],
+      ['wine', undefined, 4.9],
+    ]);
+    expect(ranges.map((r) => r.verdict?.en)).toEqual(['Grand cru: go.', undefined, 'Plonk: wait.']);
+    // bands without tones (wind chill risk) are not listed
+    expect(bandRanges(kpi({ kind: 'value', driver: 'v', bands: [{ label: rating.name }] }))).toEqual([]);
   });
 
   it('turns probabilities into levels', () => {

@@ -74,7 +74,9 @@ TileVisual = Literal["scene", "photo"]
 # KPI, in a free self-hosted font, with the standard title as fallback.
 TitleStyle = Literal["sunrise", "danger_sign"]
 # Effects of `solo` tiles (TILES.md §2): a minimal animated layer behind the value.
-SoloEffect = Literal["snow", "sun", "bluebird", "wind", "cold", "stake", "summit_stake", "none"]
+SoloEffect = Literal[
+    "snow", "sun", "bluebird", "wind", "cold", "stake", "summit_stake", "bubbles", "none"
+]
 # Charts of the expanded solo tile (TILES.md §2): the whole forecast of its KPI.
 SoloChartKind = Literal["list", "columns", "range", "rings", "timeline", "profile"]
 """Background of the image of `full` and `banner` tiles (`webcam` is planned)."""
@@ -876,6 +878,43 @@ class SoloChart(StrictModel):
         return self
 
 
+class BreakdownItem(StrictModel):
+    """One part of a solo tile's breakdown: a driver of the KPI and, optionally, its weight."""
+
+    driver: str = Field(description="A driver of the KPI (its label names the part).")
+    weight: str | None = Field(
+        default=None, description="A param of the KPI giving the part's weight, in %."
+    )
+
+
+class BreakdownCap(StrictModel):
+    """Why the value is lower than its parts: the value before a cap, and the cap's reason."""
+
+    before: str = Field(description="Driver of the value before the cap.")
+    driver: str = Field(description="Driver naming the cap applied (a reason id), if any.")
+    reasons: dict[Slug, Localized] = Field(
+        min_length=1, description="The words of each reason id, shown under the parts."
+    )
+
+
+class SoloBreakdown(StrictModel):
+    """The parts of a value in the expanded solo tile (tile option `breakdown`).
+
+    For a value made of weighted parts (the five pillars of the Millésime): each part as a
+    bar out of `max`, with its label and its weight, then the cap that lowered the value.
+    """
+
+    items: list[BreakdownItem] = Field(min_length=2)
+    max: float = Field(gt=0, description="Top of every part (10 for a rating out of 10).")
+    cap: BreakdownCap | None = None
+
+
+def solo_breakdown(options: dict[str, Any]) -> SoloBreakdown | None:
+    """The `breakdown` option of a solo tile, if any."""
+    raw = options.get("breakdown")
+    return None if raw is None else SoloBreakdown.model_validate(raw)
+
+
 def solo_chart(options: dict[str, Any]) -> SoloChart:
     """The `chart` option of a solo tile: a kind (``columns``) or a ``{kind: profile…}`` object."""
     raw = options.get("chart", "list")
@@ -967,12 +1006,15 @@ class Tile(StrictModel):
             effect = self.options.get("effect", "none")
             if effect not in get_args(SoloEffect):
                 raise ValueError(f"unknown solo effect '{effect}'")
-            try:
-                solo_chart(self.options)
-            except ValidationError as error:
-                raise ValueError(f"option `chart`: {error.errors()[0]['msg']}") from None
-        elif "chart" in self.options:
-            raise ValueError("option `chart` is for solo tiles")
+            for name, read in (("chart", solo_chart), ("breakdown", solo_breakdown)):
+                try:
+                    read(self.options)
+                except ValidationError as error:
+                    raise ValueError(f"option `{name}`: {error.errors()[0]['msg']}") from None
+        else:
+            for name in ("chart", "breakdown"):
+                if name in self.options:
+                    raise ValueError(f"option `{name}` is for solo tiles")
         return self
 
 
@@ -1163,11 +1205,15 @@ class HomeDiversity(StrictModel):
 
 
 class HomePage(StrictModel):
-    """The home page (no filter selected): pinned tiles, then tiles by visibility score."""
+    """The home page (no filter selected): pinned tiles, then the other live tiles."""
 
-    mode: Literal["scored", "fixed"] = Field(
+    mode: Literal["scored", "layout", "fixed"] = Field(
         default="scored",
-        description="scored: pinned tiles, alerts, then by visibility; fixed: pinned + fallback.",
+        description=(
+            "scored: pinned tiles, alerts, then by visibility score; layout: pinned tiles, then "
+            "every other live tile in the order of the layout (`default` or the massif's "
+            "override), on its first day-grain period; fixed: pinned + fallback."
+        ),
     )
     pinned: list[HomeTile] = Field(
         default_factory=list, description="Always first, whatever their score, in this order."
@@ -1193,6 +1239,69 @@ class HomePage(StrictModel):
         return self
 
 
+class SpotOrigin(StrictModel):
+    """A starting point offered by the place pill of the Spot page (a city)."""
+
+    id: Slug
+    name: Localized
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+
+
+class SpotDrive(StrictModel):
+    """Driving time estimated from the distance as the crow flies (road times come later)."""
+
+    road_factor: float = Field(ge=1, description="Road length over the distance as the crow flies.")
+    speed_kmh: float = Field(gt=0, description="Mean speed on that road length.")
+    fixed_min: float = Field(ge=0, description="Minutes added to every trip (town, parking).")
+    round_min: int = Field(ge=1, description="Times are rounded to this many minutes.")
+
+
+class SpotHero(StrictModel):
+    """ "Ton spot du jour": the best value of `kpi` once the drive is counted."""
+
+    kpi: Slug
+    free_min: int = Field(ge=0, description="Minutes of driving that cost nothing.")
+    minutes_per_point: float = Field(
+        gt=0, description="Beyond `free_min`, one point of the value lost per this many minutes."
+    )
+    reasons: list[Slug] = Field(
+        default_factory=list, description="KPIs whose values explain the choice (chips)."
+    )
+
+
+class SpotAlert(StrictModel):
+    """A warning band when a resort within reach reaches `min` on a `scale` KPI."""
+
+    kpi: Slug
+    min: int = Field(ge=1)
+
+
+class SpotSection(StrictModel):
+    """A row of the Spot page: resorts within reach, by a KPI's value or by driving time."""
+
+    id: Slug
+    kpi: Slug
+    sort: Literal["value", "drive"] = Field(
+        description="value: best value first (the KPI's order); drive: nearest first."
+    )
+    icon: str
+    title: Localized
+    subtitle: Localized
+
+
+class SpotPage(StrictModel):
+    """The Spot page (the site's home): the best resorts within reach of a starting point."""
+
+    radius_min: int = Field(ge=15, description="Resorts within this driving time are shown.")
+    per_section: int = Field(ge=1, le=12, description="Cards of a row before 'See all'.")
+    drive: SpotDrive
+    hero: SpotHero
+    alert: SpotAlert | None = None
+    origins: list[SpotOrigin] = Field(min_length=1)
+    sections: list[SpotSection] = Field(min_length=1)
+
+
 class LayoutFile(StrictModel):
     """Schema of ``config/layout.yaml``: home page and tile order, optionally per massif."""
 
@@ -1205,6 +1314,9 @@ class LayoutFile(StrictModel):
     station: list[Slug] = Field(
         default_factory=list,
         description="Order of the `solo` tiles on every station page (scope `station`).",
+    )
+    spot: SpotPage | None = Field(
+        default=None, description="The Spot page, the site's home (resorts within reach)."
     )
 
 
@@ -1338,7 +1450,7 @@ class PageSection(StrictModel):
 
 
 # First path segments of the site (web/src/lib/routes.ts `RESERVED_SEGMENTS`): never a page id.
-RESERVED_PATHS = ("stations", "search", "menu", "data", "assets")
+RESERVED_PATHS = ("stations", "search", "menu", "kpi", "data", "assets")
 
 
 class Page(StrictModel):
@@ -1658,11 +1770,13 @@ class Config:
                         f" `verdict`: {missing}"
                     )
             errors.extend(self._chart_errors(tile, kpi))
+            errors.extend(self._breakdown_errors(tile, kpi))
         for massif_id in self.layout.overrides:
             if massif_id not in massif_ids:
                 errors.append(f"layout override for unknown massif '{massif_id}'")
         tiles_by_id = {t.id: t for t in self.tiles}
         errors.extend(self._home_errors(tiles_by_id, filter_ids))
+        errors.extend(self._spot_errors())
 
         kpis_by_id = {k.id: k for k in self.kpis}
         filters_by_id = {f.id: f for f in self.filters}
@@ -1720,6 +1834,68 @@ class Config:
         missing = [d for d in (chart.low, chart.high, chart.limit) if d and d not in kpi.drivers]
         return [f"{where}: driver '{d}' is not in KPI '{kpi.id}' `drivers`" for d in missing]
 
+    @staticmethod
+    def _breakdown_errors(tile: Tile, kpi: Kpi) -> list[str]:
+        """The parts of a solo tile's breakdown are drivers of its KPI, weights its params."""
+        breakdown = solo_breakdown(tile.options)
+        if breakdown is None:
+            return []
+        where = f"station tile '{tile.id}': breakdown"
+        errors = [
+            f"{where}: driver '{d}' is not in KPI '{kpi.id}' `drivers`"
+            for d in [i.driver for i in breakdown.items]
+            + ([breakdown.cap.before] if breakdown.cap else [])
+            if d not in kpi.drivers
+        ]
+        errors += [
+            f"{where}: weight '{i.weight}' is not in KPI '{kpi.id}' `params`"
+            for i in breakdown.items
+            if i.weight and i.weight not in kpi.params
+        ]
+        return errors
+
+    def _spot_errors(self) -> list[str]:
+        """Inconsistencies of the Spot page (layout.yaml `spot`) with the KPIs and periods."""
+        spot = self.layout.spot
+        if spot is None:
+            return []
+        errors: list[str] = []
+        kpis_by_id = {k.id: k for k in self.kpis}
+
+        def live_day(where: str, kpi_id: str) -> Kpi | None:
+            kpi = kpis_by_id.get(kpi_id)
+            if kpi is None:
+                errors.append(f"layout '{where}' references unknown KPI '{kpi_id}'")
+            elif not kpi.enabled:
+                pass  # the site leaves out what a disabled KPI would show
+            elif kpi.kind != "live":
+                errors.append(f"layout '{where}': KPI '{kpi_id}' is not a live KPI")
+            elif "day" not in (kpi.periods or []):
+                errors.append(f"layout '{where}': KPI '{kpi_id}' has no period 'day'")
+            else:
+                return kpi
+            return None
+
+        hero = live_day("spot.hero", spot.hero.kpi)
+        if hero is not None and hero.display.kind != "value":
+            errors.append(f"layout 'spot.hero': KPI '{hero.id}' needs a `value` display")
+        for kpi_id in spot.hero.reasons:
+            live_day("spot.hero.reasons", kpi_id)
+        if spot.alert is not None:
+            alert = live_day("spot.alert", spot.alert.kpi)
+            if alert is not None and alert.display.kind != "scale":
+                errors.append(f"layout 'spot.alert': KPI '{alert.id}' needs a `scale` display")
+        for kind, ids in (
+            ("origin", [o.id for o in spot.origins]),
+            ("section", [s.id for s in spot.sections]),
+        ):
+            for value, count in Counter(ids).items():
+                if count > 1:
+                    errors.append(f"duplicate layout 'spot' {kind} id '{value}'")
+        for section in spot.sections:
+            live_day(f"spot.sections.{section.id}", section.kpi)
+        return errors
+
     def _home_errors(self, tiles_by_id: dict[str, Tile], filter_ids: set[str]) -> list[str]:
         """Inconsistencies of the home page (layout.yaml `home`) with tiles, periods, KPIs."""
         errors: list[str] = []
@@ -1746,8 +1922,8 @@ class Config:
                         f"layout 'home.{kind}': tile '{tile.id}' is not shown for period "
                         f"'{entry.period}'"
                     )
-        relevance = home.relevance
-        if home.mode != "scored" or relevance is None:
+        relevance = home.relevance  # the `scored` page and the mood pages, whatever the mode
+        if relevance is None:
             return errors
 
         clock = self.periods.minutes_after_day_start

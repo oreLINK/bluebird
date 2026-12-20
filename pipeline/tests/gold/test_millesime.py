@@ -1,4 +1,4 @@
-"""KPI ``millesime``: the rating of the ski day out of 10, from the other live KPIs."""
+"""KPI ``millesime``: the rating of the ski day out of 100, from the other live KPIs."""
 
 from __future__ import annotations
 
@@ -52,9 +52,9 @@ def test_depth_curve() -> None:
     assert depth_score(-5, P) == 0
 
 
-def test_a_perfect_day_is_a_ten() -> None:
+def test_a_perfect_day_is_a_hundred() -> None:
     rating = rate_day(GREAT, P)
-    assert rating.rating == 10
+    assert rating.rating == 100
     assert rating.cap is None
     assert all(value == pytest.approx(1) for value in rating.pillars.values())
 
@@ -80,18 +80,19 @@ def test_the_worked_example_is_a_premier_cru() -> None:
     assert rating.pillars["snow_quality"] == pytest.approx(0.8)
     assert rating.pillars["sky"] == pytest.approx(0.85)
     assert rating.pillars["comfort"] == pytest.approx(0.6)
-    assert rating.rating == 8.3  # (26.16 + 20 + 17 + 13.5 + 6) / 10
+    # share (26.16 + 20 + 17 + 13.5 + 6) / 100 = 0.8266, then 50 + 50 x 0.8266
+    assert rating.rating == 91
     assert rating.cap is None
 
 
 @pytest.mark.parametrize(
     ("change", "cap", "value"),
     [
-        ({"depth_base_cm": 10, "depth_summit_cm": 20}, "thin_snow", 2),
-        ({"avalanche_level": 5}, "avalanche", 3),
-        ({"avalanche_level": 4}, "avalanche", 7),
-        ({"lift_wind": 0.7}, "lift_wind", 4),
-        ({"whiteout": 0.75}, "whiteout", 5),
+        ({"depth_base_cm": 10, "depth_summit_cm": 20}, "thin_snow", 60),
+        ({"avalanche_level": 5}, "avalanche", 65),
+        ({"avalanche_level": 4}, "avalanche", 85),
+        ({"lift_wind": 0.7}, "lift_wind", 70),
+        ({"whiteout": 0.75}, "whiteout", 75),
     ],
 )
 def test_caps(change: dict, cap: str, value: float) -> None:
@@ -119,7 +120,7 @@ def test_the_lowest_cap_wins_and_a_cap_above_the_rating_is_not_shown() -> None:
         wind_chill=1,
     )
     rating = rate_day(poor, P)
-    assert rating.rating < 7
+    assert rating.rating < 85
     assert rating.cap is None
 
 
@@ -217,11 +218,11 @@ def test_compute_from_the_input_kpis(repo_config: Config, tmp_path) -> None:
     assert len(results) == 2 * len(repo_config.station_refs())  # today and tomorrow
     first = results[0]
     assert first.period_id == "day"
-    assert first.drivers["rating"] == 10
+    assert first.drivers["rating"] == 100
     assert first.probability == 1
     assert first.confidence == "medium"  # the sunshine's
     # The low scenario: 6 sunny hours of 8.
-    assert first.drivers["rating_low"] < first.drivers["rating_high"] == 10
+    assert first.drivers["rating_low"] < first.drivers["rating_high"] == 100
     assert first.drivers["cap"] is None
 
 
@@ -249,4 +250,4 @@ def test_the_avalanche_level_is_optional(repo_config: Config, tmp_path) -> None:
     assert results and results[0].drivers["avalanche_level"] is None
     level_5 = great_inputs(repo_config, avalanche=Fixed(kpi, 1, {"level": 5}))
     capped = stub_run(repo_config, tmp_path, level_5)[0]
-    assert (capped.drivers["rating"], capped.drivers["cap"]) == (3, "avalanche")
+    assert (capped.drivers["rating"], capped.drivers["cap"]) == (65, "avalanche")

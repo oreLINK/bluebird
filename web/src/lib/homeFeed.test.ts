@@ -292,6 +292,40 @@ describe('homeFeed', () => {
   });
 });
 
+describe('homeFeed in layout mode', () => {
+  const layout = (v: Values, now: number) => feed(v, now, { mode: 'layout', pinned: [{ tile: 'wind_t', period: 'day' }] });
+
+  it('pins, then shows every live tile in the layout order, whatever its score', () => {
+    // nothing is significant: the scored page would show the fallback only
+    expect(layout({}, time(D, '10:00'))).toEqual([
+      'wind_t--day-2026-12-14',
+      'snow_t--day-2026-12-14',
+      'blue_t--day-2026-12-14',
+      'chill_t--day-2026-12-14',
+      'star_t--day-2026-12-14',
+      'powder_t--day-2026-12-14',
+    ]);
+  });
+
+  it("opens each tile on its first day-grain period not over, tomorrow's once today's has ended", () => {
+    expect(layout({}, time(D, '19:00'))).toEqual([
+      'wind_t--day-2026-12-15',
+      'snow_t--day-2026-12-15',
+      'blue_t--day-2026-12-15',
+      'chill_t--day-2026-12-15',
+      'star_t--day-2026-12-15',
+      'powder_t--day-2026-12-15',
+    ]);
+  });
+
+  it('shows the pinned then the layout tiles as placeholders while the data loads', () => {
+    const loading = homeFeed(resolved, null, time(D, '10:00'), {
+      config: { ...config, mode: 'layout', pinned: [{ tile: 'wind_t', period: 'day' }] },
+    });
+    expect(loading.tiles.map((t) => t.tile.id)).toEqual(['wind_t', 'snow_t', 'blue_t', 'chill_t', 'star_t', 'powder_t']);
+  });
+});
+
 describe('moodFeed', () => {
   const morning = time(D, '10:00');
   const mood = (v: Values, now: number, kpis: string[], tomorrowOnly = false) =>

@@ -1,4 +1,4 @@
-"""KPI ``millesime``: a rating of the ski day out of 10, from the other live KPIs.
+"""KPI ``millesime``: a rating of the ski day out of 100, from the other live KPIs.
 
 The day of a resort is rated like a vintage. Five pillars, each from 0 to 1,
 are read from the results of KPIs already configured in ``kpis.yaml`` (their
@@ -14,9 +14,13 @@ ids are the ``inputs`` param, their own params apply):
 - wind: 1 - the probability of lifts slowed or stopped by the wind;
 - comfort: the mean of (1 - the wind chill probability) and the mild day one.
 
-Rating = the weighted sum of the pillars (weights in %) / 10, then capped by the lowest
-cap that applies (thin snow, avalanche danger 4 or 5, strong wind on the
-lifts, a white day). The probability is the rating / 10 (invariant 6).
+Rating, on the scale of the wine guides (``rating_floor`` to 100, 50 by
+default: a day with every pillar at 0 is a 50, every pillar at 1 a 100) =
+``rating_floor`` + (100 - ``rating_floor``) x the weighted sum of the pillars
+(weights in %), a whole number, then capped by the lowest cap that applies
+(thin snow, avalanche danger 4 or 5, strong wind on the lifts, a white day).
+The probability is the rating's position between the floor and 100
+(invariant 6).
 
 The aggregator computes its inputs itself, from the same silver tables, with
 the input KPIs' aggregators: the gold step keeps one independent job per KPI
@@ -94,13 +98,15 @@ class MillesimeParams(AggregatorParams):
     sun_share_pct: float = Field(default=70, ge=0, le=100)
     thin_base_cm: float = Field(default=20, ge=0)
     thin_summit_cm: float = Field(default=30, ge=0)
-    thin_cap: float = Field(default=2, ge=0, le=10)
-    avalanche_5_cap: float = Field(default=3, ge=0, le=10)
-    avalanche_4_cap: float = Field(default=7, ge=0, le=10)
+    #: The lowest rating (every pillar at 0), as in the wine guides' scale out of 100.
+    rating_floor: float = Field(default=50, ge=0, lt=100)
+    thin_cap: float = Field(default=60, ge=0, le=100)
+    avalanche_5_cap: float = Field(default=65, ge=0, le=100)
+    avalanche_4_cap: float = Field(default=85, ge=0, le=100)
     lift_wind_min_pct: float = Field(default=70, ge=0, le=100)
-    lift_wind_cap: float = Field(default=4, ge=0, le=10)
+    lift_wind_cap: float = Field(default=70, ge=0, le=100)
     whiteout_min_pct: float = Field(default=70, ge=0, le=100)
-    whiteout_cap: float = Field(default=5, ge=0, le=10)
+    whiteout_cap: float = Field(default=75, ge=0, le=100)
 
     @model_validator(mode="after")
     def _consistent(self) -> MillesimeParams:
@@ -115,6 +121,15 @@ class MillesimeParams(AggregatorParams):
             raise ValueError(f"the five weights must add up to 100 (got {total:g})")
         if self.depth_full_cm <= self.depth_mid_cm:
             raise ValueError("`depth_full_cm` must be above `depth_mid_cm`")
+        caps = (
+            self.thin_cap,
+            self.avalanche_5_cap,
+            self.avalanche_4_cap,
+            self.lift_wind_cap,
+            self.whiteout_cap,
+        )
+        if any(cap < self.rating_floor for cap in caps):
+            raise ValueError("every cap must be at or above `rating_floor`")
         return self
 
 
@@ -176,7 +191,7 @@ def caps_of(day: DayInputs, p: MillesimeParams) -> list[tuple[str, float]]:
 
 
 def rate_day(day: DayInputs, p: MillesimeParams) -> Rating:
-    """The rating out of 10 (one decimal) of one day: weighted pillars, then caps."""
+    """The rating out of 100 of one day (whole, from ``rating_floor``): weighted pillars, caps."""
     clamp = lambda x: min(1.0, max(0.0, x))  # noqa: E731
     base_share, sun_share = p.base_share_pct / 100, p.sun_share_pct / 100
     pillars = {
@@ -194,13 +209,14 @@ def rate_day(day: DayInputs, p: MillesimeParams) -> Rating:
         "wind": p.weight_wind,
         "comfort": p.weight_comfort,
     }
-    base = sum(weights[name] * value for name, value in pillars.items()) / 10
+    share = sum(weights[name] * value for name, value in pillars.items()) / 100
+    base = p.rating_floor + (100 - p.rating_floor) * share
     caps = caps_of(day, p)
     cap, cap_value = min(caps, key=lambda c: c[1]) if caps else (None, None)
     rating = min(base, cap_value) if cap_value is not None else base
     return Rating(
-        rating=round(rating, 1),
-        base=round(base, 1),
+        rating=round(rating),
+        base=round(base),
         pillars=pillars,
         cap=cap if cap_value is not None and cap_value < base else None,
         cap_value=cap_value if cap_value is not None and cap_value < base else None,
@@ -214,8 +230,10 @@ def _num(result: KpiResult, driver: str) -> float | None:
 
 @register_aggregator("millesime")
 class AggregatorMillesime(Aggregator):
-    """Rating of the ski day out of 10, from snow, snow quality, sky, wind and comfort."""
+    """Rating of the ski day out of 100, from snow, snow quality, sky, wind and comfort."""
 
+    # 2: out of 100 from a floor of 50 (the wine guides' scale), was out of 10.
+    version: ClassVar[str] = "2"
     Params: ClassVar[type[AggregatorParams]] = MillesimeParams
     empty_ok: ClassVar[bool] = True
     # The datasets of its inputs: the snow depths need the bulletin's snow cover.
@@ -334,7 +352,7 @@ class AggregatorMillesime(Aggregator):
             "rating_before_cap": mid.base,
             "cap": mid.cap,
             "cap_value": mid.cap_value,
-            **{f"{name}_score": round(10 * value, 1) for name, value in mid.pillars.items()},
+            **{f"{name}_score": round(100 * value) for name, value in mid.pillars.items()},
             "depth_base_cm": depths["p50"][0],
             "depth_summit_cm": depths["p50"][1],
             "sunny_pct": sunny_pct,
@@ -345,7 +363,7 @@ class AggregatorMillesime(Aggregator):
             ctx,
             ref,
             period,
-            probability=mid.rating / 10,
+            probability=(mid.rating - p.rating_floor) / (100 - p.rating_floor),
             members=members,
             window_start=sun.window_start,
             window_end=sun.window_end,

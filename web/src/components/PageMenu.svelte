@@ -6,8 +6,10 @@
   the former footer and the appearance and language buttons of the header.
 
   Settings apply at once and are remembered (lib/theme.svelte.ts,
-  lib/i18n/i18n.svelte.ts). Their rows have the ids `menu-theme` and
-  `menu-language`, which a search result spotlights (App.svelte).
+  lib/i18n/i18n.svelte.ts, preference `start` of lib/lastView.ts: where the
+  site opens, the Spot page by default). The rows of appearance and language
+  have the ids `menu-theme` and `menu-language`, which a search result
+  spotlights (App.svelte).
 -->
 <script lang="ts">
   import { menu, menuLinks } from '../lib/config';
@@ -15,6 +17,8 @@
   import { i18n } from '../lib/i18n/i18n.svelte';
   import { LOCALES, LOCALE_FLAGS, LOCALE_NAMES } from '../lib/i18n/core';
   import { router } from '../lib/router.svelte';
+  import { START_PAGES, type StartPage, readStartPage } from '../lib/lastView';
+  import { readPref, writePref } from '../lib/prefs';
   import { STATE_ICON, statusView } from '../lib/status';
   import { THEMES, THEME_ICONS } from '../lib/theme';
   import { theme } from '../lib/theme.svelte';
@@ -26,9 +30,18 @@
   /** The page showing diamond/status.json (config/pages.yaml): its row carries the state. */
   const STATUS_PAGE = 'status';
   const THEME_LABELS = { system: 'theme.system', light: 'theme.light', dark: 'theme.dark' } as const;
+  const START_LABELS = { spot: 'menu.startSpot', kpi: 'menu.startKpi', last: 'menu.startLast' } as const;
+  const START_ICONS = { spot: 'compass', kpi: 'podium', last: 'clock' } as const;
+
+  let start = $state<StartPage>(readStartPage(readPref('start')));
+
+  function chooseStart(choice: StartPage) {
+    start = choice;
+    writePref('start', choice);
+  }
 
   const uid = $props.id();
-  const state = $derived(status ? statusView(status, massifId, now).state : 'down');
+  const serviceState = $derived(status ? statusView(status, massifId, now).state : 'down');
 </script>
 
 <main class="container view menu">
@@ -49,6 +62,17 @@
             >
               <Icon name={THEME_ICONS[choice]} size={18} />
               <span>{i18n.t(THEME_LABELS[choice])}</span>
+            </button>
+          {/each}
+        </div>
+      </div>
+      <div id="menu-start" class="setting">
+        <span id="{uid}-start" class="setting-name">{i18n.t('menu.start')}</span>
+        <div class="segments" role="group" aria-labelledby="{uid}-start">
+          {#each START_PAGES as choice (choice)}
+            <button type="button" class="segment" aria-pressed={start === choice} onclick={() => chooseStart(choice)}>
+              <Icon name={START_ICONS[choice]} size={18} />
+              <span>{i18n.t(START_LABELS[choice])}</span>
             </button>
           {/each}
         </div>
@@ -85,8 +109,8 @@
           >
             <span class="page-title">{i18n.pick(page.title)}</span>
             {#if page.id === STATUS_PAGE}
-              <span class="state" data-state={state}><Icon name={STATE_ICON[state]} size={12} /></span>
-              <span class="state-text">{i18n.t(`state.${state}`)}</span>
+              <span class="state" data-state={serviceState}><Icon name={STATE_ICON[serviceState]} size={12} /></span>
+              <span class="state-text">{i18n.t(`state.${serviceState}`)}</span>
             {/if}
             <Icon name="chevron-right" size={18} class="row-chevron" />
           </a>

@@ -4,7 +4,8 @@
 // Each copy is the built index.html with its own <title> and description;
 // the app reads the path (src/lib/routes.ts) and shows the right view.
 //
-//   dist/stations/index.html, dist/search/index.html, dist/menu/index.html
+//   dist/kpi/index.html, dist/stations/index.html, dist/search/index.html,
+//   dist/menu/index.html
 //                                                 the views of the bottom bar
 //   dist/stations/<massif>/<station>/index.html   every station of an enabled massif
 //   dist/<page>/index.html                        every page of config/pages.yaml
@@ -56,6 +57,7 @@ for (const massif of massifs.filter((m) => m.enabled !== false)) {
 }
 
 const VIEWS = [
+  ['kpi', 'KPI', 'Le classement des stations, indicateur par indicateur, aujourd\'hui et demain.'],
   ['stations', 'Stations', 'Toutes les stations de ski, massif par massif.'],
   ['search', 'Rechercher', 'Rechercher une station, un KPI, une page ou un réglage.'],
   ['menu', 'Menu', 'Réglages et pages de Bluebird.'],

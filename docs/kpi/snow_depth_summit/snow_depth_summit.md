@@ -22,7 +22,8 @@ differs.
 | Periods | `day` only (today, tomorrow) |
 | Display | `value`: median depth in cm (`depth_cm_p50`), likely range p10–p90, tolerance 15 cm |
 | Tiles | `snow_depth_summit` (format `compact`, icon `mountain`, a podium swiped from today to tomorrow); `station_snow_depth_summit` (station page, `solo`, `effect: summit_stake`, `chart: columns`) |
-| Home page | priority 0.55, shown from 60 cm, full strength at 180 cm, no alert |
+| KPI page (no filter) | priority 0.55, shown from 60 cm, full strength at 180 cm, no alert |
+| Spot page | the row "Les plus enneigées" (`spot.sections` `snowiest`): the resorts within 3 h by depth, on photo cards with the sentence of the depth |
 | Sources | Météo-France API *DonneesPubliquesBRA* (snow depth) + Open-Meteo ensemble (snowfall, temperature) |
 | Certified | no |
 
