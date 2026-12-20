@@ -102,7 +102,7 @@ class MillesimeParams(AggregatorParams):
     rating_floor: float = Field(default=50, ge=0, lt=100)
     thin_cap: float = Field(default=60, ge=0, le=100)
     avalanche_5_cap: float = Field(default=65, ge=0, le=100)
-    avalanche_4_cap: float = Field(default=85, ge=0, le=100)
+    avalanche_4_cap: float = Field(default=80, ge=0, le=100)
     lift_wind_min_pct: float = Field(default=70, ge=0, le=100)
     lift_wind_cap: float = Field(default=70, ge=0, le=100)
     whiteout_min_pct: float = Field(default=70, ge=0, le=100)
