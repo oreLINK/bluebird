@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { HOME, RESERVED_SEGMENTS, TAB_ROUTES, pageFromHash, parsePath, pathOf, sameRoute, tabOf } from './routes';
+import { HOME, RESERVED_SEGMENTS, TAB_ROUTES, backStep, pageFromHash, parsePath, pathOf, sameRoute, tabOf, tabTap, type Route } from './routes';
 
 describe('parsePath', () => {
   it('reads the home page under any base', () => {
@@ -22,6 +22,7 @@ describe('parsePath', () => {
     expect(parsePath('/bluebird/stations/', '/bluebird/')).toEqual({ kind: 'stations' });
     expect(parsePath('/search', '/')).toEqual({ kind: 'search' });
     expect(parsePath('/menu/index.html', '/')).toEqual({ kind: 'menu' });
+    expect(parsePath('/bluebird/kpi/', '/bluebird/')).toEqual({ kind: 'kpi' });
   });
 
   it('names nothing outside the base, malformed or reserved paths', () => {
@@ -42,6 +43,7 @@ describe('pathOf', () => {
       '/bluebird/stations/pyrenees/font-romeu/',
       '/bluebird/search/',
       '/bluebird/menu/',
+      '/bluebird/kpi/',
       '/bluebird/privacy/',
     ]) {
       const route = parsePath(path, '/bluebird/');
@@ -82,8 +84,37 @@ describe('tabOf', () => {
     for (const [tab, route] of Object.entries(TAB_ROUTES)) expect(tabOf(route, 'menu')).toBe(tab);
     const station = { kind: 'station', massif: 'pyrenees', station: 'cauterets' } as const;
     expect(tabOf(station, 'kpi')).toBe('kpi');
+    expect(tabOf(station, 'spot')).toBe('spot');
     expect(tabOf(station, 'stations')).toBe('stations');
     expect(tabOf(station, 'search')).toBe('stations');
     expect(tabOf({ kind: 'page', page: 'guide' }, 'kpi')).toBe('menu');
+  });
+});
+
+describe('backStep', () => {
+  it('steps back in the history only from an entry the site pushed', () => {
+    const list = TAB_ROUTES.stations;
+    expect(backStep({ pushed: true, scroll: 120 }, list)).toBe('history');
+    // opened from outside (a shared link, a search engine): the tab's view instead
+    expect(backStep(null, list)).toEqual(list);
+    expect(backStep({ scroll: 40 }, HOME)).toEqual(HOME);
+    expect(backStep({ pushed: 'yes' }, HOME)).toEqual(HOME);
+  });
+});
+
+describe('tabTap', () => {
+  const station: Route = { kind: 'station', massif: 'pyrenees', station: 'cauterets' };
+  it('goes back to the view of the tab from a station page or a page sheet', () => {
+    expect(tabTap('kpi', station)).toEqual({ kind: 'kpi' });
+    expect(tabTap('spot', station)).toEqual(HOME);
+    expect(tabTap('stations', station)).toEqual({ kind: 'stations' });
+    expect(tabTap('menu', { kind: 'page', page: 'about' })).toEqual({ kind: 'menu' });
+  });
+
+  it('scrolls to the top when the view of the tab is already shown', () => {
+    expect(tabTap('spot', HOME)).toBe('top');
+    expect(tabTap('kpi', { kind: 'kpi' })).toBe('top');
+    expect(tabTap('stations', { kind: 'stations' })).toBe('top');
+    expect(tabTap('menu', { kind: 'menu' })).toBe('top');
   });
 });

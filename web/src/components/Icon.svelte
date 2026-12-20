@@ -33,6 +33,12 @@
     <path d="M4 7.5h3.5M17.5 11H21" />
   {:else if name === 'chevron'}
     <path d="m6 9 6 6 6-6" />
+  {:else if name === 'compass'}
+    <circle cx="12" cy="12" r="9" />
+    <path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1Z" />
+  {:else if name === 'locate'}
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
   {:else if name === 'pin'}
     <path d="M12 21s-6.5-5.7-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.3 12 21 12 21Z" />
     <circle cx="12" cy="9.8" r="2.3" />

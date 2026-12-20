@@ -6,7 +6,7 @@ export type Repository = string;
  */
 export type Pages = string[];
 /**
- * Also the address of the page (/<id>/). Not one of the paths the site keeps: stations, search, menu, data, assets.
+ * Also the address of the page (/<id>/). Not one of the paths the site keeps: stations, search, menu, kpi, data, assets.
  */
 export type Id = string;
 export type Fr = string;

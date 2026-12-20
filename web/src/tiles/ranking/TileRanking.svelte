@@ -49,6 +49,7 @@
   import { itemSummary } from '../summary';
   import { PODIUM, tileModel } from '../tileModel';
   import TileTitleStyled from './TileTitleStyled.svelte';
+  import TileValue from '../parts/TileValue.svelte';
 
   let { format, tile, panels, start = 0, onopen }: TileProps & { format: 'full' | 'banner' | 'compact' } = $props();
 
@@ -116,11 +117,15 @@
       </span>
     {:else if tier}
       <span class="score" data-band={item.tone}>
-        <span class="value tabular">{value.number}{#if value.unit}<small>{` ${value.unit}`}</small>{/if}</span>
+        <span class="value tabular"
+          >{#if item.tone}<TileValue label={itemLabel(p.view, item, i18n.locale)} />{:else}{value.number}{#if value.unit}<small>{` ${value.unit}`}</small>{/if}{/if}</span
+        >
         <span class="tier">{tier}</span>
       </span>
     {:else}
-      <span class="value tabular">{value.number}{#if value.unit}<small>{` ${value.unit}`}</small>{/if}</span>
+      <span class="value tabular"
+        >{#if item.tone}<TileValue label={itemLabel(p.view, item, i18n.locale)} />{:else}{value.number}{#if value.unit}<small>{` ${value.unit}`}</small>{/if}{/if}</span
+      >
     {/if}
     <span class="who">
       <span class="name">{shortName(p.view, item.stationId)}</span>
@@ -137,7 +142,7 @@
         {#if item.step}<span class="chip tabular" data-scale={item.step.tone}>{parts(p, item).number}</span>{/if}
         <span class="name">{shortName(p.view, item.stationId)}</span>
         {#if item.reliability && format !== 'compact'}<ReliabilityDots level={item.reliability} size={6} />{/if}
-        <span class="row-value tabular" class:level-name={!!item.step}>{item.step ? i18n.pick(item.step.label) : itemLabel(p.view, item, i18n.locale)}</span>
+        <span class="row-value tabular" class:level-name={!!item.step}>{#if item.step}{i18n.pick(item.step.label)}{:else if item.tone}<TileValue label={itemLabel(p.view, item, i18n.locale)} />{:else}{itemLabel(p.view, item, i18n.locale)}{/if}</span>
       </span>
     {/each}
   </span>

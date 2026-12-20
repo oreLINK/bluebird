@@ -113,6 +113,17 @@ export function splitValue(label: string): { number: string; unit: string } {
 }
 
 /**
+ * The whole part of a number label and its decimals with their separator:
+ * "9,3" → "9" and ",3", "7.25" → "7" and ".25", "7" → "7" and "". The value
+ * of a band with a tone (the Millésime) draws the decimals small
+ * (tiles/parts/TileValue.svelte).
+ */
+export function splitDecimals(number: string): { whole: string; fraction: string } {
+  const match = number.match(/^(.*\d)([.,]\d+)$/u);
+  return match ? { whole: match[1] ?? number, fraction: match[2] ?? '' } : { whole: number, fraction: '' };
+}
+
+/**
  * The sources line of the footer, longest first: names with their licence
  * ("Open-Meteo (CC BY 4.0)"), then names alone; one name per provider (the
  * part before a parenthesis: "Open-Meteo (ECMWF IFS ENS, DWD ICON-EPS)"

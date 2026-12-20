@@ -1,10 +1,13 @@
 <!--
   One ranked station of the expanded ranking tile (TileRankingExpanded):
-  rank, name (with reliability dots for live KPIs), bar and value pill, the
-  leader's row tinted. A link to the station page (lib/routes.ts). Shared by
+  rank, name (with reliability dots for live KPIs), bar, value pill and a
+  small round Liquid Glass arrow (`.glass-round`, like the back buttons)
+  telling the row opens the resort's page; the leader's row tinted. A link
+  to the station page (lib/routes.ts). Shared by
   both KPI kinds (lib/kpiView.ts).
 -->
 <script lang="ts">
+  import Icon from '../../components/Icon.svelte';
   import ReliabilityDots from '../parts/ReliabilityDots.svelte';
   import BadgeValue from '../parts/BadgeValue.svelte';
   import { router } from '../../lib/router.svelte';
@@ -44,6 +47,7 @@
       odds={item.tone ? '' : itemNote(item, i18n.locale)}
     />
   </span>
+  <span class="go glass-round" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
 {/snippet}
 
 <li class:lead={rank === 1}>
@@ -60,11 +64,11 @@
 
   .row {
     display: grid;
-    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 12px;
     min-height: 3.5rem;
-    padding: 8px 14px;
+    padding: 8px 10px 8px 14px;
     border-radius: var(--radius-m);
     color: inherit;
     text-decoration: none;
@@ -78,6 +82,23 @@
   .row:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: -3px;
+  }
+
+  /* The arrow to the resort's page: small, beside the value pill. */
+  .go {
+    --glass-round-size: 1.75rem;
+    margin-left: -4px;
+    /* The glass rim is white: on a plain light card the ring needs a line. */
+    border-color: var(--line);
+    color: var(--ink-soft);
+    box-shadow: inset 0 1px 0 var(--glass-hi);
+    transition: transform 0.2s var(--ease-out-soft);
+  }
+
+  .row:hover .go,
+  .row:focus-visible .go {
+    transform: translateX(2px);
+    color: var(--ink);
   }
 
   .rank {

@@ -76,6 +76,20 @@ describe('sceneOf', () => {
     expect(paintsSky('summit_stake')).toBe(true);
   });
 
+  it('pours more, faster and brighter champagne bubbles cru by cru', () => {
+    const crus = [0, 0.25, 0.5, 0.75, 1].map((s) => sceneOf('bubbles', s));
+    crus.slice(1).forEach((scene, i) => {
+      expect(scene.bubbles).toBeGreaterThan(crus[i]!.bubbles);
+      expect(scene.rise).toBeGreaterThan(crus[i]!.rise);
+      expect(scene.fizz).toBeGreaterThan(crus[i]!.fizz);
+    });
+    expect(usesCanvas(crus[0]!)).toBe(true);
+    expect(crus[0]!.twinkle).toBe(0);
+    expect(crus[4]!.bubbles).toBe(MAX.bubbles);
+    expect(crus[4]!.twinkle).toBe(1);
+    expect(paintsSky('bubbles')).toBe(false);
+  });
+
   it('clears the sky band after band, from a grey deck to full sun over fresh snow', () => {
     const bands = [0, 1 / 3, 2 / 3, 1].map((s) => sceneOf('bluebird', s));
     const [overcast, pierced, spells, full] = bands as [Scene, Scene, Scene, Scene];

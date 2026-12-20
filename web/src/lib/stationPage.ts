@@ -176,6 +176,69 @@ export function panelRange(kpi: Kpi, item: RankItem | undefined): { low: number;
   return { low: Math.min(a, b), high: Math.max(a, b) };
 }
 
+/** One part of a value (tile option `breakdown`): a pillar of the Millésime. */
+export interface BreakdownPart {
+  driver: string;
+  label: Localized;
+  value: number;
+  /** The part out of `max`, 0..1: the length of its bar. */
+  share: number;
+  /** Its weight in the value, in % (a KPI param), if given. */
+  weight?: number;
+  decimals: number;
+}
+
+/** The parts of a value, and the cap that lowered it below what they give. */
+export interface Breakdown {
+  parts: BreakdownPart[];
+  max: number;
+  /** Set when a cap applied: the value before it, and why. */
+  cap?: { before: number; reason?: Localized };
+}
+
+interface BreakdownOption {
+  items: { driver: string; weight?: string | null }[];
+  max: number;
+  cap?: { before: string; driver: string; reasons: Record<string, Localized> } | null;
+}
+
+/**
+ * The parts of the resort's value after the tile option `breakdown`
+ * (validated by `bluebird validate`: drivers of the KPI, weights its params);
+ * `null` without the option or without a value. Parts without a value are
+ * left out; the cap shows when the value before it is higher than the value.
+ */
+export function breakdownOf(tile: Tile, kpi: Kpi, item: RankItem | undefined): Breakdown | null {
+  const option = (tile.options as Record<string, unknown> | undefined)?.breakdown as BreakdownOption | undefined;
+  if (!option || !item?.entry || !Number.isFinite(item.value)) return null;
+  const drivers = item.entry.drivers as Record<string, unknown>;
+  const params = (kpi.params ?? {}) as Record<string, unknown>;
+  const parts = option.items.flatMap((part): BreakdownPart[] => {
+    const value = drivers[part.driver];
+    const meta = kpi.drivers?.[part.driver];
+    if (typeof value !== 'number' || !meta) return [];
+    const weight = part.weight ? params[part.weight] : undefined;
+    return [
+      {
+        driver: part.driver,
+        label: meta.label,
+        value,
+        share: Math.max(0, Math.min(1, value / option.max)),
+        weight: typeof weight === 'number' ? weight : undefined,
+        decimals: meta.decimals ?? 0,
+      },
+    ];
+  });
+  if (parts.length === 0) return null;
+  const result: Breakdown = { parts, max: option.max };
+  const before = option.cap ? drivers[option.cap.before] : undefined;
+  if (option.cap && typeof before === 'number' && before > item.value + 1e-9) {
+    const reason = drivers[option.cap.driver];
+    result.cap = { before, reason: typeof reason === 'string' ? option.cap.reasons[reason] : undefined };
+  }
+  return result;
+}
+
 /**
  * The weather scenarios that give the condition, out of all of them
  * (probability × members, rounded); `null` without scenarios (an official

@@ -109,12 +109,13 @@ describe('filterState', () => {
     ]);
   });
 
-  it('pins the Millésime then the bluebird day on the repository home page, at most 50 tiles', () => {
-    expect(layout.home?.pinned?.slice(0, 2)).toEqual([
+  it('pins the Millésime, the bluebird day and the avalanche danger, then follows the layout, at most 50 tiles', () => {
+    expect(layout.home?.pinned).toEqual([
       { tile: 'millesime', period: 'day' },
       { tile: 'bluebird_day', period: 'day' },
+      { tile: 'avalanche_risk', period: 'day' },
     ]);
-    expect(layout.home?.mode).toBe('scored');
+    expect(layout.home?.mode).toBe('layout');
     expect(layout.home?.limit).toBe(50);
   });
 

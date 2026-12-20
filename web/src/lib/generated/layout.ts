@@ -1,9 +1,9 @@
 /* Generated from config/schemas/layout.schema.json by `npm run gen:types`. Do not edit. */
 
 /**
- * scored: pinned tiles, alerts, then by visibility; fixed: pinned + fallback.
+ * scored: pinned tiles, alerts, then by visibility score; layout: pinned tiles, then every other live tile in the order of the layout (`default` or the massif's override), on its first day-grain period; fixed: pinned + fallback.
  */
-export type Mode = 'scored' | 'fixed';
+export type Mode = 'scored' | 'layout' | 'fixed';
 /**
  * Live tile of config/tiles.yaml.
  */
@@ -70,6 +70,66 @@ export type Default = string[];
  * Order of the `solo` tiles on every station page (scope `station`).
  */
 export type Station = string[];
+/**
+ * Resorts within this driving time are shown.
+ */
+export type RadiusMin = number;
+/**
+ * Cards of a row before 'See all'.
+ */
+export type PerSection = number;
+/**
+ * Road length over the distance as the crow flies.
+ */
+export type RoadFactor = number;
+/**
+ * Mean speed on that road length.
+ */
+export type SpeedKmh = number;
+/**
+ * Minutes added to every trip (town, parking).
+ */
+export type FixedMin = number;
+/**
+ * Times are rounded to this many minutes.
+ */
+export type RoundMin = number;
+export type Kpi = string;
+/**
+ * Minutes of driving that cost nothing.
+ */
+export type FreeMin = number;
+/**
+ * Beyond `free_min`, one point of the value lost per this many minutes.
+ */
+export type MinutesPerPoint = number;
+/**
+ * KPIs whose values explain the choice (chips).
+ */
+export type Reasons = string[];
+export type Kpi1 = string;
+export type Min = number;
+/**
+ * @minItems 1
+ */
+export type Origins = [SpotOrigin, ...SpotOrigin[]];
+export type Id = string;
+export type Fr = string;
+export type En = string;
+export type Es = string;
+export type Lat = number;
+export type Lon = number;
+/**
+ * @minItems 1
+ */
+export type Sections = [SpotSection, ...SpotSection[]];
+export type Id1 = string;
+export type Kpi2 = string;
+/**
+ * value: best value first (the KPI's order); drive: nearest first.
+ */
+export type Sort = 'value' | 'drive';
+export type Icon = string;
 
 /**
  * Schema of ``config/layout.yaml``: home page and tile order, optionally per massif.
@@ -79,6 +139,10 @@ export interface LayoutFile {
   default: Default;
   overrides?: Overrides;
   station?: Station;
+  /**
+   * The Spot page, the site's home (resorts within reach).
+   */
+  spot?: SpotPage | null;
 }
 /**
  * Home page: pinned tiles, then tiles ranked by their visibility score.
@@ -178,4 +242,69 @@ export interface HomeDiversity {
 }
 export interface Overrides {
   [k: string]: string[];
+}
+/**
+ * The Spot page (the site's home): the best resorts within reach of a starting point.
+ */
+export interface SpotPage {
+  radius_min: RadiusMin;
+  per_section: PerSection;
+  drive: SpotDrive;
+  hero: SpotHero;
+  alert?: SpotAlert | null;
+  origins: Origins;
+  sections: Sections;
+}
+/**
+ * Driving time estimated from the distance as the crow flies (road times come later).
+ */
+export interface SpotDrive {
+  road_factor: RoadFactor;
+  speed_kmh: SpeedKmh;
+  fixed_min: FixedMin;
+  round_min: RoundMin;
+}
+/**
+ * "Ton spot du jour": the best value of `kpi` once the drive is counted.
+ */
+export interface SpotHero {
+  kpi: Kpi;
+  free_min: FreeMin;
+  minutes_per_point: MinutesPerPoint;
+  reasons?: Reasons;
+}
+/**
+ * A warning band when a resort within reach reaches `min` on a `scale` KPI.
+ */
+export interface SpotAlert {
+  kpi: Kpi1;
+  min: Min;
+}
+/**
+ * A starting point offered by the place pill of the Spot page (a city).
+ */
+export interface SpotOrigin {
+  id: Id;
+  name: Localized;
+  lat: Lat;
+  lon: Lon;
+}
+/**
+ * A user-facing string in every supported UI language.
+ */
+export interface Localized {
+  fr: Fr;
+  en: En;
+  es: Es;
+}
+/**
+ * A row of the Spot page: resorts within reach, by a KPI's value or by driving time.
+ */
+export interface SpotSection {
+  id: Id1;
+  kpi: Kpi2;
+  sort: Sort;
+  icon: Icon;
+  title: Localized;
+  subtitle: Localized;
 }

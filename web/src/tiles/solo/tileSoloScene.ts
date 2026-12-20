@@ -29,7 +29,10 @@
  *   - stake, summit_stake: a red and white snow stake buried by the snow on
  *     the ground, whole without snow, its tip alone in deep snow, a few
  *     flakes falling; the summit's stands before a crest in a stronger wind,
- *     rimed with ice (tiles/tileSoloStake.ts).
+ *     rimed with ice (tiles/tileSoloStake.ts);
+ *   - bubbles: champagne bubbles rising on the right in the colour of the
+ *     cru (the Millésime), a few slow flat ones for a piquette, a golden
+ *     sparkling stream for a grand cru (tiles/tileSoloBubbles.ts).
  *
  * `sceneOf` (pure, tested) gives the amounts; `SoloCanvas` draws the
  * particles, the whole sun and wind scenes and the frozen pane on a canvas (the sky
@@ -38,12 +41,13 @@
  * reduced motion.
  */
 
+import { BubbleScene, type BubbleColours, DEFAULT_BUBBLE_COLOURS, bubbleColours } from './tileSoloBubbles';
 import { fade, mix } from './tileSoloColour';
 import { DEFAULT_STAKE_COLOURS, type StakeColours, StakeScene, stakeColours } from './tileSoloStake';
 
 export { fade, mix, rgbaOf } from './tileSoloColour';
 
-export type SceneKind = 'snow' | 'sun' | 'bluebird' | 'wind' | 'cold' | 'stake' | 'summit_stake';
+export type SceneKind = 'snow' | 'sun' | 'bluebird' | 'wind' | 'cold' | 'stake' | 'summit_stake' | 'bubbles';
 
 /** Amounts of a scene; counts are fractional while easing between two strengths. */
 export interface Scene {
@@ -101,6 +105,14 @@ export interface Scene {
   stake: number;
   depth: number;
   rime: number;
+  /**
+   * Champagne (tiles/tileSoloBubbles.ts): bubbles drawn (count), their rising
+   * speed (px/s), their glow, size and fill (0..1), their sparkles (0..1).
+   */
+  bubbles: number;
+  rise: number;
+  fizz: number;
+  twinkle: number;
 }
 
 /** Most particles a scene can draw (pool sizes). */
@@ -113,6 +125,7 @@ export const MAX = {
   glitter: 18,
   deck: 10,
   cumulus: 7,
+  bubbles: 100,
 } as const;
 
 const NONE: Scene = {
@@ -145,6 +158,10 @@ const NONE: Scene = {
   stake: 0,
   depth: 0,
   rime: 0,
+  bubbles: 0,
+  rise: 0,
+  fizz: 0,
+  twinkle: 0,
 };
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -171,7 +188,8 @@ export function isSceneKind(kind: string): kind is SceneKind {
     kind === 'wind' ||
     kind === 'cold' ||
     kind === 'stake' ||
-    kind === 'summit_stake'
+    kind === 'summit_stake' ||
+    kind === 'bubbles'
   );
 }
 
@@ -277,6 +295,17 @@ export function sceneOf(kind: string, strength: number | null): Scene {
         turbulence: summit ? 16 : 8,
       };
     }
+    case 'bubbles':
+      // Cru by cru (five bands): a few slow flat bubbles (piquette); a thin
+      // fizz (petit cru); a steady stream (bon cru); a lively one with its
+      // first sparkles (premier cru); a golden sparkling flood (grand cru).
+      return {
+        ...NONE,
+        bubbles: MAX.bubbles * across(s, [0.08, 0.2, 0.4, 0.7, 1]),
+        rise: across(s, [14, 20, 30, 42, 56]),
+        fizz: across(s, [0.1, 0.3, 0.5, 0.75, 1]),
+        twinkle: across(s, [0, 0, 0.15, 0.5, 1]),
+      };
   }
 }
 
@@ -302,7 +331,8 @@ export function usesCanvas(scene: Scene): boolean {
     scene.daylight > 0.01 ||
     scene.pane > 0.01 ||
     scene.breeze > 0.01 ||
-    scene.stake > 0.01
+    scene.stake > 0.01 ||
+    scene.bubbles > 0.01
   );
 }
 
@@ -442,6 +472,8 @@ export interface SceneColours {
   pole: string;
   /** Snow stake: its bands, the snow, rocks and the ice of the summit. */
   stake: StakeColours;
+  /** Champagne bubbles, in the colour of the cru. */
+  bubbles: BubbleColours;
 }
 
 const WHITE = '#fff';
@@ -466,6 +498,7 @@ export const DEFAULT_COLOURS: SceneColours = {
   light: WHITE,
   pole: WHITE,
   stake: DEFAULT_STAKE_COLOURS,
+  bubbles: DEFAULT_BUBBLE_COLOURS,
 };
 
 /**
@@ -496,6 +529,7 @@ export function sceneColours(token: (name: string) => string, kind: string): Sce
     light: token('sock-light'),
     pole: token('pole'),
     stake: kind === 'stake' || kind === 'summit_stake' ? stakeColours(token) : DEFAULT_COLOURS.stake,
+    bubbles: kind === 'bubbles' ? bubbleColours(token) : DEFAULT_COLOURS.bubbles,
   };
 }
 
@@ -746,6 +780,7 @@ export class SoloCanvas {
   private sprites: HTMLCanvasElement[] = [];
   private spriteColour = '';
   private stake = new StakeScene();
+  private champagne = new BubbleScene();
   scene: Scene = NONE;
   colours: SceneColours = DEFAULT_COLOURS;
 
@@ -923,7 +958,8 @@ export class SoloCanvas {
         scale: big ? 0.85 + 0.25 * z : 0.5 + 0.3 * z,
         shape: i % CLOUD.cumulus.shapes,
       };
-    });
+    });    // Last, so the other particles keep the positions drawn by the seed before the bubbles.
+    this.champagne.populate(r, w);
   }
 
   /** Height (px from the top) of the far (0) or near (1) ridge at `x` (fraction of the width). */
@@ -1102,6 +1138,7 @@ export class SoloCanvas {
       }
     }
     if (s.breeze > 0.01) this.simulateSock(dt);
+    if (s.bubbles > 0.01) this.champagne.step(dt, h, s.rise, r);
     this.render();
   }
 
@@ -1299,6 +1336,8 @@ export class SoloCanvas {
     if (s.pane > 0.01) this.drawPane(c);
     if (s.breeze > 0.01) this.drawSock(c);
     if (s.stake > 0.01) this.stake.draw(c, w, h, this.time, s.depth, s.rime, this.colours.stake, s.stake);
+    if (s.bubbles > 0.01)
+      this.champagne.draw(c, w, h, this.time, s.bubbles, s.fizz, s.twinkle, this.colours.bubbles, Math.min(1, s.bubbles));
 
     const sprites = s.flakes > 0.01 || s.bokeh > 0.01 ? this.flakeSprites() : [];
     const bokehSprite = sprites[SHAPES + 1];

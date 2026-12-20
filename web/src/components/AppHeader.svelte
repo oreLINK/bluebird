@@ -17,9 +17,17 @@
   station, search, menu) only keep the logo (`bars` false). On a station page
   (`overPhoto`) the header takes no room: the hero photo runs up to the top
   of the screen under the logo, which turns white over it until the page
-  scrolls (then the page fades into the background under it, as elsewhere).
+  scrolls (then the page fades into the background under it, as elsewhere);
+  once the resort's name has gone up under the logo (`stationShown`), the
+  massif, the resort's name and its flags float under the logo in a Liquid
+  Glass island, like the logo's, which follows the logo up when the page
+  scrolls down (`.identity`, decorative: the page keeps its own heading).
+  A view reached from another one (a station page, `onback`) has a round
+  Liquid Glass back button on the left of the logo, level with it, which
+  shrinks a little with the island.
 -->
 <script lang="ts">
+  import { type SiteStation, massifs, stationFlags } from '../lib/config';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import type { FilterChip } from '../lib/filterLevels';
   import type { Localized } from '../lib/generated/massifs';
@@ -27,6 +35,7 @@
   import { HOME } from '../lib/routes';
   import AppLogo from './AppLogo.svelte';
   import ChipBar from './ChipBar.svelte';
+  import FlagCountry from './FlagCountry.svelte';
   import Icon from './Icon.svelte';
 
   let {
@@ -39,6 +48,9 @@
     compact = false,
     scrolled = false,
     overPhoto = false,
+    station = null,
+    stationShown = false,
+    onback,
   }: {
     filters: FilterChip[];
     /** Called with the chip `key`. */
@@ -56,7 +68,16 @@
     scrolled?: boolean;
     /** The page starts with a photo under the logo (station page): no room kept. */
     overPhoto?: boolean;
+    /** The resort of a station page, for its island. */
+    station?: SiteStation | null;
+    /** Its name has gone up under the logo: show the island. */
+    stationShown?: boolean;
+    /** Shows the back button (a station page); called on a tap. */
+    onback?: () => void;
   } = $props();
+
+  const stationMassif = $derived(station ? massifs.find((m) => m.id === station.massifId) : undefined);
+  const flags = $derived(station ? stationFlags(station) : []);
 
   const placeText = $derived(placeNames.map((n) => i18n.pick(n)));
   const placeLabel = $derived(i18n.t('place.open', { place: placeText.join(', ') }));
@@ -82,10 +103,22 @@
   <span class="divider" aria-hidden="true"></span>
 {/snippet}
 
-<header class="header" class:compact class:scrolled class:floating={bars} class:over-photo={overPhoto}>
+<header
+  class="header"
+  class:compact
+  class:scrolled
+  class:floating={bars}
+  class:over-photo={overPhoto}
+  class:identity-shown={stationShown}
+>
   <div class="edge" aria-hidden="true"></div>
 
   <div class="top">
+    {#if onback}
+      <button type="button" class="back glass-round" aria-label={i18n.t('header.back')} onclick={onback}>
+        <Icon name="chevron-left" size={22} />
+      </button>
+    {/if}
     <div class="lockup">
       <span class="island" aria-hidden="true"></span>
       <!-- The KPI view's heading; the other views have a title of their own. -->
@@ -105,6 +138,20 @@
       <div class="container">
         <ChipBar options={chips} onselect={onselectfilter} resetScroll floating lead={placePill} label={i18n.t('filters.label')} />
       </div>
+    </div>
+  {/if}
+
+  {#if station}
+    <!-- The resort, once its name has scrolled away: massif › name, flags. -->
+    <div class="identity" aria-hidden="true">
+      <span class="identity-pill">
+        {#if stationMassif}
+          <span class="identity-massif">{i18n.pick(stationMassif.name)}</span>
+          <Icon name="chevron-right" size={13} class="identity-sep" />
+        {/if}
+        <span class="identity-name">{station.shortName}</span>
+        {#each flags as country (country)}<FlagCountry {country} width={18} />{/each}
+      </span>
     </div>
   {/if}
 
@@ -183,6 +230,15 @@
     transform: scaleY(1.6);
   }
 
+  /* The resort's island under the logo: the fade reaches below it. */
+  .identity-shown .edge {
+    transform: scaleY(1.9);
+  }
+
+  .identity-shown.compact .edge {
+    transform: scaleY(1.6);
+  }
+
   /* The logo: centred, fixed at the top, shrinking into its island. */
   .top {
     position: fixed;
@@ -207,6 +263,27 @@
   .compact .lockup {
     transform: translateY(4px) scale(0.6);
   }
+
+  /* The back button: a round Liquid Glass button on the left, level with
+     the logo (whose mark is about 44 px tall); a little smaller and higher
+     with the island. */
+  .back {
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + 14px);
+    left: 16px;
+    pointer-events: auto;
+    transform-origin: 0 50%;
+    transition: transform 0.55s var(--ease-spring);
+  }
+
+  .back:active {
+    transform: scale(0.92);
+  }
+
+  .compact .back {
+    transform: translateY(-8px) scale(0.82);
+  }
+
 
   /* Lengths below are scaled by 0.6 once shown: about 8 × 15 px of room, a 1 px rim. */
   .island {
@@ -267,6 +344,81 @@
     transform: translateY(-12px);
   }
 
+  /* The resort's island, under the logo (a station page). */
+  .identity {
+    position: fixed;
+    z-index: 29;
+    top: var(--header-float-top);
+    left: var(--content-left, 0px);
+    right: 0;
+    display: flex;
+    justify-content: center;
+    padding: 0 16px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.86);
+    transition:
+      opacity 0.22s ease,
+      transform 0.55s var(--ease-spring);
+  }
+
+  .identity-shown .identity {
+    opacity: 1;
+    transform: none;
+  }
+
+  .identity-shown.compact .identity {
+    transform: translateY(-12px);
+  }
+
+  .identity-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.25rem;
+    padding: 0 14px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: var(--nav-glass);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      var(--float-shadow);
+    color: var(--ink);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .identity-massif {
+    flex: 0 100 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ink-soft);
+    font-weight: 600;
+    text-overflow: ellipsis;
+  }
+
+  .identity-pill :global(.identity-sep) {
+    flex: none;
+    color: var(--ink-faint);
+  }
+
+  .identity-name {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+  }
+
+  .identity-pill :global(svg:not(.identity-sep)),
+  .identity-pill :global(.flag) {
+    flex: none;
+  }
+
   .place-pill {
     display: inline-flex;
     flex: none;
@@ -322,16 +474,19 @@
 
   @media (prefers-reduced-transparency: reduce) {
     .island,
+    .identity-pill,
     .place-pill {
       background: var(--surface);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .back,
     .edge,
     .lockup,
     .island,
-    .float {
+    .float,
+    .identity {
       transition: opacity 0.15s ease;
     }
   }

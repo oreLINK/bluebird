@@ -2,12 +2,15 @@
 
 > Millésime · Vintage · Añada
 
-A rating of the ski day of each resort **out of 10**, like a wine, for
+A rating of the ski day of each resort **out of 100**, like a wine in the
+wine guides (from 50: a whole number, a grand cru from 93), for
 today and tomorrow (whole day), so a visitor can pick a resort at a glance.
 It is not a new forecast: it combines the results of other live KPIs (snow
 on the ground, snow quality, sky, wind, comfort, avalanche danger) into one
 number, then names it with a cru, from *piquette* to *grand cru*. It is
-pinned first on the home page, before the bluebird day.
+pinned first on the KPI page, before the bluebird day and the avalanche
+danger, first on every station page, and it chooses "your spot of the
+day" on the Spot page, the site's home.
 
 This page follows the data from the source to the screen. For the rules that
 apply to every KPI, see [CONTEXT.md](../../../CONTEXT.md); for the tile axes,
@@ -21,11 +24,12 @@ exist ([`snow_depth_base`](../snow_depth_base/snow_depth_base.md),
 | | |
 |---|---|
 | Kind | `live`, refreshed every 6 hours (00:00, 06:00, 12:00, 18:00 Paris), November to May |
-| Category / filter | none for now: shown on the home page only (pinned first) |
+| Category / filter | none for now: shown on the KPI page with no filter only (pinned first) |
 | Periods | `day` only (today, tomorrow) |
-| Display | `value`: `rating` out of 10, one decimal (`value: {unit: /10, decimals: 1, max: 10}`), likely range `rating_low`–`rating_high`, `bands` = the five crus |
-| Tiles | `millesime` (format `full`, `visual: photo`, icon `glass`) |
-| Home page | pinned first (`home.pinned`), then the bluebird day; visibility priority 1.0, floor 5, strong 8.5 |
+| Display | `value`: `rating` out of 100, a whole number from `rating_floor` 50 (`value: {unit: /100, decimals: 0, max: 100}`), likely range `rating_low`–`rating_high`, `bands` = the five crus |
+| Tiles | `millesime` (format `full`, `visual: photo`, icon `glass`); `station_millesime` (format `solo`, first on the station page, option `breakdown`) |
+| KPI page (no filter) | pinned first (`home.pinned`), then the bluebird day and the avalanche danger (`home.mode: layout`); visibility priority 1.0, floor 75, strong 93 (used by `scored` mode only) |
+| Spot page (the site's home) | `spot.hero.kpi`: "Ton spot du jour" is the best rating within 3 h once the drive is counted (rating − max(0, minutes − 60) / 15, only to choose); the rows "Meilleures stations" (by rating) and "Les plus proches" (by driving time) show it on photo cards with the cru's metal and medal (README.md "Spot page") |
 | Sources | those of its inputs: Open-Meteo ensemble (ECMWF IFS ENS, DWD ICON-EPS) and the Météo-France avalanche bulletin (snow depth, danger level) |
 | Certified | no |
 
@@ -89,16 +93,19 @@ Five pillars, each from 0 to 1 (`rate_day`):
 | Wind | `weight_wind` 15 % | 1 − lifts in the wind |
 | Comfort | `weight_comfort` 10 % | mean of (1 − wind chill) and mild day |
 
-**Rating = weighted sum / 10** (weights in %, validated to add up to 100),
-then the lowest cap that applies:
+**Rating = `rating_floor` + (100 − `rating_floor`) × weighted sum / 100**,
+rounded to a whole number: 50 + 50 × the share of a perfect day (weights in
+%, validated to add up to 100). Like the wine guides' scale, it starts at
+50, so a poor but skiable day reads 60-something, not 3/10. Then the lowest
+cap that applies (every cap is at least the floor, validated):
 
 | Condition | Cap | Params |
 |---|---|---|
-| Base under 20 cm **and** summit under 30 cm | 2 | `thin_base_cm`, `thin_summit_cm`, `thin_cap` |
-| Avalanche danger 5 | 3 | `avalanche_5_cap` |
-| Lifts in the wind ≥ 70 % | 4 | `lift_wind_min_pct`, `lift_wind_cap` |
-| White day ≥ 70 % | 5 | `whiteout_min_pct`, `whiteout_cap` |
-| Avalanche danger 4 | 7 | `avalanche_4_cap` |
+| Base under 20 cm **and** summit under 30 cm | 60 | `thin_base_cm`, `thin_summit_cm`, `thin_cap` |
+| Avalanche danger 5 | 65 | `avalanche_5_cap` |
+| Lifts in the wind ≥ 70 % | 70 | `lift_wind_min_pct`, `lift_wind_cap` |
+| White day ≥ 70 % | 75 | `whiteout_min_pct`, `whiteout_cap` |
+| Avalanche danger 4 | 85 | `avalanche_4_cap` |
 
 Road chains do not count: they are about getting there, not skiing.
 
@@ -106,8 +113,8 @@ Road chains do not count: they are about getting there, not skiing.
 the base and 180 cm at the top (snow cover 0.4 × 0.68 + 0.6 × 1 = 0.872),
 powder 70 % and hard snow 10 % (quality 0.8), sun all day and a white day
 at 50 % (sky 0.85), lifts in the wind 10 % (wind 0.9), wind chill 80 % and
-mild day 100 % (comfort 0.6): (26.16 + 20 + 17 + 13.5 + 6) / 10 = **8.3,
-premier cru**, no cap.
+mild day 100 % (comfort 0.6): share (26.16 + 20 + 17 + 13.5 + 6) / 100 =
+0.8266, rating 50 + 50 × 0.8266 = 91.3 → **91, premier cru**, no cap.
 
 **Range.** `rating_low` / `rating_high` rate the same day with the p10 and
 p90 snow depths and sunny hours (the sunny share scaled by the hours); the
@@ -117,7 +124,7 @@ probabilities have no scenarios and stay as they are.
 quality KPI that decides the pillar (the most likely of the four) and of
 the sunny hours (passed to `result()`, not derived from the range).
 
-**Probability.** `rating / 10` (invariant 6: every KPI has a probability in
+**Probability.** `(rating − rating_floor) / (100 − rating_floor)` (invariant 6: every KPI has a probability in
 0..1); the ranking follows `rating`.
 
 ### 3. Drivers
@@ -127,13 +134,14 @@ the sunny hours (passed to `result()`, not derived from the range).
 | `rating` | Note du jour (display driver) |
 | `rating_low`, `rating_high` | scénario bas / haut |
 | `rating_before_cap`, `cap_value` | note avant plafond, note plafonnée à (only when a cap lowers the rating) |
-| `snow_cover_score`, `snow_quality_score`, `sky_score`, `wind_score`, `comfort_score` | the pillars, out of 10 |
+| `snow_cover_score`, `snow_quality_score`, `sky_score`, `wind_score`, `comfort_score` | the pillars, out of 100 (whole numbers) |
 | `cap` | id of the cap (`thin_snow`, `avalanche`, `lift_wind`, `whiteout`), not shown |
 | `depth_base_cm`, `depth_summit_cm`, `sunny_pct`, `avalanche_level`, `members` | inputs echoed for checks; `members` shown |
 
 ### 4. On the site
 
-A `value` display: the tile shows the rating ("7,7 /10") and, on `full` and
+A `value` display: the tile shows the rating ("91/100", the "/100" far
+smaller, `TileValue`) and, on `full` and
 `banner` tiles, the leader's cru under it (the band of `display.bands`,
 `.tier` in `TileRanking.svelte`; left out on `compact`, whose height is
 fixed). Each band has a medal `tone` (`DisplayBand.tone`, generic: any
@@ -148,18 +156,18 @@ expanded header shows the value in its metal and the cru's sentence
 
 | Rating | Band (fr / en / es) | Tone | Sentence (fr) |
 |---|---|---|---|
-| ≤ 2.9 | piquette / plonk / peleón | `wine` (burgundy) | Piquette : mieux vaut attendre. |
-| ≤ 4.9 | petit cru / table wine / joven | `neutral` (the usual pill) | Petit cru : skiable, sans plus. |
-| ≤ 6.9 | bon cru / fine vintage / crianza | `bronze` | Bon cru : une bonne journée, avec un bémol. |
-| ≤ 8.4 | premier cru / premier cru / reserva | `silver` | Premier cru : tout est réuni. |
+| ≤ 64 | piquette / plonk / peleón | `wine` (burgundy) | Piquette : mieux vaut attendre. |
+| ≤ 74 | petit cru / table wine / joven | `neutral` (the usual pill) | Petit cru : skiable, sans plus. |
+| ≤ 84 | bon cru / fine vintage / crianza | `bronze` | Bon cru : une bonne journée, avec un bémol. |
+| ≤ 92 | premier cru / premier cru / reserva | `silver` | Premier cru : tout est réuni. |
 | above | grand cru / grand cru / gran reserva | `gold` | Grand cru : une journée à ne pas manquer. |
 
 ## Visuals
 
 Screenshots at 390 px, demo data (the 06:00 refresh of 15 January 2027).
 The demo rates every resort a premier cru; for the `full` fronts and the
-ranking below, the ratings of the preview were spread from 9.1 to 1.5 to
-show every tone.
+ranking below, the ratings of the preview were spread from 97 to 54
+(Cauterets capped at 70 by the lift wind) to show every tone.
 
 ### Tiles that can show this KPI, by size
 
@@ -168,21 +176,70 @@ temporary tiles).
 
 | ✅ `full` (fr, light) | ☑️ `banner` (fr, light) |
 |---|---|
-| <img src="screenshots/format-full.jpg" width="260" alt="Full tile Millésime over a valley photo: 9,1 /10 in gold with a gold GRAND CRU medal under it, Porté and its dots, then Ax 3 Domaines 8,6/10 and Saint-Lary 8/10"> | <img src="screenshots/format-banner.jpg" width="260" alt="Banner tile: the title and the leader 7,7 /10 premier cru on the photo band, two rows below"> |
+| <img src="screenshots/format-full.jpg" width="260" alt="Full tile Millésime over a valley photo: 97 in gold with a small /100, a gold GRAND CRU medal under it, Porté and its dots, then Ax 3 Domaines 93 and Saint-Lary 90"> | <img src="screenshots/format-banner.jpg" width="260" alt="Banner tile: the title and the leader 97/100 in gold with its GRAND CRU medal on the photo band, Ax 3 Domaines 93 and Saint-Lary 90 below"> |
 
 | ☑️ `compact` (fr, light): no cru on the front | ✅ `full` (en, dark) | ✅ `full` (es, light) |
 |---|---|---|
-| <img src="screenshots/format-compact.jpg" width="240" alt="Compact tile: Millésime, 7,7 /10 Porté, then two rows"> | <img src="screenshots/front-dark-en.jpg" width="200" alt="Full tile in English, dark mode: Vintage, 9.1 /10 in gold, GRAND CRU medal"> | <img src="screenshots/front-light-es.jpg" width="200" alt="Full tile in Spanish, light mode: Añada, 9,1 /10 in gold, GRAN RESERVA medal"> |
+| <img src="screenshots/format-compact.jpg" width="240" alt="Compact tile: Millésime, 97/100 Porté, then Ax 3 Domaines 93 and Saint-Lary 90, no cru name"> | <img src="screenshots/front-dark-en.jpg" width="200" alt="Full tile in English, dark mode: Vintage, 97/100 in gold, GRAND CRU medal"> | <img src="screenshots/front-light-es.jpg" width="200" alt="Full tile in Spanish, light mode: Añada, 97/100 in gold, GRAN RESERVA medal"> |
 
 ### Expanded tile and explanation
 
 | Expanded tile, a tap (fr, light) | Explanation "?" (fr, light) |
 |---|---|
-| <img src="screenshots/expanded-light-fr.jpg" width="240" alt="Expanded tile: the photo, Millésime, 7,7 /10 Porté and the sentence Premier cru : tout est réuni., then the start of the full ranking"> | <img src="screenshots/back-light-fr.jpg" width="240" alt="Explanation: description, time window, studied period, then the method with the weights and caps"> |
+| <img src="screenshots/expanded-light-fr.jpg" width="240" alt="Expanded tile: the photo, Millésime, 97/100 Porté and the sentence Grand cru : une journée à ne pas manquer., then the start of the full ranking"> | <img src="screenshots/back-light-fr.jpg" width="240" alt="Explanation: description, time window, studied period, then the method with the weights and caps"> |
 
 | Full ranking, pills in the cru's tint (fr, light) | Full ranking (es, dark) |
 |---|---|
-| <img src="screenshots/ranking-light-fr.jpg" width="240" alt="Full ranking: 9,1/10 and 8,6/10 on gold chips, 8/10 and 7,2/10 on silver, 6,5/10 and 5,1/10 on bronze, no cru name"> | <img src="screenshots/ranking-dark-es.jpg" width="240" alt="Full ranking in Spanish, dark mode: gold, silver, bronze then the plain pill of a petit cru"> |
+| <img src="screenshots/ranking-light-fr.jpg" width="240" alt="Full ranking: 97 and 93 on gold chips, 90, 87 and 85 on silver, 83, 80 and 77 on bronze, then plain pills, each with a small /100 and no cru name"> | <img src="screenshots/ranking-dark-es.jpg" width="240" alt="Full ranking in Spanish, dark mode: gold, silver, bronze then the plain pills of the petit crus, a small /100 on each"> |
+
+### Station page (`station_millesime`)
+
+A `solo` tile, first in `station` of `config/layout.yaml`, `effect: bubbles`:
+champagne bubbles rising on the right in the colour of the cru
+(`tiles/solo/tileSoloBubbles.ts`, `--solo-bubble-*` per `data-band`), more,
+faster and brighter band by band (`sceneOf('bubbles', …)`: a few slow flat
+bubbles for a piquette, a golden sparkling flood for a grand cru); the rating in the metal of its cru, as on the ranking tile (`--band-ink-metal`, darker in light mode), its "/100" far smaller (`tiles/parts/TileValue.svelte`, also on the ranking tiles and the pills of the full ranking), the cru's name on a medal beside it (`tiles/parts/BadgeMedal.svelte`, also in the expanded header; the neutral medal of a petit cru takes `--band-ink-medal*` on a light card), on a wash of the cru's tint (`data-band`,
+TILES.md §9 "Medal tones") and the cru's sentence (`verdicts`). The
+expanded tile adds, under the facts, **"Le détail de la note"** (tile
+option `breakdown`, `breakdownOf` in `lib/stationPage.ts`): the five
+pillars (`*_score` drivers) as bars out of 100 with their weight (the
+`weight_*` params), then, when `rating_before_cap` is higher than the
+rating, "Plafonnée à 70 au lieu de 88" and the reason (driver `cap`,
+words in `breakdown.cap.reasons`, one per cap of `caps_of`, checked by
+`test_the_millesime_breakdown_explains_every_cap`).
+
+### The meaning of each cru ("?")
+
+The explanation of every Millésime tile lists the five crus, best first,
+each with its bounds on its chip and its sentence without the cru's name
+(`bandRanges` in `lib/kpiView.ts`, section "Que veut dire la note ?" of
+`TileBack`, shown for any `value` KPI whose bands carry a `tone`):
+
+| Bounds | Cru (fr) | Meaning (fr) |
+|---|---|---|
+| 93 – 100 | Grand cru | Une journée à ne pas manquer. |
+| 85 – 92 | Premier cru | Tout est réuni. |
+| 75 – 84 | Bon cru | Une bonne journée, avec un bémol. |
+| 65 – 74 | Petit cru | Skiable, sans plus. |
+| ≤ 64 | Piquette | Mieux vaut attendre. |
+
+The champagne bubbles cru by cru (fr; dark left, light right; grand cru, bon cru, petit cru, piquette):
+
+<img src="screenshots/solo-bubbles-crus.jpg" width="600" alt="Four Millésime solo tiles in dark and light mode, the rating in the metal of its cru with a small /100 and the cru on a medal beside it: 96 grand cru with a golden sparkling stream of bubbles, 81 bon cru with a steady bronze stream, 71 petit cru with a thin fizz, 62 piquette with a few flat wine-coloured bubbles">
+
+Each cru alone (fr light: grand cru; en dark: a petit cru capped by the lift wind):
+
+| Solo tile, grand cru (fr, light) | Solo tile, capped petit cru (en, dark) |
+|---|---|
+| <img src="screenshots/solo-light-fr.jpg" width="300" alt="Solo tile Millésime at Porté: 97/100 in dark gold with a GRAND CRU medal beside it, on a pale gold wash with champagne bubbles, Grand cru : une journée à ne pas manquer."> | <img src="screenshots/solo-dark-en.jpg" width="300" alt="Solo tile Vintage at Cauterets, dark mode: 70/100 with a TABLE WINE medal beside it, Table wine: skiable, no more."> |
+
+| Expanded solo tile (es, dark) | The five pillars and the cap (en, dark) | The pillars (fr, light) | "?": the crus (fr, light) |
+|---|---|---|---|
+| <img src="screenshots/solo-expanded-dark-es.jpg" width="200" alt="Expanded tile Añada at Cauterets: 96/100 in gold with a GRAN RESERVA medal beside it, the sentence, then the facts"> | <img src="screenshots/solo-breakdown-dark-en.jpg" width="200" alt="How the rating breaks down at Cauterets: snow cover 90/100 (30%), snow quality 80, sky 87, wind 12, comfort 50, then Capped at 70 instead of 86, lifts slowed by the wind"> | <img src="screenshots/solo-breakdown-light-fr.jpg" width="200" alt="Le détail de la note at Porté: enneigement 95/100, qualité de neige 90, ciel 98, vent 100, confort 85, no cap"> | <img src="screenshots/back-bands-light-fr.jpg" width="200" alt="Que veut dire la note ?: 93 – 100 gold Grand cru, 85 – 92 silver Premier cru, 75 – 84 bronze Bon cru, 65 – 74 Petit cru, ≤ 64 burgundy Piquette, each with its meaning"> |
+
+The station screenshots use the demo with ratings changed in the preview
+copy (Cauterets 96, Porté 81, Saint-Lary 71, Font-Romeu 62) to show every
+cru; Porté 97 and Cauterets capped at 70 instead of 86 for the solo tiles.
 
 ## Failures and edge cases
 
@@ -207,8 +264,8 @@ uv run bluebird demo     # web/public/data/diamond with the ratings
 
 - **Starting values.** Weights, depth curve and caps are a first version; fit
   them on season 2025/26 so that a grand cru stays rare (about 10 % of
-  station-days) and the remembered great days score above 8.5.
-- **Comfort rarely tops 5/10**: the mild day probability is often 0 in
+  station-days) and the remembered great days score 93 or more.
+- **Comfort rarely tops 50/100**: the mild day probability is often 0 in
   midwinter, which halves the pillar.
 - **No opening status yet**: a closed resort or few open pistes are not
   seen (planned: multiply by the share of open pistes, "Fermée" when closed;
@@ -222,7 +279,10 @@ uv run bluebird demo     # web/public/data/diamond with the ratings
 | File | Role |
 |---|---|
 | `config/kpis.yaml` (`millesime`) | name, method, params, display, verdicts, drivers |
-| `config/tiles.yaml` (`millesime`), `config/layout.yaml` (`default`, `home.pinned`) | the tile, its place under the layout, pinned first |
+| `config/tiles.yaml` (`millesime`, `station_millesime`), `config/layout.yaml` (`default`, `home.pinned`, `station`) | the tiles, their place in the layout, pinned first, first on the station page |
+| `pipeline/src/bluebird_pipeline/config.py` (`SoloBreakdown`, `_breakdown_errors`) | the option `breakdown` and its checks |
+| `web/src/lib/stationPage.ts` (`breakdownOf`), `web/src/tiles/solo/TileSolo.svelte`, `TileSoloExpanded.svelte` | the solo tile in its cru's tint, the five pillars and the cap |
+| `web/src/lib/kpiView.ts` (`bandRanges`), `web/src/tiles/parts/TileBack.svelte` | "Que veut dire la note ?" |
 | `pipeline/src/bluebird_pipeline/gold/aggregator_millesime.py` | `MillesimeInputs`, `MillesimeParams`, `depth_score`, `caps_of`, `rate_day`, `AggregatorMillesime` |
 | `pipeline/src/bluebird_pipeline/gold/base.py`, `checks.py` | `Aggregator.config_errors` hook, called by `bluebird validate` |
 | `pipeline/tests/gold/test_millesime.py`, `tests/test_end_to_end.py` | maths, caps, inputs, compute with stub inputs; published rating vs published inputs |

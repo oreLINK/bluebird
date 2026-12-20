@@ -7,6 +7,9 @@
   (first, on the left) and its base and summit elevations as two arrows. Then its `solo` tiles (TileSolo.svelte, order in
   `station` of config/layout.yaml), each swiped through its own periods; a
   tap opens the expanded tile, drawn by App.svelte above the inert page.
+  Once the resort's name has gone up under the logo, `onheading(false)`
+  tells App, whose header then shows the massif, the name and the flags in
+  a Liquid Glass island (AppHeader.svelte `station`).
 -->
 <script lang="ts">
   import { type SiteStation, massifs, stationFlags } from '../lib/config';
@@ -27,13 +30,44 @@
     status,
     onretry,
     onopen,
+    onheading,
   }: {
     station: SiteStation;
     solos: SoloTile[];
     status: 'loading' | 'ready' | 'empty' | 'error';
     onretry: () => void;
     onopen: (tile: number, panel: number, from: DOMRect) => void;
+    /** Whether the resort's name is still in view, below the logo. */
+    onheading?: (visible: boolean) => void;
   } = $props();
+
+  let heading = $state<HTMLElement>();
+
+  // The name is "gone" once it has passed under the logo (the header's height).
+  $effect(() => {
+    const el = heading;
+    if (!el || !onheading || typeof IntersectionObserver === 'undefined') return;
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;height:var(--header-h)';
+    document.body.append(probe);
+    const top = probe.offsetHeight;
+    probe.remove();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        // Out of the band under the logo: gone if above its line, still to come if below
+        // the screen (its top under that line). Comparing with 0 kept a name that had
+        // just passed under the logo, still a few px from the top, for "still to come".
+        if (entry) onheading(entry.isIntersecting || entry.boundingClientRect.top > top);
+      },
+      { rootMargin: `-${top}px 0px 0px 0px` },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      onheading(true);
+    };
+  });
 
   const photo = $derived(tilePhoto('leader', station.massifId, station.id));
   const flags = $derived(stationFlags(station));
@@ -52,7 +86,7 @@
     <p class="flags">
       {#each flags as country (country)}<FlagCountry {country} width={24} />{/each}
     </p>
-    <h2 class="name">{station.shortName}</h2>
+    <h2 class="name" bind:this={heading}>{station.shortName}</h2>
     {#if massif || station.elevation}
       <ul class="facts" aria-label={i18n.t('station.facts')}>
         {#if massif}
@@ -138,15 +172,29 @@
   }
 
   /* A veil behind the logo at the top, a dark veil for the white text, then
-     the photo fades into the page. */
+     the photo fades into the page over its last 12 % (a short fade, on
+     every screen). */
   .scrim {
     position: absolute;
     inset: 0;
     z-index: -1;
     background:
       linear-gradient(to bottom, var(--hero-top) 0%, transparent calc(var(--header-h) + 3rem)),
-      linear-gradient(to bottom, transparent 70%, var(--bg) 100%),
+      linear-gradient(to bottom, transparent 88%, var(--bg) 100%),
       linear-gradient(to bottom, transparent 15%, var(--hero-scrim) 78%);
+  }
+
+  /* On a wide screen the photo starts beside the navigation rail: it melts
+     into the page on its left the same way as at the bottom (the first
+     12 % of its width), drawn above the other veils. */
+  @media (min-width: 1024px) {
+    .scrim {
+      background:
+        linear-gradient(to left, transparent 88%, var(--bg) 100%),
+        linear-gradient(to bottom, var(--hero-top) 0%, transparent calc(var(--header-h) + 3rem)),
+        linear-gradient(to bottom, transparent 88%, var(--bg) 100%),
+        linear-gradient(to bottom, transparent 15%, var(--hero-scrim) 78%);
+    }
   }
 
   .text {

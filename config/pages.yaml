@@ -627,34 +627,40 @@ pages:
         paragraphs:
           - fr: >-
               Pour retrouver vos choix à la prochaine visite, le site enregistre
-              sept réglages dans le stockage local de votre navigateur (ce ne sont
+              neuf réglages dans le stockage local de votre navigateur (ce ne sont
               pas des cookies) : la langue, l'apparence (Système, Clair ou Sombre),
               le lieu choisi (jusqu'au domaine relié), le filtre choisi (jusqu'à son
               quatrième niveau, par exemple Neige, Aujourd'hui, Matin), vos dix
-              dernières recherches, les massifs repliés de la liste des stations et
-              la dernière page vue, rouverte quand vous revenez sur le site par son
-              adresse d'accueil (hors recherche et pages d'information). Ils ne quittent jamais
-              votre appareil et ne sont envoyés à personne.
+              dernières recherches, les massifs repliés de la liste des stations, la
+              dernière page vue (hors recherche et pages d'information), la page de
+              démarrage choisie (Spot, KPI ou dernière vue) et le point de départ de
+              la page Spot : une ville, ou seulement le mot « Autour de moi », jamais
+              votre position, qui reste en mémoire le temps de la visite. Ils ne
+              quittent jamais votre appareil et ne sont envoyés à personne.
             en: >-
-              To remember your choices for your next visit, the site saves seven
+              To remember your choices for your next visit, the site saves nine
               settings in your browser's local storage (these are not cookies): the
               language, the appearance (System, Light or Dark), the chosen place
               (down to the linked ski area), the chosen filter (down to its fourth
               level, for example Snow, Today, Morning), your last ten searches, the
-              mountain ranges folded in the list of resorts and the last page
-              viewed, opened again when you come back to the site by its home
-              address (except the search and the information pages). They never leave your device and are sent to no
-              one.
+              mountain ranges folded in the list of resorts, the last page viewed
+              (except the search and the information pages), the chosen start page
+              (Spot, KPI or last view) and the starting point of the Spot page: a
+              city, or only the words "Around me", never your position, which stays
+              in memory for the visit. They never leave your device and are sent to
+              no one.
             es: >-
               Para recordar tus elecciones en la próxima visita, el sitio guarda
-              siete ajustes en el almacenamiento local de tu navegador (no son
+              nueve ajustes en el almacenamiento local de tu navegador (no son
               cookies): el idioma, la apariencia (Sistema, Claro u Oscuro), el lugar
               elegido (hasta el dominio enlazado), el filtro elegido (hasta su cuarto
               nivel, por ejemplo Nieve, Hoy, Por la mañana), tus diez últimas
-              búsquedas, los macizos plegados de la lista de estaciones y la última
-              página vista, que se vuelve a abrir cuando regresas al sitio por su
-              dirección de inicio (salvo la búsqueda y las páginas de información). Nunca salen de tu dispositivo y no se envían a
-              nadie.
+              búsquedas, los macizos plegados de la lista de estaciones, la última
+              página vista (salvo la búsqueda y las páginas de información), la
+              página de inicio elegida (Spot, KPI o última vista) y el punto de
+              partida de la página Spot: una ciudad, o solo las palabras «Cerca de
+              mí», nunca tu posición, que se queda en memoria durante la visita.
+              Nunca salen de tu dispositivo y no se envían a nadie.
           - fr: >-
               Ces réglages n'ont pas de date d'expiration : ils restent jusqu'à ce que
               vous les supprimiez. Safari (iPhone, iPad, Mac) les efface toutefois

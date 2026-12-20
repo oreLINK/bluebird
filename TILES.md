@@ -155,7 +155,9 @@ of the solo tiles:
   through the periods like the tile. Below: the time badge and exact date
   (`slotWhen`), "Classement complet" with the number of resorts, and every
   resort of the place (`TileRankingRow.svelte`: rank, name and dots, bar,
-  value pill; the leader's row tinted), each a link to its station page.
+  value pill, then a small round Liquid Glass arrow, 1.75rem, `.glass-round`
+  of `base.css` with a `--line` ring, the same recipe as the back buttons;
+  the leader's row tinted), each a link to its station page.
   "?" blurs it and shows the explanation (`TileBack`): description, period,
   method, reliability, update, sources, photo credit;
 - the image and the colour theme come from the period the tile opens on,
@@ -241,6 +243,7 @@ resort, in the manner of a weather widget:
   | `cold` | a window pane seen from inside, without a frame, colder and colder: mild, clear glass with two still reflections and a soft sweep of light now and then · chilly, the glass turns blue, fog and ice grain in the corners, the first frost ferns grow from the right corners · biting, ferns grow in from the edges (long from the right edge, short along the top and bottom, none above the title or around the dots, tiny on the left), thicker fog, a few sparkles at the tips · intense, icy blue glass, dense frost and grain along the edges, a milky film, sparkles at every tip. The frost grows or melts in about two seconds when the level changes (a still frame shows it grown). The pane is painted on the canvas: the text gets its soft shadow and the dots the colour of the text (`paintsSky`) |
 
   | `stake` | a red and white snow stake without graduation, right of the text, under the time badge and left of the share button, leaning a little, its bands lit as a cylinder, buried by the depth shown: whole at 0 cm (bare ground: rocks with a cap of snow and dry grass) · a thin cover, one rock still showing · deeper and deeper · from the lower bound of the last band (200 cm) only its tip shows. Realistic snow: a lit crust (`--solo-drift-rim`), a grained body from white to a deep shade, wind ripples under the surface, a scour at the foot of the stake and its shadow cast to the left, snow plastered on its windward side, a farther layer behind; spindrift slides to the left over the crust, glints twinkle, a few flakes fall. The snow and the stake are painted on the canvas (`tiles/solo/tileSoloStake.ts`): the text gets its soft shadow and the dots the colour of the text (`paintsSky`) |
+  | `bubbles` | champagne bubbles (the Millésime, `tiles/solo/tileSoloBubbles.ts`) rising on the right of the tile, in the colour of the cru (`--solo-bubble-*`, set per `data-band`), cru by cru: a few slow, flat bubbles under a faint glow (piquette) · a thin fizz (petit cru) · a steady stream, part of it in fine strings from three points as in a glass (bon cru) · a lively stream, its first sparkles (premier cru) · a golden flood, the bubbles bigger and brighter, sparkling, a warm glow from the bottom (grand cru); each bubble grows and speeds up a little on its way up |
   | `summit_stake` | the same stake at the top of the slopes: a snowy crest behind, colder snow, a stronger wind (faster spindrift, flakes slanted), and the stake rimed with ice: feathers grown into the wind (right) along its whole height above the snow, a light frost on the other side, a cap of ice with a few icicles, frost over its bands and a shine sliding down it, glints on the ice. A little less icy than the richest drawing (`rime` 0.75: shorter feathers, fewer icicles, a lighter frost) |
 
   Particles, the sun and wind scenes, the frozen pane and the snow stakes are drawn on a canvas
@@ -298,7 +301,16 @@ resort, in the manner of a weather widget:
   `panelRange`) or, for a `percent` or `levels` display, the **scenarios**
   giving the condition ("21 sur 51", `favourableScenarios`); **reliability**
   (word and dots); the **rank** of the resort among those of its massif
-  (shown nowhere else); then a scale's official advice. The whole
+  (shown nowhere else); then a scale's official advice; then, with the
+  option **`breakdown`** (`{max, items: [{driver, weight?}], cap?: {before,
+  driver, reasons}}`), "Le détail de la note": each part of the value as a
+  bar out of `max` (`--prob-*` like the ranking bars) with its label (the
+  driver's), its value and its weight ("30 % de la note", a KPI param),
+  then, when the value before the cap is higher, "Plafonnée à 70 au lieu de
+  88" and the reason (`reasons` of the cap driver's id); the five pillars
+  of the Millésime (`station_millesime`). A value whose band has a medal
+  `tone` tints the tile and the header: the value in the metal of the band as on the ranking tile (`--band-ink-metal`: the image metal `--band-metal` in dark mode, a darker metal in light mode for contrast; gradient text with `--band-ink-shadow`), its decimals at half size and its unit far smaller (`TileValue`: "/100" at 0.3em), the band's name on a medal beside it (`BadgeMedal`), on a
+  wash of `--band-chip` from the top right corner (§9 "Medal tones"). The whole
   forecast chart ("Toute la prévision", option `chart`, below) is **not
   shown for now**: the data truly useful per KPI are being reviewed; the
   option is still validated and its code kept (`lib/zoomChart.ts`,
@@ -612,13 +624,16 @@ on the fronts).
   options:                         # free-form, read by the components
     scene: mountain                # illustration of the `scene` visual
     theme: default                 # default | rewind (overrides the theme)
-    # effect: snow                 # solo only: snow | sun | bluebird | wind | cold | stake | summit_stake | none
+    # effect: snow                 # solo only: snow | sun | bluebird | wind | cold | stake | summit_stake | bubbles | none
 ```
 
 Refused by `bluebird validate`: an unknown `format` or `scope`, `visual` or
 `webcam` on a `compact` or `solo` tile, `scope: station` without `format:
 solo` (and the reverse), a solo tile with more than one KPI, a season
 KPI or a KPI without `verdicts` (unless `scale`), an unknown `effect`, a
+`breakdown` with fewer than two parts, a part or `before` that is not a
+driver of the KPI, a weight that is not one of its params, `chart` or
+`breakdown` on a ranking tile, a
 station tile in `default` / `overrides` / `home` of `config/layout.yaml` or
 a ranking tile in its `station` list, `webcam` on a season tile, an empty
 `positions`, the old option `photo` (use `visual: photo`), `{period}` in a
@@ -635,29 +650,33 @@ Every tile of `config/tiles.yaml`, in the order of `config/layout.yaml`
 station page). Titles, filters and periods are in
 README.md "Tiles on the site". Checked by `web/src/lib/tilesDoc.test.ts`.
 
-The home page does not follow this order: the Millésime (the rating of the
-day out of 10) then the bluebird day are pinned first, then live tiles are ranked by an invisible visibility score (KPI
-`visibility` in `config/kpis.yaml`, `home` in `config/layout.yaml`, at most
-50 tiles; README.md "Home page visibility score"). The mood pages (Mood
-filter, hidden for now, README.md "Moods") use the same score over the KPIs of the mood,
-without pin and without hiding any. Nothing about it is drawn on a tile.
+The home page follows this order too (`home.mode: layout` in
+`config/layout.yaml`): the Millésime (the rating of the day out of 100), the
+bluebird day and the avalanche danger are pinned first, then every other
+live tile in this order, grouped by category (Snow, Snow quality, Sky,
+Comfort, Access, Safety), each on its first day-grain period not over; at
+most 50 tiles. The visibility score (KPI `visibility` in `config/kpis.yaml`,
+README.md "Home page visibility score") orders the mood pages (Mood filter,
+hidden for now, README.md "Moods") and the home page in `scored` mode.
+Nothing about it is drawn on a tile.
 
 | Tile | KPI | Scope | Format | Visual | Kind | Webcam |
 |---|---|---|---|---|---|---|
 | `millesime` | `millesime` | ranking | full | photo | live | — |
-| `snowfall_today` | `snowfall_chance` | ranking | full | photo | live | — |
-| `onpiste_powder` | `onpiste_powder_chance` | ranking | banner | photo | live | — |
-| `offpiste_powder` | `offpiste_powder_chance` | ranking | compact | — | live | — |
 | `bluebird_day` | `bluebird_day_chance` | ranking | full | photo | live | summit ≥ 60 % |
-| `whiteout` | `whiteout_chance` | ranking | compact | — | live | — |
+| `avalanche_risk` | `avalanche_risk` | ranking | full | photo | live | — |
+| `snowfall_today` | `snowfall_chance` | ranking | full | photo | live | — |
 | `powder_alert` | `powder_alert_chance` | ranking | compact | — | live | — |
 | `snowmaking` | `snowmaking_chance` | ranking | compact | — | live | — |
 | `snow_depth_base` | `snow_depth_base` | ranking | compact | — | live | — |
 | `snow_depth_summit` | `snow_depth_summit` | ranking | compact | — | live | — |
+| `onpiste_powder` | `onpiste_powder_chance` | ranking | banner | photo | live | — |
+| `offpiste_powder` | `offpiste_powder_chance` | ranking | compact | — | live | — |
 | `spring_snow` | `spring_snow_chance` | ranking | compact | — | live | — |
 | `hard_snow` | `hard_snow_chance` | ranking | compact | — | live | — |
 | `heavy_snow` | `heavy_snow_chance` | ranking | compact | — | live | — |
 | `easy_conditions` | `easy_conditions_chance` | ranking | compact | — | live | — |
+| `whiteout` | `whiteout_chance` | ranking | compact | — | live | — |
 | `sunset` | `sunset_chance` | ranking | banner | photo | live | — |
 | `starry_night` | `starry_night_chance` | ranking | compact | — | live | — |
 | `sunny_slot` | `sunny_slot_chance` | ranking | compact | — | live | — |
@@ -665,7 +684,6 @@ without pin and without hiding any. Nothing about it is drawn on a tile.
 | `mild_day` | `mild_day_chance` | ranking | compact | — | live | — |
 | `chains` | `chains_chance` | ranking | compact | — | live | — |
 | `lift_wind` | `lift_wind_chance` | ranking | compact | — | live | — |
-| `avalanche_risk` | `avalanche_risk` | ranking | full | photo | live | — |
 | `wind_slab` | `wind_slab_chance` | ranking | compact | — | live | — |
 | `rewind_2025_26_total_snowfall` | `season_total_snowfall` | ranking | full | photo | season | — |
 | `rewind_2025_26_longest_snowfall` | `season_longest_snowfall` | ranking | banner | photo | season | — |
@@ -673,22 +691,38 @@ without pin and without hiding any. Nothing about it is drawn on a tile.
 | `rewind_2025_26_offpiste_snowfall` | `season_offpiste_snowfall` | ranking | banner | photo | season | — |
 | `rewind_2025_26_deep_snow_days` | `season_deep_snow_days` | ranking | banner | photo | season | — |
 | `rewind_2025_26_white_days` | `season_white_days` | ranking | banner | photo | season | — |
+| `station_millesime` | `millesime` | station | solo | — | live | — |
+| `station_bluebird` | `bluebird_day_chance` | station | solo | — | live | — |
+| `station_avalanche` | `avalanche_risk` | station | solo | — | live | — |
 | `station_snow` | `snowfall_chance` | station | solo | — | live | — |
 | `station_snow_depth_base` | `snow_depth_base` | station | solo | — | live | — |
 | `station_snow_depth_summit` | `snow_depth_summit` | station | solo | — | live | — |
-| `station_bluebird` | `bluebird_day_chance` | station | solo | — | live | — |
 | `station_sun` | `sunny_slot_chance` | station | solo | — | live | — |
 | `station_wind_chill` | `wind_chill_chance` | station | solo | — | live | — |
 | `station_lift_wind` | `lift_wind_chance` | station | solo | — | live | — |
-| `station_avalanche` | `avalanche_risk` | station | solo | — | live | — |
 
-Totals: 37 tiles — 5 `full`, 7 `banner`, 17 `compact`, 8 `solo`; 31 live, 6 season;
+Totals: 38 tiles — 5 `full`, 7 `banner`, 17 `compact`, 9 `solo`; 32 live, 6 season;
 1 with a webcam rule.
+
+### Spot cards (not configured tiles)
+
+The [Spot page](README.md#spot-page), the site's home, shows **cards**
+that are not tiles of `config/tiles.yaml` and are not counted above: they
+come from `spot` in `config/layout.yaml`, one row per section and one card
+per resort, and read the same `KpiView` as the tiles (`liveView` of the
+section's KPI on the whole day of today or tomorrow), so values, medal
+tones, sentences (`verdicts`) and reliability match the tiles.
+
+| Part | Component | Content |
+|---|---|---|
+| Card | `web/src/tiles/spot/TileSpot.svelte` | the resort's photo (`tilePhoto('leader')`, the mountain scene without one) under `--spot-shade`; top: rank and driving time chips; bottom: short name, the row's icon and KPI name, value (in its band metal with the band's medal for a toned band), sentence on two lines at most, reliability dots in the text colour. An `<a>` to the station page. |
+| Spot of the day | `web/src/tiles/spot/TileSpotHero.svelte` | the same on a large card (`--tile-spot-hero-h`): eyebrow "Ton spot du jour", name, value 3.25rem with its medal, sentence, chips of the `hero.reasons` values and the drive, how it was chosen, "Voir la station". |
 
 ## 8. Changing tiles
 
 | Task | Where |
 |---|---|
+| Change the Spot page cards | `spot` in `config/layout.yaml` (sections, hero), `TileSpot.svelte` / `TileSpotHero.svelte`, `--tile-spot-*` / `--spot-*` in `base.css`, this file (§7 "Spot cards", §9) |
 | Add or change a tile | `config/tiles.yaml`, `config/layout.yaml`, this file (§7), README.md "Tiles on the site"; a tile of a new live KPI needs the KPI `visibility` block to reach the home page |
 | Add a format | `TileFormat` in `pipeline/src/bluebird_pipeline/config.py`, `web/src/tiles/ranking/Tile<Xyz>.svelte`, `registry.ts`, this file (§2 + a picture in `render.mjs`) |
 | Add a visual or a scope | the `Tile*` literal in `config.py`, the components, this file (§1/§3 + a picture) |
@@ -759,6 +793,7 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 | Snow stake: snow (crust, body, deep shade; the summit's colder snow), farther snow, crest behind the summit | `--solo-drift-1…3`; `--solo-drift-summit-1…3`; `--solo-drift-far-1…2`; `--solo-crest-1…2` | white · `#f1f5fb` · `#c8d5ea`; white · `#ecf3fd` · `#b9cbe8`; `#dbe4f2` · `#cdd8ea`; `#dfe7f3` · `#9fb0c9` | `#9db2d6` · `#4a6290` · `#1f2f52`; `#b8ccef` · `#4f6a9e` · `#1b2c54`; `#2a3c62` · `#16233f`; `#3b5079` · `#16233f` |
 | Snow stake: rim of the crust, ripples, shadows, grain, spindrift, glints; rocks, dry grass | `--solo-drift-rim` · `-ripple` · `-shade` · `-grain` · `-spin` · `-glint`; `--solo-rock-1…2` · `--solo-grass` | white · `#a9bbd8` · `#8ea3c6` · white 35 % · white 85 % · `#7fa8ec`; `#6b707a` · `#8c929c` · `#9a8f63` | ice 75 % · `#132039` · `#0b1428` · white 22 % · ice 60 % · `#eef4ff`; `#3a414d` · `#59616e` · `#6c6a4e` |
 | Snow stake at the summit: rime ice, its outline, frost over the stake, glaze of the crust | `--solo-ice` · `--solo-ice-edge` · `--solo-ice-frost` · `--solo-ice-glaze` | `#f5faff` · `#8fb2dd` · white · white 95 % | `#dbe9ff` · ice 90 % · `#cfe0f5` · ice 55 % |
+| Champagne bubbles of `solo` tiles (`bubbles`): outline and fill, glow from the bottom, sparkles, highlight; per cru `--band-<tone>-bubble`, `-bubble-glow`, `-bubble-spark` mapped by `[data-band]` (`base.css`) | `--solo-bubble` · `--solo-bubble-glow` · `--solo-bubble-spark` · `--solo-bubble-shine` | gold `rgba(176,128,14,.75)` · silver `rgba(110,122,142,.65)` · bronze `rgba(150,88,42,.7)` · neutral `rgba(70,98,138,.5)` · wine `rgba(142,42,74,.6)`; shine white 90 % | gold `rgba(243,210,122,.9)` · silver `rgba(227,232,240,.85)` · bronze `rgba(240,185,142,.85)` · neutral `rgba(232,238,255,.6)` · wine `rgba(242,169,196,.6)`; shine white 75 % |
 | Charts of the expanded solo tile (not shown for now): marks, sunshine fill, chosen period | `--chart-mark` · `--chart-sun` · `--chart-chosen` | `--prob-high` (`#1d4ed8`) · `#c77700` · blue 9 % | `#4f8cff` · `#cc8714` · blue 14 % |
 | Place pill and buttons over the header of the expanded tiles (blurred) | `--expanded-glass` | white 62 % | midnight 55 % |
 | Gauge of a `scale` level in the expanded solo tile | `--scale-swatch` (set by every `data-scale` level) | level colours; level 5 chequered at 6px | same |
@@ -779,8 +814,9 @@ cru silver, bon cru bronze, petit cru neutral, piquette wine).
 | Where | Role variables | Recipe |
 |---|---|---|
 | Leader's value on an image (`full`, `banner` band, header of the expanded ranking) | `--band-metal`, `--band-metal-shadow` | gradient text (`background-clip: text`, transparent colour) at 160°, light / mid / dark / light stops of the metal; `filter: drop-shadow` midnight 55 %, never `text-shadow`; `neutral` = plain white |
-| Band name under it | `--band-medal` · `--band-medal-ink` · `--band-medal-edge` · `--band-medal-shadow` | a pill (radius 999px, 3px 10px), metal gradient with dark ink (gold `#2b1d00`, ≥ 7:1), 1px edge, midnight 35 % shadow; `neutral` = white 18 % glass with white ink |
-| Value pill of the expanded ranking rows (no band name) | `--band-chip` · `--band-chip-edge` · `--band-chip-ink` | light: pale tint of the metal with a dark ink of its hue (≥ 7:1); dark: the metal at 14–24 % with a light ink; `neutral` = the usual `--pill-*` |
+| Band name under it (ranking tile) or beside the value (`BadgeMedal`: solo tile and its expanded header) | `--band-medal` · `--band-medal-ink` · `--band-medal-edge` · `--band-medal-shadow`; on a plain card a tone may set `--band-ink-medal*` first | a pill (radius 999px, 3px 10px), metal gradient with dark ink (gold `#2b1d00`, ≥ 7:1), 1px edge, midnight 35 % shadow; `neutral` = white 18 % glass with white ink (on a plain light card: midnight 6 % with a midnight ink `#0a1630` and a 30 % edge, `--band-neutral-ink-medal*`) |
+| Value pill of the expanded ranking rows (no band name; the unit far smaller, `TileValue` at `--value-unit-size` 0.45em); bounds of each band on the "?" ("Que veut dire la note ?") | `--band-chip` · `--band-chip-edge` · `--band-chip-ink` | light: pale tint of the metal with a dark ink of its hue (≥ 7:1); dark: the metal at 14–24 % with a light ink; `neutral` = the usual `--pill-*` |
+| `solo` tile and its expanded header (no image) | `--band-<tone>-ink-metal` → `--band-ink-metal` · `--band-ink-shadow` · `--band-chip` | the value in the metal of its band as on the ranking tile (dark mode: `--band-<tone>-metal` and `--band-metal-shadow`; light mode: darker gradients, gold `#c99a2e → #9a6f08 → #6e4c00`, silver `#8a94a6 → #5b6576 → #3d4554`, bronze `#b9773f → #8a4f1f → #6a3712`, neutral `#0a1630`, wine `#a8436a → #7a2445 → #5e1730`, no shadow); decimals at half size, the unit at 0.3em (`TileValue`, also the leader and the podium rows of the ranking tile, the expanded ranking); the band's name on a medal beside the value (`BadgeMedal`); a radial wash of the chip from the top right corner (130 % × 100 %, clear at 70 %) |
 
 **Day colours** (`--when-<tone>`, the day cell of the time badge): dark, with
 white text (`--when-ink`), at 88 % over the card, or at 80 % with a blur on
@@ -853,6 +889,7 @@ Sora Variable, self-hosted (`@fontsource-variable/sora`, `--font-sans`,
 | `solo` tile | `--tile-solo-h` 10.75rem for every solo tile; head: title 1.0625rem 700 left, time badge right; padding 26px on the sides (room for the edge arrows, centred on the height); value 2.75rem (a scale level too, with "/5" at 0.45em and its step name 1.25rem beside it), sentence 0.9375rem 600 on two lines at most, dots 7px; one column, two from 768px, three from 1100px |
 | Expanded tiles (solo and ranking) | the window inset 16px (+ safe areas) and `--gutter`, at most 560px wide, `--surface`; header `--tile-expanded-hero-h` 19rem: place pill 2rem high at 16px, "?" and "×" 44px round at 10px, value 3.75rem, sentence 1.0625rem 600; below: padding 16px 18px, facts in 2 columns 10px apart, cards 14px padding, radius `--radius-m`, label 0.75rem 600, figure 1.375rem 700 |
 | "?" / "×" buttons (expanded tiles) | 44px round, top and right 10px |
+| Spot cards (Spot page) | `--tile-spot-w` 13.375rem × `--tile-spot-h` 16.5rem (214 × 264px), five per row from 1024px; spot of the day `--tile-spot-hero-h` 26rem; padding 12px 14px 14px; name 1.0625rem 700, value 2.125rem (unit 0.36em), medal 0.625rem, sentence 0.8125rem 600 on two lines; chips on `--podium-glass-solid` |
 
 Two `compact` tiles plus one gap equal one `full` / `banner` tile (2 × 172
 + 18 = 362px): on wide screens `full` and `banner` span two grid rows

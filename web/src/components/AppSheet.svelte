@@ -1,12 +1,14 @@
 <!--
   Generic full-window sheet ("over-page"): covers the whole window with a
-  strong Liquid Glass surface (the page behind is heavily blurred), a title
-  and a close button in the top-right corner, and scrollable content.
+  strong Liquid Glass surface (the page behind is heavily blurred), a round
+  Liquid Glass back button on the left of its title (the pages are reached
+  from the Menu view: back leads there, `sheets.close()`), and scrollable
+  content.
   It rises from the bottom when it opens and slides back down when it closes
   (lib/transitions.ts `rise`, instant with reduced motion).
   While open, page scrolling is locked (lib/scrollLock.ts) and App.svelte
-  makes the page inert. Closes with Escape or the close button; focus goes
-  to the close button, then back to the element that opened it.
+  makes the page inert. Closes with Escape or the back button; focus goes
+  to the back button, then back to the element that opened it.
   Open state usually comes from lib/router.svelte.ts (`sheets`: `/<id>/` in the address).
 
   <AppSheet id="legal" title="Mentions légales" open={…} onclose={…}>…</AppSheet>
@@ -73,16 +75,16 @@
   >
     <header class="head">
       <div class="head-inner">
-        <h2 id="{id}-sheet-title">{title}</h2>
         <button
           bind:this={closeButton}
           type="button"
-          class="close"
-          aria-label={i18n.t('sheet.close')}
+          class="glass-round"
+          aria-label={i18n.t('header.back')}
           onclick={onclose}
         >
-          <Icon name="close" size={22} />
+          <Icon name="chevron-left" size={22} />
         </button>
+        <h2 id="{id}-sheet-title">{title}</h2>
       </div>
     </header>
     <div class="scroll">
@@ -123,7 +125,6 @@
   .head-inner {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
   }
 
@@ -137,19 +138,6 @@
     color: var(--brand);
   }
 
-  .close {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-    cursor: pointer;
-  }
-
   .scroll {
     flex: 1;
     min-height: 0;
@@ -157,6 +145,13 @@
     overscroll-behavior: contain;
     padding: 6px max(var(--gutter), env(safe-area-inset-right))
       max(32px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  }
+
+  /* On a phone the navigation bar is drawn over the sheet (App.svelte): room under the last line. */
+  @media (max-width: 1023.98px) {
+    .scroll {
+      padding-bottom: var(--page-end);
+    }
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

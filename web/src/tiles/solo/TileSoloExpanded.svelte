@@ -11,7 +11,10 @@
   description of the KPI, then a grid of facts: the value (a scale level
   with the gauge of the scale), the likely range (8 chances in 10) or the
   scenarios giving the condition, reliability, and the rank of the resort
-  among those of its massif (shown here only); a scale's official advice.
+  among those of its massif (shown here only); a scale's official advice;
+  the parts of a value made of weighted parts (tile option `breakdown`: the
+  five pillars of the Millésime, a bar each out of 10 with its weight, then
+  the cap that lowered the rating).
   The whole forecast chart (tiles/solo/charts/) is not shown for now.
   The "?" button shows the explanation of the KPI (TileBack.svelte).
 -->
@@ -31,12 +34,15 @@
   import {
     type SoloPanel,
     type SoloTile,
+    breakdownOf,
     effectStrength,
     favourableScenarios,
     panelRange,
   } from '../../lib/stationPage';
   import TileArrows from '../parts/TileArrows.svelte';
   import TileSoloEffect from './TileSoloEffect.svelte';
+  import TileValue from '../parts/TileValue.svelte';
+  import BadgeMedal from '../parts/BadgeMedal.svelte';
   import { paintsSky } from './tileSoloScene';
   import { TileTrack } from '../parts/tileTrack.svelte';
 
@@ -75,6 +81,8 @@
   const when = $derived(panel ? slotWhen(panel.slot, panel.view.timezone, i18n.locale, i18n.t) : '');
   const range = $derived(panelRange(solo.kpi, item));
   const scenarios = $derived(favourableScenarios(solo.kpi, item));
+  const breakdown = $derived(breakdownOf(solo.tile, solo.kpi, item));
+  const valueDecimals = $derived(solo.kpi.value?.decimals ?? 0);
   /** Facts of the grid: an odd count lets the last one take the whole row. */
   const factCount = $derived(1 + (range || scenarios ? 1 : 0) + (item?.reliability ? 1 : 0) + (panel?.rank ? 1 : 0));
 
@@ -134,7 +142,7 @@
       <p class="visually-hidden" aria-live="polite">{spoken}</p>
 
       <!-- Header: the effect, larger; the value of each period swipes like the tile's. -->
-      <div class="hero" class:painted class:scale={isScale} data-scale={item?.step?.tone}>
+      <div class="hero" class:painted class:scale={isScale} data-scale={item?.step?.tone} data-band={isScale ? undefined : item?.tone}>
         {#if !isScale}
           <TileSoloEffect kind={effectKind} {strength} />
         {/if}
@@ -157,6 +165,11 @@
                   <span class="level" data-fade>
                     <span class="value tabular">{valueOf(p)}<small class="of">/{top}</small></span>
                     <span class="step-name">{i18n.pick(p.item.step.label)}</span>
+                  </span>
+                {:else if p.item?.tone}
+                  <span class="rated" data-fade>
+                    <span class="value tabular"><TileValue label={valueOf(p)} /></span>
+                    <BadgeMedal label={itemNote(p.item, i18n.locale)} />
                   </span>
                 {:else}
                   <span class="value tabular" class:none={!p.item} data-fade>{valueOf(p)}</span>
@@ -228,6 +241,39 @@
 
           {#if advice}
             <p class="advice"><strong>{i18n.t('zoom.advice')}</strong> {i18n.pick(advice)}</p>
+          {/if}
+
+          {#if breakdown}
+            <!-- The parts of the value (the pillars of the Millésime), then the cap. -->
+            <section class="breakdown" aria-labelledby="{uid}-parts">
+              <h3 id="{uid}-parts">{i18n.t('zoom.breakdown')}</h3>
+              <ul>
+                {#each breakdown.parts as part (part.driver)}
+                  <li>
+                    <span class="part-name">{i18n.pick(part.label)}</span>
+                    <span class="part-value tabular">
+                      {formatNumber(part.value, i18n.locale, part.decimals)}<small>/{formatNumber(breakdown.max, i18n.locale)}</small>
+                    </span>
+                    <span class="part-bar" aria-hidden="true"><i style="--p: {part.share}"></i></span>
+                    {#if part.weight !== undefined}
+                      <span class="part-weight">{i18n.t('zoom.weight', { weight: formatNumber(part.weight, i18n.locale) })}</span>
+                    {/if}
+                  </li>
+                {/each}
+              </ul>
+              {#if breakdown.cap && item}
+                <p class="cap">
+                  <Icon name="alert" size={16} />
+                  <span>
+                    <strong>{i18n.t('zoom.capped', {
+                      value: formatNumber(item.value, i18n.locale, valueDecimals),
+                      before: formatNumber(breakdown.cap.before, i18n.locale, valueDecimals),
+                    })}</strong>
+                    {#if breakdown.cap.reason}<span>{i18n.pick(breakdown.cap.reason)}</span>{/if}
+                  </span>
+                </p>
+              {/if}
+            </section>
           {/if}
         </div>
       {/if}
@@ -365,10 +411,12 @@
     line-height: 1.35;
   }
 
-  .level {
+  .level,
+  .rated {
     display: flex;
     align-items: center;
     gap: 14px;
+    max-width: 100%;
   }
 
   .of {
@@ -512,6 +560,115 @@
     background: var(--surface-2);
     font-size: 0.9375rem;
     line-height: 1.45;
+  }
+
+  /* A medal tone, as on the tile: the value in its metal on a wash of its chip. */
+  .hero[data-band] {
+    background-image: radial-gradient(130% 100% at 100% 0%, var(--band-chip) 0%, transparent 70%);
+  }
+
+  .hero[data-band] .value {
+    background: var(--band-ink-metal);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: var(--band-ink-shadow);
+    text-shadow: none;
+  }
+
+  /* ---- Parts of the value (option `breakdown`) ---- */
+
+  .breakdown {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--radius-m);
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  .breakdown h3 {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .breakdown ul {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .breakdown li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 4px 10px;
+  }
+
+  .part-name {
+    overflow: hidden;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .part-value {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+  }
+
+  .part-value small {
+    font-size: 0.7em;
+    color: var(--ink-soft);
+  }
+
+  /* The part out of its top, coloured like the ranking bars (--prob-*). */
+  .part-bar {
+    grid-column: 1 / -1;
+    display: block;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--track);
+    overflow: hidden;
+  }
+
+  .part-bar i {
+    display: block;
+    height: 100%;
+    width: calc(var(--p) * 100%);
+    border-radius: inherit;
+    background: color-mix(in oklch, var(--prob-high) calc(var(--p) * 100%), var(--prob-low));
+  }
+
+  .part-weight {
+    grid-column: 1 / -1;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  .cap {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .cap :global(svg) {
+    flex: none;
+    margin-top: 1px;
+  }
+
+  .cap span {
+    display: grid;
   }
 
   @media (prefers-reduced-motion: reduce) {

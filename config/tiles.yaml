@@ -54,7 +54,7 @@
 #
 # Tile order on the page is defined in config/layout.yaml, not here.
 tiles:
-  # Millésime: the rating of the ski day out of 10, from the other KPIs.
+  # Millésime: the rating of the ski day out of 100 (from 50), from the other KPIs.
   - id: millesime
     format: full
     visual: photo
@@ -278,13 +278,39 @@ tiles:
   # ── Station page: one resort, one value per tile (scope station, format solo).
   # Each tile swipes through the periods of its KPI; a tap opens it expanded
   # with the whole forecast and the rank among the massif's resorts. Option
-  # `effect` (snow | sun | bluebird | wind | cold | stake | summit_stake | none)
+  # `effect` (snow | sun | bluebird | wind | cold | stake | summit_stake | bubbles | none)
   # draws a minimal animated layer behind the value; a `scale` KPI (avalanche
   # danger) fills the tile with the colour of its level instead. The sentence under the value comes from the
   # KPI `verdicts` (config/kpis.yaml), or from the scale step names. Option
   # `chart` draws the whole forecast in the expanded tile (TILES.md §2):
   # columns | range | rings | timeline | {kind: profile, low, high, limit};
   # none = the list of periods.
+  - id: station_millesime
+    scope: station
+    format: solo
+    kpis: [millesime]
+    title: { fr: Millésime, en: Vintage, es: Añada }
+    icon: glass
+    options:
+      effect: bubbles
+      chart: range          # not shown for now
+      breakdown:            # the five pillars of the rating, in the expanded tile
+        max: 100
+        items:
+          - { driver: snow_cover_score, weight: weight_snow_cover }
+          - { driver: snow_quality_score, weight: weight_snow_quality }
+          - { driver: sky_score, weight: weight_sky }
+          - { driver: wind_score, weight: weight_wind }
+          - { driver: comfort_score, weight: weight_comfort }
+        cap:
+          before: rating_before_cap
+          driver: cap
+          reasons:
+            thin_snow: { fr: Trop peu de neige au sol, en: Too little snow on the ground, es: Muy poca nieve en el suelo }
+            avalanche: { fr: "Risque d'avalanche élevé", en: High avalanche danger, es: Peligro de aludes alto }
+            lift_wind: { fr: Remontées gênées par le vent, en: Lifts slowed by the wind, es: Remontes frenados por el viento }
+            whiteout: { fr: Jour blanc probable, en: Likely white day, es: Día blanco probable }
+
   - id: station_snow
     scope: station
     format: solo

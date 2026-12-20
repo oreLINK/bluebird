@@ -11,7 +11,10 @@
   bulletin) adds a "Donnée officielle" box under the description, explaining
   the rosette of the front, and a reliability text based on the bulletin's
   freshness (no scenarios). A `scale` display lists every level with its
-  name and advice ("Que faire selon le niveau ?").
+  name and advice ("Que faire selon le niveau ?"); a `value` display whose
+  bands carry a medal `tone` lists every band, best first, with its bounds
+  on its chip and its meaning ("Que veut dire la note ?", the crus of the
+  Millésime).
 -->
 <script lang="ts">
   import BadgeCertified from './BadgeCertified.svelte';
@@ -23,12 +26,13 @@
     formatDate,
     formatLongDate,
     formatMethod,
+    formatNumber,
     formatPercent,
     formatTime,
     formatWindow,
   } from '../../lib/format';
   import { i18n } from '../../lib/i18n/i18n.svelte';
-  import { displayOf, type KpiView } from '../../lib/kpiView';
+  import { type BandRange, bandRanges, displayOf, type KpiView } from '../../lib/kpiView';
   import { slotWhen, type TileTime } from '../../lib/periods';
   import type { Photo } from '../../lib/photos';
   import BadgeTime from './BadgeTime.svelte';
@@ -53,6 +57,24 @@
   const timeWindow = $derived(sharedWindow(ranking));
   const certified = $derived(Boolean(kpi.certified));
   const steps = $derived(view.kind === 'live' && displayOf(kpi).kind === 'scale' ? (kpi.display?.steps ?? []) : []);
+  const bands = $derived(view.kind === 'live' ? bandRanges(kpi) : []);
+
+  /** "8,5 – 10", "≤ 2,9", "≥ 8,5": the bounds of a band at the shown decimals. */
+  function boundsOf(range: BandRange): string {
+    const decimals = kpi.value?.decimals ?? 0;
+    const n = (value: number) => formatNumber(value, i18n.locale, decimals);
+    if (range.low === undefined) return range.high === undefined ? '' : `≤ ${n(range.high)}`;
+    return range.high === undefined ? `≥ ${n(range.low)}` : `${n(range.low)} – ${n(range.high)}`;
+  }
+
+  /** The sentence of a band without the band's name it starts with ("Grand cru : …" → "…"). */
+  function meaningOf(range: BandRange): string {
+    const text = range.verdict ? i18n.pick(range.verdict) : '';
+    const label = i18n.pick(range.band.label);
+    if (!text.toLocaleLowerCase(i18n.locale).startsWith(label.toLocaleLowerCase(i18n.locale))) return text;
+    return capitalize(text.slice(label.length).replace(/^[\s:\u00a0–-]+/, ''));
+  }
+
   const method = $derived(
     kpi.method ? formatMethod(i18n.pick(kpi.method), kpi.params, i18n.locale) : '',
   );
@@ -107,6 +129,23 @@
             <div>
               <strong>{i18n.pick(step.label)}</strong>
               {#if step.advice}<p>{i18n.pick(step.advice)}</p>{/if}
+            </div>
+          </li>
+        {/each}
+      </ol>
+    </section>
+  {/if}
+
+  {#if bands.length}
+    <section>
+      <h4>{i18n.t('back.bands')}</h4>
+      <ol class="steps">
+        {#each bands as range (range.band.max ?? 'top')}
+          <li>
+            <span class="band-value tabular" data-band={range.band.tone}>{boundsOf(range)}</span>
+            <div>
+              <strong>{capitalize(i18n.pick(range.band.label))}</strong>
+              {#if range.verdict}<p>{meaningOf(range)}</p>{/if}
             </div>
           </li>
         {/each}
@@ -379,6 +418,24 @@
     color: var(--on-brand);
     font-weight: 700;
     text-decoration: none;
+  }
+
+  /* The bounds of a band on its medal chip (base.css [data-band]). */
+  .band-value {
+    flex: none;
+    display: grid;
+    place-items: center;
+    min-width: 4.75rem;
+    height: 2rem;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid var(--band-chip-edge, var(--pill-border));
+    background: var(--band-chip, var(--pill-bg));
+    color: var(--band-chip-ink, var(--pill-ink));
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: var(--display-weight);
+    white-space: nowrap;
   }
 
   .official:focus-visible {

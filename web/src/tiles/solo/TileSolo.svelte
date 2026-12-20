@@ -28,7 +28,11 @@
   the bottom right corner, `--scale-solo-fill`), ink readable on each level
   and, as its only motion, a sheen crossing it once when it comes into view
   or another day is shown (`--scale-*` tokens,
-  base.css); the gauge of the scale is in the expanded tile.
+  base.css); the gauge of the scale is in the expanded tile. A value whose
+  band has a medal `tone` (the crus of the Millésime) takes the band's tint:
+  the value in its metal, as on the ranking tile, its decimals and unit at
+  half size (TileValue.svelte), and a wash of its chip from the top right corner
+  (`data-band`, TILES.md §9 "Medal tones").
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -40,11 +44,13 @@
   import BadgeStale from '../parts/BadgeStale.svelte';
   import type { SiteStation } from '../../lib/config';
   import { i18n } from '../../lib/i18n/i18n.svelte';
-  import { displayOf, itemLabel } from '../../lib/kpiView';
+  import { displayOf, itemLabel, itemNote } from '../../lib/kpiView';
   import { type SoloPanel, type SoloTile, effectStrength } from '../../lib/stationPage';
   import { motion } from '../../lib/transitions';
   import TileArrows from '../parts/TileArrows.svelte';
   import TileSoloEffect from './TileSoloEffect.svelte';
+  import TileValue from '../parts/TileValue.svelte';
+  import BadgeMedal from '../parts/BadgeMedal.svelte';
   import TileSoloShare from './TileSoloShare.svelte';
   import { paintsSky } from './tileSoloScene';
   import { TileTrack } from '../parts/tileTrack.svelte';
@@ -74,6 +80,7 @@
 
   const panel = $derived(solo.panels[Math.min(track.index, solo.panels.length - 1)]);
   const tone = $derived(panel?.item?.step?.tone);
+  const band = $derived(isScale ? undefined : panel?.item?.tone);
   const strength = $derived(effectStrength(effectKind, panel?.band));
   const painted = $derived(!isScale && paintsSky(effectKind) && strength !== null);
   /*
@@ -142,8 +149,9 @@
   }
 </script>
 
-<section class="card solo" bind:this={card} aria-labelledby="{solo.tile.id}-title">
-  <div class="card-body" class:scale={isScale} class:painted class:split={track.split} data-scale={tone}>
+<!-- data-band here too: the share image reads the bubble colours on the card. -->
+<section class="card solo" bind:this={card} aria-labelledby="{solo.tile.id}-title" data-band={band}>
+  <div class="card-body" class:scale={isScale} class:painted class:split={track.split} data-scale={tone} data-band={band}>
     {#if isScale && sheen > 0 && !prefersReducedMotion.current}
       {#key sheen}<span class="sheen" aria-hidden="true"></span>{/key}
     {/if}
@@ -181,7 +189,15 @@
               </span>
               {#if p.verdict && p.item.step.verdict}<span class="verdict" aria-hidden="true">{i18n.pick(p.verdict)}</span>{/if}
             {:else}
-              <span class="value tabular" class:none={!p.item} aria-hidden="true">{valueOf(p)}</span>
+              {#if p.item && band}
+                <!-- A medal tone: the value in its metal, the band's name on a medal beside it. -->
+                <span class="rated" aria-hidden="true">
+                  <span class="value tabular"><TileValue label={valueOf(p)} /></span>
+                  <BadgeMedal label={itemNote(p.item, i18n.locale)} />
+                </span>
+              {:else}
+                <span class="value tabular" class:none={!p.item} aria-hidden="true">{valueOf(p)}</span>
+              {/if}
               {#if p.verdict}<span class="verdict" aria-hidden="true">{i18n.pick(p.verdict)}</span>{/if}
             {/if}
             {#if p.item?.reliability}
@@ -332,6 +348,22 @@
     white-space: nowrap;
   }
 
+  /* A medal tone: a wash of its chip (styles/base.css [data-band]). */
+  .card-body[data-band] {
+    background-image: radial-gradient(130% 100% at 100% 0%, var(--band-chip) 0%, transparent 70%);
+  }
+
+  /* The value in the metal of its band, as on the ranking tile (gradient
+     text takes a drop-shadow, never a text-shadow: CONTEXT.md §8). */
+  .card-body[data-band] .value {
+    background: var(--band-ink-metal);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: var(--band-ink-shadow);
+    text-shadow: none;
+  }
+
   .value.none {
     font-size: 1.5rem;
     line-height: 1.9;
@@ -394,10 +426,12 @@
 
   /* The level at the size of the other values, "/5" small after it, the
      name of the level beside it, centred on the figures. */
-  .level {
+  .level,
+  .rated {
     display: flex;
     align-items: center;
     gap: 12px;
+    max-width: 100%;
   }
 
   .of {

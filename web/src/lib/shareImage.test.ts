@@ -11,6 +11,7 @@ import {
   shareFileName,
   siteAddress,
   sourceLines,
+  splitDecimals,
   splitValue,
   wrapLines,
 } from './shareImage';
@@ -36,6 +37,15 @@ describe('share image layouts', () => {
   it('keep the story clear of the top and bottom bars of the apps', () => {
     expect(SHARE_LAYOUTS.story.pad.top).toBeGreaterThanOrEqual(140);
     expect(SHARE_LAYOUTS.story.pad.bottom).toBeGreaterThanOrEqual(220);
+  });
+});
+
+describe('splitDecimals', () => {
+  it('splits the decimals off a number, in any locale', () => {
+    expect(splitDecimals('9,3')).toEqual({ whole: '9', fraction: ',3' });
+    expect(splitDecimals('7.25')).toEqual({ whole: '7', fraction: '.25' });
+    expect(splitDecimals('10')).toEqual({ whole: '10', fraction: '' });
+    expect(splitDecimals('−1,5')).toEqual({ whole: '−1', fraction: ',5' });
   });
 });
 

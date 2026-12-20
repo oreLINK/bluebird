@@ -4,6 +4,7 @@ import type { MassifDaily } from './data';
 import type { RankItem } from './kpiView';
 import {
   bandOf,
+  breakdownOf,
   dayStep,
   effectStrength,
   favourableScenarios,
@@ -209,9 +210,40 @@ describe('station page', () => {
 
   it('builds every solo tile of config/layout.yaml, even before the data arrive', () => {
     const resolved = stationTiles();
-    expect(resolved.map((r) => r.tile.id)[0]).toBe('station_snow');
+    expect(resolved.map((r) => r.tile.id).slice(0, 2)).toEqual(['station_millesime', 'station_bluebird']);
     expect(resolved.every((r) => r.tile.format === 'solo')).toBe(true);
     expect(soloTiles(resolved, null, 'a', 0).every((s) => s.panels.length === 0)).toBe(true);
+  });
+
+  it('breaks the Millésime down into its five pillars, with their weights and the cap', () => {
+    const resolved = stationTiles().find((r) => r.tile.id === 'station_millesime')!;
+    const kpi = resolved.kpis[0]!;
+    const drivers = {
+      rating: 70,
+      rating_before_cap: 88,
+      cap: 'lift_wind',
+      snow_cover_score: 80,
+      snow_quality_score: 65,
+      sky_score: 90,
+      wind_score: 20,
+      comfort_score: 70,
+    };
+    const item = { stationId: 'a', value: 70, share: 0.4, entry: { drivers } } as unknown as RankItem;
+    const parts = breakdownOf(resolved.tile, kpi, item)!;
+    expect(parts.parts.map((p) => [p.driver, p.value, p.share, p.weight])).toEqual([
+      ['snow_cover_score', 80, 0.8, 30],
+      ['snow_quality_score', 65, 0.65, 25],
+      ['sky_score', 90, 0.9, 20],
+      ['wind_score', 20, 0.2, 15],
+      ['comfort_score', 70, 0.7, 10],
+    ]);
+    expect(parts.parts[0]!.label.fr).toBe('Enneigement');
+    expect(parts.cap?.before).toBe(88);
+    expect(parts.cap?.reason?.fr).toBe('Remontées gênées par le vent');
+    // no cap when the rating is the one of the pillars; nothing without the option
+    const plain = { ...item, value: 88 } as RankItem;
+    expect(breakdownOf(resolved.tile, kpi, plain)!.cap).toBeUndefined();
+    expect(breakdownOf(stationTiles()[1]!.tile, kpi, item)).toBeNull();
   });
 
   it('writes a verdict for every value of every KPI on the station page', () => {

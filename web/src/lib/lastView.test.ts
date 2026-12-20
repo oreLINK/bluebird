@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { readLastView, startView, writeLastView } from './lastView';
-import { HOME, type Route } from './routes';
+import { readLastView, readStartPage, startView, writeLastView } from './lastView';
+import { HOME, KPI, type Route } from './routes';
 
 const station: Route = { kind: 'station', massif: 'pyrenees', station: 'cauterets' };
 
 describe('lastView', () => {
   it('round-trips the views it remembers, with their tab', () => {
     for (const [route, tab] of [
-      [HOME, 'kpi'],
+      [HOME, 'spot'],
+      [KPI, 'kpi'],
       [{ kind: 'stations' }, 'stations'],
       [station, 'kpi'],
       [{ kind: 'menu' }, 'menu'],
@@ -30,16 +31,25 @@ describe('lastView', () => {
     expect(readLastView(JSON.stringify({ path: 'stations/a/b/c/', tab: 'kpi' }))).toBeNull();
     expect(readLastView(JSON.stringify({ path: 'stations/', tab: 'nope' }))).toEqual({
       route: { kind: 'stations' },
-      tab: 'kpi',
+      tab: 'spot',
     });
   });
 
-  it('opens the last view only from the home address in a fresh entry', () => {
+  it('opens the start page only from the home address in a fresh entry', () => {
     const last = { route: station, tab: 'stations' as const };
-    expect(startView(HOME, true, last)).toEqual(last);
-    expect(startView(HOME, false, last)).toBeNull();
-    expect(startView({ kind: 'menu' }, true, last)).toBeNull();
-    expect(startView(HOME, true, { route: HOME, tab: 'kpi' })).toBeNull();
-    expect(startView(HOME, true, null)).toBeNull();
+    expect(startView(HOME, true, last, 'last')).toEqual(last);
+    expect(startView(HOME, true, last, 'spot')).toBeNull();
+    expect(startView(HOME, true, last, 'kpi')).toEqual({ route: KPI, tab: 'kpi' });
+    expect(startView(HOME, false, last, 'kpi')).toBeNull();
+    expect(startView({ kind: 'menu' }, true, last, 'last')).toBeNull();
+    expect(startView(HOME, true, { route: HOME, tab: 'spot' }, 'last')).toBeNull();
+    expect(startView(HOME, true, null, 'last')).toBeNull();
+  });
+
+  it('opens on the Spot page unless another start page was chosen', () => {
+    expect(readStartPage(null)).toBe('spot');
+    expect(readStartPage('kpi')).toBe('kpi');
+    expect(readStartPage('last')).toBe('last');
+    expect(readStartPage('home')).toBe('spot');
   });
 });

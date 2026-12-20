@@ -10,6 +10,8 @@
   import PageInfo from './components/PageInfo.svelte';
   import AppMessage from './components/AppMessage.svelte';
   import PageStation from './components/PageStation.svelte';
+  import PageSpot from './components/PageSpot.svelte';
+  import PickerOrigin from './components/PickerOrigin.svelte';
   import TileSoloExpanded from './tiles/solo/TileSoloExpanded.svelte';
   import TileRankingExpanded from './tiles/ranking/TileRankingExpanded.svelte';
   import { soloTiles } from './lib/stationPage';
@@ -29,7 +31,8 @@
   import { geoState, readGeoPath } from './lib/geoLevels';
   import { type MassifDaily, type ServiceStatus, loadMassif, loadStatus } from './lib/data';
   import { i18n } from './lib/i18n/i18n.svelte';
-  import { readLastView, startView, writeLastView } from './lib/lastView';
+  import { readLastView, readStartPage, startView, writeLastView } from './lib/lastView';
+  import { type LatLon, nearestMassif, readSpotOrigin } from './lib/spot';
   import { readPref, writePref } from './lib/prefs';
   import { router, sheets } from './lib/router.svelte';
   import { HOME, type NavTab, TAB_ROUTES, tabOf } from './lib/routes';
@@ -61,12 +64,18 @@
   /** The place view (PickerPlace.svelte), grown from the place line's box, if open. */
   let placeZoom = $state<DOMRect | null>(null);
   /**
-   * The site opened at its home address in a fresh entry: back to the last
-   * view seen (lib/lastView.ts), its place and filters being remembered apart.
+   * The site opened at its home address in a fresh entry: the start page
+   * chosen in the Menu (lib/lastView.ts: the Spot page by default, the KPI
+   * view or the last view seen), the place and filters being remembered apart.
    */
-  const restored = startView(router.view, history.state == null, readLastView(readPref('view')));
+  const restored = startView(
+    router.view,
+    history.state == null,
+    readLastView(readPref('view')),
+    readStartPage(readPref('start')),
+  );
   /** The tab of the last view that has one: a station page keeps it (lib/routes.ts `tabOf`). */
-  let lastTab = $state<NavTab>(restored?.tab ?? 'kpi');
+  let lastTab = $state<NavTab>(restored?.tab ?? 'spot');
   if (restored) router.go(restored.route);
   /** The search field has the keyboard: the bottom bar steps aside. */
   let typing = $state(false);
@@ -93,6 +102,71 @@
    * page never reshuffles under the visitor's eyes.
    */
   let rankAt = $state(Date.now());
+
+  /**
+   * The starting point of the Spot page (lib/spot.ts): a city of
+   * config/layout.yaml `spot.origins` or `here`, the device's position,
+   * asked on demand and kept in memory only (never stored nor sent).
+   */
+  const spotConfig = layout.spot;
+  const storedOrigin = spotConfig ? readSpotOrigin(readPref('spot'), spotConfig) : '';
+  let spotOrigin = $state(storedOrigin);
+  let herePosition = $state<LatLon | null>(null);
+  let locating = $state(false);
+  let locateError = $state(false);
+  /** The starting point view (PickerOrigin.svelte), grown from the place pill's box, if open. */
+  let originZoom = $state<DOMRect | null>(null);
+  const spotCity = $derived(spotConfig?.origins.find((o) => o.id === spotOrigin) ?? spotConfig?.origins[0]);
+  /** Where the drives start: the position once known, else the city (the first one while locating). */
+  const spotFrom = $derived<LatLon | null>(
+    spotOrigin === 'here' && herePosition ? herePosition : spotCity ? { lat: spotCity.lat, lon: spotCity.lon } : null,
+  );
+  const spotPlace = $derived(
+    spotOrigin === 'here' ? i18n.t('spot.here') : spotCity ? i18n.pick(spotCity.name) : '',
+  );
+  /** The Spot page reads the massif of the resort nearest the starting point. */
+  const spotMassif = $derived((spotFrom && nearestMassif(siteStations, spotFrom)) || massifId);
+
+  function locate() {
+    if (!('geolocation' in navigator)) {
+      locateError = true;
+      return;
+    }
+    locating = true;
+    locateError = false;
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        herePosition = { lat: position.coords.latitude, lon: position.coords.longitude };
+        spotOrigin = 'here';
+        writePref('spot', 'here');
+        locating = false;
+      },
+      () => {
+        locating = false;
+        locateError = true;
+        // Back to a city: the message says to choose one.
+        if (spotOrigin === 'here' && spotConfig) {
+          spotOrigin = spotConfig.origins[0].id;
+          writePref('spot', spotOrigin);
+        }
+      },
+      { maximumAge: 10 * 60_000, timeout: 15_000 },
+    );
+  }
+
+  function chooseOrigin(id: string) {
+    if (id === 'here') {
+      locate();
+      return;
+    }
+    spotOrigin = id;
+    locateError = false;
+    writePref('spot', id);
+  }
+
+  // "Autour de moi" was the last choice: the position is asked again (the
+  // browser remembers the permission), never read from storage.
+  if (storedOrigin === 'here') locate();
 
   const resolvedTiles = $derived(tilesForMassif(massifId));
   /** A full-window page is open (`/<page id>/` in the address): the page behind is inert. */
@@ -219,7 +293,7 @@
 
   /** The station page: the massif of its resort is the one loaded. */
   const onStation = $derived(router.view.kind === 'station' && !!routeStation);
-  const dataMassif = $derived(routeStation?.massifId ?? massifId);
+  const dataMassif = $derived(routeStation?.massifId ?? (router.view.kind === 'home' ? spotMassif : massifId));
   const stationTileList = stationTiles();
   const solos = $derived(routeStation ? soloTiles(stationTileList, payload, routeStation.id, now) : []);
   const zoomed = $derived(zoom ? solos[zoom.tile] : undefined);
@@ -258,6 +332,8 @@
    */
   let compact = $state(false);
   let scrolled = $state(false);
+  /** A station page whose name has gone up under the logo: the header shows it in an island. */
+  let stationHeading = $state(true);
   let scrollState: ScrollState = { collapsed: false, anchor: 0 };
 
   $effect(() => {
@@ -293,6 +369,7 @@
   // The tab title follows the address (the prerendered pages start with the same one).
   $effect(() => {
     const views: Partial<Record<string, string>> = {
+      kpi: i18n.t('nav.kpi'),
       stations: i18n.t('stations.title'),
       search: i18n.t('search.title'),
       menu: i18n.t('menu.title'),
@@ -318,7 +395,7 @@
         filterPath = [target.filter];
         writePref('filter', writeFilterPath(filterPath));
         spotlight = { kpi: target.kpi };
-        router.go(HOME);
+        router.go(TAB_ROUTES.kpi);
         break;
       case 'page':
         router.openPage(target.page);
@@ -353,7 +430,7 @@
       if (view !== 'menu') return;
       id = target.id;
     } else {
-      if (view !== 'home' || (showsLive && status === 'loading')) return;
+      if (view !== 'kpi' || (showsLive && status === 'loading')) return;
       id = decks.find((d) => d.panels.length > 0 && d.kpis.some((k) => k.id === target.kpi))?.id;
     }
     const timer = setTimeout(() => {
@@ -388,17 +465,24 @@
 
 <svelte:window {onkeydown} />
 
-<div class="page" class:narrow={railNarrow} inert={!!placeZoom || sheetOpen || !!zoomed || !!rankZoomed}>
+<div
+  class="page"
+  class:narrow={railNarrow}
+  inert={!!placeZoom || !!originZoom || sheetOpen || !!zoomed || !!rankZoomed}
+>
   <AppHeader
     filters={filtered.chips}
     onselectfilter={selectFilter}
     {placeNames}
     placeOpen={!!placeZoom}
     onplace={(from) => (placeZoom = from)}
-    bars={view === 'home'}
+    bars={view === 'kpi'}
     {compact}
     {scrolled}
     overPhoto={onStation}
+    station={onStation ? routeStation : null}
+    stationShown={onStation && !stationHeading}
+    onback={onStation ? () => router.back(TAB_ROUTES[tab]) : undefined}
   />
 
   {#key viewKey}
@@ -411,6 +495,22 @@
       {status}
       onretry={() => attempt++}
       onopen={(tile, panel, from) => (zoom = { tile, panel, from })}
+      onheading={(visible) => (stationHeading = visible)}
+    />
+  {:else if view === 'home' && spotConfig && spotFrom}
+    <PageSpot
+      {payload}
+      {status}
+      {now}
+      from={spotFrom}
+      massifId={spotMassif}
+      placeName={spotPlace}
+      placeOpen={!!originZoom}
+      {locating}
+      {locateError}
+      onretry={() => attempt++}
+      onplace={(from) => (originZoom = from)}
+      onlocate={locate}
     />
   {:else if view === 'stations'}
     <PageStations />
@@ -492,7 +592,14 @@
   {/if}
   </div>
   {/key}
+</div>
 
+<!--
+  The bar stays usable over a page of the Menu (its tab leads back to the
+  Menu), not over an expanded tile or the place view; on a phone it is
+  drawn above the page sheet.
+-->
+<div class="nav-layer" class:over-sheet={sheetOpen} inert={!!placeZoom || !!originZoom || !!zoomed || !!rankZoomed}>
   <AppNav {tab} {compact} {typing} bind:narrow={railNarrow} />
 </div>
 
@@ -504,6 +611,17 @@
     names={placeNames}
     onchoose={choosePlace}
     onclose={() => (placeZoom = null)}
+  />
+{/if}
+
+{#if originZoom}
+  <PickerOrigin
+    from={originZoom}
+    chosen={spotOrigin}
+    title={spotPlace}
+    massifId={spotMassif}
+    onchoose={chooseOrigin}
+    onclose={() => (originZoom = null)}
   />
 {/if}
 
@@ -535,6 +653,18 @@
 
 <style>
   /* Room for the bottom bar under the last tile; beside the side rail on wide screens. */
+  .nav-layer {
+    display: contents;
+  }
+
+  @media (max-width: 1023.98px) {
+    .nav-layer.over-sheet {
+      display: block;
+      position: relative;
+      z-index: 60;
+    }
+  }
+
   .page {
     --content-left: 0px; /* where the fixed header starts (beside the rail) */
     padding-bottom: var(--page-end);

@@ -1,5 +1,8 @@
 /**
- * The home page (no filter chosen), ranked by a visibility score (unit-tested).
+ * The home page (no filter chosen), unit-tested. In `layout` mode (today):
+ * the pinned tiles, then every other live tile in the order of the layout
+ * (config/layout.yaml `default`, grouped by category), each on its first
+ * day-grain period not over. In `scored` mode, ranked by a visibility score:
  *
  *   visibility = priority × impact × relevance × reliability
  *
@@ -317,7 +320,13 @@ export function homeFeed(
     const ids = [...new Set(entries.map((e) => e.tile))];
     return ids.flatMap((id) => resolved.filter((r) => r.tile.id === id));
   };
-  if (!payload) return { tiles: tilesOf(fixed), instances: [] };
+  if (!payload) {
+    // Placeholders while the data loads: the tiles the page will show.
+    if (config.mode !== 'layout') return { tiles: tilesOf(fixed), instances: [] };
+    const first = tilesOf(config.pinned ?? []);
+    const rest = resolved.filter((r) => isLiveTile(r) && !first.includes(r));
+    return { tiles: [...first, ...rest].slice(0, limit), instances: [] };
+  }
 
   const all = expandTiles(resolved, payload, now, periods).filter((i) => i.slot);
   const pinned = entryInstances(config.pinned ?? [], all);
@@ -330,6 +339,17 @@ export function homeFeed(
     );
     return { tiles, instances: kept };
   };
+  if (config.mode === 'layout') {
+    // Pinned, then every other live tile in the layout's order, on its first
+    // day-grain period not over (today's whole day, then tomorrow's).
+    const dayGrain = new Set(periods.filter((p) => p.native_window).map((p) => p.id));
+    const rest = resolved.flatMap((r) => {
+      if (pinnedKpis.has(r.kpis[0]?.id)) return [];
+      const found = all.find((i) => i.id.startsWith(`${r.tile.id}--`) && dayGrain.has(i.slot?.periodId ?? ''));
+      return found ? [found] : [];
+    });
+    return finish([...pinned, ...rest]);
+  }
   if (config.mode === 'fixed' || !config.relevance) {
     return finish([...pinned, ...entryInstances(config.fallback ?? [], all)]);
   }

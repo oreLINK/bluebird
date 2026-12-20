@@ -180,6 +180,39 @@
   --band-wine-chip: #f4dbe4;
   --band-wine-chip-edge: #a8436a;
   --band-wine-chip-ink: #5e1730;
+  /* The metal of a band's value on a plain card (solo tile, expanded hero): darker
+     in light mode for contrast, the image metal in dark mode. */
+  --band-gold-ink-metal: linear-gradient(160deg, #c99a2e 0%, #9a6f08 45%, #6e4c00 80%, #b8892a 100%);
+  --band-silver-ink-metal: linear-gradient(160deg, #8a94a6 0%, #5b6576 45%, #3d4554 80%, #7a8496 100%);
+  --band-bronze-ink-metal: linear-gradient(160deg, #b9773f 0%, #8a4f1f 45%, #6a3712 80%, #a5662f 100%);
+  --band-neutral-ink-metal: linear-gradient(160deg, #0a1630, #0a1630);
+  /* The neutral medal on a plain light card (solo tiles): the photo medal is
+     white glass, invisible there. The other medals are opaque everywhere. */
+  --band-neutral-ink-medal: rgba(10, 22, 48, 0.06);
+  --band-neutral-ink-medal-ink: #0a1630;
+  --band-neutral-ink-medal-edge: rgba(10, 22, 48, 0.3);
+  --band-wine-ink-metal: linear-gradient(160deg, #a8436a 0%, #7a2445 45%, #5e1730 80%, #8e2a4a 100%);
+  --band-ink-shadow: none;
+  /* Champagne bubbles of the Millésime solo tile, per cru (`effect: bubbles`, TILES.md §9). */
+  --solo-bubble: rgba(70, 98, 138, 0.5);
+  --solo-bubble-glow: rgba(70, 98, 138, 0.12);
+  --solo-bubble-spark: rgba(70, 98, 138, 0.8);
+  --solo-bubble-shine: rgba(255, 255, 255, 0.9);
+  --band-gold-bubble: rgba(176, 128, 14, 0.75);
+  --band-gold-bubble-glow: rgba(233, 192, 79, 0.45);
+  --band-gold-bubble-spark: rgba(200, 150, 31, 0.95);
+  --band-silver-bubble: rgba(110, 122, 142, 0.65);
+  --band-silver-bubble-glow: rgba(164, 173, 188, 0.35);
+  --band-silver-bubble-spark: rgba(120, 130, 150, 0.9);
+  --band-bronze-bubble: rgba(150, 88, 42, 0.7);
+  --band-bronze-bubble-glow: rgba(216, 143, 85, 0.4);
+  --band-bronze-bubble-spark: rgba(165, 98, 47, 0.9);
+  --band-neutral-bubble: rgba(70, 98, 138, 0.5);
+  --band-neutral-bubble-glow: rgba(70, 98, 138, 0.12);
+  --band-neutral-bubble-spark: rgba(70, 98, 138, 0.8);
+  --band-wine-bubble: rgba(142, 42, 74, 0.6);
+  --band-wine-bubble-glow: rgba(168, 67, 106, 0.3);
+  --band-wine-bubble-spark: rgba(142, 42, 74, 0.85);
   /* Sheen of a scale solo tile (certified value): the band of light that
      crosses it once when it comes into view, on every level colour. */
   --scale-sheen: rgba(255, 255, 255, 0.34);
@@ -530,6 +563,34 @@
     --band-wine-chip: rgba(168, 67, 106, 0.24);
     --band-wine-chip-edge: #b4557a;
     --band-wine-chip-ink: #f2a9c4;
+    --band-gold-ink-metal: var(--band-gold-metal);
+    --band-silver-ink-metal: var(--band-silver-metal);
+    --band-bronze-ink-metal: var(--band-bronze-metal);
+    --band-neutral-ink-metal: var(--band-neutral-metal);
+    --band-neutral-ink-medal: var(--band-neutral-medal);
+    --band-neutral-ink-medal-ink: var(--band-neutral-medal-ink);
+    --band-neutral-ink-medal-edge: var(--band-neutral-medal-edge);
+    --band-wine-ink-metal: var(--band-wine-metal);
+    --band-ink-shadow: var(--band-metal-shadow);
+    --solo-bubble: rgba(232, 238, 255, 0.6);
+    --solo-bubble-glow: rgba(232, 238, 255, 0.12);
+    --solo-bubble-spark: #ffffff;
+    --solo-bubble-shine: rgba(255, 255, 255, 0.75);
+    --band-gold-bubble: rgba(243, 210, 122, 0.9);
+    --band-gold-bubble-glow: rgba(217, 174, 58, 0.45);
+    --band-gold-bubble-spark: #fff6d6;
+    --band-silver-bubble: rgba(227, 232, 240, 0.85);
+    --band-silver-bubble-glow: rgba(191, 198, 209, 0.35);
+    --band-silver-bubble-spark: #ffffff;
+    --band-bronze-bubble: rgba(240, 185, 142, 0.85);
+    --band-bronze-bubble-glow: rgba(194, 124, 69, 0.4);
+    --band-bronze-bubble-spark: #ffe8d6;
+    --band-neutral-bubble: rgba(232, 238, 255, 0.6);
+    --band-neutral-bubble-glow: rgba(232, 238, 255, 0.12);
+    --band-neutral-bubble-spark: #ffffff;
+    --band-wine-bubble: rgba(242, 169, 196, 0.6);
+    --band-wine-bubble-glow: rgba(168, 67, 106, 0.4);
+    --band-wine-bubble-spark: #ffd6e4;
   }
 }
 
@@ -693,4 +754,32 @@
   --band-wine-chip: rgba(168, 67, 106, 0.24);
   --band-wine-chip-edge: #b4557a;
   --band-wine-chip-ink: #f2a9c4;
+  --band-gold-ink-metal: var(--band-gold-metal);
+  --band-silver-ink-metal: var(--band-silver-metal);
+  --band-bronze-ink-metal: var(--band-bronze-metal);
+  --band-neutral-ink-metal: var(--band-neutral-metal);
+  --band-neutral-ink-medal: var(--band-neutral-medal);
+  --band-neutral-ink-medal-ink: var(--band-neutral-medal-ink);
+  --band-neutral-ink-medal-edge: var(--band-neutral-medal-edge);
+  --band-wine-ink-metal: var(--band-wine-metal);
+  --band-ink-shadow: var(--band-metal-shadow);
+  --solo-bubble: rgba(232, 238, 255, 0.6);
+  --solo-bubble-glow: rgba(232, 238, 255, 0.12);
+  --solo-bubble-spark: #ffffff;
+  --solo-bubble-shine: rgba(255, 255, 255, 0.75);
+  --band-gold-bubble: rgba(243, 210, 122, 0.9);
+  --band-gold-bubble-glow: rgba(217, 174, 58, 0.45);
+  --band-gold-bubble-spark: #fff6d6;
+  --band-silver-bubble: rgba(227, 232, 240, 0.85);
+  --band-silver-bubble-glow: rgba(191, 198, 209, 0.35);
+  --band-silver-bubble-spark: #ffffff;
+  --band-bronze-bubble: rgba(240, 185, 142, 0.85);
+  --band-bronze-bubble-glow: rgba(194, 124, 69, 0.4);
+  --band-bronze-bubble-spark: #ffe8d6;
+  --band-neutral-bubble: rgba(232, 238, 255, 0.6);
+  --band-neutral-bubble-glow: rgba(232, 238, 255, 0.12);
+  --band-neutral-bubble-spark: #ffffff;
+  --band-wine-bubble: rgba(242, 169, 196, 0.6);
+  --band-wine-bubble-glow: rgba(168, 67, 106, 0.4);
+  --band-wine-bubble-spark: #ffd6e4;
 }
