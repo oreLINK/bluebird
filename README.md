@@ -589,8 +589,8 @@ Rating = `rating_floor` (50) + 50 × weighted sum / 100 (weights in %, they
 must add up to 100), a whole number: the scale of the wine guides, so a
 poor but skiable day reads in the sixties; then the lowest cap that
 applies (every cap is at least the floor): 60 when the base has less than
-20 cm **and** the top less than 30 cm, 65 at avalanche danger 5 and 85 at
-4, 70 when lifts in the wind reach 70 %, 75 when a white day reaches 70 %.
+20 cm **and** the top less than 30 cm, 65 at avalanche danger 5 and 80 at
+4 (at most a bon cru), 70 when lifts in the wind reach 70 %, 75 when a white day reaches 70 %.
 Probability: (rating − 50) / 50. Drivers: `rating` (the display driver,
 `value: {unit: /100, decimals: 0, max: 100}`), `rating_low` /
 `rating_high` (the p10 / p90 snow depths and sunny hours),

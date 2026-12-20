@@ -105,7 +105,7 @@ cap that applies (every cap is at least the floor, validated):
 | Avalanche danger 5 | 65 | `avalanche_5_cap` |
 | Lifts in the wind ≥ 70 % | 70 | `lift_wind_min_pct`, `lift_wind_cap` |
 | White day ≥ 70 % | 75 | `whiteout_min_pct`, `whiteout_cap` |
-| Avalanche danger 4 | 85 | `avalanche_4_cap` |
+| Avalanche danger 4 | 80 (at most a bon cru) | `avalanche_4_cap` |
 
 Road chains do not count: they are about getting there, not skiing.
 
@@ -165,7 +165,8 @@ expanded header shows the value in its metal and the cru's sentence
 ## Visuals
 
 Screenshots at 390 px, demo data (the 06:00 refresh of 15 January 2027).
-The demo rates every resort a premier cru; for the `full` fronts and the
+The demo rates the resorts from 80 to 89 (premier and bon crus; the six
+at avalanche danger 4 capped at 80); for the `full` fronts and the
 ranking below, the ratings of the preview were spread from 97 to 54
 (Cauterets capped at 70 by the lift wind) to show every tone.
 
@@ -237,7 +238,15 @@ Each cru alone (fr light: grand cru; en dark: a petit cru capped by the lift win
 |---|---|---|---|
 | <img src="screenshots/solo-expanded-dark-es.jpg" width="200" alt="Expanded tile Añada at Cauterets: 96/100 in gold with a GRAN RESERVA medal beside it, the sentence, then the facts"> | <img src="screenshots/solo-breakdown-dark-en.jpg" width="200" alt="How the rating breaks down at Cauterets: snow cover 90/100 (30%), snow quality 80, sky 87, wind 12, comfort 50, then Capped at 70 instead of 86, lifts slowed by the wind"> | <img src="screenshots/solo-breakdown-light-fr.jpg" width="200" alt="Le détail de la note at Porté: enneigement 95/100, qualité de neige 90, ciel 98, vent 100, confort 85, no cap"> | <img src="screenshots/back-bands-light-fr.jpg" width="200" alt="Que veut dire la note ?: 93 – 100 gold Grand cru, 85 – 92 silver Premier cru, 75 – 84 bronze Bon cru, 65 – 74 Petit cru, ≤ 64 burgundy Piquette, each with its meaning"> |
 
-The station screenshots use the demo with ratings changed in the preview
+The caps as the demo gives them, unchanged (fr): the method of "?" with
+every cap, and Cauterets at avalanche danger 4, rated 89 before its cap and
+shown 80, a bon cru:
+
+| The method and its caps (fr, light) | Capped by the avalanche danger (fr, dark) |
+|---|---|
+| <img src="screenshots/back-method-light-fr.jpg" width="240" alt="Comment c'est calculé: the five pillars and their weights, the rating from 50 to 100, then the caps: 60 with too little snow, 65 at avalanche danger 5 and 80 at danger 4, 70 with lifts slowed by the wind, 75 with a white day"> | <img src="screenshots/solo-breakdown-avalanche-dark-fr.jpg" width="240" alt="Expanded Millésime tile at Cauterets: 80/100 bon cru, reliability medium, rank 14/18, Le détail de la note: enneigement 90, qualité de neige 55, ciel 87, vent 100, confort 50, then Plafonnée à 80 au lieu de 89, Risque d'avalanche élevé"> |
+
+The station screenshots above use the demo with ratings changed in the preview
 copy (Cauterets 96, Porté 81, Saint-Lary 71, Font-Romeu 62) to show every
 cru; Porté 97 and Cauterets capped at 70 instead of 86 for the solo tiles.
 

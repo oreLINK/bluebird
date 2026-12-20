@@ -90,7 +90,7 @@ def test_the_worked_example_is_a_premier_cru() -> None:
     [
         ({"depth_base_cm": 10, "depth_summit_cm": 20}, "thin_snow", 60),
         ({"avalanche_level": 5}, "avalanche", 65),
-        ({"avalanche_level": 4}, "avalanche", 85),
+        ({"avalanche_level": 4}, "avalanche", 80),
         ({"lift_wind": 0.7}, "lift_wind", 70),
         ({"whiteout": 0.75}, "whiteout", 75),
     ],
@@ -120,7 +120,7 @@ def test_the_lowest_cap_wins_and_a_cap_above_the_rating_is_not_shown() -> None:
         wind_chill=1,
     )
     rating = rate_day(poor, P)
-    assert rating.rating < 85
+    assert rating.rating < 80
     assert rating.cap is None
 
 

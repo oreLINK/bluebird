@@ -1375,7 +1375,7 @@ kpis:
       rating_floor: 50
       thin_cap: 60
       avalanche_5_cap: 65
-      avalanche_4_cap: 85
+      avalanche_4_cap: 80
       lift_wind_min_pct: 70
       lift_wind_cap: 70
       whiteout_min_pct: 70

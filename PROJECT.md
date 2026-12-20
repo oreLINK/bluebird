@@ -465,7 +465,7 @@ the other indicators, so it is only as good as they are:
 
 A good average must not hide a real problem, so some situations cap the
 rating, whatever the rest: **60** when there is less than 20 cm at the bottom
-and 30 cm at the top, **65** at avalanche danger 5 and **85** at danger 4,
+and 30 cm at the top, **65** at avalanche danger 5 and **80** at danger 4 (at most a good vintage),
 **70** when lifts are likely slowed by the wind (70 % or more), **75** when a
 white day is likely (70 % or more). The explanation of the tile (**?**)
 gives the whole method; road chains do not count (they are about getting
