@@ -30,6 +30,8 @@
   } from '../lib/spot';
   import TileSpot from '../tiles/spot/TileSpot.svelte';
   import TileSpotHero from '../tiles/spot/TileSpotHero.svelte';
+  import type { Attachment } from 'svelte/attachments';
+  import { prefersReducedMotion } from 'svelte/motion';
   import AppMessage from './AppMessage.svelte';
   import Icon from './Icon.svelte';
 
@@ -97,6 +99,35 @@
 
   function toggle(id: string) {
     opened = opened.includes(id) ? opened.filter((o) => o !== id) : [...opened, id];
+  }
+
+  // Whether each row is scrolled to its start or end (the arrows of a mouse).
+  let edges = $state<Record<string, { start: boolean; end: boolean }>>({});
+
+  const tracked = (id: string): Attachment<HTMLElement> => (node) => {
+    const update = () => {
+      const start = node.scrollLeft <= 1;
+      const end = node.scrollLeft + node.clientWidth >= node.scrollWidth - 1;
+      if (edges[id]?.start !== start || edges[id]?.end !== end) edges[id] = { start, end };
+    };
+    update();
+    node.addEventListener('scroll', update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => {
+      node.removeEventListener('scroll', update);
+      observer.disconnect();
+    };
+  };
+
+  /** Scrolls a row by the cards it shows, less one so the eye keeps a landmark. */
+  function slide(id: string, direction: 1 | -1) {
+    const list = document.getElementById(`${uid}-${id}-list`);
+    const card = list?.querySelector('li');
+    if (!list || !card) return;
+    const step = card.getBoundingClientRect().width + 12;
+    const cards = Math.max(1, Math.floor((list.clientWidth + 12) / step) - 1);
+    list.scrollBy({ left: direction * cards * step, behavior: prefersReducedMotion.current ? 'auto' : 'smooth' });
   }
 </script>
 
@@ -200,6 +231,7 @@
     {#each rows as row (row.section.id)}
       {@const all = opened.includes(row.section.id)}
       {@const shown = all ? row.cards : row.cards.slice(0, spot.per_section)}
+      {@const edge = edges[row.section.id]}
       <section class="section" aria-labelledby="{uid}-{row.section.id}">
         <div class="section-head">
           <span class="section-icon" aria-hidden="true"><Icon name={row.section.icon} size={18} /></span>
@@ -207,6 +239,30 @@
             <h2 class="section-title" id="{uid}-{row.section.id}">{i18n.pick(row.section.title)}</h2>
             <p class="section-sub">{i18n.pick(row.section.subtitle)}</p>
           </div>
+          {#if !all && edge && !(edge.start && edge.end)}
+            <div class="slide">
+              <button
+                type="button"
+                class="glass-round"
+                aria-label={i18n.t('spot.prev')}
+                aria-controls="{uid}-{row.section.id}-list"
+                disabled={edge.start}
+                onclick={() => slide(row.section.id, -1)}
+              >
+                <Icon name="chevron-left" size={18} />
+              </button>
+              <button
+                type="button"
+                class="glass-round"
+                aria-label={i18n.t('spot.next')}
+                aria-controls="{uid}-{row.section.id}-list"
+                disabled={edge.end}
+                onclick={() => slide(row.section.id, 1)}
+              >
+                <Icon name="chevron-right" size={18} />
+              </button>
+            </div>
+          {/if}
           {#if row.cards.length > spot.per_section}
             <button
               type="button"
@@ -220,7 +276,7 @@
             </button>
           {/if}
         </div>
-        <ul class="row" class:all id="{uid}-{row.section.id}-list">
+        <ul class="row" class:all id="{uid}-{row.section.id}-list" {@attach tracked(row.section.id)}>
           {#each shown as card (card.stationId)}
             <li>
               <TileSpot {card} kpi={row.kpi} icon={row.section.icon} drive={driveText(card.minutes)} />
@@ -473,40 +529,32 @@
     scroll-snap-align: start;
   }
 
-  /* Every card of the row: two columns on a phone. */
+  /* Every card of the row: as many columns of full cards as fit (one on a
+     phone), never narrower than a card of the row. */
   .row.all {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-spot-w), 100%), 1fr));
     margin: 0;
     padding: 2px 0 8px;
     overflow: visible;
   }
 
-  .row.all > li {
-    flex: 1 1 calc(50% - 6px);
-    max-width: calc(50% - 6px);
+  /* Arrows for a mouse: the row keeps scrolling sideways on every screen. */
+  .slide {
+    display: none;
+    flex: none;
+    gap: 6px;
+    --glass-round-size: 2.25rem;
   }
 
-  @media (min-width: 768px) {
-    .row.all > li {
-      flex-basis: calc((100% - 24px) / 3);
-      max-width: calc((100% - 24px) / 3);
-    }
+  .slide button:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
 
-  /* Wide screens: five cards side by side, no scrolling. */
-  @media (min-width: 1024px) {
-    .row,
-    .row.all {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      margin: 0;
-      padding: 2px 0 8px;
-      overflow: visible;
-    }
-
-    .row > li,
-    .row.all > li {
-      max-width: none;
+  @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+    .slide {
+      display: flex;
     }
   }
 
