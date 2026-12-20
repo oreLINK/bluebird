@@ -63,8 +63,8 @@ tomorrow, from where I am?
   the real one): a resort rated 90 two and a half hours away loses to one
   rated 88 an hour away. Its photo, its rating and cru, its sentence, then
   why: powder on the pistes, hours of sun, driving time.
-- **Rows of resorts**, five cards each to swipe sideways (five side by side
-  on a computer), "Tout voir" for all of them: **Best resorts** (the
+- **Rows of resorts**, five cards each to swipe sideways (on a computer,
+  arrows scroll them too), "Tout voir" for all of them: **Best resorts** (the
   Millésime), **Closest** (driving time, every resort of the range), **Most
   snow** (snow on the ground at the top of the slopes), **Fresh powder**
   (snow fallen on the pistes since grooming) and **Blue skies** (hours of
@@ -1013,10 +1013,14 @@ the mean of the three best resorts of your place.
 - **Yesterday's verdict**: what we forecast against what really happened
   ("we said 12 cm, 9 cm fell"), resort by resort, kept day after day to
   make the percentages better over time.
-- **Real road times on the Spot page**: driving times are estimated from
+- **Spot page, real road times** (v2): driving times are estimated from
   the distance as the crow flies for now; they will come from road times
-  computed in advance, passes closed in winter excluded. Then favourite
-  resorts and alerts on the Spot page.
+  computed in advance from each city and from where you are, passes closed
+  in winter excluded.
+- **Spot page, favourites and alerts** (v3): a star on your favourite
+  resorts, shown first on the Spot page, and an alert when one of them (or
+  your spot of the day) has a great day ahead: a grand cru, a powder day,
+  or a high avalanche danger.
 - **Around me on the KPI page**: a first button "Autour de moi" at the far left of the place
   line. It keeps the resorts less than one hour away **by road** from where
   you are, the nearest first, and every ranking then covers only them. Road

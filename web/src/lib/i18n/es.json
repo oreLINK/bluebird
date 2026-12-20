@@ -212,6 +212,8 @@
   "spot.open": "Ver la estación",
   "spot.seeAll": "Ver todo",
   "spot.seeLess": "Ver menos",
+  "spot.prev": "Estaciones anteriores",
+  "spot.next": "Estaciones siguientes",
   "spot.drive": "{time} de trayecto",
   "spot.hours": "{h} h {m}",
   "spot.hoursOnly": "{h} h",

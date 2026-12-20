@@ -86,7 +86,7 @@ a {
   --tile-banner-h: calc(var(--tile-front-h) - var(--tile-banner-rows-h));
   /* Spot page (PageSpot.svelte): the cards of a row (a photo, scrolled
      sideways) and the "spot of the day" above them. */
-  --tile-spot-w: 13.375rem;
+  --tile-spot-w: 16.75rem;
   --tile-spot-h: 16.5rem;
   --tile-spot-hero-h: 26rem;
   /* The shade of a Spot card's photo: the name and value sit at the bottom. */

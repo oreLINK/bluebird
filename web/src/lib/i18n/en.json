@@ -212,6 +212,8 @@
   "spot.open": "See the resort",
   "spot.seeAll": "See all",
   "spot.seeLess": "See less",
+  "spot.prev": "Previous resorts",
+  "spot.next": "Next resorts",
   "spot.drive": "{time} drive",
   "spot.hours": "{h} h {m}",
   "spot.hoursOnly": "{h} h",
