@@ -1040,6 +1040,16 @@ def test_scale_step_sentences_hold_in_two_lines() -> None:
             "duplicate layout 'spot' origin id 'toulouse'",
         ),
         ("      sort: drive\n", "      sort: distance\n", "sort"),
+        (
+            "  radius_options: [60, 120, 180,",
+            "  radius_options: [120, 60, 180,",
+            "`radius_options` must increase",
+        ),
+        (
+            "  radius_options: [60, 120, 180,",
+            "  radius_options: [60, 120, 150,",
+            "`radius_min` must be one of `radius_options`",
+        ),
     ],
 )
 def test_invalid_spot_pages_are_rejected(tmp_path: Path, old: str, new: str, message: str) -> None:
@@ -1053,6 +1063,7 @@ def test_the_spot_page_ranks_resorts_within_three_hours(repo_config: Config) -> 
     spot = repo_config.layout.spot
     assert spot is not None
     assert spot.radius_min == 180
+    assert spot.radius_options == [60, 120, 180, 240, 300, 360, 420, 480]
     assert spot.hero.kpi == "millesime"
     assert [s.id for s in spot.sections] == ["best", "nearest", "snowiest", "powder", "sunny"]
     assert [s.sort for s in spot.sections].count("drive") == 1

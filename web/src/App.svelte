@@ -4,20 +4,17 @@
   import PageMenu from './components/PageMenu.svelte';
   import PageSearch from './components/PageSearch.svelte';
   import PageStations from './components/PageStations.svelte';
-  import PickerPlace from './components/PickerPlace.svelte';
   import AppSeason from './components/AppSeason.svelte';
   import Icon from './components/Icon.svelte';
   import PageInfo from './components/PageInfo.svelte';
   import AppMessage from './components/AppMessage.svelte';
   import PageStation from './components/PageStation.svelte';
   import PageSpot from './components/PageSpot.svelte';
-  import PickerOrigin from './components/PickerOrigin.svelte';
   import TileSoloExpanded from './tiles/solo/TileSoloExpanded.svelte';
   import TileRankingExpanded from './tiles/ranking/TileRankingExpanded.svelte';
   import { soloTiles } from './lib/stationPage';
   import {
     areaPlace,
-    continents,
     filters,
     layout,
     massifs,
@@ -25,7 +22,6 @@
     placeRoute,
     rewindPayload,
     rewinds,
-    siteSkiAreas,
     siteStations,
     skiAreaOf,
     skiAreaStations,
@@ -33,7 +29,7 @@
     stationWebcams,
     tilesForMassif,
   } from './lib/config';
-  import { geoState, readGeoPath } from './lib/geoLevels';
+  import { readGeoMassif } from './lib/geoLevels';
   import { type MassifDaily, type ServiceStatus, loadMassif, loadStatus } from './lib/data';
   import { i18n } from './lib/i18n/i18n.svelte';
   import { readLastView, readStartPage, startView, writeLastView } from './lib/lastView';
@@ -56,18 +52,10 @@
 
   type Status = 'loading' | 'ready' | 'empty' | 'error';
 
-  /** Chosen place, level by level (lib/geoLevels.ts): continent, massif, ski area; all remembered. */
-  const storedGeo = readGeoPath(readPref('geo'), readPref('massif'));
-  const initialGeo = storedGeo.length ? storedGeo : massifs[0] ? [massifs[0].id] : [];
-  let geoPath = $state<string[]>(initialGeo);
-  /** The massif kept on the page while no massif chip is chosen. */
-  let lastMassif = $state(initialGeo[0] ?? massifs[0]?.id ?? '');
-  const place = $derived(geoState(geoPath, massifs, siteStations, siteSkiAreas, lastMassif, continents));
-  const massifId = $derived(place.massifId);
+  /** The massif of the KPI view (lib/geoLevels.ts: the place stops at the massif), remembered. */
+  let massifId = $state(readGeoMassif(readPref('geo'), readPref('massif'), massifs));
   /** Chosen filter chips, level by level (lib/filterLevels.ts); remembered up to level 4. */
   let filterPath = $state<string[]>(readFilterPath(readPref('filter')));
-  /** The place view (PickerPlace.svelte), grown from the place line's box, if open. */
-  let placeZoom = $state<DOMRect | null>(null);
   /**
    * The site opened at its home address in a fresh entry: the start page
    * chosen in the Menu (lib/lastView.ts: the Spot page by default, the KPI
@@ -119,8 +107,6 @@
   let herePosition = $state<LatLon | null>(null);
   let locating = $state(false);
   let locateError = $state(false);
-  /** The starting point view (PickerOrigin.svelte), grown from the place pill's box, if open. */
-  let originZoom = $state<DOMRect | null>(null);
   const spotCity = $derived(spotConfig?.origins.find((o) => o.id === spotOrigin) ?? spotConfig?.origins[0]);
   /** Where the drives start: the position once known, else the city (the first one while locating). */
   const spotFrom = $derived<LatLon | null>(
@@ -180,7 +166,6 @@
   const filtered = $derived(
     filterState(filterPath, filters, resolvedTiles, payload, now, {
       config: layout.home,
-      only: place.stationIds,
       rankAt,
     }),
   );
@@ -200,7 +185,7 @@
     filtered.decks.map((deck) => {
       const panels: RankingPanel[] = [];
       for (const p of deck.panels) {
-        const found = viewFor(deck.kpis[0], massifId, payload, rewinds, rewindPayload, p.slot, place.stationIds);
+        const found = viewFor(deck.kpis[0], massifId, payload, rewinds, rewindPayload, p.slot);
         // A ski area is one row, its stations folded under it (lib/kpiView.ts).
         const view = found?.kind === 'live' ? groupSkiAreas(found) : found;
         if (view) panels.push({ ...p, view, webcam: liveWebcam(deck.tile, view, now, stationWebcams) });
@@ -210,12 +195,6 @@
       return { ...deck, panels, start };
     }),
   );
-  /** The chosen place, level by level, for the expanded ranking tile. */
-  const placeNames = $derived.by(() => {
-    const chosen = place.chips.filter((c) => c.pressed).sort((a, b) => a.level - b.level);
-    if (chosen.length > 0) return chosen.map((c) => c.name);
-    return massif ? [massif.name] : [];
-  });
   const massif = $derived(massifs.find((m) => m.id === massifId));
   /** What the "Service status" page needs (config/pages.yaml `service_*` blocks). */
   const serviceContext = $derived({
@@ -406,10 +385,9 @@
     document.title = name ? `${name} · Bluebird` : 'Bluebird';
   });
 
-  function choosePlace(path: string[]) {
-    geoPath = path;
-    if (geoPath[0]) lastMassif = geoPath[0];
-    writePref('geo', geoPath.join('/'));
+  function choosePlace(id: string) {
+    massifId = id;
+    writePref('geo', id);
   }
 
   /** A search result: its view, then its element (spotlighted once on screen). */
@@ -496,14 +474,13 @@
 <div
   class="page"
   class:narrow={railNarrow}
-  inert={!!placeZoom || !!originZoom || sheetOpen || !!zoomed || !!rankZoomed}
+  inert={sheetOpen || !!zoomed || !!rankZoomed}
 >
   <AppHeader
     filters={filtered.chips}
     onselectfilter={selectFilter}
-    {placeNames}
-    placeOpen={!!placeZoom}
-    onplace={(from) => (placeZoom = from)}
+    {massifId}
+    onplace={choosePlace}
     bars={view === 'kpi'}
     {compact}
     {scrolled}
@@ -534,13 +511,12 @@
       {now}
       from={spotFrom}
       massifId={spotMassif}
+      origin={spotOrigin}
       placeName={spotPlace}
-      placeOpen={!!originZoom}
       {locating}
       {locateError}
       onretry={() => attempt++}
-      onplace={(from) => (originZoom = from)}
-      onlocate={locate}
+      onorigin={chooseOrigin}
     />
   {:else if view === 'stations'}
     <PageStations />
@@ -626,34 +602,12 @@
 
 <!--
   The bar stays usable over a page of the Menu (its tab leads back to the
-  Menu), not over an expanded tile or the place view; on a phone it is
-  drawn above the page sheet.
+  Menu), not over an expanded tile; on a phone it is drawn above the page
+  sheet.
 -->
-<div class="nav-layer" class:over-sheet={sheetOpen} inert={!!placeZoom || !!originZoom || !!zoomed || !!rankZoomed}>
+<div class="nav-layer" class:over-sheet={sheetOpen} inert={!!zoomed || !!rankZoomed}>
   <AppNav {tab} {compact} {typing} bind:narrow={railNarrow} />
 </div>
-
-{#if placeZoom}
-  <PickerPlace
-    from={placeZoom}
-    path={place.path}
-    {massifId}
-    names={placeNames}
-    onchoose={choosePlace}
-    onclose={() => (placeZoom = null)}
-  />
-{/if}
-
-{#if originZoom}
-  <PickerOrigin
-    from={originZoom}
-    chosen={spotOrigin}
-    title={spotPlace}
-    massifId={spotMassif}
-    onchoose={chooseOrigin}
-    onclose={() => (originZoom = null)}
-  />
-{/if}
 
 {#if zoom && zoomed && routeStation}
   <TileSoloExpanded
@@ -672,7 +626,7 @@
     panels={rankZoomed.panels}
     start={Math.min(rankZoom.panel, rankZoomed.panels.length - 1)}
     from={rankZoom.from}
-    place={placeNames}
+    place={massif ? [massif.name] : []}
     onclose={() => (rankZoom = null)}
   />
 {/if}

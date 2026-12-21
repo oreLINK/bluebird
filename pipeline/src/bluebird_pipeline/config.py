@@ -1343,13 +1343,33 @@ class SpotSection(StrictModel):
 class SpotPage(StrictModel):
     """The Spot page (the site's home): the best resorts within reach of a starting point."""
 
-    radius_min: int = Field(ge=15, description="Resorts within this driving time are shown.")
+    radius_min: int = Field(
+        ge=15, description="Default driving time: resorts within it are shown (one of the choices)."
+    )
+    radius_options: list[int] = Field(
+        default_factory=list,
+        description=(
+            "Driving times the visitor can choose from (minutes, increasing, `radius_min` "
+            "among them); none: `radius_min` only, no menu."
+        ),
+    )
     per_section: int = Field(ge=1, le=12, description="Cards of a row before 'See all'.")
     drive: SpotDrive
     hero: SpotHero
     alert: SpotAlert | None = None
     origins: list[SpotOrigin] = Field(min_length=1)
     sections: list[SpotSection] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _radius_options(self) -> SpotPage:
+        options = self.radius_options
+        if not options:
+            return self
+        if options != sorted(set(options)) or options[0] < 15:
+            raise ValueError("`radius_options` must increase, from 15 minutes")
+        if self.radius_min not in options:
+            raise ValueError("`radius_min` must be one of `radius_options`")
+        return self
 
 
 class LayoutFile(StrictModel):

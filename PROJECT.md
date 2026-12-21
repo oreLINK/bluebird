@@ -46,15 +46,18 @@ a match on a betting site.
 The home page answers one question: where should I go skiing, today or
 tomorrow, from where I am?
 
-- **Where you start**: at the top, a glass button with your starting point:
-  a city (Toulouse, Bordeaux, Montpellier, Pau, Tarbes, Perpignan, Bayonne,
-  Carcassonne, Foix, Barcelona) or **Autour de moi**, your position. The
-  position is asked only when you tap the locate button or "Autour de moi";
+- **Where you start**: at the top, a glass button with your starting point
+  opens a menu: **Autour de moi** first (your position), then the cities
+  (Toulouse, Bordeaux, Montpellier, Pau, Tarbes, Perpignan, Bayonne,
+  Carcassonne, Foix, Barcelona). The position is asked only when you tap
+  "Autour de moi";
   it stays in your phone's memory for the visit and is never sent nor
   saved (only the words "Autour de moi" are remembered, so it is asked
   again next time). If it is refused, the page goes back to a city and says
-  so. Beside it: **Aujourd'hui** or **Demain** (today leaves once the ski
-  day is over) and the radius, **3 hours of driving**.
+  so. Beside it, the **longest drive**: 3 hours by default, from 1 to 8
+  hours in its menu, remembered on your device. Under them, **Aujourd'hui**
+  or **Demain**, drawn like the time badges of the tiles (today leaves once
+  the ski day is over).
 - **Avalanche warning**: when a resort within reach is at danger 4 or 5 on
   the Météo-France scale, a band in the scale's colour names it.
 - **Your spot of the day**: the resort with the best Millésime once the
@@ -75,8 +78,8 @@ tomorrow, from where I am?
   × 1.3 at 75 km/h, plus 10 minutes, rounded to 5 minutes. The page says so
   at the bottom. Real road times are planned (see [Coming next](#coming-next)).
 - The resorts are those of the range nearest your starting point (the
-  Pyrenees for now); when none is within 3 hours, the whole range is shown
-  with a note.
+  Pyrenees for now); when none is within the longest drive chosen, the
+  whole range is shown with a note.
 
 ### The navigation bar
 
@@ -290,19 +293,15 @@ tidy; switching filter brings the matching tiles in with a short animation.
 
 ### Places
 
-Tap the place button (the pin): a window grows out of it, with a picture of
-the mountains, the place you chose in large and its number of resorts, then
-one list per level, each choice with its number of resorts (the current one
-ticked):
-
-1. **Continent**: Europe for now; this list appears once there are two
-   (the world will come later).
-2. **Mountain range**: the Pyrenees for now (Alps and others later).
-3. **Ski area** (*domaine*), when several resorts share one: today the
-   **Grand Tourmalet** (La Mongie and Barèges); later Les 3 Vallées, Portes
-   du Soleil… It shows all its resorts, even across a border.
-
-The former level of départements and regions is gone.
+Tap the place button (the pin): a small glass menu opens just under it and
+lists the **mountain ranges**, each with its number of resorts, the one shown
+ticked. One tap picks a mountain range and closes the menu (a tap outside
+closes it too). Only the Pyrenees for now; the Alps and others will come
+later, grouped by continent once there are two. The place stops at the
+mountain range: the page always ranks all its resorts. Ski areas
+(*domaines*, such as the **Grand Tourmalet**: La Mongie and Barèges) are no
+longer a place to choose: they are one row of the rankings (below) and have
+their own page.
 
 **Ski areas in the rankings.** On the whole massif a ski area is one row,
 so its resorts don't crowd the ranking: its value is that of its best

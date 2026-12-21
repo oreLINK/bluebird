@@ -71,9 +71,13 @@ export type Default = string[];
  */
 export type Station = string[];
 /**
- * Resorts within this driving time are shown.
+ * Default driving time: resorts within it are shown (one of the choices).
  */
 export type RadiusMin = number;
+/**
+ * Driving times the visitor can choose from (minutes, increasing, `radius_min` among them); none: `radius_min` only, no menu.
+ */
+export type RadiusOptions = number[];
 /**
  * Cards of a row before 'See all'.
  */
@@ -248,6 +252,7 @@ export interface Overrides {
  */
 export interface SpotPage {
   radius_min: RadiusMin;
+  radius_options?: RadiusOptions;
   per_section: PerSection;
   drive: SpotDrive;
   hero: SpotHero;

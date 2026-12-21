@@ -273,7 +273,7 @@ file lists read as families:
 | `Badge<Kind>` | A small mark on a tile | `BadgeTime`, `BadgeCertified`, `BadgeLive`, `BadgeRewind`, `BadgeStale`, `BadgeValue` |
 | `Chart<Kind>` | A chart of the expanded solo tile | `ChartForecast` (dispatcher), `ChartValue`, `ChartTimeline`, `ChartRings`, `ChartProfile` |
 | `Page<Name>` | A full page, a view of the navigation or the content of a page block | `PageStation`, `PageStations`, `PageSearch`, `PageMenu`, `PageInfo`, `PageGuide`, `PageStatus`, `PagePrivacyData` |
-| `Picker<Name>` | A view to choose something | `PickerPlace` (the place view) |
+| `Picker<Name>` | A view to choose something | `PickerPlace` (the place pill and its menu), `PickerOrigin`, `PickerDrive` |
 | `App<Name>` | The frame of the site | `AppHeader`, `AppNav` (bottom bar and side rail), `AppLogo`, `AppLogoMark`, `AppSheet`, `AppMessage` |
 
 Plain TypeScript modules of a component family start with its name in
@@ -719,7 +719,8 @@ under the name, its stations folded under it. The area has its page at
 `stations/<massif>/<area>/` (its stations as cards on top, the tiles with
 the deduced values) and its stations live under it,
 `stations/<massif>/<area>/<station>/`. Its photo is one of its stations'.
-A ski area is also a place level of the place view.
+A ski area is not a place of the KPI view (the place stops at the massif):
+it shows in the rankings and on its page.
 
 ### Add a foreign resort (Spain, Andorra…)
 
@@ -745,7 +746,7 @@ A ski area is also a place level of the place view.
 4. `uv run bluebird reference --massif <id>` to fetch its pistes and lifts.
 5. `uv run bluebird validate`, then `uv run bluebird demo` if you want demo data.
 
-The massif appears in the place view after the next deploy and gets data after
+The massif appears in the place menu after the next deploy and gets data after
 the next refresh (its CI jobs come from `bluebird plan`: nothing to change in
 the workflow).
 
@@ -1182,11 +1183,15 @@ indicator. Configured in `config/layout.yaml` `spot` (`SpotPage` in
 left out silently), computed by `src/lib/spot.ts` (pure, tested) and drawn
 by `components/PageSpot.svelte`:
 
-- **Starting point** (`spot.origins`, preference `spot`): a city, or
-  "Autour de moi", the device's position (`navigator.geolocation`, asked on
-  demand: the locate button or the first row of the starting point view
-  `components/PickerOrigin.svelte`, grown from the place pill in the
-  expanded tiles' window). The position stays in memory for the visit,
+- **Controls**: one row of glass pills opening menus, all on
+  `components/AppMenu.svelte` (a native popover under its pill, Liquid
+  Glass, shared with the KPI view's `PickerPlace`; rows are
+  `AppMenuOption.svelte`), then the day tickets.
+- **Starting point** (`spot.origins`, preference `spot`,
+  `components/PickerOrigin.svelte`): a city, or "Autour de moi", the first
+  row of the menu (locate icon, "Position de l'appareil, jamais
+  enregistrée"), the device's position (`navigator.geolocation`, asked only
+  when that row is tapped). The position stays in memory for the visit,
   never stored nor sent; only the word `here` is stored, and the position
   is asked again on the next visit (the browser keeps the permission). A
   refusal goes back to the first city with a message.
@@ -1197,10 +1202,18 @@ by `components/PageSpot.svelte`:
   roadmap ("Around me").
 - **Massif**: the payload of the massif of the resort nearest the starting
   point (`nearestMassif`; `App.svelte` loads it on the Spot page). The
-  candidates are its resorts within `radius_min` (180 min); none within
-  reach: the whole massif, with a note.
-- **Day**: today or tomorrow, the whole-day period (`day`) of each KPI;
-  today leaves once the hero KPI's day is over.
+  candidates are its resorts within the longest drive chosen; none within
+  reach: the whole massif, with a note (and the hero says "the best rating
+  in the range", `spot.heroWhyFar`).
+- **Longest drive** (`components/PickerDrive.svelte`, preference `drive`,
+  `readSpotRadius`): a pill "≤ 3 h" opening a menu of `radius_options`
+  (1 h to 8 h, every hour; increasing, `radius_min` among them, checked by
+  `SpotPage`); `radius_min` (180) is the default. Without `radius_options`
+  the radius is a plain label.
+- **Day**: today or tomorrow, two tickets drawn like the time badges
+  (uppercase, radius 6px; the chosen one filled with `--when-today` /
+  `--when-tomorrow`), the whole-day period (`day`) of each KPI; today
+  leaves once the hero KPI's day is over.
 - **Warning band** (`spot.alert`): the highest step of a `scale` KPI at
   `min` or more among the candidates (avalanche danger 4 or 5), in the
   scale's colour, with the resorts named.
@@ -1447,8 +1460,8 @@ the data is unavailable.
   above every view: `--header-h`.
 - **Floating row** (KPI view): one row of Liquid Glass pills, fixed under
   the logo (`--header-float-top`) whether the page is scrolled or not, and
-  lifted with the island while the page scrolls down: the chosen place (pin,
-  deepest level, chevron; a tap opens the place view from it) then the
+  lifted with the island while the page scrolls down: the place pill (pin,
+  the massif shown, chevron; a tap opens the place menu under it) then the
   filter chips (`ChipBar` with `floating`, 2.25rem glass chips, its `lead`
   snippet being the place pill). The page starts under it (the header's
   spacer). Search, appearance and language are in the navigation (next
@@ -1472,7 +1485,7 @@ pages), and
 on that view already scrolls back to the top. On a phone the bar stays
 usable over a page of the Menu (`.nav-layer.over-sheet` in `App.svelte`,
 drawn above the sheet, whose scroll keeps `--page-end` free under its last
-line); it is inert under an expanded tile or the place view. A station page keeps the tab it was opened from (`tabOf`,
+line); it is inert under an expanded tile. A station page keeps the tab it was opened from (`tabOf`,
 tested): Spot from a card, KPI from a ranking, Stations from the list or
 the search.
 
@@ -1538,29 +1551,22 @@ the search.
   coming back to the top, grows both back. Nothing in the page changes
   height, so the page never jumps.
 
-- **Place pill** (place levels): first of the floating row
-  (`components/AppHeader.svelte`), the deepest chosen level with a pin and a
-  chevron (its accessible name gives every level). A tap opens the place
-  view, `components/PickerPlace.svelte`, an expanded window that grows out
-  of the pill (`tiles/parts/TileExpanded.svelte`, the window of the expanded
-  tiles, here without "?"): a header with the massif's mountain
-  illustration, "Lieu", the chosen place in large and its number of
-  resorts, then one section per level (`placeLevels`: continent, shown once
-  there are two; massif; ski area, when the massif has one), each option a
-  row with its number of resorts, the chosen one checked, and "Toutes les
-  stations" first under an area level (back up one level). A choice applies at once; the window stays
-  open while a finer level remains and shrinks back into the pill
-  otherwise (×, Escape and the backdrop close it too).
-  Both are driven by `lib/geoLevels.ts` (`geoState`, `placeLevels`, tested) and the bundled station
-  config (`continents`, `siteStations`, `siteSkiAreas` in `lib/config.ts`):
-  continent (skipped below two) → massif → ski area (`ski_areas` with at
-  least two stations). The former zone level (départements, regions abroad)
-  is gone; a stored path naming one is dropped. One massif is always on the page (its
-  payload): with no massif chosen, the last one stays shown.
-  The chosen place restricts every view to its stations (`viewFor(…, only)` in
-  `lib/kpiView.ts`: ranks, bars, the reliability index and the leader photo
-  follow the subset). The whole path is remembered in `localStorage` (`geo`,
-  migrated from the former `massif`).
+- **Place pill**: first of the floating row, `components/PickerPlace.svelte`
+  (rendered by `components/AppHeader.svelte`): a pin, the massif shown and a
+  chevron (its accessible name says "Massif : Pyrénées. Changer de
+  massif"). A tap opens the **place menu** under it, a native popover in
+  Liquid Glass like the share menu (top layer, left edges aligned with the
+  pill, `menuPosition` of `lib/shareImage.ts`; a tap outside, Escape, a
+  scroll or a resize closes it, the focus goes back to the pill): "Choisir
+  un massif", then the massifs (`placeGroups` of `lib/geoLevels.ts`, under a
+  continent heading once two continents have massifs), each a row with its
+  number of resorts, the one shown checked; one tap chooses it and folds
+  the menu back; "D'autres massifs arriveront bientôt." closes the list.
+  The place stops at the **massif** (since 2026-12-21): the page shows one
+  massif's payload and ranks all its stations; ski areas are folded rows of
+  the rankings and have their own pages. The massif is remembered in
+  `localStorage` (`geo`: `readGeoMassif` keeps the massif of a former path
+  such as `pyrenees/grand-tourmalet`, or reads the older `massif`).
 - **Filter chips** (Spotify-style levels, `components/ChipBar.svelte`): one
   row of glass pills with an icon that scrolls sideways; a chosen chip fills
   with the accent colour and a × (toggle buttons with `aria-pressed`), hides
@@ -2295,7 +2301,7 @@ AGENTS.md §4; scraping must respect the site's terms).
 | Around me ("Autour de moi") on the KPI page | A first chip at the far left of the place bar. Tapped, it keeps the N nearest stations **by road** among those less than one hour's drive from the visitor, nearest first, and every ranking then covers only them, like a chosen zone. Road time, not distance as the crow flies: in the mountains 10 minutes as the crow flies is often 30 minutes by car. Stations of other massifs or across the border (Spain, Andorra) count if they are within the hour | **Position**: browser geolocation, asked only on tap, never stored nor sent anywhere; refused or unavailable, the chip says so and the bar stays as it is. **Road times without a server** (GitHub only, AGENTS.md §4): precompute once a season, with `bluebird reference`, one drive-time isochrone per station (15, 30, 45 and 60 min, from the station's access point), committed as reference data in `config/reference/isochrones/<massif>.geojson`; the site then tests the position against those polygons on the phone (point in polygon) and sorts the stations by the smallest band that contains it. Isochrone source: openrouteservice (free API key, so the owner's approval first) or the FOSSGIS Valhalla instance within its usage policy; never at runtime. **Winter closures**: passes closed from November to May (Tourmalet, Aubisque, Portet d'Aspet…) must be excluded when computing (a closed-roads list in config, sent as avoid polygons), otherwise the times are wrong. **In the code**: a place level kind `near` in `lib/geoLevels.ts` (place chip first, before the massifs), the subset passed to `viewFor(…, only)` as for zones (CONTEXT.md invariant 24); the massif shown is the one with most stations in the subset, or several payloads when the hour spans two massifs | 🟡/🔴 |
 | Value for money | Lift pass price per km of pistes | Prices (scraper) + piste km from `domain_features` | 🔴 |
 | Ski area map | Map tile of pistes and lifts | `domain_features` (already collected) | 🟢 |
-| Alps and cross-border resorts | Northern and Southern Alps, Andorra, Spain, Switzerland, Italy in the place levels (continents, massifs, ski areas, a flag for foreign resorts) | Config only for the navigation, but two limits: **Open-Meteo quota** — the ensemble request weighs every location and member, and ~120 Alpine resorts × 2 bands is ~7 times today's request (split the source by massif, stagger the refreshes or keep one band); **payload size** — ~360 KB for 18 resorts, ~2 MB for a large massif (publish per-zone payloads, or keep the top N plus the chosen zone per ranking) | 🟢/🟡 |
+| Alps and cross-border resorts | Northern and Southern Alps, Andorra, Spain, Switzerland, Italy in the place menu (massifs grouped by continent; ski areas in the rankings; a flag for foreign resorts) | Config only for the navigation, but two limits: **Open-Meteo quota** — the ensemble request weighs every location and member, and ~120 Alpine resorts × 2 bands is ~7 times today's request (split the source by massif, stagger the refreshes or keep one band); **payload size** — ~360 KB for 18 resorts, ~2 MB for a large massif (publish per-zone payloads, or keep the top N plus the chosen zone per ranking) | 🟢/🟡 |
 | Comparator | Two resorts side by side on every KPI | Existing payloads | 🟢 |
 | Place stories | Full-screen stories personalised by the chosen place (massif, ski area): one screen per highlight of the day (leader, value, next two), progress bar, tap or swipe to the next one | Existing payloads narrowed with `viewFor(…, only)` (`lib/geoLevels.ts`); highlights picked by the visibility score (`lib/homeFeed.ts`); a full-window component in the spirit of `AppSheet.svelte` | 🟢 |
 | Animated KPI banners | When the station ranked first has no free photo, the image of a `full` / `banner` tile shows an animation of its KPI instead of the static illustration: falling snow (snow, snow alert, powder), sun rays (bluebird day, full sun, mild day), drifting clouds or fog (white day), twinkling stars (starry night), a setting sun (sunset), gusts and swaying cables (lifts in the wind), blowing snow (wind-blown snow), snow cannons (snowmaking)… | Extend `tiles/parts/TileArt.svelte`: one animated SVG/CSS scene per KPI (a `scene` per KPI or tile in `tiles.yaml`, default from the KPI), used only when `visual: photo` finds no photo (`lib/photos.ts`). No library, no video: inline SVG with CSS animations on transform/opacity only, paused when the tile is off screen (IntersectionObserver) or turned over, static frame with `prefers-reduced-motion`, colours from tokens (light and dark). Keep it inside the banner: the page background stays plain (CONTEXT.md invariant 14) | 🟢 |

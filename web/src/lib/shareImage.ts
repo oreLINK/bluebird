@@ -316,9 +316,12 @@ export function luminance([r, g, b]: readonly number[]): number {
 }
 
 /**
- * Where the share menu opens: above its button, its right edge on the
- * button's right edge, kept `margin` px inside the window; below the
- * button when there is no room above. Coordinates of the window.
+ * Where a menu opens from its button: by default (the share menu) above
+ * it, its right edge on the button's right edge, below the button when
+ * there is no room above; `align: 'start'` lines up the left edges and
+ * `prefer: 'below'` opens below unless only the room above fits (the place
+ * menu under its header pill). Kept `margin` px inside the window;
+ * coordinates of the window.
  */
 export function menuPosition(
   button: { left: number; right: number; top: number; bottom: number },
@@ -326,9 +329,13 @@ export function menuPosition(
   view: { width: number; height: number },
   gap = 10,
   margin = 8,
+  { align = 'end', prefer = 'above' }: { align?: 'start' | 'end'; prefer?: 'above' | 'below' } = {},
 ): { left: number; top: number; above: boolean } {
-  const left = Math.max(margin, Math.min(view.width - margin - menu.width, button.right - menu.width));
-  const above = button.top - gap - menu.height >= margin;
+  const edge = align === 'start' ? button.left : button.right - menu.width;
+  const left = Math.max(margin, Math.min(view.width - margin - menu.width, edge));
+  const roomAbove = button.top - gap - menu.height >= margin;
+  const roomBelow = button.bottom + gap + menu.height <= view.height - margin;
+  const above = prefer === 'above' ? roomAbove : !roomBelow && roomAbove;
   const top = above
     ? button.top - gap - menu.height
     : Math.min(view.height - margin - menu.height, button.bottom + gap);

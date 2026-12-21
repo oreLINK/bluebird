@@ -2,11 +2,11 @@
   The Spot page, the site's home (route `home`): the best resorts within
   reach of a starting point (config/layout.yaml `spot`, lib/spot.ts).
 
-  On top, a row of glass controls: the place pill (the starting point: a
-  city or "Autour de moi"; a tap opens PickerOrigin.svelte from its box),
-  the locate button (the device's position, asked on demand, kept in memory
-  only), the day (today or tomorrow; today leaves once its whole day is
-  over) and the radius. Then a warning band when a resort within reach is at
+  On top, a row of controls: the starting point (PickerOrigin.svelte: a
+  glass pill and its menu, "Autour de moi" then the cities), the longest
+  drive (PickerDrive.svelte, `spot.radius_options`, 3 h by default,
+  preference `drive`) and the day (two tickets in the colours of the time
+  badges, today or tomorrow; today leaves once its whole day is over). Then a warning band when a resort within reach is at
   a high avalanche danger, "Ton spot du jour" (TileSpotHero.svelte) and one
   row per section, each a sideways list of TileSpot.svelte cards ("Tout voir"
   shows every resort of the row). Driving times are estimates, said once at
@@ -22,6 +22,7 @@
     type SpotDay,
     driveParts,
     reachOf,
+    readSpotRadius,
     skiDayOf,
     spotAlert,
     spotDays,
@@ -32,8 +33,11 @@
   import TileSpotHero from '../tiles/spot/TileSpotHero.svelte';
   import type { Attachment } from 'svelte/attachments';
   import { prefersReducedMotion } from 'svelte/motion';
+  import { readPref, writePref } from '../lib/prefs';
   import AppMessage from './AppMessage.svelte';
   import Icon from './Icon.svelte';
+  import PickerDrive from './PickerDrive.svelte';
+  import PickerOrigin from './PickerOrigin.svelte';
 
   let {
     payload,
@@ -41,13 +45,12 @@
     now,
     from,
     massifId,
+    origin,
     placeName,
-    placeOpen = false,
     locating = false,
     locateError = false,
     onretry,
-    onplace,
-    onlocate,
+    onorigin,
   }: {
     payload: MassifDaily | null;
     status: 'loading' | 'ready' | 'empty' | 'error';
@@ -56,19 +59,22 @@
     from: LatLon;
     /** The massif read (the nearest one). */
     massifId: string;
+    /** The starting point chosen: an origin id or `here`. */
+    origin: string;
     placeName: string;
-    /** The starting point view is open (its pill is pressed). */
-    placeOpen?: boolean;
     locating?: boolean;
     locateError?: boolean;
     onretry: () => void;
-    onplace: (from: DOMRect) => void;
-    onlocate: () => void;
+    /** Called with an origin id or `here`. */
+    onorigin: (id: string) => void;
   } = $props();
 
   const uid = $props.id();
   const spot = layout.spot!;
   let chosenDay = $state<SpotDay>('today');
+  /** The longest drive (minutes), remembered on the device. */
+  let radiusMin = $state(readSpotRadius(readPref('drive'), spot));
+  const reachConfig = $derived({ ...spot, radius_min: radiusMin });
   /** Rows showing all their cards ("Tout voir"). */
   let opened = $state<string[]>([]);
 
@@ -81,8 +87,8 @@
       : i18n.t('spot.hours', { h: String(hours), m: String(m).padStart(2, '0') });
   }
 
-  const radius = $derived(driveText(spot.radius_min));
-  const reach = $derived(reachOf(siteStations, massifId, from, spot));
+  const radius = $derived(driveText(radiusMin));
+  const reach = $derived(reachOf(siteStations, massifId, from, reachConfig));
   const days = $derived(payload ? spotDays(payload, spot, now) : []);
   const day = $derived(days.includes(chosenDay) ? chosenDay : (days[0] ?? chosenDay));
   const skiDay = $derived(payload ? skiDayOf(payload, day, now) : '');
@@ -95,7 +101,10 @@
     return view ? shortName(view, id) : (siteStations.find((s: SiteStation) => s.id === id)?.shortName ?? id);
   };
 
-  let pill = $state<HTMLButtonElement>();
+  function chooseRadius(minutes: number) {
+    radiusMin = minutes;
+    writePref('drive', String(minutes));
+  }
 
   function toggle(id: string) {
     opened = opened.includes(id) ? opened.filter((o) => o !== id) : [...opened, id];
@@ -135,33 +144,18 @@
   <h1 class="visually-hidden">{i18n.t('spot.title')}</h1>
 
   <div class="controls">
-    <button
-      type="button"
-      class="pill place"
-      bind:this={pill}
-      aria-expanded={placeOpen}
-      aria-label="{i18n.t('spot.place')} : {placeName}"
-      onclick={() => pill && onplace(pill.getBoundingClientRect())}
-    >
-      <Icon name="pin" size={17} />
-      <span class="place-name">{locating ? i18n.t('spot.locating') : placeName}</span>
-      <Icon name="chevron" size={15} />
-    </button>
-    <button
-      type="button"
-      class="glass-round locate"
-      class:busy={locating}
-      aria-label={i18n.t('spot.locate')}
-      aria-busy={locating}
-      onclick={onlocate}
-    >
-      <Icon name="locate" size={19} />
-    </button>
-    <div class="pill days" role="group" aria-label={i18n.t('spot.day')}>
+    <PickerOrigin chosen={origin} {placeName} {locating} onchoose={onorigin} />
+    {#if spot.radius_options?.length}
+      <PickerDrive minutes={radiusMin} options={spot.radius_options} text={driveText} onchoose={chooseRadius} />
+    {:else}
+      <span class="radius"><Icon name="clock" size={15} />{i18n.t('spot.radius', { time: radius })}</span>
+    {/if}
+    <div class="days" role="group" aria-label={i18n.t('spot.day')}>
       {#each ['today', 'tomorrow'] as const as option (option)}
         <button
           type="button"
           class="day"
+          data-when={option}
           aria-pressed={day === option}
           disabled={payload !== null && !days.includes(option)}
           onclick={() => (chosenDay = option)}
@@ -170,7 +164,6 @@
         </button>
       {/each}
     </div>
-    <span class="radius"><Icon name="clock" size={15} />{i18n.t('spot.radius', { time: radius })}</span>
   </div>
 
   {#if locateError}
@@ -222,7 +215,7 @@
       <TileSpotHero
         {hero}
         eyebrow={i18n.t(day === 'today' ? 'spot.heroToday' : 'spot.heroTomorrow')}
-        why={i18n.t('spot.heroWhy', { time: radius })}
+        why={reach.far ? i18n.t('spot.heroWhyFar') : i18n.t('spot.heroWhy', { time: radius })}
         drive={driveText(hero.card.minutes)}
         {iconOf}
       />
@@ -307,76 +300,45 @@
     gap: 8px;
   }
 
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    height: 2.5rem;
-    border: 1px solid var(--glass-edge);
-    border-radius: 999px;
-    background: var(--nav-glass);
-    -webkit-backdrop-filter: blur(22px) saturate(170%);
-    backdrop-filter: blur(22px) saturate(170%);
-    box-shadow:
-      inset 0 1px 0 var(--glass-hi),
-      var(--float-shadow);
-    color: var(--ink);
-  }
-
-  .place {
-    gap: 7px;
-    max-width: 100%;
-    padding: 0 14px 0 12px;
-    font: inherit;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .place :global(svg:first-child) {
-    color: var(--brand);
-  }
-
-  .place-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .locate {
-    --glass-round-size: 2.5rem;
-  }
-
-  .locate.busy :global(svg) {
-    animation: pulse 1s ease-in-out infinite alternate;
-  }
-
-  @keyframes pulse {
-    to {
-      opacity: 0.35;
-    }
-  }
-
+  /* The day: two tickets like the time badges (BadgeTime.svelte), the
+     chosen one filled with the colour of its day. */
   .days {
-    padding: 3px;
+    display: inline-flex;
+    gap: 6px;
   }
 
   .day {
-    height: 100%;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 999px;
-    background: none;
+    position: relative;
+    height: 2.125rem;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface-2);
     color: var(--ink-soft);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     cursor: pointer;
   }
 
+  /* A 44 px tap target around the 34 px ticket. */
+  .day::after {
+    content: '';
+    position: absolute;
+    inset: -5px -3px;
+  }
+
   .day[aria-pressed='true'] {
-    background: var(--brand);
-    color: var(--on-brand);
+    border-color: transparent;
+    background: var(--when-today);
+    color: var(--when-ink);
+  }
+
+  .day[data-when='tomorrow'][aria-pressed='true'] {
+    background: var(--when-tomorrow);
   }
 
   .day:disabled {
@@ -384,7 +346,6 @@
     cursor: default;
   }
 
-  .place:focus-visible,
   .day:focus-visible,
   .see-all:focus-visible {
     outline: 3px solid var(--focus);
@@ -402,14 +363,6 @@
     color: var(--ink-soft);
     font-size: 0.8125rem;
     font-weight: 600;
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .pill {
-      background: var(--surface);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
   }
 
   .note,
@@ -593,8 +546,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .skeleton,
-    .locate.busy :global(svg) {
+    .skeleton {
       animation: none;
     }
   }

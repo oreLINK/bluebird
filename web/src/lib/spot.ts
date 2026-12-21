@@ -254,6 +254,15 @@ export function spotAlert(
   return step ? { kpi, step, stationIds: hits.map((i) => i.stationId) } : null;
 }
 
+/**
+ * The longest drive chosen (preference `drive`, minutes): one of
+ * `radius_options`, else `radius_min`, the default.
+ */
+export function readSpotRadius(stored: string | null, spot: Pick<SpotPage, 'radius_min' | 'radius_options'>): number {
+  const minutes = Number(stored);
+  return (spot.radius_options ?? []).includes(minutes) ? minutes : spot.radius_min;
+}
+
 /** The stored starting point (preference `spot`): an origin id or `here` (the device's position). */
 export function readSpotOrigin(stored: string | null, spot: Pick<SpotPage, 'origins'>): string {
   if (stored === 'here') return 'here';

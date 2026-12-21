@@ -156,6 +156,14 @@ describe('menuPosition', () => {
     expect(at).toEqual({ left: 102, top: 252, above: true });
   });
 
+  it('opens below a header pill, left edges aligned, when asked', () => {
+    const at = menuPosition({ left: 16, right: 148, top: 78, bottom: 114 }, menu, view, 10, 8, {
+      align: 'start',
+      prefer: 'below',
+    });
+    expect(at).toEqual({ left: 16, top: 124, above: false });
+  });
+
   it('opens below a button near the top, and stays inside the window', () => {
     const at = menuPosition({ left: 2, right: 34, top: 60, bottom: 92 }, menu, view);
     expect(at.above).toBe(false);

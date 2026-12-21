@@ -7,9 +7,9 @@
       (`scrolled`), the page fades into the background colour (`.edge`): no
       bar, no line.
     - on the KPI view, a row of floating Liquid Glass pills, fixed under the
-      logo (it follows the island up when the page scrolls down): the chosen
-      place (pin, deepest level of lib/geoLevels.ts, chevron; a tap opens the
-      place view, PickerPlace.svelte, grown out of it), then the filter chips
+      logo (it follows the island up when the page scrolls down): the place
+      pill (PickerPlace.svelte: pin, the massif shown, chevron; a tap opens
+      the place menu under it), then the filter chips
       (ChipBar.svelte; a chosen chip fills, with a ×, and hides the others,
       then its next levels follow in the same row). The page starts below it.
   Only transforms and opacity move (smooth on phones); all still with reduced
@@ -30,19 +30,18 @@
   import { type SiteStation, massifs, skiAreaOf, stationFlags } from '../lib/config';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import type { FilterChip } from '../lib/filterLevels';
-  import type { Localized } from '../lib/generated/massifs';
   import { router } from '../lib/router.svelte';
   import { HOME } from '../lib/routes';
   import AppLogo from './AppLogo.svelte';
   import ChipBar from './ChipBar.svelte';
   import FlagCountry from './FlagCountry.svelte';
   import Icon from './Icon.svelte';
+  import PickerPlace from './PickerPlace.svelte';
 
   let {
     filters,
     onselectfilter,
-    placeNames,
-    placeOpen,
+    massifId,
     onplace,
     bars = true,
     compact = false,
@@ -55,11 +54,10 @@
     filters: FilterChip[];
     /** Called with the chip `key`. */
     onselectfilter: (key: string) => void;
-    /** The place shown, level by level ("Pyrénées", "Hautes-Pyrénées"). */
-    placeNames: Localized[];
-    placeOpen: boolean;
-    /** Opens the place view, grown from the place pill's box. */
-    onplace: (from: DOMRect) => void;
+    /** The massif shown (the place pill). */
+    massifId: string;
+    /** Called with the massif chosen in the place menu. */
+    onplace: (massifId: string) => void;
     /** Show the place and the filters (the KPI view only). */
     bars?: boolean;
     /** The page scrolls down: the logo shrinks into its island. */
@@ -80,27 +78,11 @@
   const stationArea = $derived(station ? skiAreaOf(station.massifId, station.skiArea) : undefined);
   const flags = $derived(station ? stationFlags(station) : []);
 
-  const placeText = $derived(placeNames.map((n) => i18n.pick(n)));
-  const placeLabel = $derived(i18n.t('place.open', { place: placeText.join(', ') }));
   const chips = $derived(filters.map((c) => ({ ...c, removable: c.pressed })));
-
-  const openPlace = (event: MouseEvent) =>
-    onplace((event.currentTarget as HTMLElement).getBoundingClientRect());
 </script>
 
 {#snippet placePill()}
-  <button
-    type="button"
-    class="place-pill"
-    aria-haspopup="dialog"
-    aria-expanded={placeOpen}
-    aria-label={placeLabel}
-    onclick={openPlace}
-  >
-    <Icon name="pin" size={16} class="pin" />
-    <span class="place-pill-text">{placeText.at(-1)}</span>
-    <Icon name="chevron" size={14} class="open" />
-  </button>
+  <PickerPlace {massifId} onchoose={onplace} />
   <span class="divider" aria-hidden="true"></span>
 {/snippet}
 
@@ -423,51 +405,6 @@
     flex: none;
   }
 
-  .place-pill {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 6px;
-    min-height: 2.25rem;
-    max-width: 14rem;
-    padding: 0 12px 0 10px;
-    border: 1px solid var(--glass-edge);
-    border-radius: 999px;
-    background: var(--nav-glass);
-    -webkit-backdrop-filter: blur(22px) saturate(170%);
-    backdrop-filter: blur(22px) saturate(170%);
-    box-shadow:
-      inset 0 1px 0 var(--glass-hi),
-      var(--float-shadow);
-    color: var(--ink);
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .place-pill-text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .place-pill :global(.pin) {
-    flex: none;
-    color: var(--prob-high);
-  }
-
-  .place-pill :global(.open) {
-    flex: none;
-    color: var(--ink-faint);
-  }
-
-  .place-pill:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
-  }
-
   .divider {
     flex: none;
     align-self: stretch;
@@ -478,8 +415,7 @@
 
   @media (prefers-reduced-transparency: reduce) {
     .island,
-    .identity-pill,
-    .place-pill {
+    .identity-pill {
       background: var(--surface);
     }
   }

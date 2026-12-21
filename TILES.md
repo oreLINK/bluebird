@@ -149,11 +149,11 @@ of the solo tiles:
   tile** (`TileRankingExpanded.svelte`) on that period, in the window shared
   with the expanded solo tile (`parts/TileExpanded.svelte`: the same morph,
   "?" and × at the top right). Its header: the tile's image under the
-  shade, the chosen place pill ("Pyrénées › Grand Tourmalet"), then for
-  each period the title and time badge, the leader's value, name and dots,
+  shade, the place pill ("Pyrénées"), then for each period the title, the
+  leader's value (a toned band: in its metal with its medal), name and dots,
   and the KPI's sentence for that value when it has `verdicts`; it swipes
-  through the periods like the tile. Below: the time badge and exact date
-  (`slotWhen`), "Classement complet" with the number of resorts, and every
+  through the periods like the tile. Below: the time badge (the only one of
+  the window) and the exact date (`slotWhen`), "Classement complet" with the number of resorts, and every
   resort of the place (`TileRankingRow.svelte`: rank, name and dots, bar,
   value pill, then a small round Liquid Glass arrow, 1.75rem, `.glass-round`
   of `base.css` with a `--line` ring, the same recipe as the back buttons;
@@ -939,7 +939,7 @@ Two `compact` tiles plus one gap equal one `full` / `banner` tile (2 × 172
 | Floating chips and place pill (under the header's island) | `--nav-glass`, blur 22px saturate(170%), 1px `--glass-edge`, inset `--glass-hi`, `--float-shadow`; 2.25rem high; chosen: `--brand`; opaque `--surface` with reduced transparency |
 | Mood chip | `--surface` inside a 1px border of the `--mood-*` band, text in the same band (`background-clip: text`), both sliding left to right over 4 s (the band repeats once over 200 % of the chip); chosen: the `--mood-fill-*` band with white text; static with reduced motion. The only moving chip, never a page background |
 | Place pill and buttons of the expanded tiles | `--expanded-glass` (white 62 % light, midnight 55 % dark), blur 12px saturate(140%), buttons with a 1px `--glass-edge`; opaque `--surface` with reduced transparency |
-| Floating menu (share menu) | `--menu-glass` (white 62 % light, midnight 52 % dark), 1px `--glass-edge`, `inset 0 1px 0 --glass-hi` + `--menu-shadow`, `backdrop-filter: blur(24px) saturate(180%)`, radius `--radius-l`; rows on `--menu-row` when hovered or focused; opaque `--surface` with reduced transparency |
+| Floating menu (share menu, place menu, the Spot page's starting point and longest drive: `AppMenu.svelte`) | `--menu-glass` (white 62 % light, midnight 52 % dark), 1px `--glass-edge`, `inset 0 1px 0 --glass-hi` + `--menu-shadow`, `backdrop-filter: blur(24px) saturate(180%)`, radius `--radius-l`; rows on `--menu-row` when hovered or focused; opaque `--surface` with reduced transparency |
 
 Every glass surface falls back to its opaque colour with
 `prefers-reduced-transparency: reduce` and without `backdrop-filter`.
