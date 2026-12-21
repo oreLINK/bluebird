@@ -4,13 +4,17 @@ export type GroomingEnd = string;
 export type LiftsOpen = string;
 export type Id = string;
 export type Name = string;
+/**
+ * Compact name displayed in the tiles; defaults to `name`.
+ */
+export type ShortName = string | null;
 export type SkiAreas = SkiArea[];
 export type Id1 = string;
 export type Name1 = string;
 /**
  * Compact name displayed in the tiles; defaults to `name`.
  */
-export type ShortName = string | null;
+export type ShortName1 = string | null;
 export type Lat = number;
 export type Lon = number;
 export type Base = number;
@@ -34,11 +38,11 @@ export type LiftsOpen1 = string | null;
 export type Website = string | null;
 export type Enabled = boolean;
 /**
- * Sub-massif of the station (`zones` of config/massifs.yaml).
+ * ISO 3166-1 alpha-2 code of the resort's country (its flag abroad).
  */
-export type Zone = string | null;
+export type Country = string;
 /**
- * Linked ski area it belongs to (`ski_areas` of its file).
+ * Ski area (domaine) it belongs to (`ski_areas` of its file): its page is then stations/<massif>/<ski_area>/<station>/.
  */
 export type SkiArea1 = string | null;
 export type Id2 = string;
@@ -64,7 +68,7 @@ export type Url = string;
  */
 export type Webcams = Webcam[];
 /**
- * Other countries a cross-border ski area reaches (ISO 3166-1 alpha-2), shown as extra flags on the station page and in the search; the zone gives the first one.
+ * Other countries a cross-border ski area reaches (ISO 3166-1 alpha-2), shown as extra flags on the station page and in the search; `country` gives the first one.
  */
 export type Countries = string[];
 /**
@@ -89,12 +93,15 @@ export interface StationDefaults {
   lifts_open?: LiftsOpen;
 }
 /**
- * A linked ski area spanning several stations (Les 3 Vallées, Portes du Soleil…),
- * level 3 of the massif bar; its stations may sit in several zones or countries.
+ * A ski area (domaine) linking several stations (Grand Tourmalet, Portes du
+ * Soleil…), the level between the massif and the station; its stations may sit in
+ * several countries. Its values are those of its stations (one picked per KPI,
+ * `domain` of config/kpis.yaml); its page lists them.
  */
 export interface SkiArea {
   id: Id;
   name: Name;
+  short_name?: ShortName;
 }
 /**
  * A ski resort.
@@ -102,7 +109,7 @@ export interface SkiArea {
 export interface Station {
   id: Id1;
   name: Name1;
-  short_name?: ShortName;
+  short_name?: ShortName1;
   lat: Lat;
   lon: Lon;
   elevation: Elevation;
@@ -111,7 +118,7 @@ export interface Station {
   lifts_open?: LiftsOpen1;
   website?: Website;
   enabled?: Enabled;
-  zone?: Zone;
+  country?: Country;
   ski_area?: SkiArea1;
   webcams?: Webcams;
   countries?: Countries;

@@ -9,6 +9,10 @@
 # A driver produced by the Aggregator but not listed here is not displayed.
 #
 # `filters` lists the filter-bar chips (config/filters.yaml) the KPI appears under.
+# `domain` (max by default, or min) picks the station that stands for a ski
+# area (domaine, `ski_areas` of config/stations/) in the rankings: the highest
+# value for an asset or a danger (the best snow, the worst avalanche risk), the
+# lowest for a nuisance (the least likely white day).
 # `periods` lists the periods (config/periods.yaml) a live KPI is computed for:
 # one result per station, period and ski day of the horizon.
 #
@@ -352,6 +356,7 @@ kpis:
 
   - id: whiteout_chance
     aggregator: whiteout_chance
+    domain: min             # a ski area shows its best side: its lowest chance
     filters: [sky]
     periods: [day]   # a white *day*: today and tomorrow
     visibility: { priority: 0.75, floor: 0.4, strong: 0.8 }
@@ -608,6 +613,7 @@ kpis:
 
   - id: hard_snow_chance
     aggregator: hard_snow_chance
+    domain: min             # a ski area shows its best side: its lowest chance
     filters: [snow-quality]
     periods: [day, morning]
     visibility: { priority: 0.7, floor: 0.25, strong: 0.6 }
@@ -665,6 +671,7 @@ kpis:
 
   - id: heavy_snow_chance
     aggregator: heavy_snow_chance
+    domain: min             # a ski area shows its best side: its lowest chance
     filters: [snow-quality]
     periods: [day, midday, afternoon]
     visibility: { priority: 0.6, floor: 0.4, strong: 0.8 }
@@ -890,6 +897,7 @@ kpis:
   # 🧣 Comfort
   - id: wind_chill_chance
     aggregator: wind_chill_chance
+    domain: min             # a ski area shows its best side: its lowest chance
     filters: [comfort]
     periods: [day, morning, midday, afternoon]
     visibility: { priority: 0.7, floor: -15, strong: -30, alert: -28 }
@@ -1003,6 +1011,7 @@ kpis:
   # 🚗 Getting there
   - id: chains_chance
     aggregator: chains_chance
+    domain: min             # a ski area shows its best side: its lowest chance
     filters: [access]
     periods: [day]
     visibility: { priority: 0.85, floor: 0.25, strong: 0.6, alert: 0.6 }
@@ -1059,6 +1068,7 @@ kpis:
 
   - id: lift_wind_chance
     aggregator: lift_wind_chance
+    domain: min             # a ski area shows its best side: its lowest chance
     filters: [access]
     periods: [day, morning, midday, afternoon]
     visibility: { priority: 0.85, floor: 45, strong: 70, alert: 60 }
@@ -1286,11 +1296,12 @@ kpis:
     periods: [day]
     visibility: { priority: 1.0, floor: 75, strong: 93 }
     verdicts:
-      - { max: 64, text: { fr: "Piquette : mieux vaut attendre.", en: "Plonk: better wait.", es: "Peleón: mejor esperar." } }
-      - { max: 74, text: { fr: "Petit cru : skiable, sans plus.", en: "Table wine: skiable, no more.", es: "Joven: esquiable, sin más." } }
-      - { max: 84, text: { fr: "Bon cru : une bonne journée, avec un bémol.", en: "Fine vintage: a good day, with a catch.", es: "Crianza: buen día, con algún pero." } }
-      - { max: 92, text: { fr: "Premier cru : tout est réuni.", en: "Premier cru: everything comes together.", es: "Reserva: se reúne todo." } }
-      - { text: { fr: "Grand cru : une journée à ne pas manquer.", en: "Grand cru: a day not to be missed.", es: "Gran reserva: un día que no hay que perderse." } }
+      # The cru is named by the medal beside the value: the sentence never repeats it.
+      - { max: 64, text: { fr: "Mieux vaut attendre un meilleur jour.", en: "Better wait for a better day.", es: "Mejor esperar a un día mejor." } }
+      - { max: 74, text: { fr: "Skiable, mais sans grand plaisir.", en: "Skiable, but no great pleasure.", es: "Esquiable, pero sin gran disfrute." } }
+      - { max: 84, text: { fr: "Une bonne journée, avec un bémol.", en: "A good day, with a catch.", es: "Un buen día, con algún pero." } }
+      - { max: 92, text: { fr: "Tout est réuni pour une belle journée.", en: "Everything comes together for a great day.", es: "Todo se reúne para un gran día." } }
+      - { text: { fr: "Une journée à ne pas manquer.", en: "A day not to be missed.", es: "Un día que no hay que perderse." } }
     name: { fr: Millésime, en: Vintage, es: Añada }
     description:
       fr: Note sur 100 de la journée de ski, comme celle des vins, de l'enneigement au confort, pour choisir sa station d'un coup d'œil.

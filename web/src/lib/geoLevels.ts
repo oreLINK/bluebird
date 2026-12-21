@@ -1,27 +1,27 @@
 /**
- * Levels of the massif bar, like the filter bar (lib/filterLevels.ts), but for
- * places (unit-tested):
- *   1. massif        config/massifs.yaml (Pyrénées, Alpes du Nord…)
- *   2. zone          its `zones`: the département in France, the country or
- *                    region abroad (Andorre, Aragon, Valais…); skipped below
- *                    two zones with stations. One mixed list: the French
- *                    zones first, then the foreign ones with their flag
- *                    (🇪🇸 Aragon, 🇦🇩 Andorre)
- *   3. linked area   `ski_areas` of config/stations/<massif>.yaml with at least
- *                    two stations, offered under every zone where it has one;
- *                    choosing it keeps all its stations, whatever their zone or
- *                    country (Portes du Soleil: Avoriaz, Morzine, Champéry)
- * The page always shows one massif (its refreshed payload): removing the
- * massif chip lists the massifs again and keeps the last one on the page.
- * Tiles keep ranking stations, restricted to the chosen place (`stationIds`).
+ * Place levels of the KPI view, like the filter bar (lib/filterLevels.ts), but
+ * for places (unit-tested). The places run Monde > Continent > Massif >
+ * Domaine > Station; the world is the root and a station is never a level
+ * (the rankings list them), so the levels are:
+ *   1. continent     `continents` of config/massifs.yaml, skipped below two
+ *                    continents with massifs (one today: Europe)
+ *   2. massif        config/massifs.yaml (Pyrénées, Alpes du Nord…)
+ *   3. ski area      `ski_areas` of config/stations/<massif>.yaml (domaine:
+ *                    Grand Tourmalet, Portes du Soleil) with at least two
+ *                    stations; choosing it keeps all its stations, whatever
+ *                    their country
+ * A skipped level takes no place in the path (`[massif, area]` today). The
+ * page always shows one massif (its refreshed payload): removing the massif
+ * chip lists the massifs again and keeps the last one on the page. Tiles keep
+ * ranking stations, restricted to the chosen place (`stationIds`).
  */
-import type { Massif, SiteSkiArea, SiteStation } from './config';
+import type { Continent, Massif, SiteSkiArea, SiteStation } from './config';
 import type { FilterChip } from './filterLevels';
 import type { Localized } from './generated/massifs';
-import { localizedFrom, sameInAll } from './i18n/core';
+import { sameInAll } from './i18n/core';
 
 export interface GeoState {
-  /** The path actually applied: `[massif]`, `[massif, zone]`, `[massif, zone, ski area]`. */
+  /** The path actually applied: `[massif]`, `[massif, ski area]`, the continent first when offered. */
   path: string[];
   chips: FilterChip[];
   /** The massif whose data the page shows. */
@@ -30,21 +30,13 @@ export interface GeoState {
   stationIds: Set<string> | null;
 }
 
-/** The site's home country: its zones come first and carry no flag. */
+/** The site's home country: its resorts carry no flag. */
 export const HOME_COUNTRY = 'FR';
 
 /** Flag emoji of an ISO 3166-1 alpha-2 code ('ES' → 🇪🇸); '' for anything else. */
 export function flagOf(country: string | null | undefined): string {
   if (!country || !/^[A-Z]{2}$/.test(country)) return '';
   return String.fromCodePoint(...[...country].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
-}
-
-/** A zone's chip label: its name, with its flag when it is abroad. */
-function zoneLabel(zone: { name: Localized; country?: string | null }): Localized {
-  const country = zone.country ?? HOME_COUNTRY;
-  if (country === HOME_COUNTRY) return zone.name;
-  const flag = flagOf(country);
-  return localizedFrom((l) => `${flag} ${zone.name[l]}`);
 }
 
 const chip = (level: number, id: string, name: Localized, pressed: boolean): FilterChip => ({
@@ -55,8 +47,13 @@ const chip = (level: number, id: string, name: Localized, pressed: boolean): Fil
   pressed,
 });
 
+/** Continents with at least one massif, in configuration order. */
+function shownContinents(continents: Continent[], massifs: Massif[]): Continent[] {
+  return continents.filter((c) => massifs.some((m) => m.continent === c.id));
+}
+
 /**
- * What the massif bar and the rankings show for a place path. `fallback` is
+ * What the place bar and the rankings show for a place path. `fallback` is
  * the massif kept on the page when no massif is chosen (the last one).
  */
 export function geoState(
@@ -65,82 +62,73 @@ export function geoState(
   stations: SiteStation[],
   skiAreas: SiteSkiArea[],
   fallback: string,
+  continents: Continent[] = [],
 ): GeoState {
-  const massif = massifs.find((m) => m.id === path[0]);
-  if (!massif) {
-    return {
-      path: [],
-      chips: massifs.map((m) => chip(1, m.id, m.name, false)),
-      massifId: massifs.some((m) => m.id === fallback) ? fallback : (massifs[0]?.id ?? ''),
-      stationIds: null,
-    };
+  const kept: string[] = [];
+  const chips: FilterChip[] = [];
+  const keepMassif = (list: Massif[]) =>
+    list.some((m) => m.id === fallback) ? fallback : (list[0]?.id ?? massifs[0]?.id ?? '');
+
+  // Level 1: continents, when there are two or more.
+  let inContinent = massifs;
+  const shown = shownContinents(continents, massifs);
+  if (shown.length >= 2) {
+    const continent = shown.find((c) => c.id === path[0]);
+    if (!continent) {
+      chips.push(...shown.map((c) => chip(1, c.id, c.name, false)));
+      return { path: [], chips, massifId: keepMassif(massifs), stationIds: null };
+    }
+    kept.push(continent.id);
+    chips.push(chip(1, continent.id, continent.name, true));
+    inContinent = massifs.filter((m) => m.continent === continent.id);
   }
-  const kept = [massif.id];
-  const chips = [chip(1, massif.id, massif.name, true)];
+
+  // Level 2: massifs (always offered: the page shows one).
+  const massifLevel = kept.length + 1;
+  const massif = inContinent.find((m) => m.id === path[kept.length]);
+  if (!massif) {
+    chips.push(...inContinent.map((m) => chip(massifLevel, m.id, m.name, false)));
+    return { path: [...kept], chips, massifId: keepMassif(inContinent), stationIds: null };
+  }
+  kept.push(massif.id);
+  chips.push(chip(massifLevel, massif.id, massif.name, true));
   const done = (stationIds: Set<string> | null): GeoState => ({
     path: kept,
     chips,
     massifId: massif.id,
     stationIds,
   });
+
+  // Level 3: ski areas with at least two stations.
   const ofMassif = stations.filter((s) => s.massifId === massif.id);
-
-  // Level 2: zones with stations (skipped below two).
-  let inZone = ofMassif;
-  let zoneChosen = false;
-  const isHome = (z: { country?: string | null }) => (z.country ?? HOME_COUNTRY) === HOME_COUNTRY;
-  const withStations = (massif.zones ?? []).filter((z) => ofMassif.some((s) => s.zone === z.id));
-  // One mixed list: the French départements first, then the foreign regions.
-  const zones = [...withStations.filter(isHome), ...withStations.filter((z) => !isHome(z))];
-  if (zones.length >= 2) {
-    const zone = zones.find((z) => z.id === path[kept.length]);
-    const level = kept.length + 1;
-    if (!zone) {
-      chips.push(...zones.map((z) => chip(level, z.id, zoneLabel(z), false)));
-      return done(null);
-    }
-    kept.push(zone.id);
-    chips.push(chip(level, zone.id, zoneLabel(zone), true));
-    inZone = ofMassif.filter((s) => s.zone === zone.id);
-    zoneChosen = true;
-  }
-
-  // Level 3: linked areas with at least two stations, one of them in the zone.
   const members = (areaId: string) => ofMassif.filter((s) => s.skiArea === areaId);
-  const areas = skiAreas.filter(
-    (d) =>
-      d.massifId === massif.id &&
-      members(d.id).length >= 2 &&
-      inZone.some((s) => s.skiArea === d.id),
-  );
-  const inZoneIds = zoneChosen ? new Set(inZone.map((s) => s.id)) : null;
-  if (areas.length === 0) return done(inZoneIds);
+  const areas = skiAreas.filter((d) => d.massifId === massif.id && members(d.id).length >= 2);
+  if (areas.length === 0) return done(null);
   const area = areas.find((d) => d.id === path[kept.length]);
   const level = kept.length + 1;
-  const label = (name: string): Localized => sameInAll(name);
   if (!area) {
-    chips.push(...areas.map((d) => chip(level, d.id, label(d.name), false)));
-    return done(inZoneIds);
+    chips.push(...areas.map((d) => chip(level, d.id, sameInAll(d.name), false)));
+    return done(null);
   }
   kept.push(area.id);
-  chips.push(chip(level, area.id, label(area.name), true));
+  chips.push(chip(level, area.id, sameInAll(area.name), true));
   return done(new Set(members(area.id).map((s) => s.id)));
 }
 
 /** One level of the place view (PickerPlace.svelte): every option, the chosen one marked. */
 export interface PlaceLevel {
-  /** Position in the path: 0 = massif. */
+  /** Position in the path. */
   depth: number;
-  kind: 'massif' | 'zone' | 'area';
-  /** Stations of the level above (the "every station" row of a zone or area level). */
+  kind: 'continent' | 'massif' | 'area';
+  /** Stations of the level above (the "every station" row of an area level). */
   total: number;
   options: { id: string; name: Localized; count: number; chosen: boolean }[];
 }
 
 /**
  * Every place level of `path` with all its options, not only the chosen
- * ones (geoState hides the siblings of a chosen chip): the massifs, the zones
- * of the chosen massif, the linked areas of the chosen zone, each with its
+ * ones (geoState hides the siblings of a chosen chip): the continents (when
+ * two or more), the massifs, the ski areas of the chosen massif, each with its
  * number of stations. Choosing option `id` of level `depth` gives the path
  * `[...path.slice(0, depth), id]`.
  */
@@ -150,26 +138,34 @@ export function placeLevels(
   stations: SiteStation[],
   skiAreas: SiteSkiArea[],
   fallback: string,
+  continents: Continent[] = [],
 ): PlaceLevel[] {
-  const state = (p: string[]) => geoState(p, massifs, stations, skiAreas, fallback);
-  const count = (s: GeoState) => s.stationIds?.size ?? stations.filter((x) => x.massifId === s.massifId).length;
+  const state = (p: string[]) => geoState(p, massifs, stations, skiAreas, fallback, continents);
+  const inMassif = (id: string) => stations.filter((x) => x.massifId === id).length;
+  /** Stations of the place a path names (its last item: a continent, a massif or an area). */
+  const count = (p: string[]) => {
+    const s = state(p);
+    if (s.stationIds) return s.stationIds.size;
+    const last = p.at(-1);
+    if (massifs.some((m) => m.id === last)) return inMassif(last ?? '');
+    return massifs.filter((m) => m.continent === last).reduce((sum, m) => sum + inMassif(m.id), 0);
+  };
+  const massifDepth = shownContinents(continents, massifs).length >= 2 ? 1 : 0;
   const applied = state(path).path;
   const levels: PlaceLevel[] = [];
   for (let depth = 0; depth <= applied.length; depth++) {
     const prefix = applied.slice(0, depth);
-    const above = state(prefix);
-    const chips = above.chips.filter((c) => !c.pressed && c.level === depth + 1);
+    const chips = state(prefix).chips.filter((c) => !c.pressed && c.level === depth + 1);
     if (chips.length === 0) continue;
-    const massif = massifs.find((m) => m.id === applied[0]);
-    const kind = depth === 0 ? 'massif' : massif?.zones?.some((z) => z.id === chips[0]?.id) ? 'zone' : 'area';
+    const kind = depth < massifDepth ? 'continent' : depth === massifDepth ? 'massif' : 'area';
     levels.push({
       depth,
       kind,
-      total: depth === 0 ? 0 : count(above),
+      total: kind === 'area' ? count(prefix) : 0,
       options: chips.map((c) => ({
         id: c.id,
         name: c.name,
-        count: count(state([...prefix, c.id])),
+        count: count([...prefix, c.id]),
         chosen: applied[depth] === c.id,
       })),
     });
@@ -177,7 +173,11 @@ export function placeLevels(
   return levels;
 }
 
-/** The place path stored in the preferences (`pyrenees/hautes-pyrenees`). */
+/**
+ * The place path stored in the preferences (`pyrenees/grand-tourmalet`), or
+ * the former massif preference. Items that name no place any more (the
+ * départements of the former zone level) are dropped by geoState.
+ */
 export function readGeoPath(stored: string | null, legacyMassif: string | null): string[] {
   if (stored) return stored.split('/').filter(Boolean);
   return legacyMassif ? [legacyMassif] : [];

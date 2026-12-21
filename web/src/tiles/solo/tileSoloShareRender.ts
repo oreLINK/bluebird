@@ -20,7 +20,10 @@ import {
   SHARE_LAYOUTS,
   type ShareFormat,
   type ShareLayout,
+  cssGradient,
+  cssShadow,
   fitSize,
+  gradientLine,
   luminance,
   sceneBox,
   wrapLines,
@@ -42,6 +45,12 @@ export interface ShareContent {
   value: { number: string; unit: string };
   /** A scale level: its name ("Fort"), drawn in a pill of the level's colour. */
   step?: string | null;
+  /**
+   * A band with a medal tone (a Millésime cru): its name, drawn on its medal
+   * beside the value, the value in the band's metal (tokens read on the
+   * tile, whose `data-band` sets them), as on the solo tile.
+   */
+  band?: { tone: string; name: string } | null;
   verdict: string;
   /** Day cell: the exact date ("Sam. 16 janv."), coloured as the day (`when`). */
   day: { text: string; when: string };
@@ -189,6 +198,29 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.roundRect(x, y, w, h, r);
 }
 
+/** A colour token, or a CSS linear gradient token painted over `box`. */
+function paintOf(
+  ctx: CanvasRenderingContext2D,
+  value: string,
+  box: { x: number; y: number; width: number; height: number },
+): string | CanvasGradient {
+  const gradient = cssGradient(value);
+  if (!gradient) return value;
+  const paint = ctx.createLinearGradient(...gradientLine(gradient.angle, box));
+  for (const stop of gradient.stops) paint.addColorStop(Math.min(1, Math.max(0, stop.at)), stop.colour);
+  return paint;
+}
+
+/** Sets the canvas shadow from a CSS shadow token, its lengths times `scale`. */
+function applyShadow(ctx: CanvasRenderingContext2D, value: string, scale: number) {
+  const shadow = cssShadow(value);
+  if (!shadow) return;
+  ctx.shadowColor = shadow.colour;
+  ctx.shadowOffsetX = shadow.x * scale;
+  ctx.shadowOffsetY = shadow.y * scale;
+  ctx.shadowBlur = shadow.blur * scale;
+}
+
 /** Draws the image and returns it as a PNG. */
 export async function renderShare(host: HTMLElement, content: ShareContent): Promise<Blob> {
   const L: ShareLayout = SHARE_LAYOUTS[content.format];
@@ -268,6 +300,22 @@ export async function renderShare(host: HTMLElement, content: ShareContent): Pro
     g.addColorStop(1, bg);
     ctx.fillStyle = g;
     ctx.fillRect(0, fadeFrom, W, fadeTo - fadeFrom + 1);
+  }
+
+  // A medal tone: a wash of its chip from the top right corner, as on the
+  // tile (`radial-gradient(130% 100% at 100% 0%, chip, transparent 70%)`).
+  const band = content.band && !content.step ? content.band : null;
+  if (band) {
+    const chip = get('band-chip', 'transparent');
+    ctx.save();
+    ctx.translate(W, 0);
+    ctx.scale(1.3 * W, L.height);
+    const wash = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    wash.addColorStop(0, chip);
+    wash.addColorStop(0.7, fade(chip, 0));
+    ctx.fillStyle = wash;
+    ctx.fillRect(-1, 0, 1, 1);
+    ctx.restore();
   }
 
   const x0 = L.pad.x;
@@ -463,37 +511,94 @@ export async function renderShare(host: HTMLElement, content: ShareContent): Pro
   bottom -= lines.length * lineHeight + L.gap;
 
   // The value, large, its unit (or "/5" and the level's name) beside it.
-  let valueSize = L.value;
-  const unitGap = content.scale ? 0 : 16;
+  // A band with a medal tone: the figures and the unit in the band's metal,
+  // the unit at 0.3em (TileValue), the band's medal beside them
+  // (BadgeMedal: 0.27 of the value's size, as 12px beside 44px on the tile).
+  const unitRatio = band ? 0.3 : L.unit / L.value;
+  const unitGap = content.scale || band ? 0 : 16;
+  const medalText = band ? band.name.toLocaleUpperCase() : '';
+  const medalOf = (size: number) => {
+    const text = size * 0.27;
+    ctx.font = font(700, text, sans);
+    track(ctx, 0.08, text);
+    const padX = text * 0.83;
+    return { text, padX, width: ctx.measureText(medalText).width + 2 * padX, height: text * 1.97, gap: size * 0.32 };
+  };
   const measureValue = (size: number) => {
     ctx.font = font(700, size, sans);
     track(ctx, -0.035, size);
     const number = ctx.measureText(content.value.number).width;
-    ctx.font = font(600, (L.unit * size) / L.value, sans);
+    ctx.font = font(600, unitRatio * size, sans);
     track(ctx, 0, size);
     const unit = content.value.unit ? ctx.measureText(content.value.unit).width + unitGap : 0;
+    if (band) {
+      const medal = medalOf(size);
+      return number + unit + medal.gap + medal.width;
+    }
     if (!content.step) return number + unit;
     ctx.font = font(700, (L.unit * size) / L.value, sans);
     return number + unit + 28 + ctx.measureText(content.step).width + 56;
   };
-  valueSize = fitSize(measureValue, maxWidth, L.value, Math.round(L.value * 0.45));
-  const unitSize = (L.unit * valueSize) / L.value;
+  const valueSize = fitSize(measureValue, maxWidth, L.value, Math.round(L.value * 0.45));
+  const unitSize = unitRatio * valueSize;
   ctx.font = font(700, valueSize, sans);
   track(ctx, -0.035, valueSize);
   const figures = ctx.measureText(content.value.number);
   const valueBase = bottom;
-  ctx.fillStyle = ink;
+  const capHeight = figures.actualBoundingBoxAscent;
+  ctx.font = font(600, unitSize, sans);
+  track(ctx, 0, unitSize);
+  const unitWidth = content.value.unit ? ctx.measureText(content.value.unit).width : 0;
+  const valueBox = {
+    x: x0,
+    y: valueBase - capHeight,
+    width: figures.width + unitGap + unitWidth,
+    height: capHeight,
+  };
+  ctx.save();
+  if (band) applyShadow(ctx, get('band-ink-shadow', 'none'), valueSize / 44);
+  ctx.font = font(700, valueSize, sans);
+  track(ctx, -0.035, valueSize);
+  ctx.fillStyle = band ? paintOf(ctx, get('band-ink-metal', ink), valueBox) : ink;
   ctx.fillText(content.value.number, x0, valueBase);
   let vx = x0 + figures.width;
   if (content.value.unit) {
     ctx.font = font(600, unitSize, sans);
     track(ctx, 0, unitSize);
-    ctx.fillStyle = soft;
+    ctx.fillStyle = band ? paintOf(ctx, get('band-ink-metal', ink), valueBox) : soft;
     vx += unitGap;
     ctx.fillText(content.value.unit, vx, valueBase);
-    vx += ctx.measureText(content.value.unit).width;
+    vx += unitWidth;
   }
-  const capHeight = figures.actualBoundingBoxAscent;
+  ctx.restore();
+  if (band) {
+    // The medal, centred on the figures: plain-card colours where the tone
+    // sets them (`--band-ink-medal*`, the neutral medal), else the medal's.
+    const medal = medalOf(valueSize);
+    const scale = medal.text / 12;
+    const box = {
+      x: vx + medal.gap,
+      y: valueBase - capHeight / 2 - medal.height / 2,
+      width: medal.width,
+      height: medal.height,
+    };
+    ctx.save();
+    applyShadow(ctx, get('band-medal-shadow', 'none'), scale);
+    ctx.fillStyle = paintOf(ctx, get('band-ink-medal', get('band-medal')), box);
+    roundRect(ctx, box.x, box.y, box.width, box.height, box.height / 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = Math.max(1, scale);
+    ctx.strokeStyle = get('band-ink-medal-edge', get('band-medal-edge'));
+    roundRect(ctx, box.x + ctx.lineWidth / 2, box.y + ctx.lineWidth / 2, box.width - ctx.lineWidth, box.height - ctx.lineWidth, box.height / 2);
+    ctx.stroke();
+    ctx.font = font(700, medal.text, sans);
+    track(ctx, 0.08, medal.text);
+    ctx.fillStyle = get('band-ink-medal-ink', get('band-medal-ink'));
+    ctx.textBaseline = 'middle';
+    ctx.fillText(medalText, box.x + medal.padX, box.y + box.height / 2 + scale);
+    ctx.textBaseline = 'alphabetic';
+  }
   if (content.step) {
     ctx.font = font(700, unitSize, sans);
     track(ctx, 0.02, unitSize);

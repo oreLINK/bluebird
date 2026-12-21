@@ -9,7 +9,7 @@
 -->
 <script lang="ts">
   import Icon from '../../components/Icon.svelte';
-  import { massifs } from '../../lib/config';
+  import { massifs, placeRoute } from '../../lib/config';
   import { i18n } from '../../lib/i18n/i18n.svelte';
   import { itemLabel, itemNote, shortName } from '../../lib/kpiView';
   import { tilePhoto } from '../../lib/photos';
@@ -38,7 +38,7 @@
 
   const uid = $props.id();
   const card = $derived(hero.card);
-  const route = $derived({ kind: 'station' as const, massif: card.massifId, station: card.stationId });
+  const route = $derived(placeRoute(card.massifId, card.stationId));
   const photo = $derived(tilePhoto('leader', card.massifId, card.stationId));
   const skyline = $derived(massifs.find((m) => m.id === card.massifId)?.skyline ?? []);
   const value = $derived(itemLabel(card.view, card.item, i18n.locale));

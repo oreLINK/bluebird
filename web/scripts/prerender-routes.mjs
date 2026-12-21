@@ -8,6 +8,8 @@
 //   dist/menu/index.html
 //                                                 the views of the bottom bar
 //   dist/stations/<massif>/<station>/index.html   every station of an enabled massif
+//   dist/stations/<massif>/<area>/index.html      every ski area (ski_areas), its
+//   dist/stations/<massif>/<area>/<station>/…     stations under it
 //   dist/<page>/index.html                        every page of config/pages.yaml
 //   dist/404.html                                 any other path: the app sends it home
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -41,11 +43,26 @@ const { pages } = await readYaml('pages.yaml');
 let count = 0;
 
 for (const massif of massifs.filter((m) => m.enabled !== false)) {
-  const { stations } = await readYaml(`stations/${massif.id}.yaml`);
-  for (const station of stations.filter((s) => s.enabled !== false)) {
-    const name = station.short_name ?? station.name;
+  const { stations, ski_areas: areas = [] } = await readYaml(`stations/${massif.id}.yaml`);
+  const enabled = stations.filter((s) => s.enabled !== false);
+  for (const area of areas) {
+    if (!enabled.some((s) => s.ski_area === area.id)) continue;
     await write(
-      `stations/${massif.id}/${station.id}`,
+      `stations/${massif.id}/${area.id}`,
+      withHead(
+        index,
+        `${area.short_name ?? area.name} · Bluebird`,
+        `Domaine ${area.name} : neige, soleil, vent et risque d'avalanche, aujourd'hui et demain.`,
+      ),
+    );
+    count++;
+  }
+  for (const station of enabled) {
+    const name = station.short_name ?? station.name;
+    // A station of a ski area lives under its area (src/lib/config.ts `placeRoute`).
+    const folder = station.ski_area ? `${station.ski_area}/${station.id}` : station.id;
+    await write(
+      `stations/${massif.id}/${folder}`,
       withHead(
         index,
         `${name} · Bluebird`,

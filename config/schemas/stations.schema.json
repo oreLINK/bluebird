@@ -41,7 +41,7 @@
     },
     "SkiArea": {
       "additionalProperties": false,
-      "description": "A linked ski area spanning several stations (Les 3 Vallées, Portes du Soleil…),\nlevel 3 of the massif bar; its stations may sit in several zones or countries.",
+      "description": "A ski area (domaine) linking several stations (Grand Tourmalet, Portes du\nSoleil…), the level between the massif and the station; its stations may sit in\nseveral countries. Its values are those of its stations (one picked per KPI,\n`domain` of config/kpis.yaml); its page lists them.",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
@@ -52,6 +52,21 @@
           "minLength": 1,
           "title": "Name",
           "type": "string"
+        },
+        "short_name": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Compact name displayed in the tiles; defaults to `name`.",
+          "title": "Short Name"
         }
       },
       "required": [
@@ -168,19 +183,12 @@
           "title": "Enabled",
           "type": "boolean"
         },
-        "zone": {
-          "anyOf": [
-            {
-              "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Sub-massif of the station (`zones` of config/massifs.yaml).",
-          "title": "Zone"
+        "country": {
+          "default": "FR",
+          "description": "ISO 3166-1 alpha-2 code of the resort's country (its flag abroad).",
+          "pattern": "^[A-Z]{2}$",
+          "title": "Country",
+          "type": "string"
         },
         "ski_area": {
           "anyOf": [
@@ -193,7 +201,7 @@
             }
           ],
           "default": null,
-          "description": "Linked ski area it belongs to (`ski_areas` of its file).",
+          "description": "Ski area (domaine) it belongs to (`ski_areas` of its file): its page is then stations/<massif>/<ski_area>/<station>/.",
           "title": "Ski Area"
         },
         "webcams": {
@@ -205,7 +213,7 @@
           "type": "array"
         },
         "countries": {
-          "description": "Other countries a cross-border ski area reaches (ISO 3166-1 alpha-2), shown as extra flags on the station page and in the search; the zone gives the first one.",
+          "description": "Other countries a cross-border ski area reaches (ISO 3166-1 alpha-2), shown as extra flags on the station page and in the search; `country` gives the first one.",
           "items": {
             "pattern": "^[A-Z]{2}$",
             "type": "string"

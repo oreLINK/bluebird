@@ -5,9 +5,9 @@
   Header: the massif's mountain illustration under a shade, "Lieu", the
   chosen place in large (its upper levels above it) and its number of
   resorts. Below, one section per place level of lib/geoLevels.ts
-  (`placeLevels`): massif, zone (département or foreign region), linked ski
-  area; every option is a row with its number of resorts, the chosen one
-  checked. A zone or area level starts with "Toutes les stations", which
+  (`placeLevels`): continent (from two continents), massif, ski area
+  (domaine); every option is a row with its number of resorts, the chosen one
+  checked. An area level starts with "Toutes les stations", which
   takes the place back up one level. Choosing narrows the place at once
   (App.svelte) and keeps the view open while a finer level remains;
   otherwise the window shrinks back into the place line.
@@ -16,7 +16,7 @@
   import { tick } from 'svelte';
   import TileExpanded from '../tiles/parts/TileExpanded.svelte';
   import TileMedia from '../tiles/parts/TileMedia.svelte';
-  import { massifs, siteSkiAreas, siteStations } from '../lib/config';
+  import { continents, massifs, siteSkiAreas, siteStations } from '../lib/config';
   import type { Localized } from '../lib/generated/massifs';
   import { type PlaceLevel, placeLevels } from '../lib/geoLevels';
   import { i18n } from '../lib/i18n/i18n.svelte';
@@ -47,9 +47,9 @@
   let expanded = $state<ReturnType<typeof TileExpanded>>();
   let body = $state<HTMLElement>();
 
-  /** With no massif chosen, the massif shown counts as chosen: its zones are listed. */
+  /** With no massif chosen, the massif shown counts as chosen: its ski areas are listed. */
   const shown = $derived(path.length > 0 ? path : massifId ? [massifId] : []);
-  const levels = $derived(placeLevels(shown, massifs, siteStations, siteSkiAreas, massifId));
+  const levels = $derived(placeLevels(shown, massifs, siteStations, siteSkiAreas, massifId, continents));
   const massif = $derived(massifs.find((m) => m.id === (shown[0] ?? massifId)));
   /** Resorts of the place shown. */
   const count = $derived.by(() => {
@@ -59,12 +59,12 @@
   const title = $derived(names.at(-1));
   const above = $derived(names.slice(0, -1));
 
-  const KIND_LABELS = { massif: 'place.massif', zone: 'place.zone', area: 'place.area' } as const;
+  const KIND_LABELS = { continent: 'place.continent', massif: 'place.massif', area: 'place.area' } as const;
 
   const countLabel = (n: number) => (n === 1 ? i18n.t('place.one') : i18n.t('ranking.count', { count: String(n) }));
 
   async function choose(next: string[]) {
-    const deeper = placeLevels(next, massifs, siteStations, siteSkiAreas, massifId).some(
+    const deeper = placeLevels(next, massifs, siteStations, siteSkiAreas, massifId, continents).some(
       (l) => l.depth >= next.length,
     );
     onchoose(next);
@@ -76,7 +76,7 @@
     body?.querySelector<HTMLElement>(`[data-depth="${next.length}"] button`)?.focus({ preventScroll: true });
   }
 
-  /** The "every resort" row of a zone or area level is chosen when no option is. */
+  /** The "every resort" row of an area level is chosen when no option is. */
   const noneChosen = (level: PlaceLevel) => !level.options.some((o) => o.chosen);
 </script>
 

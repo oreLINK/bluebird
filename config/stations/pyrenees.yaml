@@ -14,12 +14,14 @@
 # full official name. Each station also has a photo folder:
 # web/src/assets/photos/<massif>/<station_id>/ (see the README there).
 #
-# `zone` is the station's sub-massif (`zones` of config/massifs.yaml: the
-# département here), level 2 of the massif bar. A linked ski area spanning
-# several stations is declared once under `ski_areas: [{id, name}]` and named by
-# each of its stations with `ski_area: <id>` (level 3 of the massif bar, shown
-# when the area has at least two stations). None of these resorts shares a
-# linked area today.
+# `country` (ISO 3166-1 alpha-2, FR by default) gives a resort abroad its
+# flag. A ski area (domaine) linking several stations is declared once under
+# `ski_areas: [{id, name, short_name}]` and named by each of its stations with
+# `ski_area: <id>` (two stations or more): its page is stations/<massif>/<id>/,
+# its stations' stations/<massif>/<id>/<station>/, and the rankings show it as
+# one row that unfolds into its stations (the value of each KPI from the station
+# picked by `domain` in config/kpis.yaml). Place levels: Monde > Continent >
+# Massif > Domaine > Station (config/massifs.yaml).
 #
 # `webcams` lists the live webcams of a station: `id`, `name` (place of the
 # camera), `position` (summit | slopes | village | nordic), optional
@@ -40,9 +42,11 @@ defaults:
   grooming_end: "02:00"
   lifts_open: "09:00"
 
+ski_areas:
+  - { id: grand-tourmalet, name: Grand Tourmalet, short_name: Grand Tourmalet }
+
 stations:
   - id: font-romeu
-    zone: pyrenees-orientales
     name: Font-Romeu Pyrénées 2000
     short_name: Font-Romeu
     lat: 42.515
@@ -52,7 +56,6 @@ stations:
     aspects: [N, NE, E]
 
   - id: les-angles
-    zone: pyrenees-orientales
     name: Les Angles
     short_name: Les Angles
     lat: 42.570
@@ -62,7 +65,6 @@ stations:
     aspects: [N, NE, E]
 
   - id: formigueres
-    zone: pyrenees-orientales
     name: Formiguères
     short_name: Formiguères
     lat: 42.620
@@ -72,7 +74,6 @@ stations:
     aspects: [NE, E]
 
   - id: porte-puymorens
-    zone: pyrenees-orientales
     name: Porté-Puymorens
     short_name: Porté
     lat: 42.553
@@ -82,7 +83,6 @@ stations:
     aspects: [N, NW, W]
 
   - id: ax-3-domaines
-    zone: ariege
     name: Ax 3 Domaines
     short_name: Ax 3 Domaines
     lat: 42.685
@@ -92,7 +92,6 @@ stations:
     aspects: [N, NE]
 
   - id: ascou-pailheres
-    zone: ariege
     name: Ascou-Pailhères
     short_name: Ascou
     lat: 42.740
@@ -102,7 +101,6 @@ stations:
     aspects: [N]
 
   - id: guzet
-    zone: ariege
     name: Guzet
     short_name: Guzet
     lat: 42.788
@@ -112,7 +110,6 @@ stations:
     aspects: [N, NW]
 
   - id: le-mourtis
-    zone: haute-garonne
     name: Le Mourtis
     short_name: Le Mourtis
     lat: 42.877
@@ -122,7 +119,6 @@ stations:
     aspects: [N, NE]
 
   - id: peyragudes
-    zone: hautes-pyrenees
     name: Peyragudes
     short_name: Peyragudes
     lat: 42.795
@@ -132,7 +128,6 @@ stations:
     aspects: [N, E, W]
 
   - id: saint-lary
-    zone: hautes-pyrenees
     name: Saint-Lary
     short_name: Saint-Lary
     lat: 42.800
@@ -142,7 +137,6 @@ stations:
     aspects: [N, NE, E]
 
   - id: piau-engaly
-    zone: hautes-pyrenees
     name: Piau-Engaly
     short_name: Piau
     lat: 42.788
@@ -152,7 +146,6 @@ stations:
     aspects: [N, NE]
 
   - id: val-louron
-    zone: hautes-pyrenees
     name: Val Louron
     short_name: Val Louron
     lat: 42.807
@@ -161,18 +154,30 @@ stations:
     avalanche_massif: 67
     aspects: [N, E]
 
-  - id: grand-tourmalet
-    zone: hautes-pyrenees
-    name: Grand Tourmalet
-    short_name: Tourmalet
+  # Grand Tourmalet: La Mongie on the east side of the Col du Tourmalet,
+  # Barèges on the west side (1400–2500 m for the whole area). Per-sector
+  # elevations are approximate; check them against the resort's figures.
+  - id: la-mongie
+    ski_area: grand-tourmalet
+    name: La Mongie
+    short_name: La Mongie
     lat: 42.910
     lon: 0.180
-    elevation: { base: 1400, summit: 2500 }
+    elevation: { base: 1800, summit: 2500 }
     avalanche_massif: 66
-    aspects: [N, E, S]
+    aspects: [N, E]
+
+  - id: bareges
+    ski_area: grand-tourmalet
+    name: Barèges
+    short_name: Barèges
+    lat: 42.900
+    lon: 0.105
+    elevation: { base: 1400, summit: 2350 }
+    avalanche_massif: 66
+    aspects: [N, W]
 
   - id: luz-ardiden
-    zone: hautes-pyrenees
     name: Luz Ardiden
     short_name: Luz Ardiden
     lat: 42.876
@@ -182,7 +187,6 @@ stations:
     aspects: [N, E]
 
   - id: cauterets
-    zone: hautes-pyrenees
     name: Cauterets – Cirque du Lys
     short_name: Cauterets
     lat: 42.866
@@ -198,7 +202,6 @@ stations:
       - { id: puntas, name: Puntas, position: nordic, elevation: 1500, provider: skaping, url: "https://www.skaping.com/cauterets/puntas/video" }
 
   - id: gourette
-    zone: pyrenees-atlantiques
     name: Gourette
     short_name: Gourette
     lat: 42.957
@@ -208,7 +211,6 @@ stations:
     aspects: [N, E, W]
 
   - id: la-pierre-saint-martin
-    zone: pyrenees-atlantiques
     name: La Pierre Saint-Martin
     short_name: La Pierre St-Martin
     lat: 42.978
@@ -218,7 +220,6 @@ stations:
     aspects: [N, NE]
 
   - id: superbagneres
-    zone: haute-garonne
     name: Luchon-Superbagnères
     short_name: Superbagnères
     lat: 42.757

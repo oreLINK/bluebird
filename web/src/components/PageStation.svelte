@@ -1,8 +1,14 @@
 <!--
-  Station page (`/stations/<massif>/<station>/`, lib/routes.ts): one resort.
+  Station page (`/stations/<massif>/<station>/`, lib/routes.ts): one resort,
+  or one ski area (`/stations/<massif>/<area>/`, `areaPlace` of lib/config.ts:
+  its tiles show the values deduced from its stations; `members`, its
+  stations, are a row of TileStation cards between the hero and the tiles,
+  scrolled sideways when they overflow).
+  A station of a ski area (`/stations/<massif>/<area>/<station>/`) links to
+  its area in the facts line, in place of the massif.
   Hero: a photo of the resort (its banner photos, drawn once per page load,
   lib/photos.ts; the mountain illustration when it has none) fading into
-  the page, its short name large and centred, its flag(s) (zone country,
+  the page, its short name large and centred, its flag(s) (its country,
   then `countries` of a cross-border area) and one line with its massif
   (first, on the left) and its base and summit elevations as two arrows. Then its `solo` tiles (TileSolo.svelte, order in
   `station` of config/layout.yaml), each swiped through its own periods; a
@@ -12,20 +18,24 @@
   a Liquid Glass island (AppHeader.svelte `station`).
 -->
 <script lang="ts">
-  import { type SiteStation, massifs, stationFlags } from '../lib/config';
+  import { type SiteSkiArea, type SiteStation, massifs, placeRoute, stationFlags } from '../lib/config';
   import { formatNumber } from '../lib/format';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import { tilePhoto } from '../lib/photos';
+  import { router } from '../lib/router.svelte';
   import type { SoloTile } from '../lib/stationPage';
   import TileSkeleton from '../tiles/parts/TileSkeleton.svelte';
   import TileSolo from '../tiles/solo/TileSolo.svelte';
   import TileArt from '../tiles/parts/TileArt.svelte';
+  import TileStation from '../tiles/station/TileStation.svelte';
   import FlagCountry from './FlagCountry.svelte';
   import Icon from './Icon.svelte';
   import AppMessage from './AppMessage.svelte';
 
   let {
     station,
+    area,
+    members = [],
     solos,
     status,
     onretry,
@@ -33,6 +43,10 @@
     onheading,
   }: {
     station: SiteStation;
+    /** The ski area of the resort shown, if any: a link in the facts line. */
+    area?: SiteSkiArea;
+    /** On a ski area's page, its stations (a row of cards above the tiles). */
+    members?: SiteStation[];
     solos: SoloTile[];
     status: 'loading' | 'ready' | 'empty' | 'error';
     onretry: () => void;
@@ -41,6 +55,7 @@
     onheading?: (visible: boolean) => void;
   } = $props();
 
+  const uid = $props.id();
   let heading = $state<HTMLElement>();
 
   // The name is "gone" once it has passed under the logo (the header's height).
@@ -72,6 +87,7 @@
   const photo = $derived(tilePhoto('leader', station.massifId, station.id));
   const flags = $derived(stationFlags(station));
   const massif = $derived(massifs.find((m) => m.id === station.massifId));
+  const areaRoute = $derived(area ? placeRoute(area.massifId, area.id) : null);
   const metres = (value: number) => `${formatNumber(value, i18n.locale)} m`;
 </script>
 
@@ -89,11 +105,20 @@
     <h2 class="name" bind:this={heading}>{station.shortName}</h2>
     {#if massif || station.elevation}
       <ul class="facts" aria-label={i18n.t('station.facts')}>
-        {#if massif}
+        {#if massif && !area}
           <li>
             <Icon name="mountain" size={15} />
             <span aria-hidden="true">{i18n.pick(massif.name)}</span>
             <span class="visually-hidden">{i18n.t('station.massif', { name: i18n.pick(massif.name) })}</span>
+          </li>
+        {/if}
+        {#if area && areaRoute}
+          <li>
+            <a class="area" href={router.href(areaRoute)} onclick={(event) => router.follow(event, areaRoute)}>
+              <Icon name="piste" size={15} />
+              <span aria-hidden="true">{area.shortName}</span>
+              <span class="visually-hidden">{i18n.t('ranking.openArea', { area: area.shortName })}</span>
+            </a>
           </li>
         {/if}
         {#if station.elevation}
@@ -115,6 +140,19 @@
     <p class="credit">{i18n.t('station.photoCredit', { author: photo.credit.author })}{photo.credit.license ? ` · ${photo.credit.license}` : ''}</p>
   {/if}
 </header>
+
+{#if members.length > 0}
+  <nav class="members" aria-labelledby="{uid}-members">
+    <h2 class="visually-hidden" id="{uid}-members">
+      {i18n.t('ranking.areaStations', { area: station.shortName ?? station.id })}
+    </h2>
+    <ul class="members-row">
+      {#each members as member (member.id)}
+        <li><TileStation station={member} /></li>
+      {/each}
+    </ul>
+  </nav>
+{/if}
 
 <main class="container main" aria-label={i18n.t('station.forecast')}>
   {#if status === 'error'}
@@ -240,6 +278,41 @@
     display: inline-flex;
     align-items: center;
     gap: 3px;
+  }
+
+  .area {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  /* The stations of a ski area: one row scrolled sideways, aligned with the
+     tiles below (the page's gutter as padding and snap margin). */
+  .members-row {
+    display: flex;
+    gap: 10px;
+    margin: 0 auto;
+    max-width: 1120px;
+    padding: 2px var(--gutter) 16px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .members-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .members-row > li {
+    flex: none;
+    scroll-snap-align: start;
   }
 
   .credit {

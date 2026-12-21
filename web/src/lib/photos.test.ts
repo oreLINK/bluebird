@@ -37,6 +37,11 @@ describe('photos', () => {
     expect(pickPhoto('none', 'pyrenees', 'cauterets', index, credits)).toBeUndefined();
   });
 
+  it('draws a ski area among the photos of its stations when it has none', () => {
+    const photo = pickPhoto('leader', 'pyrenees', 'grand-tourmalet', index, {}, () => 0, ['nowhere', 'cauterets']);
+    expect(photo?.key).toBe('pyrenees/cauterets/cauterets_1');
+  });
+
   it('supports a fixed photo path', () => {
     expect(pickPhoto('pyrenees/massif', 'pyrenees', 'x', index, credits)?.url).toBe('/assets/pyrenees.jpg');
   });

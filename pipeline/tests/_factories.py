@@ -175,14 +175,12 @@ ski_areas:
     name: Alpha-Beta
 stations:
   - id: alpha
-    zone: hautes-pyrenees
     ski_area: alpha-beta
     name: Alpha
     lat: 42.8
     lon: 0.1
     elevation: { base: 1500, summit: 2500 }
   - id: beta
-    zone: haute-garonne
     ski_area: alpha-beta
     name: Beta
     lat: 42.9

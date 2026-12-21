@@ -230,6 +230,82 @@ export function fitSize(measure: (size: number) => number, maxWidth: number, sta
   return min;
 }
 
+/** A CSS `linear-gradient()` read for a canvas: its angle and colour stops. */
+export interface CssGradient {
+  /** CSS angle in degrees: 0 = to the top, 90 = to the right, 180 = to the bottom. */
+  angle: number;
+  stops: { colour: string; at: number }[];
+}
+
+/**
+ * Reads a token holding a `linear-gradient(<angle>deg, <colour> [<n>%], …)`
+ * (the band metals and medals of the Millésime) so the share image paints
+ * the same gradient; stops without a position are spread evenly, as in CSS.
+ * Null for anything else (a plain colour: paint it as is).
+ */
+export function cssGradient(value: string): CssGradient | null {
+  const match = /^\s*linear-gradient\((.*)\)\s*$/s.exec(value);
+  if (!match?.[1]) return null;
+  // Split on the commas outside parentheses (rgba(…) keeps its own).
+  const parts: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (const char of match[1]) {
+    if (char === '(') depth++;
+    if (char === ')') depth--;
+    if (char === ',' && depth === 0) {
+      parts.push(current.trim());
+      current = '';
+    } else current += char;
+  }
+  parts.push(current.trim());
+  let angle = 180;
+  const first = /^(-?[\d.]+)deg$/.exec(parts[0] ?? '');
+  if (first) {
+    angle = Number(first[1]);
+    parts.shift();
+  }
+  if (parts.length < 2) return null;
+  const read = parts.map((part) => {
+    const at = /\s(-?[\d.]+)%$/.exec(part);
+    return { colour: at ? part.slice(0, at.index).trim() : part, at: at ? Number(at[1]) / 100 : null };
+  });
+  const stops = read.map((stop, i) => ({
+    colour: stop.colour,
+    at: stop.at ?? (i === 0 ? 0 : i === read.length - 1 ? 1 : i / (read.length - 1)),
+  }));
+  return { angle, stops };
+}
+
+/**
+ * The two ends of the gradient line of a CSS angle over a box, as CSS draws
+ * it: through the centre, long enough for the corners to take the end colours.
+ */
+export function gradientLine(
+  angle: number,
+  box: { x: number; y: number; width: number; height: number },
+): [number, number, number, number] {
+  const a = (angle * Math.PI) / 180;
+  const dx = Math.sin(a);
+  const dy = -Math.cos(a);
+  const half = (Math.abs(box.width * dx) + Math.abs(box.height * dy)) / 2;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  return [cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half];
+}
+
+/**
+ * A CSS shadow token read for a canvas: `drop-shadow(0 1px 8px rgba(…))`
+ * (the metal of a value) or a `box-shadow` `0 2px 6px rgba(…)` (a medal).
+ * Null for `none` or anything else.
+ */
+export function cssShadow(value: string): { x: number; y: number; blur: number; colour: string } | null {
+  const inner = /^\s*drop-shadow\((.*)\)\s*$/s.exec(value)?.[1] ?? value;
+  const match = /^\s*(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?\s+([\d.]+)(?:px)?\s+(.+?)\s*$/s.exec(inner);
+  if (!match) return null;
+  return { x: Number(match[1]), y: Number(match[2]), blur: Number(match[3]), colour: match[4] ?? '' };
+}
+
 /** Relative luminance (0 black … 1 white) of an `[r, g, b]` colour, WCAG formula. */
 export function luminance([r, g, b]: readonly number[]): number {
   const channel = (c: number) => {

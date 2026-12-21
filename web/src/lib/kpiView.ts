@@ -19,7 +19,16 @@
  * coloured by its step: the avalanche danger 1 to 5). The ranking order comes
  * from the pipeline.
  */
-import { type DiamondRewind, type Kpi, type Rewind, stationCountries } from './config';
+import {
+  type DiamondRewind,
+  type Kpi,
+  type Rewind,
+  type SiteSkiArea,
+  type SiteStation,
+  siteSkiAreas,
+  siteStations,
+  stationCountries,
+} from './config';
 import { HOME_COUNTRY, flagOf } from './geoLevels';
 import type { MassifDaily, RankingEntry, StationInfo } from './data';
 import type { Slot } from './periods';
@@ -71,6 +80,19 @@ export interface RankItem {
   step?: ScaleStep;
   /** `value` display only: the `tone` of the value's band (a medal: `data-band`, styles/base.css). */
   tone?: BandTone;
+  /**
+   * A ski area's row (`groupSkiAreas`): `stationId` is then the area's id, the
+   * value and the rest those of the station standing for it (`via`).
+   */
+  area?: AreaRow;
+}
+
+/** The stations of a ski area folded under its row of a ranking. */
+export interface AreaRow {
+  /** The station whose value stands for the area (`domain` of the KPI: max or min). */
+  via: string;
+  /** Every station of the area, in ranking order. */
+  members: RankItem[];
 }
 
 interface ViewBase {
@@ -250,6 +272,61 @@ export function liveView(
     sources: kpiSources(payload.sources, payload.kpis[kpi.id]?.source_ids),
     generatedAt: period?.generated_at ?? payload.generated_at,
   };
+}
+
+/**
+ * The ranking of a live view with each ski area (domaine) as one row in
+ * place of its stations: the value of the station picked by the KPI's
+ * `domain` (`max` by default: the best of an asset or the worst of a danger;
+ * `min`: the best of a nuisance), at that station's place, its stations folded
+ * under it (`area`). An area needs two stations ranked; the area's name goes
+ * into `stations` so every tile part reads it like a station's.
+ */
+export function groupSkiAreas(
+  view: LiveView,
+  areas: SiteSkiArea[] = siteSkiAreas,
+  list: SiteStation[] = siteStations,
+): LiveView {
+  const areaOf = new Map(
+    list.filter((s) => s.massifId === view.massifId && s.skiArea).map((s) => [s.id, s.skiArea as string]),
+  );
+  const groups = new Map<string, RankItem[]>();
+  for (const item of view.items) {
+    const area = areaOf.get(item.stationId);
+    if (area) groups.set(area, [...(groups.get(area) ?? []), item]);
+  }
+  const lowest = view.kpi.domain === 'min';
+  const standing = new Map<RankItem, string>();
+  for (const [area, members] of groups) {
+    if (members.length < 2 || !areas.some((a) => a.massifId === view.massifId && a.id === area)) continue;
+    const known = members.filter((m) => Number.isFinite(m.value));
+    const pick = known.reduce<RankItem | undefined>(
+      (best, m) => (!best || (lowest ? m.value < best.value : m.value > best.value) ? m : best),
+      undefined,
+    );
+    standing.set(pick ?? (members[0] as RankItem), area);
+  }
+  if (standing.size === 0) return view;
+  const grouped = new Set(standing.values());
+  const stations = { ...view.stations };
+  const items: RankItem[] = [];
+  for (const item of view.items) {
+    const area = standing.get(item);
+    if (area) {
+      const info = areas.find((a) => a.massifId === view.massifId && a.id === area);
+      const via = view.stations[item.stationId];
+      if (via && info) stations[area] = { ...via, id: area, name: info.name, short_name: info.shortName };
+      items.push({ ...item, stationId: area, area: { via: item.stationId, members: groups.get(area) ?? [] } });
+    } else if (!grouped.has(areaOf.get(item.stationId) ?? '')) {
+      items.push(item);
+    }
+  }
+  return { ...view, items, stations };
+}
+
+/** The stations of a ranking, a ski area counting its stations. */
+export function stationCount(items: RankItem[]): number {
+  return items.reduce((n, item) => n + (item.area?.members.length ?? 1), 0);
 }
 
 export function seasonView(

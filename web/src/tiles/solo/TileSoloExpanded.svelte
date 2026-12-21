@@ -261,18 +261,55 @@
                   </li>
                 {/each}
               </ul>
-              {#if breakdown.cap && item}
-                <p class="cap">
-                  <Icon name="alert" size={16} />
-                  <span>
-                    <strong>{i18n.t('zoom.capped', {
-                      value: formatNumber(item.value, i18n.locale, valueDecimals),
-                      before: formatNumber(breakdown.cap.before, i18n.locale, valueDecimals),
-                    })}</strong>
-                    {#if breakdown.cap.reason}<span>{i18n.pick(breakdown.cap.reason)}</span>{/if}
-                  </span>
-                </p>
-              {/if}
+              <!-- Then the total of the parts, the cap if one applied, the value shown. -->
+              <dl class="sum">
+                {#if breakdown.total !== undefined}
+                  <div class="sum-row">
+                    <dt>
+                      <span>
+                        {i18n.t('zoom.total')}
+                        {#if breakdown.mean !== undefined && breakdown.floor !== undefined}
+                          <small>{i18n.t('zoom.totalHint', {
+                            mean: formatNumber(Math.round(breakdown.mean), i18n.locale),
+                            max: formatNumber(breakdown.max, i18n.locale),
+                            floor: formatNumber(breakdown.floor, i18n.locale),
+                          })}</small>
+                        {/if}
+                      </span>
+                    </dt>
+                    <dd class="tabular">
+                      {formatNumber(breakdown.total, i18n.locale, valueDecimals)}<small>/{formatNumber(breakdown.max, i18n.locale)}</small>
+                    </dd>
+                  </div>
+                {/if}
+                {#if breakdown.cap}
+                  <div class="sum-row cap">
+                    <dt>
+                      <Icon name="alert" size={16} />
+                      <span>
+                        {i18n.t('zoom.cap')}
+                        {#if breakdown.cap.reason}<small>{i18n.pick(breakdown.cap.reason)}</small>{/if}
+                      </span>
+                    </dt>
+                    {#if breakdown.cap.value !== undefined}
+                      <dd class="tabular">
+                        {formatNumber(breakdown.cap.value, i18n.locale, valueDecimals)}<small>/{formatNumber(breakdown.max, i18n.locale)}</small>
+                      </dd>
+                    {/if}
+                  </div>
+                {/if}
+                <div class="sum-row result" data-band={item?.tone || undefined}>
+                  <dt>
+                    <span>
+                      {i18n.t('zoom.rating')}
+                      <small>{i18n.t('zoom.ratingHint')}</small>
+                    </span>
+                  </dt>
+                  <dd class="tabular">
+                    <span class="metal">{formatNumber(breakdown.value, i18n.locale, valueDecimals)}</span><small>/{formatNumber(breakdown.max, i18n.locale)}</small>
+                  </dd>
+                </div>
+              </dl>
             </section>
           {/if}
         </div>
@@ -652,23 +689,81 @@
     color: var(--ink-soft);
   }
 
-  .cap {
+  /* Total, cap and value shown: rows under a line, the value shown last and larger. */
+  .sum {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .sum-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .sum dt {
     display: flex;
     align-items: flex-start;
     gap: 8px;
+    min-width: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .sum dt span {
+    display: grid;
+  }
+
+  .sum dt small {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  .sum dt :global(svg) {
+    flex: none;
+    margin-top: 2px;
+  }
+
+  .sum dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+  }
+
+  .sum dd small {
+    font-size: 0.7em;
+    color: var(--ink-soft);
+  }
+
+  .result {
     padding-top: 10px;
     border-top: 1px solid var(--line);
-    font-size: 0.875rem;
-    line-height: 1.4;
   }
 
-  .cap :global(svg) {
-    flex: none;
-    margin-top: 1px;
+  .result dd {
+    font-size: 1.5rem;
   }
 
-  .cap span {
-    display: grid;
+  .result dd small {
+    font-size: 0.45em;
+  }
+
+  /* The rating in the metal of its cru, as in the header. */
+  .result[data-band] .metal {
+    background: var(--band-ink-metal);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: var(--band-ink-shadow);
   }
 
   @media (prefers-reduced-motion: reduce) {

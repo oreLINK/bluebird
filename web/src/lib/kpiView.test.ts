@@ -3,6 +3,8 @@ import type { Kpi, Rewind } from './config';
 import {
   bandRanges,
   fullName,
+  groupSkiAreas,
+  stationCount,
   seasonView,
   itemLabel,
   itemNote,
@@ -363,6 +365,62 @@ describe('views restricted to a place', () => {
     ]);
     expect(view.ranking.map((e) => e.station_id)).toEqual(['b', 'c']);
     expect(viewFor(liveKpi, 'm', daily, [], () => undefined, slot, new Set(['c']))?.items).toEqual([]);
+  });
+});
+
+describe('ski areas in a ranking', () => {
+  const entry = (station: string, probability: number) => ({
+    station_id: station,
+    probability,
+    reliability: 'high' as const,
+    window_start: '2026-10-04T06:00:00+02:00',
+    window_end: '2026-10-04T18:00:00+02:00',
+    members: 91,
+    drivers: {},
+  });
+  const slot = { key: 'day@2026-10-04', periodId: 'day', skiDay: '2026-10-04', start: '2026-10-04T06:00:00+02:00', end: '2026-10-04T18:00:00+02:00' };
+  const daily = {
+    massif_id: 'm',
+    forecast_date: '2026-10-04',
+    timezone: 'Europe/Paris',
+    generated_at: '2026-10-04T04:30:00Z',
+    stations: { a: station('a'), b: station('b'), c: station('c') },
+    sources: [],
+    kpis: {
+      k: { periods: [{ key: slot.key, period_id: 'day', ski_day: slot.skiDay, start: slot.start, end: slot.end, generated_at: '2026-10-04T04:30:00Z', ranking: [entry('a', 0.9), entry('c', 0.6), entry('b', 0.3)] }] },
+    },
+  } as never;
+  const areas = [{ id: 't', massifId: 'm', name: 'Grand T', shortName: 'T' }];
+  const list = [
+    { id: 'a', massifId: 'm', skiArea: 't' },
+    { id: 'b', massifId: 'm', skiArea: 't' },
+    { id: 'c', massifId: 'm' },
+  ];
+  const kpi = (domain?: 'max' | 'min'): Kpi => ({ id: 'k', aggregator: 'a', name, description: name, domain });
+
+  it('takes the best station of an asset, at its place, its stations folded under it', () => {
+    const view = groupSkiAreas(liveView(kpi(), daily, slot), areas, list);
+    expect(view.items.map((i) => [i.stationId, i.value, i.area?.via])).toEqual([
+      ['t', 0.9, 'a'],
+      ['c', 0.6, undefined],
+    ]);
+    expect(view.items[0]?.area?.members.map((m) => m.stationId)).toEqual(['a', 'b']);
+    expect(view.stations.t?.short_name).toBe('T');
+    expect(view.stations.t?.name).toBe('Grand T');
+    expect(stationCount(view.items)).toBe(3);
+  });
+
+  it('takes the lowest value of a nuisance (domain: min)', () => {
+    const view = groupSkiAreas(liveView(kpi('min'), daily, slot), areas, list);
+    expect(view.items.map((i) => [i.stationId, i.value, i.area?.via])).toEqual([
+      ['c', 0.6, undefined],
+      ['t', 0.3, 'b'],
+    ]);
+  });
+
+  it('keeps the stations of an area with one station ranked', () => {
+    const view = liveView(kpi(), daily, slot, new Set(['a', 'c']));
+    expect(groupSkiAreas(view, areas, list).items.map((i) => i.stationId)).toEqual(['a', 'c']);
   });
 });
 

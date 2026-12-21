@@ -1,5 +1,5 @@
 <!--
-  Flag of a resort's country (ISO 3166-1 alpha-2, from its zone or its
+  Flag of a resort's country (ISO 3166-1 alpha-2, its `country` or its
   `countries`): drawn in SVG for France, Spain, the United Kingdom and
   Andorra (Flag.svelte), as an emoji for any other country. Named for
   screen readers (country name in the page language) and on hover.

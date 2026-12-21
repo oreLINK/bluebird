@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filters, kpis, massifs, pages, siteStations } from './config';
+import { filters, kpis, massifs, pages, siteSkiAreas, siteStations } from './config';
 import {
   RECENT_LIMIT,
   buildSearchIndex,
@@ -10,13 +10,14 @@ import {
   searchIndex,
 } from './search';
 
-const index = buildSearchIndex({ kpis, filters, stations: siteStations, massifs, pages });
+const index = buildSearchIndex({ kpis, filters, stations: siteStations, massifs, pages, skiAreas: siteSkiAreas });
 const keys = (query: string, locale: 'fr' | 'en' | 'es' = 'fr') =>
   searchIndex(index, query, locale).flatMap((g) => g.hits.map((h) => h.entry.key));
 
 describe('buildSearchIndex', () => {
   it('indexes every station, the live KPIs of shown filters, the settings and every page and section', () => {
-    expect(index.filter((e) => e.kind === 'station')).toHaveLength(siteStations.length);
+    // Every station and every ski area (a place with its own page).
+    expect(index.filter((e) => e.kind === 'station')).toHaveLength(siteStations.length + siteSkiAreas.length);
     const pageEntries = pages.length + pages.reduce((n, p) => n + p.sections.length, 0);
     expect(index.filter((e) => e.kind === 'page')).toHaveLength(pageEntries);
     expect(index.filter((e) => e.kind === 'setting')).toHaveLength(6);

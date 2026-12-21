@@ -128,7 +128,7 @@ bulletin's elevations:
 Settling of the snowpack came out near zero and the ICON snow depth added
 nothing, so neither is used. Live forecasts are less accurate than the
 archived short-range ones, and bases below 1500 m (Guzet 1100 m, Le
-Mourtis 1380 m, Ax, Grand Tourmalet 1400 m) are extrapolated: expect larger
+Mourtis 1380 m, Ax, Barèges 1400 m) are extrapolated: expect larger
 errors there. Refit the coefficients after each season against the
 archive.
 
