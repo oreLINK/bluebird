@@ -14,6 +14,7 @@
 import { type Kpi, type SiteStation, type Tile, skiAreaOf } from './config';
 import type { MassifDaily } from './data';
 import type { Localized } from './generated/kpis';
+import { LOCALES } from './i18n/core';
 import { type LiveView, type RankItem, displayOf, groupSkiAreas, liveView } from './kpiView';
 import {
   type Period,
@@ -81,13 +82,31 @@ const round = (value: number, decimals: number) => Number(value.toFixed(decimals
  * `verdicts` band (by increasing `max`) the value falls in. The value is the
  * shown one: the median rounded like the tile for a `value` display, the
  * probability rounded to a whole percent otherwise ("24 %" for 0.2449).
+ * A `{note}` in the sentence is the KPI's note driver ("à 17:49").
  */
 export function verdictOf(kpi: Kpi, item: RankItem | undefined): Localized | undefined {
   if (!item || !Number.isFinite(item.value)) return undefined;
   const display = displayOf(kpi);
   if (display.kind === 'scale') return item.step?.verdict ?? item.step?.label;
   const band = bandOf(kpi, item);
-  return band ? kpi.verdicts?.[band.index]?.text : undefined;
+  const text = band ? kpi.verdicts?.[band.index]?.text : undefined;
+  return text && fillNote(text, item);
+}
+
+/** Placeholder of a verdict for the KPI's `note` driver (the sunset time). */
+export const NOTE_PLACEHOLDER = '{note}';
+
+/**
+ * A verdict with `{note}` replaced by the item's note driver ("17:49"),
+ * a dash when the payload has none; the sentence is still written in
+ * `kpis.yaml`, only the value is filled in.
+ */
+function fillNote(text: Localized, item: RankItem): Localized {
+  if (!LOCALES.some((locale) => text[locale].includes(NOTE_PLACEHOLDER))) return text;
+  const note = typeof item.note === 'string' && item.note ? item.note : '–';
+  const filled = { ...text };
+  for (const locale of LOCALES) filled[locale] = text[locale].replaceAll(NOTE_PLACEHOLDER, note);
+  return filled;
 }
 
 /**

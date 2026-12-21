@@ -135,6 +135,7 @@ station:
   - station_snow_depth_summit
   # Sky
   - station_sun
+  - station_sunset
   # Comfort
   - station_wind_chill
   # Access

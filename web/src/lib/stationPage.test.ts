@@ -156,6 +156,19 @@ describe('station page', () => {
     expect(verdictOf(percent, item(0.506))).toEqual(text('oui'));
   });
 
+  it('fills {note} of a verdict with the note driver, a dash without one', () => {
+    const sunset: Kpi = {
+      ...snow,
+      display: { kind: 'percent', note: 'time' },
+      verdicts: [{ text: { fr: 'Coucher à {note} !', en: 'Sunset at {note}!', es: 'Puesta a las {note}.' } }],
+    };
+    const item = { stationId: 'a', value: 0.8, share: 0, note: '17:49' };
+    expect(verdictOf(sunset, item)).toEqual({ fr: 'Coucher à 17:49 !', en: 'Sunset at 17:49!', es: 'Puesta a las 17:49.' });
+    expect(verdictOf(sunset, { ...item, note: undefined })?.fr).toBe('Coucher à – !');
+    // The config's sentence is never changed in place.
+    expect(sunset.verdicts?.[0]?.text.fr).toBe('Coucher à {note} !');
+  });
+
   it('picks the verdict from the verdict driver when the KPI sets one', () => {
     // Sunny hours shown, sentence from the sunny share of the slot: 2 h of a
     // 2-hour slot is full sun.

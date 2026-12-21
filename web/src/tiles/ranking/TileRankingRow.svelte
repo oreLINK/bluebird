@@ -56,7 +56,7 @@
       scale={item.step?.tone}
       band={item.tone}
       label={itemLabel(view, item, i18n.locale)}
-      odds={item.tone ? '' : itemNote(item, i18n.locale)}
+      odds={!item.tone && typeof item.note === 'object' ? itemNote(item, i18n.locale) : ''}
     />
   </span>
   {#if !item.area}

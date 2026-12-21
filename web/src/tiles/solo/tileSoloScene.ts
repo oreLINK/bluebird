@@ -32,7 +32,11 @@
  *     rimed with ice (tiles/tileSoloStake.ts);
  *   - bubbles: champagne bubbles rising on the right in the colour of the
  *     cru (the Millésime), a few slow flat ones for a piquette, a golden
- *     sparkling stream for a grand cru (tiles/tileSoloBubbles.ts).
+ *     sparkling stream for a grand cru (tiles/tileSoloBubbles.ts);
+ *   - sunset: the sun setting in a col between two ranges, from a grey deck
+ *     to a clear sky on fire: facets of snow lit warm, the shade of the Earth
+ *     climbing them, broken clouds with lit undersides, pink cirrus, soft
+ *     rays, the disc flattened at the horizon, Venus (tiles/tileSoloSunset.ts).
  *
  * `sceneOf` (pure, tested) gives the amounts; `SoloCanvas` draws the
  * particles, the whole sun and wind scenes and the frozen pane on a canvas (the sky
@@ -44,10 +48,11 @@
 import { BubbleScene, type BubbleColours, DEFAULT_BUBBLE_COLOURS, bubbleColours } from './tileSoloBubbles';
 import { fade, mix } from './tileSoloColour';
 import { DEFAULT_STAKE_COLOURS, type StakeColours, StakeScene, stakeColours } from './tileSoloStake';
+import { DEFAULT_DUSK_COLOURS, type DuskColours, DuskScene, duskColours } from './tileSoloSunset';
 
 export { fade, mix, rgbaOf } from './tileSoloColour';
 
-export type SceneKind = 'snow' | 'sun' | 'bluebird' | 'wind' | 'cold' | 'stake' | 'summit_stake' | 'bubbles';
+export type SceneKind = 'snow' | 'sun' | 'bluebird' | 'wind' | 'cold' | 'stake' | 'summit_stake' | 'bubbles' | 'sunset';
 
 /** Amounts of a scene; counts are fractional while easing between two strengths. */
 export interface Scene {
@@ -113,6 +118,18 @@ export interface Scene {
   rise: number;
   fizz: number;
   twinkle: number;
+  /**
+   * Sunset (tiles/tileSoloSunset.ts): opacity of the scene, how far the light
+   * has turned to fire (0 grey .. 1 the faces lit, the disc on the crest),
+   * the grey deck, the broken clouds, the cirrus, the rays and Venus (0..1).
+   */
+  dusk: number;
+  afterglow: number;
+  overcast: number;
+  broken: number;
+  cirrus: number;
+  shafts: number;
+  venus: number;
 }
 
 /** Most particles a scene can draw (pool sizes). */
@@ -162,6 +179,13 @@ const NONE: Scene = {
   rise: 0,
   fizz: 0,
   twinkle: 0,
+  dusk: 0,
+  afterglow: 0,
+  overcast: 0,
+  broken: 0,
+  cirrus: 0,
+  shafts: 0,
+  venus: 0,
 };
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -189,7 +213,8 @@ export function isSceneKind(kind: string): kind is SceneKind {
     kind === 'cold' ||
     kind === 'stake' ||
     kind === 'summit_stake' ||
-    kind === 'bubbles'
+    kind === 'bubbles' ||
+    kind === 'sunset'
   );
 }
 
@@ -306,6 +331,21 @@ export function sceneOf(kind: string, strength: number | null): Scene {
         fizz: across(s, [0.1, 0.3, 0.5, 0.75, 1]),
         twinkle: across(s, [0, 0, 0.15, 0.5, 1]),
       };
+    case 'sunset':
+      // Band by band: a grey deck over the summit, the sun a glow; broken
+      // clouds lit from below, the sun piercing, rays; pink cirrus, the sun
+      // on the crest, the faces catching fire; a clear sky, the disc
+      // flattened, the faces on fire, Venus.
+      return {
+        ...NONE,
+        dusk: 1,
+        afterglow: across(s, [0, 0.35, 0.7, 1]),
+        overcast: across(s, [1, 0.15, 0, 0]),
+        broken: across(s, [0.2, 1, 0.35, 0]),
+        cirrus: across(s, [0, 0.3, 0.85, 0.35]),
+        shafts: across(s, [0, 0.8, 0.45, 0.2]),
+        venus: across(s, [0, 0, 0.2, 1]),
+      };
   }
 }
 
@@ -332,13 +372,22 @@ export function usesCanvas(scene: Scene): boolean {
     scene.pane > 0.01 ||
     scene.breeze > 0.01 ||
     scene.stake > 0.01 ||
-    scene.bubbles > 0.01
+    scene.bubbles > 0.01 ||
+    scene.dusk > 0.01
   );
 }
 
 /** Whether an effect paints the whole tile (a sky), so the text needs its shadow and white dots. */
 export function paintsSky(kind: string): boolean {
-  return kind === 'sun' || kind === 'bluebird' || kind === 'cold' || kind === 'wind' || kind === 'stake' || kind === 'summit_stake';
+  return (
+    kind === 'sun' ||
+    kind === 'bluebird' ||
+    kind === 'cold' ||
+    kind === 'wind' ||
+    kind === 'stake' ||
+    kind === 'summit_stake' ||
+    kind === 'sunset'
+  );
 }
 
 interface Flake {
@@ -474,6 +523,8 @@ export interface SceneColours {
   stake: StakeColours;
   /** Champagne bubbles, in the colour of the cru. */
   bubbles: BubbleColours;
+  /** The sunset: sky, sun, clouds and ranges. */
+  dusk: DuskColours;
 }
 
 const WHITE = '#fff';
@@ -499,6 +550,7 @@ export const DEFAULT_COLOURS: SceneColours = {
   pole: WHITE,
   stake: DEFAULT_STAKE_COLOURS,
   bubbles: DEFAULT_BUBBLE_COLOURS,
+  dusk: DEFAULT_DUSK_COLOURS,
 };
 
 /**
@@ -530,6 +582,7 @@ export function sceneColours(token: (name: string) => string, kind: string): Sce
     pole: token('pole'),
     stake: kind === 'stake' || kind === 'summit_stake' ? stakeColours(token) : DEFAULT_COLOURS.stake,
     bubbles: kind === 'bubbles' ? bubbleColours(token) : DEFAULT_COLOURS.bubbles,
+    dusk: kind === 'sunset' ? duskColours(token) : DEFAULT_COLOURS.dusk,
   };
 }
 
@@ -781,6 +834,7 @@ export class SoloCanvas {
   private spriteColour = '';
   private stake = new StakeScene();
   private champagne = new BubbleScene();
+  private sunset = new DuskScene();
   scene: Scene = NONE;
   colours: SceneColours = DEFAULT_COLOURS;
 
@@ -1338,6 +1392,7 @@ export class SoloCanvas {
     if (s.stake > 0.01) this.stake.draw(c, w, h, this.time, s.depth, s.rime, this.colours.stake, s.stake);
     if (s.bubbles > 0.01)
       this.champagne.draw(c, w, h, this.time, s.bubbles, s.fizz, s.twinkle, this.colours.bubbles, Math.min(1, s.bubbles));
+    if (s.dusk > 0.01) this.sunset.draw(c, w, h, this.time, s, this.colours.dusk, Math.min(1, s.dusk));
 
     const sprites = s.flakes > 0.01 || s.bokeh > 0.01 ? this.flakeSprites() : [];
     const bokehSprite = sprites[SHAPES + 1];
