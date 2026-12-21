@@ -1,0 +1,74 @@
+# KPI `season_offpiste_snowfall` — Off-piste season snowfall
+
+> Cumul de neige hors-piste · Off-piste season snowfall · Nieve acumulada fuera de pista
+
+Snow fallen over the whole season, averaged off-piste around the ski area.
+
+A **season** KPI of the Rewinds: a value over a closed season, computed once by `bluebird rewind`, never by the daily run (invariant 18). For the rules that apply to every KPI, see [CONTEXT.md](../../../CONTEXT.md); for the tile axes, [TILES.md](../../../TILES.md).
+
+## At a glance
+
+| | |
+|---|---|
+| Kind | `season` |
+| Rewind | 2025-26 (2025-12-01 → 2026-05-01) |
+| Value | unit `m`, scale 0.01, decimals 2 |
+| Tiles | `rewind_2025_26_offpiste_snowfall` (`banner`, photo) |
+| Shown | under its Rewind filter only, never on the home page; the Rewind filter is **hidden for now** (`enabled: false` in `filters.yaml`) |
+
+## The data journey
+
+### 0. Configuration
+
+`config/kpis.yaml` (`season_offpiste_snowfall`), aggregator `season_area_snowfall`. Params:
+
+| Param | Value |
+|---|---|
+| `points` | offpiste |
+| `min_coverage` | 0.9 |
+
+### 1. Bronze and silver — the season archive
+
+The season sources (`schedule: season`, refused by `bluebird run`): the Open-Meteo historical forecast archive (`open_meteo_historical`, AROME `meteofrance_seamless`; `open_meteo_historical_snowpack`, ICON, for the snow depth), sampled at deterministic points (`bronze/_season_points.py`: the station, points along the pistes, an off-piste ring). `bluebird rewind` writes the season hour by hour to `config/rewind/<id>/<massif>.hourly.parquet` (committed), read back by `rewind.load_season()`.
+
+### 2. Gold — `gold/aggregator_season_area_snowfall.py`
+
+A `SeasonAggregator` (`aggregate(ctx, rewind, hourly)`, helpers in `gold/_season.py`). The method, as the back of the tile says it:
+
+> Bluebird places points in a circle around the ski area, a little beyond the farthest piste, adds up the season's snow at each of them (AROME model, at ground elevation) and averages them.
+
+A station whose hours cover less than `min_coverage` of the season gets no value.
+
+### 3. Diamond
+
+`DisplayerRewind` (`schedule = "season"`) writes the ranked payload `config/rewind/<id>/<massif>.json`, bundled with the site.
+
+### 4. On the site
+
+`seasonView` of `lib/kpiView.ts`: values in the KPI unit, bars against the best (or `value.max`); the ranking tile shows the season (`AppSeason`: "Saison 2025/2026") and a Rewind badge, one panel (no periods).
+
+## Visuals
+
+No screenshot: the Rewind filter is hidden for now, so its tiles are not reachable on the site. The tile pictures of [TILES.md](../../../TILES.md) §4 show a season tile.
+
+## Limits
+
+- A ring of points a little beyond the farthest piste: the real off-piste terrain is not mapped.
+
+## Run and test
+
+```bash
+cd pipeline
+uv run bluebird rewind --rewind 2025-26 --no-fetch   # recompute from the committed hourly file
+uv run pytest tests/test_rewind.py tests/gold/test_season.py
+```
+
+## Code map
+
+| File | Role |
+|---|---|
+| `pipeline/src/bluebird_pipeline/gold/aggregator_season_area_snowfall.py` | The season value |
+| `pipeline/src/bluebird_pipeline/gold/_season.py` | Season window, point totals, `longest_episode` |
+| `pipeline/src/bluebird_pipeline/rewind.py`, `diamond/displayer_rewind.py` | The Rewind run and its payload |
+| `config/rewinds.yaml`, `config/rewind/` | The Rewind and its generated files |
+| `web/src/lib/kpiView.ts` | `seasonView` |
