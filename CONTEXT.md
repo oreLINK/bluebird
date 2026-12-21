@@ -601,7 +601,12 @@ npm run dev
   Features are selected within 4 km of each station, so neighbours share
   features and big domains are under-counted (Saint-Lary ≈ 12 km found). Do not
   show these totals as official figures; selecting by `landuse=winter_sports`
-  areas is the planned fix.
+  areas is the planned fix. When `overpass-api.de` is down (502 at once,
+  all day on 2026-12-21), set the source's `base_url` param to a public
+  mirror for one run only, then put it back: that day `overpass.kumi.systems`
+  and `overpass.private.coffee` answered an HTML error page with status 200
+  (broken database), `maps.mail.ru/osm/tools/overpass/api/interpreter`
+  worked on the third try (504 on some stations before).
 - **Colon in a plain YAML value.** `fr: Vent … créneau : les remontées…`
   is invalid YAML (`: ` starts a mapping); quote such values.
 - **YAML flow mappings.** `{ fr: Neige, scénario haut }` splits on the comma.
