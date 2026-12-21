@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { formatShortDate } from './format';
 import {
+  cssShadow,
+  cssGradient,
+  gradientLine,
   SCENE_SCALE,
   SHARE_FORMATS,
   SHARE_LAYOUTS,
@@ -166,5 +169,41 @@ describe('formatShortDate', () => {
     expect(formatShortDate('2027-01-16', 'fr')).toBe('Sam. 16 janv.');
     expect(formatShortDate('2027-01-16', 'en')).toBe('Sat 16 Jan');
     expect(formatShortDate('2027-01-16', 'es')).toBe('Sáb, 16 ene');
+  });
+});
+
+describe('cssGradient and gradientLine', () => {
+  it('reads the angle and the stops of a band metal', () => {
+    expect(cssGradient('linear-gradient(160deg, #fff3c4 0%, #f2cf62 35%, #c8961f 70%, #f6dc84 100%)')).toEqual({
+      angle: 160,
+      stops: [
+        { colour: '#fff3c4', at: 0 },
+        { colour: '#f2cf62', at: 0.35 },
+        { colour: '#c8961f', at: 0.7 },
+        { colour: '#f6dc84', at: 1 },
+      ],
+    });
+  });
+
+  it('spreads stops without positions and keeps rgba() whole', () => {
+    expect(cssGradient('linear-gradient(160deg, rgba(1, 2, 3, 0.5), #e9c04f 55%, #c8961f)')?.stops).toEqual([
+      { colour: 'rgba(1, 2, 3, 0.5)', at: 0 },
+      { colour: '#e9c04f', at: 0.55 },
+      { colour: '#c8961f', at: 1 },
+    ]);
+    expect(cssGradient('rgba(255, 255, 255, 0.18)')).toBeNull();
+  });
+
+  it('draws the gradient line through the centre of the box, as CSS does', () => {
+    expect(gradientLine(180, { x: 0, y: 0, width: 100, height: 40 }).map((n) => Math.round(n) + 0)).toEqual([50, 0, 50, 40]);
+    expect(gradientLine(90, { x: 0, y: 0, width: 100, height: 40 }).map((n) => Math.round(n) + 0)).toEqual([0, 20, 100, 20]);
+  });
+});
+
+describe('cssShadow', () => {
+  it('reads a drop-shadow and a box-shadow, not none', () => {
+    expect(cssShadow('drop-shadow(0 1px 8px rgba(3, 12, 30, 0.55))')).toEqual({ x: 0, y: 1, blur: 8, colour: 'rgba(3, 12, 30, 0.55)' });
+    expect(cssShadow('0 2px 6px rgba(3, 12, 30, 0.35)')).toEqual({ x: 0, y: 2, blur: 6, colour: 'rgba(3, 12, 30, 0.35)' });
+    expect(cssShadow('none')).toBeNull();
   });
 });

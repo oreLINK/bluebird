@@ -99,8 +99,10 @@ hides it.
 
 - **Stations**: every resort, under its mountain range (the Pyrenees for
   now; tap the range's name to fold or unfold it, remembered on your
-  device), then by département or region, each with its country's flag.
-  Tap one to open its page.
+  device), each with its country's flag. A **ski area** (*domaine*: several
+  resorts sharing a lift pass, like the Grand Tourmalet, La Mongie and
+  Barèges) is one entry, "Domaine · 2 stations", with its resorts listed
+  under it. Tap one to open its page.
 - **Search**: a large field that finds **everything** as you type:
   resorts, indicators, settings (light or dark mode, language) and the
   pages and their sections. Capitals, accents and hyphens don't matter, and
@@ -122,12 +124,14 @@ hides it.
 Every resort has its own page (for example `…/bluebird/stations/pyrenees/cauterets/`),
 reached by tapping a resort in any ranking, in the **Stations** list or
 in the search: type a few letters of its name (accents and hyphens don't
-matter) and pick it from the list, with its flag and its département.
+matter) and pick it from the list, with its flag and its ski area if it
+has one. Ski areas are found the same way.
 
 - At the top, a photo of the resort fading into the page, its name in large
   letters, its country's flag (several for a ski area across a border),
   and one line with its massif then its lowest and highest points
-  (Pyrénées ↓ 1,850 m ↑ 2,415 m). Once you scroll past the name, the logo
+  (Pyrénées ↓ 1,850 m ↑ 2,415 m); a resort of a ski area shows its ski area
+  instead of the massif, a link to the area's page. Once you scroll past the name, the logo
   shrinks into its glass island and, just under it, a second glass island
   keeps the massif, the resort's name and its flag in view ("Pyrénées ›
   Cauterets 🇫🇷"); it goes away when you scroll back up to the name.
@@ -291,22 +295,37 @@ the mountains, the place you chose in large and its number of resorts, then
 one list per level, each choice with its number of resorts (the current one
 ticked):
 
-1. **Mountain range**: the Pyrenees for now (Alps and others later).
-2. **Département**, or abroad the region or country, in a single row: in
-   the Pyrenees, **Pyrénées-Atlantiques**, **Hautes-Pyrénées**,
-   **Haute-Garonne**, **Ariège** and **Pyrénées-Orientales** today. When
-   Spanish and Andorran resorts are added, their regions follow the
-   départements with a flag: **🇪🇸 Aragon**, **🇪🇸 Catalogne**, **🇪🇸 Navarre**,
-   **🇦🇩 Andorre**.
-3. **Linked ski area**, when several resorts share one (Les 3 Vallées,
-   Portes du Soleil…): it shows all its resorts, even across a border. None
-   of the current Pyrenean resorts shares a linked area, so this level does
-   not appear yet.
+1. **Continent**: Europe for now; this list appears once there are two
+   (the world will come later).
+2. **Mountain range**: the Pyrenees for now (Alps and others later).
+3. **Ski area** (*domaine*), when several resorts share one: today the
+   **Grand Tourmalet** (La Mongie and Barèges); later Les 3 Vallées, Portes
+   du Soleil… It shows all its resorts, even across a border.
+
+The former level of départements and regions is gone.
+
+**Ski areas in the rankings.** On the whole massif a ski area is one row,
+so its resorts don't crowd the ranking: its value is that of its best
+resort for good things (snow, sun, the Millésime) and for dangers (the
+avalanche danger, wind slabs: the worst one is what counts), and that of its
+lowest resort for nuisances (white-out, hard or heavy snow, wind chill,
+wind on the lifts, chains), the resort it comes from written under its
+name ("par La Mongie"). A round button on the row unfolds its resorts with
+their own values. The count above the ranking still counts resorts.
+
+**A page per ski area** (`…/stations/pyrenees/grand-tourmalet/`): the same
+page as a resort's, for the whole area (its lowest and highest points over
+all its resorts), with its resorts as small photo cards in a row under the
+title (swipe sideways when they don't fit), each leading to the resort's
+page, then the tiles with the area's values worked out the same way. A
+resort of an area has its page under the area's
+(`…/stations/pyrenees/grand-tourmalet/la-mongie/`); an older link to
+`…/stations/pyrenees/la-mongie/` still works and moves there.
 
 Resorts abroad carry their flag in the tiles (🇪🇸 Baqueira), so a ranking of
 the whole massif shows at a glance which side of the border each one is on.
-Every tile then ranks the resorts of the chosen place only ("1. Cauterets,
-2. Luz Ardiden…" in the Hautes-Pyrénées). In the window, a choice applies
+Every tile then ranks the resorts of the chosen place only ("1. La Mongie,
+2. Barèges" in the Grand Tourmalet). In the window, a choice applies
 at once; **All resorts**, first of a list, goes back up one level. The
 window stays open while a finer level remains and shrinks back into the
 place button otherwise (or with its **×**); the whole place you chose is
@@ -500,9 +519,12 @@ metal of its cru as on the indicator page (gold, silver, bronze…), the
 rating large and its "/100" small, the cru's name on a medal beside it, with champagne bubbles rising behind it: a few flat
 bubbles for a piquette, more and more lively cru by cru, a golden
 sparkling stream for a grand cru. Tap it to see **the detail of the rating**: the five
-parts, each out of 100 with its weight, and, when a problem capped the
-rating, the cap and why ("Capped at 70 instead of 88: lifts slowed by the
-wind").
+parts, each out of 100 with its weight; their weighted total (their
+weighted average, 78 out of 100 for instance, brought onto the 50 to 100
+scale: 89); when a problem capped the rating, the cap and why ("Cap
+applied: 80, high avalanche danger"); last, the rating kept, the one of
+the median forecast scenario. The sentence under the rating never repeats
+the cru's name, already on its medal.
 
 The reliability dots are those of the least reliable of snow cover, snow
 quality and sunshine. Without the snow depths (no avalanche bulletin, out of
@@ -918,7 +940,7 @@ the mean of the three best resorts of your place.
   snow cover days, fewest white days), behind its own red filter (hidden
   for now).
 - A row of floating glass buttons under the logo: the place (mountain
-  range, then département, then linked ski area when there is one, chosen
+  range, then ski area when there is one, chosen
   in a window that grows out of the button) and the filter buttons with
   icons; the language (French, English
   or Spanish) and the appearance (System, the default, Light or Dark) are
@@ -943,7 +965,7 @@ the mean of the three best resorts of your place.
   at night (from 8 pm). The browser tab icon and the home-screen icon always
   show the daytime orange lens.
 - Winter photos of the ski areas under free licences, mostly from Wikimedia
-  Commons: 15 of the 18 resorts have two or three; Porté-Puymorens,
+  Commons: 16 of the 19 resorts have two or three; Porté-Puymorens,
   Ascou-Pailhères and Le Mourtis show an illustration until a free winter
   photo is found. Each photo is credited in the explanation of its tile and in the
   legal notice.
@@ -1037,7 +1059,7 @@ the mean of the three best resorts of your place.
   twinkling stars, a setting sun, wind in the lift cables… Still images for
   people who reduce motion on their phone.
 - **Stories for your place**: a full-screen summary of the day for the place
-  you chose (massif, département or ski area), one screen per highlight
+  you chose (massif or ski area), one screen per highlight
   (snow tonight, bluebird day tomorrow, the windiest lifts…) with the leading
   resort, its value and the next two; tap or swipe to go to the next story.
 - Days of high avalanche danger (level 4 or 5) in the season reviews, from
@@ -1071,7 +1093,7 @@ the mean of the three best resorts of your place.
 - A 7-day trend tile and a map of the ski areas (piste and lift data from
   OpenStreetMap is already collected and refreshed once a season).
 - More mountain ranges: Northern and Southern Alps, Massif Central, Vosges,
-  Jura, with their départements and linked ski areas, and resorts across the
+  Jura, with their ski areas, and resorts across the
   borders marked with a small flag: first the Spanish and Andorran Pyrenees
   (Baqueira-Beret, Formigal, Cerler, La Molina, Grandvalira…), then
   Switzerland and Italy for the Alps.

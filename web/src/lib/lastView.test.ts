@@ -28,7 +28,7 @@ describe('lastView', () => {
     expect(readLastView(null)).toBeNull();
     expect(readLastView('stations/')).toBeNull();
     expect(readLastView('{"path": 3}')).toBeNull();
-    expect(readLastView(JSON.stringify({ path: 'stations/a/b/c/', tab: 'kpi' }))).toBeNull();
+    expect(readLastView(JSON.stringify({ path: 'stations/a/b/c/d/', tab: 'kpi' }))).toBeNull();
     expect(readLastView(JSON.stringify({ path: 'stations/', tab: 'nope' }))).toEqual({
       route: { kind: 'stations' },
       tab: 'spot',

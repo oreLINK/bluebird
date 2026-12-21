@@ -19,7 +19,7 @@
   of the screen under the logo, which turns white over it until the page
   scrolls (then the page fades into the background under it, as elsewhere);
   once the resort's name has gone up under the logo (`stationShown`), the
-  massif, the resort's name and its flags float under the logo in a Liquid
+  massif (its ski area for a station of one), the resort's name and its flags float under the logo in a Liquid
   Glass island, like the logo's, which follows the logo up when the page
   scrolls down (`.identity`, decorative: the page keeps its own heading).
   A view reached from another one (a station page, `onback`) has a round
@@ -27,7 +27,7 @@
   shrinks a little with the island.
 -->
 <script lang="ts">
-  import { type SiteStation, massifs, stationFlags } from '../lib/config';
+  import { type SiteStation, massifs, skiAreaOf, stationFlags } from '../lib/config';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import type { FilterChip } from '../lib/filterLevels';
   import type { Localized } from '../lib/generated/massifs';
@@ -77,6 +77,7 @@
   } = $props();
 
   const stationMassif = $derived(station ? massifs.find((m) => m.id === station.massifId) : undefined);
+  const stationArea = $derived(station ? skiAreaOf(station.massifId, station.skiArea) : undefined);
   const flags = $derived(station ? stationFlags(station) : []);
 
   const placeText = $derived(placeNames.map((n) => i18n.pick(n)));
@@ -142,10 +143,13 @@
   {/if}
 
   {#if station}
-    <!-- The resort, once its name has scrolled away: massif › name, flags. -->
+    <!-- The resort, once its name has scrolled away: massif (or ski area) › name, flags. -->
     <div class="identity" aria-hidden="true">
       <span class="identity-pill">
-        {#if stationMassif}
+        {#if stationArea}
+          <span class="identity-massif">{stationArea.shortName}</span>
+          <Icon name="chevron-right" size={13} class="identity-sep" />
+        {:else if stationMassif}
           <span class="identity-massif">{i18n.pick(stationMassif.name)}</span>
           <Icon name="chevron-right" size={13} class="identity-sep" />
         {/if}

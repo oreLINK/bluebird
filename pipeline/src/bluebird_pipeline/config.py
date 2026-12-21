@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Annotated, Any, Literal, get_args
@@ -126,16 +126,15 @@ class Localized(StrictModel):
 # ------------------------------------------------------------------------ massifs
 
 
-class Zone(StrictModel):
-    """A sub-massif (level 2 of the massif bar): a French département, or abroad a
-    country or region (Andorre, Aragon, Valais…)."""
+Country = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")]
+
+
+class Continent(StrictModel):
+    """A continent: the level between the world and the massifs (Monde > Continent >
+    Massif > Domaine > Station)."""
 
     id: Slug
     name: Localized
-    country: Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")] = Field(
-        default="FR", description="ISO 3166-1 alpha-2 code of the zone's country."
-    )
-    code: str | None = Field(default=None, description="Département number, e.g. '65'.")
 
 
 class Massif(StrictModel):
@@ -143,6 +142,7 @@ class Massif(StrictModel):
 
     id: Slug
     name: Localized
+    continent: Slug = Field(description="Its continent (`continents` of config/massifs.yaml).")
     timezone: str = "Europe/Paris"
     enabled: bool = True
     order: int = Field(default=100, description="Sort order in the site menu.")
@@ -152,10 +152,6 @@ class Massif(StrictModel):
     skyline: list[Annotated[float, Field(ge=0, le=1)]] = Field(
         default_factory=list,
         description="Relative ridge heights (0..1), west to east, for the banner illustrations.",
-    )
-    zones: list[Zone] = Field(
-        default_factory=list,
-        description="Sub-massifs (level 2 of the massif bar); every station names one.",
     )
 
     @field_validator("timezone")
@@ -175,6 +171,7 @@ class Massif(StrictModel):
 class MassifsFile(StrictModel):
     """Schema of ``config/massifs.yaml``."""
 
+    continents: list[Continent] = Field(min_length=1)
     massifs: list[Massif]
 
 
@@ -235,20 +232,25 @@ class Station(StrictModel):
     lifts_open: LocalTime | None = Field(default=None, description="Overrides the default.")
     website: str | None = None
     enabled: bool = True
-    zone: Slug | None = Field(
-        default=None, description="Sub-massif of the station (`zones` of config/massifs.yaml)."
+    country: Country = Field(
+        default="FR",
+        description="ISO 3166-1 alpha-2 code of the resort's country (its flag abroad).",
     )
     ski_area: Slug | None = Field(
-        default=None, description="Linked ski area it belongs to (`ski_areas` of its file)."
+        default=None,
+        description=(
+            "Ski area (domaine) it belongs to (`ski_areas` of its file): its page is then "
+            "stations/<massif>/<ski_area>/<station>/."
+        ),
     )
     webcams: list[Webcam] = Field(
         default_factory=list, description="Live webcams, linked from the tiles (`webcam` rule)."
     )
-    countries: list[Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")]] = Field(
+    countries: list[Country] = Field(
         default_factory=list,
         description=(
             "Other countries a cross-border ski area reaches (ISO 3166-1 alpha-2), shown as "
-            "extra flags on the station page and in the search; the zone gives the first one."
+            "extra flags on the station page and in the search; `country` gives the first one."
         ),
     )
     avalanche_massif: int | None = Field(
@@ -277,11 +279,19 @@ class StationDefaults(StrictModel):
 
 
 class SkiArea(StrictModel):
-    """A linked ski area spanning several stations (Les 3 Vallées, Portes du Soleil…),
-    level 3 of the massif bar; its stations may sit in several zones or countries."""
+    """A ski area (domaine) linking several stations (Grand Tourmalet, Portes du
+    Soleil…), the level between the massif and the station; its stations may sit in
+    several countries. Its values are those of its stations (one picked per KPI,
+    `domain` of config/kpis.yaml); its page lists them."""
 
     id: Slug
     name: str = Field(min_length=1)
+    short_name: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=20,
+        description="Compact name displayed in the tiles; defaults to `name`.",
+    )
 
 
 class StationsFile(StrictModel):
@@ -563,6 +573,14 @@ class Kpi(StrictModel):
         default_factory=KpiDisplay,
         description="Live KPIs: shown as a percent (default), a value, levels or a scale.",
     )
+    domain: Literal["max", "min"] = Field(
+        default="max",
+        description=(
+            "Which station stands for a ski area (domaine) in the rankings: the one with "
+            "the highest value (max: the best of an asset, the worst of a danger) or the "
+            "lowest (min: the best of a nuisance, e.g. a white day)."
+        ),
+    )
     order: Literal["desc", "asc"] = Field(
         default="desc",
         description=(
@@ -646,6 +664,19 @@ class Kpi(StrictModel):
                 raise ValueError(
                     f"KPI '{self.id}': verdict driver '{self.verdict_driver}' is not in `drivers`"
                 )
+        # A toned band's name is on its medal beside the sentence: the sentence never repeats it.
+        medals = {band.max: band.label for band in self.display.bands if band.tone}
+        for verdict in self.verdicts:
+            label = medals.get(verdict.max)
+            if label is None:
+                continue
+            for lang, text in verdict.text.model_dump().items():
+                name = getattr(label, lang)
+                if name.casefold() in text.casefold():
+                    raise ValueError(
+                        f"KPI '{self.id}': verdict '{text}' ({lang}) repeats the band name "
+                        f"'{name}', already on its medal"
+                    )
         return self
 
     @property
@@ -888,10 +919,12 @@ class BreakdownItem(StrictModel):
 
 
 class BreakdownCap(StrictModel):
-    """Why the value is lower than its parts: the value before a cap, and the cap's reason."""
+    """Why the value is lower than the total of its parts: the cap's reason and level."""
 
-    before: str = Field(description="Driver of the value before the cap.")
     driver: str = Field(description="Driver naming the cap applied (a reason id), if any.")
+    value: str | None = Field(
+        default=None, description="Driver of the level of the cap applied, shown in its row."
+    )
     reasons: dict[Slug, Localized] = Field(
         min_length=1, description="The words of each reason id, shown under the parts."
     )
@@ -901,12 +934,29 @@ class SoloBreakdown(StrictModel):
     """The parts of a value in the expanded solo tile (tile option `breakdown`).
 
     For a value made of weighted parts (the five pillars of the Millésime): each part as a
-    bar out of `max`, with its label and its weight, then the cap that lowered the value.
+    bar out of `max`, with its label and its weight, then the total of the parts, the cap
+    that lowered it (if one applied) and the value shown (the median scenario's).
     """
 
     items: list[BreakdownItem] = Field(min_length=2)
-    max: float = Field(gt=0, description="Top of every part (10 for a rating out of 10).")
+    max: float = Field(gt=0, description="Top of every part (100 for a rating out of 100).")
+    total: str | None = Field(
+        default=None, description="Driver of the value the parts give, before any cap."
+    )
+    floor: str | None = Field(
+        default=None,
+        description=(
+            "Param of the bottom of the scale the weighted mean of the parts is set on "
+            "(`rating_floor`: total = floor + (100 - floor) x the mean), shown under the total."
+        ),
+    )
     cap: BreakdownCap | None = None
+
+    @model_validator(mode="after")
+    def _cap_needs_total(self) -> SoloBreakdown:
+        if self.cap is not None and self.total is None:
+            raise ValueError("a breakdown `cap` needs its `total` (the value before the cap)")
+        return self
 
 
 def solo_breakdown(options: dict[str, Any]) -> SoloBreakdown | None:
@@ -1499,6 +1549,7 @@ class Config:
     periods: PeriodsFile
     pages: PagesFile
     rewinds: list[Rewind]
+    continents: list[Continent] = field(default_factory=list)
 
     # -- lookups ---------------------------------------------------------------
 
@@ -1604,26 +1655,28 @@ class Config:
 
         duplicates("massif", [m.id for m in self.massifs])
         duplicates("station", [s.id for f in self.stations.values() for s in f.stations])
+        continent_ids = {c.id for c in self.continents}
+        duplicates("continent", [c.id for c in self.continents])
         for massif in self.massifs:
-            duplicates(f"massif '{massif.id}' zone", [z.id for z in massif.zones])
+            if self.continents and massif.continent not in continent_ids:
+                errors.append(f"massif '{massif.id}' has unknown continent '{massif.continent}'")
             stations_file = self.stations.get(massif.id)
             if stations_file is None:
                 continue
-            zone_ids = {z.id for z in massif.zones}
             area_ids = {d.id for d in stations_file.ski_areas}
             duplicates(f"massif '{massif.id}' ski area", [d.id for d in stations_file.ski_areas])
+            # A ski area and a station share the address stations/<massif>/<id>/.
+            for clash in sorted(area_ids & {s.id for s in stations_file.stations}):
+                errors.append(f"massif '{massif.id}': '{clash}' is both a ski area and a station")
             for station in stations_file.stations:
-                if zone_ids and station.zone not in zone_ids:
-                    errors.append(
-                        f"station '{station.id}' needs a zone of massif '{massif.id}' "
-                        f"({', '.join(sorted(zone_ids))}), has {station.zone!r}"
-                    )
-                elif not zone_ids and station.zone is not None:
-                    errors.append(f"station '{station.id}': massif '{massif.id}' has no zones")
                 if station.ski_area is not None and station.ski_area not in area_ids:
                     errors.append(
                         f"station '{station.id}' references unknown ski area '{station.ski_area}'"
                     )
+            for area in stations_file.ski_areas:
+                members = [s for s in stations_file.stations if s.ski_area == area.id and s.enabled]
+                if len(members) < 2:
+                    errors.append(f"ski area '{area.id}' needs at least two enabled stations")
         duplicates("KPI", [k.id for k in self.kpis])
         duplicates("tile", [t.id for t in self.tiles])
         duplicates("filter", [f.id for f in self.filters])
@@ -1844,7 +1897,8 @@ class Config:
         errors = [
             f"{where}: driver '{d}' is not in KPI '{kpi.id}' `drivers`"
             for d in [i.driver for i in breakdown.items]
-            + ([breakdown.cap.before] if breakdown.cap else [])
+            + ([breakdown.total] if breakdown.total else [])
+            + ([breakdown.cap.value] if breakdown.cap and breakdown.cap.value else [])
             if d not in kpi.drivers
         ]
         errors += [
@@ -1852,6 +1906,8 @@ class Config:
             for i in breakdown.items
             if i.weight and i.weight not in kpi.params
         ]
+        if breakdown.floor and breakdown.floor not in kpi.params:
+            errors.append(f"{where}: floor '{breakdown.floor}' is not in KPI '{kpi.id}' `params`")
         return errors
 
     def _spot_errors(self) -> list[str]:
@@ -2007,7 +2063,8 @@ def load_config(config_dir: Path | None = None) -> Config:
     stations_dir = root / "stations"
     config = Config(
         root=root,
-        massifs=_read_model(root / "massifs.yaml", MassifsFile).massifs,
+        massifs=(massifs_file := _read_model(root / "massifs.yaml", MassifsFile)).massifs,
+        continents=massifs_file.continents,
         stations={
             path.stem: _read_model(path, StationsFile)
             for path in sorted(stations_dir.glob("*.yaml"))

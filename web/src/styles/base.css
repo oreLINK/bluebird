@@ -89,6 +89,10 @@ a {
   --tile-spot-w: 16.75rem;
   --tile-spot-h: 16.5rem;
   --tile-spot-hero-h: 26rem;
+  /* Station cards (tiles/station/TileStation.svelte): the resorts of a ski
+     area in a row at the top of its page, thin and short, scrolled sideways. */
+  --tile-station-w: 11rem;
+  --tile-station-h: 4.5rem;
   /* The shade of a Spot card's photo: the name and value sit at the bottom. */
   --spot-shade: linear-gradient(
     180deg,

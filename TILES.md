@@ -149,7 +149,7 @@ of the solo tiles:
   tile** (`TileRankingExpanded.svelte`) on that period, in the window shared
   with the expanded solo tile (`parts/TileExpanded.svelte`: the same morph,
   "?" and × at the top right). Its header: the tile's image under the
-  shade, the chosen place pill ("Pyrénées › Hautes-Pyrénées"), then for
+  shade, the chosen place pill ("Pyrénées › Grand Tourmalet"), then for
   each period the title and time badge, the leader's value, name and dots,
   and the KPI's sentence for that value when it has `verdicts`; it swipes
   through the periods like the tile. Below: the time badge and exact date
@@ -157,7 +157,15 @@ of the solo tiles:
   resort of the place (`TileRankingRow.svelte`: rank, name and dots, bar,
   value pill, then a small round Liquid Glass arrow, 1.75rem, `.glass-round`
   of `base.css` with a `--line` ring, the same recipe as the back buttons;
-  the leader's row tinted), each a link to its station page.
+  the leader's row tinted), each a link to its station page. A **ski
+  area** is one row (`groupSkiAreas` of `lib/kpiView.ts`): its name, "par
+  La Mongie" under it (0.75rem 600, `--ink-soft`: the resort whose value it
+  shows, picked by the KPI's `domain`), and in place of the arrow a round
+  button (same 1.75rem `.glass-round`, a chevron turning over) that unfolds
+  its resorts under it: rows without rank, indented by 1.5rem behind a
+  2px `--line` rule, each a link to its page. The count above counts
+  resorts (`stationCount`). On the tile front an area is a resort like the
+  others (podium name, photo of one of its resorts);
   "?" blurs it and shows the explanation (`TileBack`): description, period,
   method, reliability, update, sources, photo credit;
 - the image and the colour theme come from the period the tile opens on,
@@ -302,13 +310,18 @@ resort, in the manner of a weather widget:
   giving the condition ("21 sur 51", `favourableScenarios`); **reliability**
   (word and dots); the **rank** of the resort among those of its massif
   (shown nowhere else); then a scale's official advice; then, with the
-  option **`breakdown`** (`{max, items: [{driver, weight?}], cap?: {before,
-  driver, reasons}}`), "Le détail de la note": each part of the value as a
-  bar out of `max` (`--prob-*` like the ranking bars) with its label (the
-  driver's), its value and its weight ("30 % de la note", a KPI param),
-  then, when the value before the cap is higher, "Plafonnée à 70 au lieu de
-  88" and the reason (`reasons` of the cap driver's id); the five pillars
-  of the Millésime (`station_millesime`). A value whose band has a medal
+  option **`breakdown`** (`{max, items: [{driver, weight?}], total?, floor?,
+  cap?: {driver, value?, reasons}}`), "Le détail de la note": each part of
+  the value as a bar out of `max` (`--prob-*` like the ranking bars) with
+  its label (the driver's), its value and its weight ("30 % de la note", a
+  KPI param); under a line, the total of the parts ("Total pondéré", driver
+  `total`) with the weighted mean of the parts set on the scale from the
+  `floor` param to `max`; then, only when the total is higher than the
+  value, the cap ("Plafond appliqué", alert icon, its level from driver
+  `value`, its reason from `reasons` of the cap driver's id); last, under a
+  line, the value shown ("Note médiane retenue", the median scenario's),
+  larger and in the metal of its band; the five pillars of the Millésime
+  (`station_millesime`). A value whose band has a medal
   `tone` tints the tile and the header: the value in the metal of the band as on the ranking tile (`--band-ink-metal`: the image metal `--band-metal` in dark mode, a darker metal in light mode for contrast; gradient text with `--band-ink-shadow`), its decimals at half size and its unit far smaller (`TileValue`: "/100" at 0.3em), the band's name on a medal beside it (`BadgeMedal`), on a
   wash of `--band-chip` from the top right corner (§9 "Medal tones"). The whole
   forecast chart ("Toute la prévision", option `chart`, below) is **not
@@ -371,7 +384,13 @@ plain fade with reduced motion. It closes on scroll or resize.
 Choosing a format draws the **share image** of the panel shown on the
 device (`tiles/solo/tileSoloShareRender.ts`, layout in `lib/shareImage.ts`), 1080 px
 wide, in the language of the site and in the appearance shown (colours
-read from the tile's tokens):
+read from the tile's tokens). A value whose band has a medal `tone` is
+drawn as on the tile: in the metal of its band (`--band-ink-metal`, its CSS
+gradient and drop shadow turned into canvas ones by `cssGradient`,
+`gradientLine` and `cssShadow` of `lib/shareImage.ts`), its unit at 0.3 of
+its size and in the metal too, the band's name on its medal beside it
+(`--band-ink-medal*` then `--band-medal*`, with its edge and shadow), on
+the wash of `--band-chip` from the top right corner:
 
 | Part | Post 1080×1350 | Story 1080×1920 |
 |---|---|---|
@@ -631,8 +650,10 @@ Refused by `bluebird validate`: an unknown `format` or `scope`, `visual` or
 `webcam` on a `compact` or `solo` tile, `scope: station` without `format:
 solo` (and the reverse), a solo tile with more than one KPI, a season
 KPI or a KPI without `verdicts` (unless `scale`), an unknown `effect`, a
-`breakdown` with fewer than two parts, a part or `before` that is not a
-driver of the KPI, a weight that is not one of its params, `chart` or
+`breakdown` with fewer than two parts, a part, `total` or cap `value` that
+is not a driver of the KPI, a weight or `floor` that is not one of its
+params, a cap without `total`, a verdict that names the toned band it
+belongs to (the name is on the medal), `chart` or
 `breakdown` on a ranking tile, a
 station tile in `default` / `overrides` / `home` of `config/layout.yaml` or
 a ranking tile in its `station` list, `webcam` on a season tile, an empty
@@ -718,10 +739,22 @@ tones, sentences (`verdicts`) and reliability match the tiles.
 | Card | `web/src/tiles/spot/TileSpot.svelte` | the resort's photo (`tilePhoto('leader')`, the mountain scene without one) under `--spot-shade`; top: rank and driving time chips; bottom: short name, the row's icon and KPI name, value (in its band metal with the band's medal for a toned band), sentence on two lines at most, reliability dots in the text colour. An `<a>` to the station page. |
 | Spot of the day | `web/src/tiles/spot/TileSpotHero.svelte` | the same on a large card (`--tile-spot-hero-h`): eyebrow "Ton spot du jour", name, value 3.25rem with its medal, sentence, chips of the `hero.reasons` values and the drive, how it was chosen, "Voir la station". |
 
+### Station cards (not configured tiles)
+
+The page of a **ski area** (README.md "Station page") shows its resorts as
+**station cards** in a row under the hero, scrolled sideways (scroll snap,
+no scrollbar) when they overflow; not tiles of `config/tiles.yaml`, not
+counted above.
+
+| Part | Component | Content |
+|---|---|---|
+| Card | `web/src/tiles/station/TileStation.svelte` | the resort's photo (`tilePhoto('leader')`, the mountain scene without one) under `--spot-shade-side`; at the bottom left its short name (0.9375rem 700, one line, ellipsis) and its flag(s), a chevron on the right. An `<a>` to the station page (`placeRoute`), named "Voir la page de …". |
+
 ## 8. Changing tiles
 
 | Task | Where |
 |---|---|
+| Change the station cards of a ski area's page | `TileStation.svelte`, `--tile-station-*` in `base.css`, `PageStation.svelte` (`.members-row`), this file (§7 "Station cards", §9) |
 | Change the Spot page cards | `spot` in `config/layout.yaml` (sections, hero), `TileSpot.svelte` / `TileSpotHero.svelte`, `--tile-spot-*` / `--spot-*` in `base.css`, this file (§7 "Spot cards", §9) |
 | Add or change a tile | `config/tiles.yaml`, `config/layout.yaml`, this file (§7), README.md "Tiles on the site"; a tile of a new live KPI needs the KPI `visibility` block to reach the home page |
 | Add a format | `TileFormat` in `pipeline/src/bluebird_pipeline/config.py`, `web/src/tiles/ranking/Tile<Xyz>.svelte`, `registry.ts`, this file (§2 + a picture in `render.mjs`) |
@@ -813,8 +846,8 @@ cru silver, bon cru bronze, petit cru neutral, piquette wine).
 
 | Where | Role variables | Recipe |
 |---|---|---|
-| Leader's value on an image (`full`, `banner` band, header of the expanded ranking) | `--band-metal`, `--band-metal-shadow` | gradient text (`background-clip: text`, transparent colour) at 160°, light / mid / dark / light stops of the metal; `filter: drop-shadow` midnight 55 %, never `text-shadow`; `neutral` = plain white |
-| Band name under it (ranking tile) or beside the value (`BadgeMedal`: solo tile and its expanded header) | `--band-medal` · `--band-medal-ink` · `--band-medal-edge` · `--band-medal-shadow`; on a plain card a tone may set `--band-ink-medal*` first | a pill (radius 999px, 3px 10px), metal gradient with dark ink (gold `#2b1d00`, ≥ 7:1), 1px edge, midnight 35 % shadow; `neutral` = white 18 % glass with white ink (on a plain light card: midnight 6 % with a midnight ink `#0a1630` and a 30 % edge, `--band-neutral-ink-medal*`) |
+| Leader's value on an image (`full`, `banner` band, header of the expanded ranking, where the band's name sits on its medal beside the value, `BadgeMedal onImage`) | `--band-metal`, `--band-metal-shadow` | gradient text (`background-clip: text`, transparent colour) at 160°, light / mid / dark / light stops of the metal; `filter: drop-shadow` midnight 55 %, never `text-shadow`; `neutral` = plain white |
+| Band name under it (ranking tile) or beside the value (`BadgeMedal`: solo tile and its expanded header; header of the expanded ranking with `onImage`, which skips `--band-ink-medal*`) | `--band-medal` · `--band-medal-ink` · `--band-medal-edge` · `--band-medal-shadow`; on a plain card a tone may set `--band-ink-medal*` first | a pill (radius 999px, 3px 10px), metal gradient with dark ink (gold `#2b1d00`, ≥ 7:1), 1px edge, midnight 35 % shadow; `neutral` = white 18 % glass with white ink (on a plain light card: midnight 6 % with a midnight ink `#0a1630` and a 30 % edge, `--band-neutral-ink-medal*`) |
 | Value pill of the expanded ranking rows (no band name; the unit far smaller, `TileValue` at `--value-unit-size` 0.45em); bounds of each band on the "?" ("Que veut dire la note ?") | `--band-chip` · `--band-chip-edge` · `--band-chip-ink` | light: pale tint of the metal with a dark ink of its hue (≥ 7:1); dark: the metal at 14–24 % with a light ink; `neutral` = the usual `--pill-*` |
 | `solo` tile and its expanded header (no image) | `--band-<tone>-ink-metal` → `--band-ink-metal` · `--band-ink-shadow` · `--band-chip` | the value in the metal of its band as on the ranking tile (dark mode: `--band-<tone>-metal` and `--band-metal-shadow`; light mode: darker gradients, gold `#c99a2e → #9a6f08 → #6e4c00`, silver `#8a94a6 → #5b6576 → #3d4554`, bronze `#b9773f → #8a4f1f → #6a3712`, neutral `#0a1630`, wine `#a8436a → #7a2445 → #5e1730`, no shadow); decimals at half size, the unit at 0.3em (`TileValue`, also the leader and the podium rows of the ranking tile, the expanded ranking); the band's name on a medal beside the value (`BadgeMedal`); a radial wash of the chip from the top right corner (130 % × 100 %, clear at 70 %) |
 
@@ -889,6 +922,7 @@ Sora Variable, self-hosted (`@fontsource-variable/sora`, `--font-sans`,
 | `solo` tile | `--tile-solo-h` 10.75rem for every solo tile; head: title 1.0625rem 700 left, time badge right; padding 26px on the sides (room for the edge arrows, centred on the height); value 2.75rem (a scale level too, with "/5" at 0.45em and its step name 1.25rem beside it), sentence 0.9375rem 600 on two lines at most, dots 7px; one column, two from 768px, three from 1100px |
 | Expanded tiles (solo and ranking) | the window inset 16px (+ safe areas) and `--gutter`, at most 560px wide, `--surface`; header `--tile-expanded-hero-h` 19rem: place pill 2rem high at 16px, "?" and "×" 44px round at 10px, value 3.75rem, sentence 1.0625rem 600; below: padding 16px 18px, facts in 2 columns 10px apart, cards 14px padding, radius `--radius-m`, label 0.75rem 600, figure 1.375rem 700 |
 | "?" / "×" buttons (expanded tiles) | 44px round, top and right 10px |
+| Station cards (a ski area's page) | `--tile-station-w` 11rem × `--tile-station-h` 4.5rem (176 × 72px), `--radius-m`, 10px apart, the row padded by `--gutter` (snap at the gutter) and 16px below; padding 10px 10px 10px 12px |
 | Spot cards (Spot page) | `--tile-spot-w` 16.75rem × `--tile-spot-h` 16.5rem (268 × 264px), a row scrolled sideways on every screen (arrows with a mouse from 768px), "Tout voir" an auto-fill grid of columns at least that wide; spot of the day `--tile-spot-hero-h` 26rem; padding 12px 14px 14px; name 1.0625rem 700, value 2.125rem (unit 0.36em), medal 0.625rem, sentence 0.8125rem 600 on two lines; chips on `--podium-glass-solid` |
 
 Two `compact` tiles plus one gap equal one `full` / `banner` tile (2 × 172

@@ -16,14 +16,19 @@
   import TileRankingExpanded from './tiles/ranking/TileRankingExpanded.svelte';
   import { soloTiles } from './lib/stationPage';
   import {
+    areaPlace,
+    continents,
     filters,
     layout,
     massifs,
     pages,
+    placeRoute,
     rewindPayload,
     rewinds,
     siteSkiAreas,
     siteStations,
+    skiAreaOf,
+    skiAreaStations,
     stationTiles,
     stationWebcams,
     tilesForMassif,
@@ -35,14 +40,14 @@
   import { type LatLon, nearestMassif, readSpotOrigin } from './lib/spot';
   import { readPref, writePref } from './lib/prefs';
   import { router, sheets } from './lib/router.svelte';
-  import { HOME, type NavTab, TAB_ROUTES, tabOf } from './lib/routes';
+  import { HOME, type NavTab, TAB_ROUTES, sameRoute, tabOf } from './lib/routes';
   import { SCROLL_OPTIONS, type ScrollState, nextScrollState } from './lib/compactHeader';
   import type { SearchTarget } from './lib/search';
   import { theme } from './lib/theme.svelte';
   import { arrive, leave, motion } from './lib/transitions';
   import { flip } from 'svelte/animate';
   import { filterState, nextPath, readFilterPath, writeFilterPath } from './lib/filterLevels';
-  import { viewFor } from './lib/kpiView';
+  import { groupSkiAreas, viewFor } from './lib/kpiView';
   import { liveWebcam } from './lib/webcams';
   import { boundaryDelay, isLiveTile, nextBoundary, tileTitle } from './lib/periods';
   import { type RankingPanel, skeletonVariant, tileComponent, tileRows } from './tiles/registry';
@@ -51,13 +56,13 @@
 
   type Status = 'loading' | 'ready' | 'empty' | 'error';
 
-  /** Chosen place, level by level (lib/geoLevels.ts): massif, zone, linked area; all remembered. */
+  /** Chosen place, level by level (lib/geoLevels.ts): continent, massif, ski area; all remembered. */
   const storedGeo = readGeoPath(readPref('geo'), readPref('massif'));
   const initialGeo = storedGeo.length ? storedGeo : massifs[0] ? [massifs[0].id] : [];
   let geoPath = $state<string[]>(initialGeo);
   /** The massif kept on the page while no massif chip is chosen. */
   let lastMassif = $state(initialGeo[0] ?? massifs[0]?.id ?? '');
-  const place = $derived(geoState(geoPath, massifs, siteStations, siteSkiAreas, lastMassif));
+  const place = $derived(geoState(geoPath, massifs, siteStations, siteSkiAreas, lastMassif, continents));
   const massifId = $derived(place.massifId);
   /** Chosen filter chips, level by level (lib/filterLevels.ts); remembered up to level 4. */
   let filterPath = $state<string[]>(readFilterPath(readPref('filter')));
@@ -187,14 +192,17 @@
    * One tile per configured tile chosen by the filters (or the home feed),
    * each swiping through the periods of its KPI not over yet, opening on the
    * period the filters chose (lib/periods.ts `stackTiles`), with the view of
-   * each period narrowed to the chosen place; `panels` is empty while the
+   * each period narrowed to the chosen place and each ski area one row;
+   * `panels` is empty while the
    * data load.
    */
   const decks = $derived(
     filtered.decks.map((deck) => {
       const panels: RankingPanel[] = [];
       for (const p of deck.panels) {
-        const view = viewFor(deck.kpis[0], massifId, payload, rewinds, rewindPayload, p.slot, place.stationIds);
+        const found = viewFor(deck.kpis[0], massifId, payload, rewinds, rewindPayload, p.slot, place.stationIds);
+        // A ski area is one row, its stations folded under it (lib/kpiView.ts).
+        const view = found?.kind === 'live' ? groupSkiAreas(found) : found;
         if (view) panels.push({ ...p, view, webcam: liveWebcam(deck.tile, view, now, stationWebcams) });
       }
       const key = deck.panels[deck.start]?.key;
@@ -279,20 +287,36 @@
     document.documentElement.lang = i18n.locale;
   });
 
-  /** The station or page the address names, if the configuration knows it. */
+  /**
+   * The place the address names, if the configuration knows it: a station,
+   * or a ski area read as one place (`areaPlace`, its page is the station
+   * page's with its stations listed). `stations/<massif>/<id>/` may name
+   * either (lib/routes.ts cannot tell them apart).
+   */
+  const routeArea = $derived.by(() => {
+    const view = router.view;
+    if (view.kind === 'area') return skiAreaOf(view.massif, view.area);
+    return view.kind === 'station' && !view.area ? skiAreaOf(view.massif, view.station) : undefined;
+  });
   const routeStation = $derived.by(() => {
     const view = router.view;
+    if (routeArea) return areaPlace(routeArea);
     return view.kind === 'station'
       ? siteStations.find((s) => s.id === view.station && s.massifId === view.massif)
       : undefined;
   });
+  /** The stations of the ski area shown, or the ski area of the station shown. */
+  const routeMembers = $derived(routeArea ? skiAreaStations(routeArea) : []);
+  const routeStationArea = $derived(
+    !routeArea && routeStation ? skiAreaOf(routeStation.massifId, routeStation.skiArea) : undefined,
+  );
   const routePage = $derived.by(() => {
     const route = router.route;
     return route.kind === 'page' ? pages.find((p) => p.id === route.page) : undefined;
   });
 
   /** The station page: the massif of its resort is the one loaded. */
-  const onStation = $derived(router.view.kind === 'station' && !!routeStation);
+  const onStation = $derived((router.view.kind === 'station' || router.view.kind === 'area') && !!routeStation);
   const dataMassif = $derived(routeStation?.massifId ?? (router.view.kind === 'home' ? spotMassif : massifId));
   const stationTileList = stationTiles();
   const solos = $derived(routeStation ? soloTiles(stationTileList, payload, routeStation.id, now) : []);
@@ -308,15 +332,19 @@
 
   // An address naming a station or a page the site does not have: the home page.
   $effect(() => {
-    if (router.view.kind === 'station' && !routeStation) router.replace(HOME);
-    else if (router.route.kind === 'page' && !routePage) router.replace(router.view);
+    const view = router.view;
+    if ((view.kind === 'station' || view.kind === 'area') && !routeStation) router.replace(HOME);
+    else if (routeStation && !sameRoute(placeRoute(routeStation.massifId, routeStation.id), view)) {
+      // One address per place: a station of a ski area under its area, an area by its own path.
+      router.replace(placeRoute(routeStation.massifId, routeStation.id));
+    } else if (router.route.kind === 'page' && !routePage) router.replace(router.view);
   });
 
   const view = $derived(router.view.kind);
   const tab = $derived(tabOf(router.view, lastTab));
 
   $effect(() => {
-    if (view !== 'station') lastTab = tab;
+    if (view !== 'station' && view !== 'area') lastTab = tab;
   });
 
   // The last view seen, for the next visit (not the search nor a page sheet).
@@ -364,7 +392,7 @@
   });
 
   /** One key per view: a new one enters with a short fade (`.view-enter`). */
-  const viewKey = $derived(router.view.kind === 'station' ? `station/${router.view.massif}/${router.view.station}` : router.view.kind);
+  const viewKey = $derived(routeStation ? `station/${routeStation.massifId}/${routeStation.id}` : router.view.kind);
 
   // The tab title follows the address (the prerendered pages start with the same one).
   $effect(() => {
@@ -389,7 +417,7 @@
     switch (target.kind) {
       case 'station':
         lastTab = 'stations';
-        router.go({ kind: 'station', massif: target.massif, station: target.station });
+        router.go(placeRoute(target.massif, target.station));
         break;
       case 'kpi':
         filterPath = [target.filter];
@@ -491,6 +519,8 @@
   {#if onStation && routeStation}
     <PageStation
       station={routeStation}
+      area={routeStationArea}
+      members={routeMembers}
       {solos}
       {status}
       onretry={() => attempt++}

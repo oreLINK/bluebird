@@ -5,7 +5,8 @@
  * whatever the language shown).
  *
  *   KPI       enabled live KPIs of a shown filter → its filter, tile spotlighted
- *   station   every station → its station page
+ *   station   every station → its station page; every ski area (domaine) →
+ *             its page, grouped with the stations
  *   page      every page of config/pages.yaml and each section → the page,
  *             scrolled to the section
  *   setting   appearance (System, Light, Dark) and language → applied at once,
@@ -14,7 +15,7 @@
  * The last ten results chosen are kept on the device (preference `recent`,
  * lib/prefs.ts) and shown while the field is empty.
  */
-import type { Filter, Kpi, Massif, Page, SiteStation } from './config';
+import type { Filter, Kpi, Massif, Page, SiteSkiArea, SiteStation } from './config';
 import { LOCALES, LOCALE_NAMES, type Locale, type Localized, type MessageKey, translate } from './i18n/core';
 import { searchKey } from './stationPage';
 import { THEMES, THEME_ICONS, type ThemeChoice } from './theme';
@@ -78,24 +79,46 @@ export interface IndexInput {
   stations: SiteStation[];
   massifs: Massif[];
   pages: Page[];
+  /** Ski areas (domaines): their page, found by their name. */
+  skiAreas?: SiteSkiArea[];
 }
 
 /** Every entry of the search, in a stable order. */
-export function buildSearchIndex({ kpis, filters, stations, massifs, pages }: IndexInput): SearchEntry[] {
+export function buildSearchIndex({
+  kpis,
+  filters,
+  stations,
+  massifs,
+  pages,
+  skiAreas = [],
+}: IndexInput): SearchEntry[] {
   const entries: SearchEntry[] = [];
   const shown = new Map(filters.filter((f) => !f.moods?.length).map((f) => [f.id, f]));
 
+  for (const area of skiAreas) {
+    const massif = massifs.find((m) => m.id === area.massifId);
+    entries.push({
+      key: `station:${area.massifId}/${area.id}`,
+      kind: 'station',
+      label: each(() => area.shortName),
+      sub: each((l) => [translate(l, 'place.area'), massif?.name[l]].filter(Boolean).join(' · ')),
+      terms: [area.name, area.id],
+      icon: 'piste',
+      target: { kind: 'station', massif: area.massifId, station: area.id },
+    });
+  }
+
   for (const station of stations) {
     const massif = massifs.find((m) => m.id === station.massifId);
-    const zone = massif?.zones?.find((z) => z.id === station.zone);
-    const where = (l: Locale) => [zone?.name[l], massif?.name[l]].filter(Boolean).join(' · ');
+    const area = skiAreas.find((a) => a.massifId === station.massifId && a.id === station.skiArea);
+    const where = (l: Locale) => [area?.shortName, massif?.name[l]].filter(Boolean).join(' · ');
     const name = station.shortName ?? station.name ?? station.id;
     entries.push({
       key: `station:${station.massifId}/${station.id}`,
       kind: 'station',
       label: each(() => name),
       sub: each(where),
-      terms: [station.name ?? '', station.id],
+      terms: [station.name ?? '', station.id, area?.name ?? ''].filter(Boolean),
       icon: 'mountain',
       target: { kind: 'station', massif: station.massifId, station: station.id },
     });

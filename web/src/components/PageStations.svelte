@@ -2,14 +2,22 @@
   The Stations view (`/stations/`, tab Stations of AppNav): every resort, to
   stroll through and discover others. One section per massif, folded and
   unfolded by its heading (the folded ones are remembered on the device,
-  preference `stations`), then one group per zone (département, foreign
-  region) in config/massifs.yaml order, each resort a link to its station
-  page with its flags on the right (FlagCountry). Searching is the Search
-  view's job (AppNav).
+  preference `stations`), then its resorts in configuration order, each a
+  link to its station page with its flags on the right (FlagCountry). A ski
+  area (domaine) takes the place of its first station: a link to its page,
+  its stations listed under it. Searching is the Search view's job (AppNav).
 -->
 <script lang="ts">
   import { slide } from 'svelte/transition';
-  import { type SiteStation, massifs, siteStations, stationFlags } from '../lib/config';
+  import {
+    type SiteSkiArea,
+    type SiteStation,
+    massifs,
+    placeRoute,
+    siteSkiAreas,
+    siteStations,
+    stationFlags,
+  } from '../lib/config';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import { readPref, writePref } from '../lib/prefs';
   import { router } from '../lib/router.svelte';
@@ -22,18 +30,22 @@
   /** Massifs folded by the visitor (preference `stations`: ids joined with commas). */
   let folded = $state<string[]>((readPref('stations') ?? '').split(',').filter(Boolean));
 
-  /** Each massif with its zones in configuration order; stations without a zone last. */
+  /** A row of the list: a resort, or a ski area with its resorts. */
+  type Entry = { id: string; station: SiteStation } | { id: string; area: SiteSkiArea; stations: SiteStation[] };
+
+  /** Each massif with its resorts in configuration order, a ski area at the place of its first one. */
   const sections = massifs
     .map((massif) => {
       const stations = siteStations.filter((s) => s.massifId === massif.id);
-      const zones = (massif.zones ?? []).map((zone) => ({
-        id: zone.id,
-        name: zone.name,
-        stations: stations.filter((s) => s.zone === zone.id),
-      }));
-      const loose = stations.filter((s) => !zones.some((z) => z.id === s.zone));
-      if (loose.length) zones.push({ id: '', name: massif.name, stations: loose });
-      return { massif, count: stations.length, zones: zones.filter((z) => z.stations.length > 0) };
+      const entries: Entry[] = [];
+      for (const station of stations) {
+        const area = siteSkiAreas.find((a) => a.massifId === massif.id && a.id === station.skiArea);
+        if (!area) entries.push({ id: station.id, station });
+        else if (!entries.some((e) => e.id === area.id)) {
+          entries.push({ id: area.id, area, stations: stations.filter((s) => s.skiArea === area.id) });
+        }
+      }
+      return { massif, count: stations.length, entries };
     })
     .filter((s) => s.count > 0);
 
@@ -42,14 +54,27 @@
     writePref('stations', folded.join(','));
   }
 
-  const routeOf = (s: SiteStation) => ({ kind: 'station', massif: s.massifId, station: s.id }) as const;
+  const routeOf = (massifId: string, id: string) => placeRoute(massifId, id);
 </script>
+
+{#snippet row(station: SiteStation)}
+  {@const route = routeOf(station.massifId, station.id)}
+  <a class="view-row" href={router.href(route)} onclick={(event) => router.follow(event, route)}>
+    <span class="name">{station.shortName ?? station.name ?? station.id}</span>
+    <span class="flags">
+      {#each stationFlags(station) as country (country)}
+        <FlagCountry {country} width={21} />
+      {/each}
+    </span>
+    <Icon name="chevron-right" size={18} class="row-chevron" />
+  </a>
+{/snippet}
 
 <main class="container view">
   <h1 class="view-title">{i18n.t('stations.title')}</h1>
   <p class="view-lead">{i18n.t('stations.intro')}</p>
 
-  {#each sections as { massif, count, zones } (massif.id)}
+  {#each sections as { massif, count, entries } (massif.id)}
     {@const open = !folded.includes(massif.id)}
     <section class="massif" aria-labelledby="{uid}-{massif.id}">
       <h2 class="massif-heading">
@@ -58,7 +83,7 @@
           id="{uid}-{massif.id}"
           class="massif-toggle"
           aria-expanded={open}
-          aria-controls="{uid}-{massif.id}-zones"
+          aria-controls="{uid}-{massif.id}-list"
           onclick={() => toggle(massif.id)}
         >
           <Icon name="mountain" size={22} />
@@ -68,32 +93,29 @@
         </button>
       </h2>
       {#if open}
-        <div class="zones" id="{uid}-{massif.id}-zones" transition:slide={{ duration: motion(260) }}>
-          {#each zones as zone (zone.id)}
-            <div class="zone">
-              <h3 class="view-heading">{i18n.pick(zone.name)}</h3>
-              <ul class="view-list">
-                {#each zone.stations as station (station.id)}
-                  <li>
-                    <a
-                      class="view-row"
-                      href={router.href(routeOf(station))}
-                      onclick={(event) => router.follow(event, routeOf(station))}
-                    >
-                      <span class="name">{station.shortName ?? station.name ?? station.id}</span>
-                      <span class="flags">
-                        {#each stationFlags(station) as country (country)}
-                          <FlagCountry {country} width={21} />
-                        {/each}
-                      </span>
-                      <Icon name="chevron-right" size={18} class="row-chevron" />
-                    </a>
-                  </li>
-                {/each}
-              </ul>
-            </div>
+        <ul class="view-list places" id="{uid}-{massif.id}-list" transition:slide={{ duration: motion(260) }}>
+          {#each entries as entry (entry.id)}
+            <li>
+              {#if 'area' in entry}
+                {@const route = routeOf(massif.id, entry.area.id)}
+                <a class="view-row area" href={router.href(route)} onclick={(event) => router.follow(event, route)}>
+                  <span class="name-block">
+                    <span class="name">{entry.area.shortName}</span>
+                    <span class="sub">{i18n.t('stations.area', { count: entry.stations.length })}</span>
+                  </span>
+                  <Icon name="chevron-right" size={18} class="row-chevron" />
+                </a>
+                <ul class="view-list members">
+                  {#each entry.stations as station (station.id)}
+                    <li>{@render row(station)}</li>
+                  {/each}
+                </ul>
+              {:else}
+                {@render row(entry.station)}
+              {/if}
+            </li>
           {/each}
-        </div>
+        </ul>
       {/if}
     </section>
   {/each}
@@ -161,11 +183,38 @@
     white-space: nowrap;
   }
 
-  .zones {
+  /* One card of rows; two columns or more on a wide screen. */
+  .places {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-    gap: 18px 16px;
-    padding: 2px 12px 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    align-items: start;
+    column-gap: 16px;
+    margin: 2px 12px 16px;
+  }
+
+  /* The resorts of a ski area, under it. */
+  .members {
+    margin: 0 0 8px 18px;
+    padding-left: 4px;
+    border: 0;
+    border-left: 2px solid var(--line);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .members :global(.view-row) {
+    min-height: 44px;
+  }
+
+  .name-block {
+    display: grid;
+    min-width: 0;
+  }
+
+  .sub {
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
   }
 
   .name {

@@ -60,6 +60,10 @@ export type Steps = ScaleStep[];
  */
 export type Note = string | null;
 /**
+ * Which station stands for a ski area (domaine) in the rankings: the one with the highest value (max: the best of an asset, the worst of a danger) or the lowest (min: the best of a nuisance, e.g. a white day).
+ */
+export type Domain = 'max' | 'min';
+/**
  * Ranking order: desc puts the highest value first; asc the lowest (e.g. fewest white days).
  */
 export type Order = 'desc' | 'asc';
@@ -141,6 +145,7 @@ export interface Kpi {
    */
   value?: ValueSpec | null;
   display?: KpiDisplay;
+  domain?: Domain;
   order?: Order;
   enabled?: Enabled;
   certified?: Certified;

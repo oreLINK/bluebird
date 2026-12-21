@@ -151,16 +151,20 @@ on a medal pill (`--band-medal*`); the second and third rows of the podium
 stay white. In the expanded ranking each value pill takes the chip of its
 cru (`--band-chip*`, `BadgeValue` `band`) and the cru's name is not
 repeated (`TileRankingRow` drops the note when a tone is set); the
-expanded header shows the value in its metal and the cru's sentence
-(`verdicts`). Tokens and recipe: TILES.md §9 "Medal tones".
+expanded header shows the value in its metal with the cru's medal beside
+it (`BadgeMedal onImage`, the photo colours), as the expanded solo tile
+does, then the cru's sentence (`verdicts`). The sentences never repeat
+the cru's name, already on the medal (`bluebird validate` refuses a
+verdict that contains the name of its toned band, in any language).
+Tokens and recipe: TILES.md §9 "Medal tones".
 
 | Rating | Band (fr / en / es) | Tone | Sentence (fr) |
 |---|---|---|---|
-| ≤ 64 | piquette / plonk / peleón | `wine` (burgundy) | Piquette : mieux vaut attendre. |
-| ≤ 74 | petit cru / table wine / joven | `neutral` (the usual pill) | Petit cru : skiable, sans plus. |
-| ≤ 84 | bon cru / fine vintage / crianza | `bronze` | Bon cru : une bonne journée, avec un bémol. |
-| ≤ 92 | premier cru / premier cru / reserva | `silver` | Premier cru : tout est réuni. |
-| above | grand cru / grand cru / gran reserva | `gold` | Grand cru : une journée à ne pas manquer. |
+| ≤ 64 | piquette / plonk / peleón | `wine` (burgundy) | Mieux vaut attendre un meilleur jour. |
+| ≤ 74 | petit cru / table wine / joven | `neutral` (the usual pill) | Skiable, mais sans grand plaisir. |
+| ≤ 84 | bon cru / fine vintage / crianza | `bronze` | Une bonne journée, avec un bémol. |
+| ≤ 92 | premier cru / premier cru / reserva | `silver` | Tout est réuni pour une belle journée. |
+| above | grand cru / grand cru / gran reserva | `gold` | Une journée à ne pas manquer. |
 
 ## Visuals
 
@@ -187,7 +191,7 @@ temporary tiles).
 
 | Expanded tile, a tap (fr, light) | Explanation "?" (fr, light) |
 |---|---|
-| <img src="screenshots/expanded-light-fr.jpg" width="240" alt="Expanded tile: the photo, Millésime, 97/100 Porté and the sentence Grand cru : une journée à ne pas manquer., then the start of the full ranking"> | <img src="screenshots/back-light-fr.jpg" width="240" alt="Explanation: description, time window, studied period, then the method with the weights and caps"> |
+| <img src="screenshots/expanded-light-fr.jpg" width="240" alt="Expanded tile: the photo, Millésime, 89/100 Porté in silver with a PREMIER CRU medal beside it and the sentence Tout est réuni pour une belle journée., then the start of the full ranking"> | <img src="screenshots/back-light-fr.jpg" width="240" alt="Explanation: description, time window, studied period, then the method with the weights and caps"> |
 
 | Full ranking, pills in the cru's tint (fr, light) | Full ranking (es, dark) |
 |---|---|
@@ -204,39 +208,45 @@ TILES.md §9 "Medal tones") and the cru's sentence (`verdicts`). The
 expanded tile adds, under the facts, **"Le détail de la note"** (tile
 option `breakdown`, `breakdownOf` in `lib/stationPage.ts`): the five
 pillars (`*_score` drivers) as bars out of 100 with their weight (the
-`weight_*` params), then, when `rating_before_cap` is higher than the
-rating, "Plafonnée à 70 au lieu de 88" and the reason (driver `cap`,
-words in `breakdown.cap.reasons`, one per cap of `caps_of`, checked by
-`test_the_millesime_breakdown_explains_every_cap`).
+`weight_*` params); under a line, **"Total pondéré"** (`breakdown.total`
+= driver `rating_before_cap`) with "Moyenne pondérée des piliers : 78/100,
+ramenée sur une échelle de 50 à 100" (the mean computed from the parts,
+`breakdown.floor` = param `rating_floor`); then, only when the total is
+higher than the rating, **"Plafond appliqué"** at its level
+(`breakdown.cap.value` = driver `cap_value`) with its reason (driver
+`cap`, words in `breakdown.cap.reasons`, one per cap of `caps_of`,
+checked by `test_the_millesime_breakdown_explains_every_cap`); last,
+under a line, **"Note médiane retenue"**, the rating shown (the median
+scenario's), larger and in the metal of its cru.
 
 ### The meaning of each cru ("?")
 
 The explanation of every Millésime tile lists the five crus, best first,
-each with its bounds on its chip and its sentence without the cru's name
-(`bandRanges` in `lib/kpiView.ts`, section "Que veut dire la note ?" of
+each with its bounds on its chip and its sentence, which never names the
+cru (`bandRanges` in `lib/kpiView.ts`, section "Que veut dire la note ?" of
 `TileBack`, shown for any `value` KPI whose bands carry a `tone`):
 
 | Bounds | Cru (fr) | Meaning (fr) |
 |---|---|---|
 | 93 – 100 | Grand cru | Une journée à ne pas manquer. |
-| 85 – 92 | Premier cru | Tout est réuni. |
+| 85 – 92 | Premier cru | Tout est réuni pour une belle journée. |
 | 75 – 84 | Bon cru | Une bonne journée, avec un bémol. |
-| 65 – 74 | Petit cru | Skiable, sans plus. |
-| ≤ 64 | Piquette | Mieux vaut attendre. |
+| 65 – 74 | Petit cru | Skiable, mais sans grand plaisir. |
+| ≤ 64 | Piquette | Mieux vaut attendre un meilleur jour. |
 
 The champagne bubbles cru by cru (fr; dark left, light right; grand cru, bon cru, petit cru, piquette):
 
 <img src="screenshots/solo-bubbles-crus.jpg" width="600" alt="Four Millésime solo tiles in dark and light mode, the rating in the metal of its cru with a small /100 and the cru on a medal beside it: 96 grand cru with a golden sparkling stream of bubbles, 81 bon cru with a steady bronze stream, 71 petit cru with a thin fizz, 62 piquette with a few flat wine-coloured bubbles">
 
-Each cru alone (fr light: grand cru; en dark: a petit cru capped by the lift wind):
+Each cru alone (fr light: a premier cru; en dark: a bon cru capped by the avalanche danger):
 
-| Solo tile, grand cru (fr, light) | Solo tile, capped petit cru (en, dark) |
+| Solo tile, premier cru (fr, light) | Solo tile, capped bon cru (en, dark) |
 |---|---|
-| <img src="screenshots/solo-light-fr.jpg" width="300" alt="Solo tile Millésime at Porté: 97/100 in dark gold with a GRAND CRU medal beside it, on a pale gold wash with champagne bubbles, Grand cru : une journée à ne pas manquer."> | <img src="screenshots/solo-dark-en.jpg" width="300" alt="Solo tile Vintage at Cauterets, dark mode: 70/100 with a TABLE WINE medal beside it, Table wine: skiable, no more."> |
+| <img src="screenshots/solo-light-fr.jpg" width="300" alt="Solo tile Millésime at Porté: 89/100 in silver with a PREMIER CRU medal beside it, on a pale wash with champagne bubbles, Tout est réuni pour une belle journée."> | <img src="screenshots/solo-dark-en.jpg" width="300" alt="Solo tile Vintage at Cauterets, dark mode: 80/100 in bronze with a FINE VINTAGE medal beside it, A good day, with a catch."> |
 
-| Expanded solo tile (es, dark) | The five pillars and the cap (en, dark) | The pillars (fr, light) | "?": the crus (fr, light) |
+| Expanded solo tile (es, dark) | Pillars, total, cap, rating (en, dark) | Pillars, total, rating (fr, light) | "?": the crus (fr, light) |
 |---|---|---|---|
-| <img src="screenshots/solo-expanded-dark-es.jpg" width="200" alt="Expanded tile Añada at Cauterets: 96/100 in gold with a GRAN RESERVA medal beside it, the sentence, then the facts"> | <img src="screenshots/solo-breakdown-dark-en.jpg" width="200" alt="How the rating breaks down at Cauterets: snow cover 90/100 (30%), snow quality 80, sky 87, wind 12, comfort 50, then Capped at 70 instead of 86, lifts slowed by the wind"> | <img src="screenshots/solo-breakdown-light-fr.jpg" width="200" alt="Le détail de la note at Porté: enneigement 95/100, qualité de neige 90, ciel 98, vent 100, confort 85, no cap"> | <img src="screenshots/back-bands-light-fr.jpg" width="200" alt="Que veut dire la note ?: 93 – 100 gold Grand cru, 85 – 92 silver Premier cru, 75 – 84 bronze Bon cru, 65 – 74 Petit cru, ≤ 64 burgundy Piquette, each with its meaning"> |
+| <img src="screenshots/solo-expanded-dark-es.jpg" width="200" alt="Expanded tile Añada at Cauterets: 80/100 in bronze with a CRIANZA medal beside it, Un buen día, con algún pero., then the facts, rank 15/19"> | <img src="screenshots/solo-breakdown-dark-en.jpg" width="200" alt="How the rating breaks down at Cauterets: snow cover 90/100 (30%), snow quality 55, sky 87, wind 100, comfort 50, then weighted total 89 (weighted mean 78/100 set on a scale from 50 to 100), cap applied 80 for a high avalanche danger, median rating 80 in bronze"> | <img src="screenshots/solo-breakdown-light-fr.jpg" width="200" alt="Le détail de la note at Porté: enneigement 67/100, qualité de neige 75, ciel 92, vent 100, confort 52, total pondéré 89, no cap, note médiane retenue 89 in silver"> | <img src="screenshots/back-bands-light-fr.jpg" width="200" alt="Que veut dire la note ?: 93 – 100 gold Grand cru, 85 – 92 silver Premier cru, 75 – 84 bronze Bon cru, 65 – 74 Petit cru, ≤ 64 burgundy Piquette, each with its meaning"> |
 
 The caps as the demo gives them, unchanged (fr): the method of "?" with
 every cap, and Cauterets at avalanche danger 4, rated 89 before its cap and
@@ -244,11 +254,27 @@ shown 80, a bon cru:
 
 | The method and its caps (fr, light) | Capped by the avalanche danger (fr, dark) |
 |---|---|
-| <img src="screenshots/back-method-light-fr.jpg" width="240" alt="Comment c'est calculé: the five pillars and their weights, the rating from 50 to 100, then the caps: 60 with too little snow, 65 at avalanche danger 5 and 80 at danger 4, 70 with lifts slowed by the wind, 75 with a white day"> | <img src="screenshots/solo-breakdown-avalanche-dark-fr.jpg" width="240" alt="Expanded Millésime tile at Cauterets: 80/100 bon cru, reliability medium, rank 14/18, Le détail de la note: enneigement 90, qualité de neige 55, ciel 87, vent 100, confort 50, then Plafonnée à 80 au lieu de 89, Risque d'avalanche élevé"> |
+| <img src="screenshots/back-method-light-fr.jpg" width="240" alt="Comment c'est calculé: the five pillars and their weights, the rating from 50 to 100, then the caps: 60 with too little snow, 65 at avalanche danger 5 and 80 at danger 4, 70 with lifts slowed by the wind, 75 with a white day"> | <img src="screenshots/solo-breakdown-avalanche-dark-fr.jpg" width="240" alt="Expanded Millésime tile at Cauterets: 80/100 bon cru, reliability medium, rank 15/19, Le détail de la note: enneigement 90, qualité de neige 55, ciel 87, vent 100, confort 50, total pondéré 89, plafond appliqué 80 for Risque d'avalanche élevé, note médiane retenue 80 in bronze"> |
 
-The station screenshots above use the demo with ratings changed in the preview
+The bubbles strip above uses the demo with ratings changed in the preview
 copy (Cauterets 96, Porté 81, Saint-Lary 71, Font-Romeu 62) to show every
-cru; Porté 97 and Cauterets capped at 70 instead of 86 for the solo tiles.
+cru; the other station screenshots use the demo as it is (Porté 89,
+Cauterets 89 capped at 80).
+
+### Share image
+
+The share button of the solo tile (`TileSoloShare`, `renderShare` in
+`tiles/solo/tileSoloShareRender.ts`) draws the tile as on screen: the
+rating in the metal of its cru (`--band-ink-metal` read on the tile, its
+CSS gradient turned into a canvas gradient by `cssGradient` /
+`gradientLine` of `lib/shareImage.ts`, its drop shadow by `cssShadow`),
+the "/100" at 0.3 em, the cru's name on its medal beside it
+(`--band-ink-medal*` then `--band-medal*`), the wash of the cru's chip
+from the top right corner, and the sentence.
+
+| Publication 4:5 (fr, light) | Story 9:16 (en, dark) |
+|---|---|
+| <img src="screenshots/share-post-light-fr.jpg" width="240" alt="Share image 4:5 of Porté: Millésime, 89/100 in silver with a PREMIER CRU medal, Tout est réuni pour une belle journée., the champagne bubbles, the date, the source and the site address"> | <img src="screenshots/share-story-dark-en.jpg" width="180" alt="Share image 9:16 of Cauterets in dark mode: Vintage, 80/100 in bronze with a FINE VINTAGE medal on a bronze wash, A good day, with a catch."> |
 
 ## Failures and edge cases
 

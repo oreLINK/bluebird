@@ -13,10 +13,32 @@
 
 # Commons, CC BY-SA 3.0 (La Mongie ski area, February 2012).
 # Resized (2048 × 1536 → 1600 × 1200) and converted to WebP, otherwise unchanged.
-pyrenees/grand-tourmalet/grand-tourmalet_1:
+pyrenees/la-mongie/la-mongie_1:
   author: Kuruma33
   license: CC BY-SA 3.0
   url: https://commons.wikimedia.org/wiki/File:Lamongie1.jpg
+
+# Commons, CC BY-SA 3.0 (the Super-Barèges side of the Grand Tourmalet, March).
+# Resized (2048 × 1536 → 1600 × 1200) and converted to WebP, otherwise unchanged.
+pyrenees/bareges/bareges_1:
+  author: NibasH
+  license: CC BY-SA 3.0
+  url: https://commons.wikimedia.org/wiki/File:Super_Bareges_-_Domaine_Tourmalet_-_panoramio.jpg
+
+# Commons, CC BY-SA 3.0 (paragliders on the snow above Barèges, January 2008).
+# Cropped to 4:3 in the middle (4932 × 2262 → 3016 × 2262), resized to
+# 1600 × 1200 and converted to WebP, otherwise unchanged.
+pyrenees/bareges/bareges_2:
+  author: Mikel Ortega
+  license: CC BY-SA 3.0
+  url: https://commons.wikimedia.org/wiki/File:Parapente_-_panoramio.jpg
+
+# Commons, CC BY-SA 3.0 (the main street of Barèges under snow, March 2007).
+# Converted to WebP (800 × 600), otherwise unchanged.
+pyrenees/bareges/bareges_3:
+  author: Vankampenp
+  license: CC BY-SA 3.0
+  url: https://commons.wikimedia.org/wiki/File:Bareges-main-street-winter.jpg
 
 # Commons, CC BY-SA 3.0 (a piste of Ax 3 Domaines, December 2009).
 # Resized (2560 × 1920 → 1600 × 1200) and converted to WebP, otherwise unchanged.
@@ -161,14 +183,14 @@ pyrenees/val-louron/val-louron_2:
 
 # Commons, CC BY-SA 2.5 ("La Mongie ski resort - The village", March 2006).
 # Converted to WebP, otherwise unchanged.
-pyrenees/grand-tourmalet/grand-tourmalet_2:
+pyrenees/la-mongie/la-mongie_2:
   author: "Christophe Jacquet"
   license: CC BY-SA 2.5
   url: https://commons.wikimedia.org/wiki/File:La_Mongie_ski_resort_-_The_village.jpg
 
 # Commons, CC BY-SA 2.0 ("ESF de la Mongie", February 2012).
 # Resized (4256 × 2832 → 1600 × 1065) and converted to WebP, otherwise unchanged.
-pyrenees/grand-tourmalet/grand-tourmalet_3:
+pyrenees/la-mongie/la-mongie_3:
   author: "Tourisme Grand Tourmalet"
   license: CC BY-SA 2.0
   url: https://commons.wikimedia.org/wiki/File:ESF_de_la_Mongie.jpg

@@ -77,7 +77,8 @@ def test_each_station_gets_the_level_of_its_massif(repo_config: Config, tmp_path
     )
     # Only the stations of the two massifs, today only (no bulletin for tomorrow).
     assert set(results) == {
-        "grand-tourmalet",
+        "la-mongie",
+        "bareges",
         "luz-ardiden",
         "cauterets",
         "piau-engaly",

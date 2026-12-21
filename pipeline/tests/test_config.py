@@ -16,11 +16,13 @@ def test_repository_config_is_valid(repo_config: Config) -> None:
     assert len(repo_config.station_refs()) >= 15
 
 
-def test_every_pyrenean_station_has_a_departement(repo_config: Config) -> None:
+def test_places_run_from_the_continent_to_the_ski_area(repo_config: Config) -> None:
     pyrenees = next(m for m in repo_config.massifs if m.id == "pyrenees")
-    assert [z.code for z in pyrenees.zones] == ["64", "65", "31", "09", "66"]
-    zones = {s.zone for s in repo_config.stations["pyrenees"].stations}
-    assert zones == {z.id for z in pyrenees.zones}
+    assert pyrenees.continent in {c.id for c in repo_config.continents}
+    stations = repo_config.stations["pyrenees"]
+    assert [a.id for a in stations.ski_areas] == ["grand-tourmalet"]
+    tourmalet = [s.id for s in stations.stations if s.ski_area == "grand-tourmalet"]
+    assert tourmalet == ["la-mongie", "bareges"]
 
 
 def test_station_defaults_are_resolved(two_station_config: Config) -> None:
@@ -41,8 +43,16 @@ def test_mid_elevation_defaults_to_rounded_average() -> None:
         (TWO_STATIONS.replace("summit: 2500", "summit: 1000"), "summit must be higher"),
         (TWO_STATIONS.replace('lifts_open: "09:00"', 'lifts_open: "9h"'), "String should match"),
         (TWO_STATIONS.replace("id: beta", "id: alpha"), "duplicate station id"),
-        (TWO_STATIONS.replace("zone: haute-garonne", "zone: savoie"), "needs a zone of massif"),
-        (TWO_STATIONS.replace("    zone: hautes-pyrenees\n", ""), "has None"),
+        (TWO_STATIONS.replace("name: Beta", "name: Beta\n    zone: x"), "Extra inputs"),
+        (
+            TWO_STATIONS.replace("name: Alpha", "name: Alpha\n    country: fr"),
+            "String should match",
+        ),
+        (TWO_STATIONS.replace("id: beta", "id: alpha-beta"), "both a ski area and a station"),
+        (
+            TWO_STATIONS.replace("    ski_area: alpha-beta\n    name: Beta", "    name: Beta"),
+            "'alpha-beta' needs at least two enabled stations",
+        ),
         (
             TWO_STATIONS.replace(
                 "ski_area: alpha-beta\n    name: Beta", "ski_area: nope\n    name: Beta"
@@ -894,6 +904,30 @@ def test_invalid_solo_tiles_are_rejected(change: dict[str, object], message: str
             "{ driver: sky_score, weight: weight_air }",
             "breakdown: weight 'weight_air' is not in KPI 'millesime' `params`",
         ),
+        (
+            "tiles.yaml",
+            "        total: rating_before_cap\n",
+            "        total: rating_first\n",
+            "breakdown: driver 'rating_first' is not in KPI 'millesime'",
+        ),
+        (
+            "tiles.yaml",
+            "          value: cap_value\n",
+            "          value: cap_level\n",
+            "breakdown: driver 'cap_level' is not in KPI 'millesime'",
+        ),
+        (
+            "tiles.yaml",
+            "        total: rating_before_cap\n",
+            "",
+            "needs its `total`",
+        ),
+        (
+            "tiles.yaml",
+            "        floor: rating_floor\n",
+            "        floor: rating_base\n",
+            "breakdown: floor 'rating_base' is not in KPI 'millesime' `params`",
+        ),
     ],
 )
 def test_invalid_station_pages_are_rejected(
@@ -914,6 +948,7 @@ def test_the_millesime_breakdown_explains_every_cap(repo_config: Config) -> None
     breakdown = solo_breakdown(tile.options)
     assert breakdown is not None and breakdown.cap is not None
     assert len(breakdown.items) == 5
+    assert breakdown.total == "rating_before_cap" and breakdown.cap.value == "cap_value"
     params = MillesimeParams.model_validate(repo_config.kpi("millesime").params)
     worst = DayInputs(
         depth_base_cm=0,
@@ -948,6 +983,18 @@ def test_verdicts_hold_in_two_lines() -> None:
     assert Verdict.model_validate({"text": short}).max is None
     with pytest.raises(ValueError, match="two lines"):
         Verdict.model_validate({"text": {**short, "es": "x" * (VERDICT_MAX_CHARS + 1)}})
+
+
+def test_verdicts_never_repeat_the_name_on_their_medal(tmp_path: Path) -> None:
+    config_dir = tiny_config_dir(tmp_path)
+    _edit(
+        config_dir,
+        "kpis.yaml",
+        'fr: "Une journée à ne pas manquer."',
+        'fr: "Grand cru, une journée à ne pas manquer."',
+    )
+    with pytest.raises(ConfigError, match="repeats the band name 'grand cru'"):
+        load_config(config_dir)
 
 
 def test_scale_step_sentences_hold_in_two_lines() -> None:

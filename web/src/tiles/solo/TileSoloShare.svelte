@@ -17,7 +17,7 @@
   import { formatShortDate } from '../../lib/format';
   import { i18n } from '../../lib/i18n/i18n.svelte';
   import type { MessageKey } from '../../lib/i18n/core';
-  import { itemLabel } from '../../lib/kpiView';
+  import { itemLabel, itemNote } from '../../lib/kpiView';
   import { TONE_ICONS, slotDates } from '../../lib/periods';
   import {
     SHARE_FORMATS,
@@ -98,6 +98,7 @@
       certified: Boolean(solo.kpi.certified),
       value: step ? { number: label, unit: `/${top}` } : splitValue(label),
       step: step ? i18n.pick(step.label) : null,
+      band: item?.tone && !step ? { tone: item.tone, name: itemNote(item, i18n.locale) } : null,
       verdict: panel.verdict ? i18n.pick(panel.verdict) : '',
       day: { text: formatShortDate(dates.date, i18n.locale), when: time.when },
       moment,

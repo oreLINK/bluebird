@@ -16,7 +16,8 @@ import tilesYaml from '@config/tiles.yaml';
 import type { Filter, FiltersFile } from './generated/filters';
 import type { Kpi, KpisFile } from './generated/kpis';
 import type { LayoutFile } from './generated/layout';
-import type { Massif, MassifsFile } from './generated/massifs';
+import type { Continent, Massif, MassifsFile } from './generated/massifs';
+import type { Route } from './routes';
 import type { DiamondRewind } from './generated/diamond-rewind';
 import type { MenuLinks, Page, PageSection, PagesFile } from './generated/pages';
 import type { Rewind, RewindsFile } from './generated/rewinds';
@@ -26,6 +27,7 @@ import type { Tile, TilesFile } from './generated/tiles';
 
 export type {
   Attribution,
+  Continent,
   DiamondRewind,
   Filter,
   MenuLinks,
@@ -156,6 +158,8 @@ const sourcesFile = sourcesYaml as SourcesFile;
 const rewindsFile = rewindsYaml as RewindsFile;
 
 export const massifs: Massif[] = enabledMassifs(massifsFile);
+/** Continents, in file order (the level between the world and the massifs). */
+export const continents: Continent[] = massifsFile.continents;
 export const kpis: Kpi[] = kpisFile.kpis;
 export const tiles: Tile[] = tilesFile.tiles;
 export const layout: LayoutFile = layoutFile;
@@ -214,13 +218,13 @@ export function webcamsOf(files: Record<string, StationsFile>): Map<string, Webc
 
 export const stationWebcams: Map<string, Webcam[]> = webcamsOf(stationFiles);
 
-/** A station of the site with its place in the geography (massif, zone, linked area). */
+/** A station of the site with its place in the geography (massif, ski area). */
 export interface SiteStation {
   id: string;
   massifId: string;
-  /** Sub-massif (`zones` of config/massifs.yaml), if the massif has zones. */
-  zone?: string | null;
-  /** Linked ski area (`ski_areas` of its stations file), if any. */
+  /** Country (ISO 3166-1 alpha-2, FR by default): the flag of a resort abroad. */
+  country?: string;
+  /** Ski area (domaine, `ski_areas` of its stations file), if any. */
   skiArea?: string | null;
   /** Name shown in titles and lists: `short_name`, else the official name. */
   shortName?: string;
@@ -228,17 +232,19 @@ export interface SiteStation {
   name?: string;
   /** Base and summit elevations, in metres (station page). */
   elevation?: { base: number; summit: number };
-  /** Other countries of a cross-border ski area (`countries`), after the zone's. */
+  /** Other countries of a cross-border ski area (`countries`), after its own. */
   countries?: string[];
   /** Where the resort is (its stations file), for driving times on the Spot page. */
   position?: { lat: number; lon: number };
 }
 
-/** A linked ski area of a massif (config/stations/<massif>.yaml `ski_areas`). */
+/** A ski area (domaine) of a massif (config/stations/<massif>.yaml `ski_areas`). */
 export interface SiteSkiArea {
   id: string;
   massifId: string;
   name: string;
+  /** Name shown in titles and lists: `short_name`, else the name. */
+  shortName: string;
 }
 
 /** Enabled stations of every stations file, in file order. */
@@ -250,7 +256,7 @@ export function siteStationsOf(files: Record<string, StationsFile>): SiteStation
       .map((s) => ({
         id: s.id,
         massifId,
-        zone: s.zone,
+        country: s.country ?? 'FR',
         skiArea: s.ski_area,
         shortName: s.short_name ?? s.name,
         name: s.name,
@@ -265,25 +271,25 @@ export function siteStationsOf(files: Record<string, StationsFile>): SiteStation
 export function siteSkiAreasOf(files: Record<string, StationsFile>): SiteSkiArea[] {
   return Object.entries(files).flatMap(([path, file]) => {
     const massifId = path.split('/').at(-1)?.replace(/\.yaml$/, '') ?? '';
-    return (file.ski_areas ?? []).map((d) => ({ id: d.id, massifId, name: d.name }));
+    return (file.ski_areas ?? []).map((d) => ({
+      id: d.id,
+      massifId,
+      name: d.name,
+      shortName: d.short_name ?? d.name,
+    }));
   });
 }
 
 export const siteStations: SiteStation[] = siteStationsOf(stationFiles);
 
-/** Country of each station (ISO alpha-2, from its zone; FR without zone). */
-export function stationCountriesOf(list: SiteStation[], massifList: Massif[]): Map<string, string> {
-  const zoneCountry = new Map(
-    massifList.flatMap((m) =>
-      (m.zones ?? []).map((z): [string, string] => [`${m.id}/${z.id}`, z.country ?? 'FR']),
-    ),
-  );
-  return new Map(list.map((s) => [s.id, zoneCountry.get(`${s.massifId}/${s.zone}`) ?? 'FR']));
+/** Country of each station (ISO alpha-2, its `country`; FR by default). */
+export function stationCountriesOf(list: SiteStation[]): Map<string, string> {
+  return new Map(list.map((s) => [s.id, s.country ?? 'FR']));
 }
 
-export const stationCountries: Map<string, string> = stationCountriesOf(siteStations, massifs);
+export const stationCountries: Map<string, string> = stationCountriesOf(siteStations);
 
-/** Every country of a station, the zone's first, then those of a cross-border area. */
+/** Every country of a station, its own first, then those of a cross-border area. */
 export function stationFlags(station: SiteStation, countries: Map<string, string> = stationCountries): string[] {
   return [...new Set([countries.get(station.id) ?? 'FR', ...(station.countries ?? [])])];
 }
@@ -293,6 +299,70 @@ export function stationTiles(): ResolvedTile[] {
   return resolveLayout('', { ...layout, default: layout.station ?? [], overrides: {} }, tiles, kpis);
 }
 export const siteSkiAreas: SiteSkiArea[] = siteSkiAreasOf(stationFiles);
+
+/** The ski area `id` of a massif, if there is one. */
+export function skiAreaOf(
+  massifId: string,
+  id: string | null | undefined,
+  areas: SiteSkiArea[] = siteSkiAreas,
+): SiteSkiArea | undefined {
+  return id ? areas.find((a) => a.massifId === massifId && a.id === id) : undefined;
+}
+
+/** The enabled stations of a ski area, in file order. */
+export function skiAreaStations(area: SiteSkiArea, list: SiteStation[] = siteStations): SiteStation[] {
+  return list.filter((s) => s.massifId === area.massifId && s.skiArea === area.id);
+}
+
+/**
+ * The canonical address of a place of a massif named by its id: a ski area's
+ * page, a station of a ski area under it (stations/<massif>/<area>/<station>/),
+ * else the station's own page. A route read from an address (lib/routes.ts
+ * cannot tell a station from a ski area) goes through it in App.
+ */
+export function placeRoute(
+  massifId: string,
+  id: string,
+  list: SiteStation[] = siteStations,
+  areas: SiteSkiArea[] = siteSkiAreas,
+): Route {
+  if (skiAreaOf(massifId, id, areas)) return { kind: 'area', massif: massifId, area: id };
+  const area = list.find((s) => s.massifId === massifId && s.id === id)?.skiArea;
+  return area ? { kind: 'station', massif: massifId, station: id, area } : { kind: 'station', massif: massifId, station: id };
+}
+
+/**
+ * A ski area read as one place (its page, lib/stationPage.ts): its name, the
+ * lowest base and highest summit of its stations, their countries and the
+ * position of the first one.
+ */
+export function areaPlace(area: SiteSkiArea, list: SiteStation[] = siteStations): SiteStation {
+  const members = skiAreaStations(area, list);
+  const elevations = members.flatMap((s) => (s.elevation ? [s.elevation] : []));
+  const countries = [...new Set(members.flatMap((s) => [s.country ?? 'FR', ...(s.countries ?? [])]))];
+  return {
+    id: area.id,
+    massifId: area.massifId,
+    country: countries[0] ?? 'FR',
+    countries: countries.slice(1),
+    skiArea: null,
+    shortName: area.shortName,
+    name: area.name,
+    elevation: elevations.length
+      ? {
+          base: Math.min(...elevations.map((e) => e.base)),
+          summit: Math.max(...elevations.map((e) => e.summit)),
+        }
+      : undefined,
+    position: members[0]?.position,
+  };
+}
+
+/** The ski area of a station, if it belongs to one. */
+export function stationSkiArea(massifId: string, stationId: string): SiteSkiArea | undefined {
+  const station = siteStations.find((s) => s.massifId === massifId && s.id === stationId);
+  return skiAreaOf(massifId, station?.skiArea);
+}
 
 export function tilesForMassif(massifId: string): ResolvedTile[] {
   return resolveLayout(massifId, layout, tiles, kpis);

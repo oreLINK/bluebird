@@ -86,6 +86,25 @@ describe('station page', () => {
     expect(panels[3]?.time.offset).toBe(1);
   });
 
+  it('shows a ski area the value of its best station, ranked as one place', () => {
+    const now = Date.parse('2026-12-16T07:00:00Z');
+    const ranking = [entry('la-mongie', 12), entry('cauterets', 6), entry('bareges', 3)];
+    const areaPayload = {
+      ...payload,
+      stations: {
+        cauterets: { id: 'cauterets', name: 'Cauterets' },
+        bareges: { id: 'bareges', name: 'Barèges' },
+        'la-mongie': { id: 'la-mongie', name: 'La Mongie' },
+      },
+      kpis: { snow: { kpi_id: 'snow', periods: [{ ...period('day', '2026-12-16', '2026-12-16T05:00:00Z', '2026-12-17T05:00:00Z'), ranking }] } },
+    } as unknown as MassifDaily;
+    const [panel] = soloPanels(tile, snow, areaPayload, 'grand-tourmalet', now);
+    expect(panel).toMatchObject({ rank: 1, count: 2, verdict: text('beaucoup') });
+    expect(panel?.item?.area?.via).toBe('la-mongie');
+    // A station of the area keeps its own rank among the stations.
+    expect(soloPanels(tile, snow, areaPayload, 'bareges', now)[0]).toMatchObject({ rank: 3, count: 3 });
+  });
+
   it('jumps from day to day in the head, back to the start of the day first', () => {
     const now = Date.parse('2026-12-16T07:00:00Z');
     // Auj., Auj. matin, Auj. aprèm, Dem., Dem. matin.
@@ -215,13 +234,14 @@ describe('station page', () => {
     expect(soloTiles(resolved, null, 'a', 0).every((s) => s.panels.length === 0)).toBe(true);
   });
 
-  it('breaks the Millésime down into its five pillars, with their weights and the cap', () => {
+  it('breaks the Millésime down: five pillars, their total, the cap, the rating', () => {
     const resolved = stationTiles().find((r) => r.tile.id === 'station_millesime')!;
     const kpi = resolved.kpis[0]!;
     const drivers = {
       rating: 70,
       rating_before_cap: 88,
       cap: 'lift_wind',
+      cap_value: 70,
       snow_cover_score: 80,
       snow_quality_score: 65,
       sky_score: 90,
@@ -238,11 +258,15 @@ describe('station page', () => {
       ['comfort_score', 70, 0.7, 10],
     ]);
     expect(parts.parts[0]!.label.fr).toBe('Enneigement');
-    expect(parts.cap?.before).toBe(88);
+    expect([parts.total, parts.cap?.value, parts.value]).toEqual([88, 70, 70]);
+    // 0.3 × 80 + 0.25 × 65 + 0.2 × 90 + 0.15 × 20 + 0.1 × 70, set on the 50–100 scale
+    expect(parts.mean).toBeCloseTo(68.25);
+    expect(parts.floor).toBe(50);
     expect(parts.cap?.reason?.fr).toBe('Remontées gênées par le vent');
     // no cap when the rating is the one of the pillars; nothing without the option
     const plain = { ...item, value: 88 } as RankItem;
     expect(breakdownOf(resolved.tile, kpi, plain)!.cap).toBeUndefined();
+    expect(breakdownOf(resolved.tile, kpi, plain)!.total).toBe(88);
     expect(breakdownOf(stationTiles()[1]!.tile, kpi, item)).toBeNull();
   });
 
@@ -287,7 +311,7 @@ describe('station search key and flags', () => {
     expect(searchKey('Pégase-Saint  Lary!')).toBe('pegase saint lary');
   });
 
-  it('gives a resort the flag of its zone, then those of a cross-border area', () => {
+  it('gives a resort the flag of its country, then those of a cross-border area', () => {
     const countries = new Map([['x', 'AD']]);
     expect(stationFlags({ id: 'x', massifId: 'p', countries: ['ES', 'AD'] }, countries)).toEqual(['AD', 'ES']);
     expect(stationFlags({ id: 'y', massifId: 'p' }, countries)).toEqual(['FR']);

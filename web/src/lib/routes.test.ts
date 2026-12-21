@@ -25,10 +25,28 @@ describe('parsePath', () => {
     expect(parsePath('/bluebird/kpi/', '/bluebird/')).toEqual({ kind: 'kpi' });
   });
 
+  it('reads a station of a ski area under its area', () => {
+    expect(parsePath('/bluebird/stations/pyrenees/grand-tourmalet/la-mongie/', '/bluebird/')).toEqual({
+      kind: 'station',
+      massif: 'pyrenees',
+      station: 'la-mongie',
+      area: 'grand-tourmalet',
+    });
+    // The area itself reads as a station: App sends it to its page (placeRoute).
+    expect(parsePath('/stations/pyrenees/grand-tourmalet/', '/')).toEqual({
+      kind: 'station',
+      massif: 'pyrenees',
+      station: 'grand-tourmalet',
+    });
+    expect(pathOf({ kind: 'area', massif: 'pyrenees', area: 'grand-tourmalet' }, '/')).toBe(
+      '/stations/pyrenees/grand-tourmalet/',
+    );
+  });
+
   it('names nothing outside the base, malformed or reserved paths', () => {
     expect(parsePath('/other/guide/', '/bluebird/')).toBeNull();
     expect(parsePath('/stations/pyrenees/', '/')).toBeNull();
-    expect(parsePath('/stations/pyrenees/a/b/', '/')).toBeNull();
+    expect(parsePath('/stations/pyrenees/a/b/c/', '/')).toBeNull();
     expect(parsePath('/Guide Page/', '/')).toBeNull();
     expect(parsePath('/data/', '/')).toBeNull();
     expect(parsePath('/a/b/', '/')).toBeNull();
@@ -41,6 +59,7 @@ describe('pathOf', () => {
       '/bluebird/',
       '/bluebird/stations/',
       '/bluebird/stations/pyrenees/font-romeu/',
+      '/bluebird/stations/pyrenees/grand-tourmalet/bareges/',
       '/bluebird/search/',
       '/bluebird/menu/',
       '/bluebird/kpi/',

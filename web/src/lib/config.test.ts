@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  areaPlace,
   stationCountriesOf,
+  siteSkiAreas,
+  skiAreaOf,
+  skiAreaStations,
+  stationSkiArea,
+  placeRoute,
   stationCountries,
   siteStations,
   enabledMassifs,
@@ -63,11 +69,12 @@ describe('enabledMassifs', () => {
     const m = (id: string, order: number, enabled = true): Massif => ({
       id,
       name,
+      continent: 'europe',
       bbox: [0, 0, 1, 1],
       order,
       enabled,
     });
-    const result = enabledMassifs({ massifs: [m('b', 20), m('a', 20), m('c', 10), m('d', 1, false)] });
+    const result = enabledMassifs({ continents: [{ id: 'europe', name }], massifs: [m('b', 20), m('a', 20), m('c', 10), m('d', 1, false)] });
     expect(result.map((x) => x.id)).toEqual(['c', 'a', 'b']);
   });
 });
@@ -174,12 +181,53 @@ describe('rewinds', () => {
 });
 
 describe('stations and countries', () => {
-  it('knows the country of every station from its zone', () => {
+  it('knows the country of every station (FR by default)', () => {
     expect(stationCountries.size).toBe(siteStations.length);
     expect(new Set(stationCountries.values())).toEqual(new Set(['FR'])); // French Pyrenees only
-    const massifList = [{ id: 'm', zones: [{ id: 'aragon', country: 'ES' }] }] as never;
-    const countries = stationCountriesOf([{ id: 'formigal', massifId: 'm', zone: 'aragon' }], massifList);
+    const countries = stationCountriesOf([
+      { id: 'formigal', massifId: 'm', country: 'ES' },
+      { id: 'piau', massifId: 'm' },
+    ]);
     expect(countries.get('formigal')).toBe('ES');
+    expect(countries.get('piau')).toBe('FR');
+  });
+});
+
+describe('ski areas', () => {
+  it('links Grand Tourmalet to La Mongie and Barèges', () => {
+    const area = skiAreaOf('pyrenees', 'grand-tourmalet');
+    expect(area?.shortName).toBe('Grand Tourmalet');
+    expect(skiAreaStations(area!).map((s) => s.id)).toEqual(['la-mongie', 'bareges']);
+    expect(stationSkiArea('pyrenees', 'bareges')?.id).toBe('grand-tourmalet');
+    expect(stationSkiArea('pyrenees', 'cauterets')).toBeUndefined();
+  });
+
+  it('gives each place its canonical address', () => {
+    expect(placeRoute('pyrenees', 'grand-tourmalet')).toEqual({ kind: 'area', massif: 'pyrenees', area: 'grand-tourmalet' });
+    expect(placeRoute('pyrenees', 'la-mongie')).toEqual({
+      kind: 'station',
+      massif: 'pyrenees',
+      station: 'la-mongie',
+      area: 'grand-tourmalet',
+    });
+    expect(placeRoute('pyrenees', 'cauterets')).toEqual({ kind: 'station', massif: 'pyrenees', station: 'cauterets' });
+  });
+
+  it('reads a ski area as one place: lowest base, highest summit, no area of its own', () => {
+    const area = { id: 't', massifId: 'm', name: 'Grand T', shortName: 'T' };
+    const place = areaPlace(area, [
+      { id: 'a', massifId: 'm', skiArea: 't', country: 'FR', elevation: { base: 1800, summit: 2500 } },
+      { id: 'b', massifId: 'm', skiArea: 't', country: 'FR', elevation: { base: 1400, summit: 2350 } },
+      { id: 'c', massifId: 'm', elevation: { base: 1000, summit: 3000 } },
+    ]);
+    expect(place).toMatchObject({ id: 't', massifId: 'm', shortName: 'T', skiArea: null, country: 'FR', countries: [] });
+    expect(place.elevation).toEqual({ base: 1400, summit: 2500 });
+  });
+
+  it('never gives a ski area and a station the same id (they share an address)', () => {
+    for (const area of siteSkiAreas) {
+      expect(siteStations.some((s) => s.massifId === area.massifId && s.id === area.id), area.id).toBe(false);
+    }
   });
 });
 

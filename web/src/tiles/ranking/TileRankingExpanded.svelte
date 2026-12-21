@@ -15,6 +15,7 @@
 <script lang="ts">
   import Icon from '../../components/Icon.svelte';
   import BadgeCertified from '../parts/BadgeCertified.svelte';
+  import BadgeMedal from '../parts/BadgeMedal.svelte';
   import BadgeRewind from '../parts/BadgeRewind.svelte';
   import BadgeStale from '../parts/BadgeStale.svelte';
   import BadgeTime from '../parts/BadgeTime.svelte';
@@ -28,7 +29,7 @@
   import type { Localized } from '../../lib/generated/massifs';
   import { sameInAll } from '../../lib/i18n/core';
   import { i18n } from '../../lib/i18n/i18n.svelte';
-  import { type RankItem, displayOf, itemLabel, scaleMax, shortName } from '../../lib/kpiView';
+  import { type RankItem, displayOf, itemLabel, itemNote, scaleMax, shortName, stationCount } from '../../lib/kpiView';
   import { slotWhen } from '../../lib/periods';
   import { splitValue } from '../../lib/shareImage';
   import { verdictOf } from '../../lib/stationPage';
@@ -136,16 +137,21 @@
             {#if p.time}<span class="time" data-fade><BadgeTime time={p.time} onImage /></span>{/if}
             {#if leader}
               {@const value = splitValue(valueOf(p, leader))}
-              <span class="lead" class:stacked={!!leader.step} data-fade>
+              <span class="lead" class:stacked={!!leader.step || !!leader.tone} data-fade>
                 {#if leader.step}
                   <span class="level" data-scale={leader.step.tone}>
                     <span class="tabular">{value.number}<small>/{top}</small></span>
                     <span class="step">{i18n.pick(leader.step.label)}</span>
                   </span>
+                {:else if leader.tone}
+                  <!-- A band with a medal tone (Millésime): the value in its metal and
+                       the band on its medal, as in the expanded solo tile. -->
+                  <span class="rated" data-band={leader.tone}>
+                    <span class="value tabular"><TileValue label={valueOf(p, leader)} /></span>
+                    <BadgeMedal label={itemNote(leader, i18n.locale)} onImage />
+                  </span>
                 {:else}
-                  <span class="value tabular" data-band={leader.tone}
-                    >{#if leader.tone}<TileValue label={valueOf(p, leader)} />{:else}{value.number}{#if value.unit}<small>{` ${value.unit}`}</small>{/if}{/if}</span
-                  >
+                  <span class="value tabular">{value.number}{#if value.unit}<small>{` ${value.unit}`}</small>{/if}</span>
                 {/if}
                 <span class="who">
                   <span class="station">{shortName(p.view, leader.stationId)}</span>
@@ -177,7 +183,7 @@
         {/if}
         <h3 class="list-title">
           {i18n.t('ranking.all')}
-          <span class="count">{i18n.t('ranking.count', { count: String(view.items.length) })}</span>
+          <span class="count">{i18n.t('ranking.count', { count: String(stationCount(view.items)) })}</span>
         </h3>
         {#if view.items.length > 0}
           <ol class="list">
@@ -336,8 +342,16 @@
     letter-spacing: 0;
   }
 
-  /* A band with a `tone`: the value in its metal, as on the tile front. */
-  .value[data-band] {
+  /* A band with a `tone`: the value in its metal, as on the tile front,
+     and its medal beside it. */
+  .rated {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 100%;
+  }
+
+  .rated .value {
     background: var(--band-metal);
     -webkit-background-clip: text;
     background-clip: text;

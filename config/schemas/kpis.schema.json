@@ -165,6 +165,16 @@
           "$ref": "#/$defs/KpiDisplay",
           "description": "Live KPIs: shown as a percent (default), a value, levels or a scale."
         },
+        "domain": {
+          "default": "max",
+          "description": "Which station stands for a ski area (domaine) in the rankings: the one with the highest value (max: the best of an asset, the worst of a danger) or the lowest (min: the best of a nuisance, e.g. a white day).",
+          "enum": [
+            "max",
+            "min"
+          ],
+          "title": "Domain",
+          "type": "string"
+        },
         "order": {
           "default": "desc",
           "description": "Ranking order: desc puts the highest value first; asc the lowest (e.g. fewest white days).",

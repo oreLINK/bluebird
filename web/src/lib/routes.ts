@@ -8,6 +8,9 @@
  *   kpi       {base}kpi/                            the KPI view (rankings)
  *   stations  {base}stations/                       the list of resorts
  *   station   {base}stations/{massif}/{station}/    one resort
+ *             {base}stations/{massif}/{area}/{station}/  one resort of a
+ *                                                   ski area (domaine)
+ *   area      {base}stations/{massif}/{area}/       a ski area and its resorts
  *   search    {base}search/                         search everything
  *   menu      {base}menu/                           settings and pages
  *   page      {base}{page}/                         a page of config/pages.yaml,
@@ -22,7 +25,8 @@ export type Route =
   | { kind: 'home' }
   | { kind: 'kpi' }
   | { kind: 'stations' }
-  | { kind: 'station'; massif: string; station: string }
+  | { kind: 'station'; massif: string; station: string; area?: string }
+  | { kind: 'area'; massif: string; area: string }
   | { kind: 'search' }
   | { kind: 'menu' }
   | { kind: 'page'; page: string };
@@ -51,6 +55,7 @@ export function tabOf(view: Route, from: NavTab): NavTab {
     case 'home':
       return 'spot';
     case 'station':
+    case 'area':
       return from === 'kpi' || from === 'spot' ? from : 'stations';
     case 'page':
       return 'menu';
@@ -75,10 +80,14 @@ export function parsePath(pathname: string, base: string): Route | null {
   if (parts.length === 0 || (parts.length === 1 && parts[0] === 'index.html')) return HOME;
   if (parts.at(-1) === 'index.html') parts.pop();
   if (!parts.every((part) => SLUG.test(part))) return null;
-  const [first, massif, station] = parts;
+  const [first, massif, place, inArea] = parts;
   if (first === 'stations') {
     if (parts.length === 1) return { kind: 'stations' };
-    return parts.length === 3 && massif && station ? { kind: 'station', massif, station } : null;
+    // stations/<massif>/<id>/ names a station or a ski area: the configuration
+    // tells them apart (`placeRoute` of lib/config.ts, applied by App).
+    if (parts.length === 3 && massif && place) return { kind: 'station', massif, station: place };
+    if (parts.length === 4 && massif && place && inArea) return { kind: 'station', massif, station: inArea, area: place };
+    return null;
   }
   if (parts.length === 1 && (first === 'search' || first === 'menu' || first === 'kpi')) return { kind: first };
   if (parts.length === 1 && first && !(RESERVED_SEGMENTS as readonly string[]).includes(first)) {
@@ -99,7 +108,11 @@ export function pathOf(route: Route, base: string): string {
     case 'kpi':
       return `${root}${route.kind}/`;
     case 'station':
-      return `${root}stations/${route.massif}/${route.station}/`;
+      return route.area
+        ? `${root}stations/${route.massif}/${route.area}/${route.station}/`
+        : `${root}stations/${route.massif}/${route.station}/`;
+    case 'area':
+      return `${root}stations/${route.massif}/${route.area}/`;
     case 'page':
       return `${root}${route.page}/`;
   }

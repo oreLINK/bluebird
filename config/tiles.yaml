@@ -294,8 +294,10 @@ tiles:
     options:
       effect: bubbles
       chart: range          # not shown for now
-      breakdown:            # the five pillars of the rating, in the expanded tile
+      breakdown:            # the five pillars, their total, the cap, the rating shown
         max: 100
+        total: rating_before_cap
+        floor: rating_floor
         items:
           - { driver: snow_cover_score, weight: weight_snow_cover }
           - { driver: snow_quality_score, weight: weight_snow_quality }
@@ -303,8 +305,8 @@ tiles:
           - { driver: wind_score, weight: weight_wind }
           - { driver: comfort_score, weight: weight_comfort }
         cap:
-          before: rating_before_cap
           driver: cap
+          value: cap_value
           reasons:
             thin_snow: { fr: Trop peu de neige au sol, en: Too little snow on the ground, es: Muy poca nieve en el suelo }
             avalanche: { fr: "Risque d'avalanche élevé", en: High avalanche danger, es: Peligro de aludes alto }

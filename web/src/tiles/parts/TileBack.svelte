@@ -67,14 +67,6 @@
     return range.high === undefined ? `≥ ${n(range.low)}` : `${n(range.low)} – ${n(range.high)}`;
   }
 
-  /** The sentence of a band without the band's name it starts with ("Grand cru : …" → "…"). */
-  function meaningOf(range: BandRange): string {
-    const text = range.verdict ? i18n.pick(range.verdict) : '';
-    const label = i18n.pick(range.band.label);
-    if (!text.toLocaleLowerCase(i18n.locale).startsWith(label.toLocaleLowerCase(i18n.locale))) return text;
-    return capitalize(text.slice(label.length).replace(/^[\s:\u00a0–-]+/, ''));
-  }
-
   const method = $derived(
     kpi.method ? formatMethod(i18n.pick(kpi.method), kpi.params, i18n.locale) : '',
   );
@@ -145,7 +137,7 @@
             <span class="band-value tabular" data-band={range.band.tone}>{boundsOf(range)}</span>
             <div>
               <strong>{capitalize(i18n.pick(range.band.label))}</strong>
-              {#if range.verdict}<p>{meaningOf(range)}</p>{/if}
+              {#if range.verdict}<p>{i18n.pick(range.verdict)}</p>{/if}
             </div>
           </li>
         {/each}

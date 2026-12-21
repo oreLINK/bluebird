@@ -11,10 +11,10 @@
  * resort among those of its massif (shown in the expanded tile only). The
  * band of the value among the verdicts sets the strength of the tile's effect.
  */
-import type { Kpi, SiteStation, Tile } from './config';
+import { type Kpi, type SiteStation, type Tile, skiAreaOf } from './config';
 import type { MassifDaily } from './data';
 import type { Localized } from './generated/kpis';
-import { type LiveView, type RankItem, displayOf, liveView } from './kpiView';
+import { type LiveView, type RankItem, displayOf, groupSkiAreas, liveView } from './kpiView';
 import {
   type Period,
   type Slot,
@@ -188,25 +188,37 @@ export interface BreakdownPart {
   decimals: number;
 }
 
-/** The parts of a value, and the cap that lowered it below what they give. */
+/**
+ * The parts of a value, their total, the cap that lowered it below that
+ * total, and the value shown (the median scenario's).
+ */
 export interface Breakdown {
   parts: BreakdownPart[];
   max: number;
-  /** Set when a cap applied: the value before it, and why. */
-  cap?: { before: number; reason?: Localized };
+  /** What the parts give, before any cap (option `total`). */
+  total?: number;
+  /** The weighted mean of the parts (all weighted), and the scale bottom it is set on. */
+  mean?: number;
+  floor?: number;
+  /** Set when a cap applied: its level, if known, and why. */
+  cap?: { value?: number; reason?: Localized };
+  /** The value shown on the tile. */
+  value: number;
 }
 
 interface BreakdownOption {
   items: { driver: string; weight?: string | null }[];
   max: number;
-  cap?: { before: string; driver: string; reasons: Record<string, Localized> } | null;
+  total?: string | null;
+  floor?: string | null;
+  cap?: { driver: string; value?: string | null; reasons: Record<string, Localized> } | null;
 }
 
 /**
  * The parts of the resort's value after the tile option `breakdown`
  * (validated by `bluebird validate`: drivers of the KPI, weights its params);
  * `null` without the option or without a value. Parts without a value are
- * left out; the cap shows when the value before it is higher than the value.
+ * left out; the cap shows when the total is higher than the value.
  */
 export function breakdownOf(tile: Tile, kpi: Kpi, item: RankItem | undefined): Breakdown | null {
   const option = (tile.options as Record<string, unknown> | undefined)?.breakdown as BreakdownOption | undefined;
@@ -230,11 +242,22 @@ export function breakdownOf(tile: Tile, kpi: Kpi, item: RankItem | undefined): B
     ];
   });
   if (parts.length === 0) return null;
-  const result: Breakdown = { parts, max: option.max };
-  const before = option.cap ? drivers[option.cap.before] : undefined;
-  if (option.cap && typeof before === 'number' && before > item.value + 1e-9) {
+  const result: Breakdown = { parts, max: option.max, value: item.value };
+  const total = option.total ? drivers[option.total] : undefined;
+  if (typeof total === 'number' && Number.isFinite(total)) result.total = total;
+  const weight = parts.reduce((sum, p) => sum + (p.weight ?? 0), 0);
+  if (weight > 0 && parts.every((p) => p.weight !== undefined)) {
+    result.mean = parts.reduce((sum, p) => sum + p.value * p.weight!, 0) / weight;
+  }
+  const floor = option.floor ? params[option.floor] : undefined;
+  if (typeof floor === 'number') result.floor = floor;
+  if (option.cap && result.total !== undefined && result.total > item.value + 1e-9) {
     const reason = drivers[option.cap.driver];
-    result.cap = { before, reason: typeof reason === 'string' ? option.cap.reasons[reason] : undefined };
+    const level = option.cap.value ? drivers[option.cap.value] : undefined;
+    result.cap = {
+      value: typeof level === 'number' ? level : undefined,
+      reason: typeof reason === 'string' ? option.cap.reasons[reason] : undefined,
+    };
   }
   return result;
 }
@@ -310,7 +333,9 @@ export function soloPanels(
   for (const slot of slots) {
     const time = slotTime(slot, refDay, periods);
     if (!time) continue;
-    const view = liveView(kpi, payload, slot);
+    // A ski area's page reads the ranking with its stations folded into one row.
+    const raw = liveView(kpi, payload, slot);
+    const view = skiAreaOf(raw.massifId, stationId) ? groupSkiAreas(raw) : raw;
     const index = view.items.findIndex((item) => item.stationId === stationId);
     const item = index >= 0 ? view.items[index] : undefined;
     panels.push({

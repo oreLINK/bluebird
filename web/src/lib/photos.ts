@@ -6,10 +6,14 @@
  *   - `photo`: (`leader`) a random photo of the station ranked first, among
  *     `<massif_id>/<station_id>/<station_id>_<n>.*` (n = 1, 2, 3…). The draw
  *     happens once per station and page load, so the photo stays stable.
+ * A ski area (domaine) without a folder of its own draws among the photos of
+ * its stations (`fallbackIds`), so a ranking led by Grand Tourmalet shows La
+ * Mongie or Barèges.
  * `pickPhoto` also accepts a fixed path (without extension), unused by tiles.
  * When the photo does not exist, the illustration is shown instead.
  */
 import creditsYaml from '../assets/photos/credits.yaml';
+import { siteStations } from './config';
 
 export interface PhotoCredit {
   author: string;
@@ -80,13 +84,13 @@ export function pickPhoto(
   index: Map<string, string>,
   credits: Record<string, PhotoCredit>,
   random: () => number = Math.random,
+  fallbackIds: string[] = [],
 ): Photo | undefined {
   if (!option || option === 'none') return undefined;
   let key: string | undefined = option;
   if (option === 'leader') {
-    const candidates = leaderStationId
-      ? stationPhotoKeys(index, massifId, leaderStationId)
-      : [];
+    let candidates = leaderStationId ? stationPhotoKeys(index, massifId, leaderStationId) : [];
+    if (candidates.length === 0) candidates = fallbackIds.flatMap((id) => stationPhotoKeys(index, massifId, id));
     key = candidates[Math.floor(random() * candidates.length)];
   }
   if (!key) return undefined;
@@ -117,7 +121,11 @@ export function tilePhoto(
   if (option !== 'leader') return pickPhoto(option, massifId, leaderStationId, index, credits);
   const station = `${massifId}/${leaderStationId}`;
   if (!drawn.has(station)) {
-    drawn.set(station, pickPhoto(option, massifId, leaderStationId, index, credits));
+    // A ski area: the photos of its stations.
+    const members = siteStations
+      .filter((s) => s.massifId === massifId && s.skiArea === leaderStationId)
+      .map((s) => s.id);
+    drawn.set(station, pickPhoto(option, massifId, leaderStationId, index, credits, Math.random, members));
   }
   return drawn.get(station);
 }
