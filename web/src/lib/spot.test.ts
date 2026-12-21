@@ -10,6 +10,7 @@ import {
   nearestMassif,
   reachOf,
   readSpotOrigin,
+  readSpotRadius,
   skiDayOf,
   spotAlert,
   spotDays,
@@ -185,6 +186,24 @@ describe('the warning band', () => {
     expect(alert?.step.value).toBe(4);
     expect(alert?.stationIds).toEqual(['mid']);
     expect(spotAlert(spot, KPIS, payload, '2026-12-17', MORNING, reach.within)).toBeNull();
+  });
+});
+
+describe('the longest drive', () => {
+  const choices = { radius_min: 180, radius_options: [60, 120, 180, 480] };
+
+  it('reads a configured choice, else the default', () => {
+    expect(readSpotRadius('60', choices)).toBe(60);
+    expect(readSpotRadius('480', choices)).toBe(480);
+    expect(readSpotRadius('90', choices)).toBe(180);
+    expect(readSpotRadius('abc', choices)).toBe(180);
+    expect(readSpotRadius(null, choices)).toBe(180);
+    expect(readSpotRadius('60', { radius_min: 180 })).toBe(180);
+  });
+
+  it('is configured in layout.yaml, 1 h to 8 h, 3 h by default', () => {
+    expect(layout.spot?.radius_min).toBe(180);
+    expect(layout.spot?.radius_options).toEqual([60, 120, 180, 240, 300, 360, 420, 480]);
   });
 });
 

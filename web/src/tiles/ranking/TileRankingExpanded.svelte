@@ -4,11 +4,11 @@
   (parts/TileExpanded.svelte: the tile grows into it and back, "?" and ×).
   Header: the tile's image (photo of the leading station or illustration)
   under a shade, the chosen place at the top ("Pyrénées › Hautes-Pyrénées"),
-  then for each period the title with its time badge, the leader's value,
-  name and reliability, and the KPI's sentence for that value when it has
-  one; it swipes through the periods like the tile (parts/tileTrack.svelte.ts,
-  parts/TileArrows.svelte). Below, for the period shown: its exact date,
-  then the whole ranking of the chosen place (TileRankingRow.svelte, links
+  then for each period the title, the leader's value, name and
+  reliability, and the KPI's sentence for that value when it has one; it
+  swipes through the periods like the tile (parts/tileTrack.svelte.ts,
+  parts/TileArrows.svelte). Below, for the period shown: its time badge
+  beside its exact date (the only time badge of the window), then the whole ranking of the chosen place (TileRankingRow.svelte, links
   to the station pages). "?" shows the explanation of the KPI
   (TileBack.svelte).
 -->
@@ -134,7 +134,6 @@
               <span class="name">{title}</span>
               {#if p.view.kpi.certified}<BadgeCertified size={16} onImage />{/if}
             </span>
-            {#if p.time}<span class="time" data-fade><BadgeTime time={p.time} onImage /></span>{/if}
             {#if leader}
               {@const value = splitValue(valueOf(p, leader))}
               <span class="lead" class:stacked={!!leader.step || !!leader.tone} data-fade>
@@ -313,10 +312,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .time {
-    text-shadow: none;
   }
 
   .lead {

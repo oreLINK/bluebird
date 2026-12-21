@@ -1,14 +1,14 @@
 /**
  * Per-device preferences (language, appearance, place, filter, recent searches,
  * massifs folded in the Stations view, last view seen, start page, starting
- * point of the Spot page) in localStorage.
+ * point and longest drive of the Spot page) in localStorage.
  * Storage can be unavailable (private mode, blocked cookies): every access is
  * guarded and the app works without it.
  */
 const PREFIX = 'bluebird:';
 
 /** Preferences the site writes (shown and deleted on the privacy page). */
-export const PREF_KEYS = ['locale', 'theme', 'geo', 'filter', 'recent', 'stations', 'view', 'start', 'spot'] as const;
+export const PREF_KEYS = ['locale', 'theme', 'geo', 'filter', 'recent', 'stations', 'view', 'start', 'spot', 'drive'] as const;
 
 export function readPref(key: string): string | null {
   try {

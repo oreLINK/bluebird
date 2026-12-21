@@ -19,6 +19,7 @@
     view: 'localData.view',
     start: 'localData.start',
     spot: 'localData.spot',
+    drive: 'localData.drive',
   } as const;
   /** Delay before the reload, so the confirmation can be read. */
   const RELOAD_MS = 1800;

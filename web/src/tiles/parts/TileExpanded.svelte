@@ -9,7 +9,7 @@
   The content (`children`) scrolls inside a solid window. The "?" button in
   the top right corner blurs it and shows `explanation` on top (the back of
   the tile, TileBack.svelte), until "?" or the back button is pressed again;
-  without `explanation` there is no "?" (the place view, PickerPlace.svelte).
+  without `explanation` there is no "?".
   Closes with ×, Escape (the explanation first) or the backdrop; the page
   behind is blurred and inert (App.svelte), focus goes back to the tile.
 -->

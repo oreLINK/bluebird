@@ -162,6 +162,15 @@
     display: none;
   }
 
+  /*
+    The start of the row is a snap position too: without it (the lead, the
+    place pill, is no chip) a row overflowing by a few pixels snapped to its
+    first chip on load, shifted from the tiles below.
+  */
+  .bar > :global(:first-child) {
+    scroll-snap-align: start;
+  }
+
   .fade-start {
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade));
     mask-image: linear-gradient(90deg, transparent, #000 var(--fade));

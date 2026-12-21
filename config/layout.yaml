@@ -147,7 +147,8 @@ station:
 #   minutes = fixed_min + km x road_factor / speed_kmh x 60, rounded
 # (real road times are planned: README.md "Roadmap").
 spot:
-  radius_min: 180           # resorts within 3 h of driving
+  radius_min: 180           # resorts within 3 h of driving, by default…
+  radius_options: [60, 120, 180, 240, 300, 360, 420, 480]   # …or 1 h to 8 h, chosen in a menu
   per_section: 5            # cards of a row before "See all"
   drive: { road_factor: 1.3, speed_kmh: 75, fixed_min: 10, round_min: 5 }
   hero:                     # "Ton spot du jour": the best rating, the drive counted

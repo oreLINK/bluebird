@@ -250,10 +250,12 @@
     opacity: 0.85;
   }
 
+  /* Right-aligned, also when it wraps under the sentence (alone on its line). */
   .open {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    margin-left: auto;
     height: 2.5rem;
     padding: 0 12px 0 16px;
     border-radius: 999px;

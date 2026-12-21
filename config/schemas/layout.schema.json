@@ -460,10 +460,18 @@
       "description": "The Spot page (the site's home): the best resorts within reach of a starting point.",
       "properties": {
         "radius_min": {
-          "description": "Resorts within this driving time are shown.",
+          "description": "Default driving time: resorts within it are shown (one of the choices).",
           "minimum": 15,
           "title": "Radius Min",
           "type": "integer"
+        },
+        "radius_options": {
+          "description": "Driving times the visitor can choose from (minutes, increasing, `radius_min` among them); none: `radius_min` only, no menu.",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Radius Options",
+          "type": "array"
         },
         "per_section": {
           "description": "Cards of a row before 'See all'.",
