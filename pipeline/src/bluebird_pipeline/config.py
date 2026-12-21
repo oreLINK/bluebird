@@ -73,9 +73,32 @@ TileVisual = Literal["scene", "photo"]
 # Styled titles of `full` tiles (TILES.md §3): a WordArt-like title proper to one
 # KPI, in a free self-hosted font, with the standard title as fallback.
 TitleStyle = Literal["sunrise", "danger_sign"]
-# Effects of `solo` tiles (TILES.md §2): a minimal animated layer behind the value.
+# Effects of `solo` tiles (TILES.md §2): a minimal animated layer behind the value, or a
+# painted scene (web/src/tiles/solo/tileSoloStage.ts), dark in both modes.
 SoloEffect = Literal[
-    "snow", "sun", "bluebird", "wind", "cold", "stake", "summit_stake", "bubbles", "sunset", "none"
+    "snow",
+    "sun",
+    "bluebird",
+    "wind",
+    "cold",
+    "stake",
+    "summit_stake",
+    "bubbles",
+    "sunset",
+    "spruce",
+    "snow_gun",
+    "corduroy",
+    "fresh_tracks",
+    "corn",
+    "hoarfrost",
+    "wet_snow",
+    "piste_totem",
+    "whiteout",
+    "milky_way",
+    "deckchair",
+    "chains",
+    "spindrift",
+    "none",
 ]
 # Charts of the expanded solo tile (TILES.md §2): the whole forecast of its KPI.
 SoloChartKind = Literal["list", "columns", "range", "rings", "timeline", "profile"]
@@ -388,7 +411,15 @@ VERDICT_NOTE = "{note}"
 """Placeholder of a verdict for the KPI's `note` driver, filled on the site ("17:49")."""
 
 _VERDICT_NOTE_SAMPLE = "00:00"
-"""What `VERDICT_NOTE` is measured as: a time, the only note driver today."""
+"""What `VERDICT_NOTE` is measured as without a unit: a time ("17:49")."""
+
+
+def _verdict_note_sample(unit: str | None) -> str:
+    """What `VERDICT_NOTE` is measured as for a note driver of this unit ("−10 °C", "45 km/h")."""
+    if unit is None:
+        return _VERDICT_NOTE_SAMPLE
+    return f"−00 {unit}" if unit == "°C" else f"00 {unit}"
+
 
 _VERDICT_PLACEHOLDER = re.compile(r"\{[^{}]*\}")
 
@@ -399,7 +430,9 @@ class Verdict(StrictModel):
     Written in advance, never generated: the site picks the band the shown value falls in.
     The band also sets the strength of the tile's effect (TILES.md §2). At most
     `VERDICT_MAX_CHARS` characters in every language, so it holds in two lines.
-    `{note}` stands for the KPI's `note` driver ("Coucher à {note}" → "Coucher à 17:49").
+    `{note}` stands for the KPI's `note` driver ("Coucher à {note}" → "Coucher à 17:49"; a
+    number is rounded with its unit: "−3 °C", "45 km/h"), measured as long as its unit
+    writes it (`_verdict_note_sample`).
     """
 
     max: float | None = None
@@ -411,10 +444,10 @@ class Verdict(StrictModel):
         return self
 
 
-def _check_verdict_length(text: Localized) -> None:
+def _check_verdict_length(text: Localized, note: str = _VERDICT_NOTE_SAMPLE) -> None:
     """Refuses a verdict sentence longer than `VERDICT_MAX_CHARS` in any language."""
     for lang, value in text.model_dump().items():
-        if len(value.replace(VERDICT_NOTE, _VERDICT_NOTE_SAMPLE)) > VERDICT_MAX_CHARS:
+        if len(value.replace(VERDICT_NOTE, note)) > VERDICT_MAX_CHARS:
             raise ValueError(
                 f"verdict '{value}' ({lang}) is longer than {VERDICT_MAX_CHARS} characters:"
                 " a solo tile shows two lines"
@@ -692,6 +725,13 @@ class Kpi(StrictModel):
                         f"KPI '{self.id}': verdict '{text}' ({lang}) uses {VERDICT_NOTE}"
                         " but the KPI display has no `note` driver"
                     )
+            # With its note as long as the KPI's note driver writes it ("−10 °C").
+            if self.display.note is not None and self.display.note in self.drivers:
+                unit = self.drivers[self.display.note].unit
+                try:
+                    _check_verdict_length(verdict.text, _verdict_note_sample(unit))
+                except ValueError as error:
+                    raise ValueError(f"KPI '{self.id}': {error}") from None
         # A toned band's name is on its medal beside the sentence: the sentence never repeats it.
         medals = {band.max: band.label for band in self.display.bands if band.tone}
         for verdict in self.verdicts:

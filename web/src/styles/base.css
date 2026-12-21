@@ -516,3 +516,33 @@ button.glass-round:focus-visible {
     background: var(--surface);
   }
 }
+
+/* Text over a painted solo scene: the ink each text or control was given
+   from the pixels under it (tiles/solo/tileSoloInk.ts), with the halo of
+   that ink, a stronger one where even that ink is short of 4.5:1. `body
+   .painted` outranks the `color: inherit` of the tile parts. */
+body .painted [data-ink='light'] {
+  color: var(--solo-ink-light);
+  text-shadow: var(--solo-halo-light);
+}
+
+body .painted [data-ink='dark'] {
+  color: var(--solo-ink-dark);
+  text-shadow: var(--solo-halo-dark);
+}
+
+body .painted [data-ink='light'][data-halo='strong'] {
+  text-shadow: var(--solo-halo-light-strong);
+}
+
+body .painted [data-ink='dark'][data-halo='strong'] {
+  text-shadow: var(--solo-halo-dark-strong);
+}
+
+body .painted :is(.edge, .share)[data-ink='light'] svg {
+  filter: drop-shadow(var(--solo-icon-halo-light));
+}
+
+body .painted :is(.edge, .share)[data-ink='dark'] svg {
+  filter: drop-shadow(var(--solo-icon-halo-dark));
+}

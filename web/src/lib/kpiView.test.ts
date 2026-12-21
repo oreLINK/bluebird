@@ -7,6 +7,7 @@ import {
   stationCount,
   seasonView,
   itemLabel,
+  driverNote,
   itemNote,
   kpiSources,
   liveView,
@@ -324,6 +325,22 @@ describe('live displays', () => {
     expect(nbsp(itemLabel(view, view.items[0]!, 'fr'))).toBe('80 %');
     expect(itemNote(view.items[0]!, 'fr')).toBe('17:41');
     expect(showsPercent(view)).toBe(true);
+  });
+
+  it('writes a number note rounded, with its unit and a real minus sign', () => {
+    const label = { fr: 'x', en: 'x', es: 'x' };
+    const cold = kpi({ kind: 'percent', note: 't' }, { drivers: { t: { label, unit: '°C' } } });
+    const notes = (value: number | null) =>
+      liveView(cold, daily([entry('a', 0.5, { t: value })]), slot).items[0]!.note;
+    expect(notes(-3.4)).toBe('\u22123\u00a0°C');
+    expect(notes(5.6)).toBe('+6\u00a0°C');
+    expect(notes(-0.2)).toBe('0\u00a0°C');
+    expect(notes(null)).toBeUndefined();
+    const wind = kpi({ kind: 'percent', note: 'w' }, { drivers: { w: { label, unit: 'km/h' } } });
+    const entryOf = entry('a', 0.5, { w: 44.6 });
+    expect(driverNote(wind, entryOf)).toBe('45\u00a0km/h');
+    // A value display keeps its band as the note, the sentence reads the driver.
+    expect(driverNote(kpi({ kind: 'value', driver: 'w', range: ['w', 'w'], tolerance: 1, note: 'w' }, { drivers: wind.drivers }), entryOf)).toBe('45\u00a0km/h');
   });
 });
 

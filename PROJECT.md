@@ -145,11 +145,21 @@ has one. Ski areas are found the same way.
 - Then one tile per indicator, like a weather widget, all the same size:
   the Millésime first (the rating of the day, tinted with its cru), then
   bluebird day and avalanche danger, then by category as on the home page:
-  snow, snow at the bottom and the top of the slopes, sunshine, sunset,
-  wind chill and summit wind. Each shows its name with the time badge of the slot in its top
+  snow at the bottom and the top of the slopes, snow alert, snow cannons;
+  powder on and off the pistes, spring, hard and heavy snow, easy
+  conditions (shown as a piste colour, green to black); white day, sunset,
+  starry night, sunshine; wind chill, mild day; chains, summit wind;
+  wind-blown snow. Each shows its name with the time badge of the slot in its top
   right corner, the resort's own value, a short sentence of two lines at
-  most ("Une belle couche de fraîche.") and the three reliability dots.
-  The sunshine tile shows the hours of sun, but its sentence and its sky
+  most ("Un beau coucher de soleil se profile à 17:49.") and the three reliability dots.
+  Snowfall is not on the resort page (the snow alert takes its place
+  there); it stays on the KPI page. Thirteen tiles show a realistic
+  painted scene (a spruce under snow, a snow gun, corduroy, fresh tracks,
+  a deckchair, a car wheel on the road…), the same in light and dark
+  mode, and their sentence gives a number of the day ("Prévoyez les
+  chaînes : 9 cm sur la route."). On every painted tile each text turns
+  white or navy after what is painted under it, so it stays readable over
+  bright snow as over a night sky. The sunshine tile shows the hours of sun, but its sentence and its sky
   follow the share of the slot that is sunny: two sunny hours over the
   two hours of lunchtime is full sun. The sunset tile gives the
   sunset time in its sentence ("Coucher à 17:49, peut-être entre les

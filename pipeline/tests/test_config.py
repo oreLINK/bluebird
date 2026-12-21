@@ -861,12 +861,6 @@ def test_invalid_solo_tiles_are_rejected(change: dict[str, object], message: str
             "verdict driver 'nope' is not in `drivers`",
         ),
         (
-            "tiles.yaml",
-            "    kpis: [lift_wind_chance]\n    title: { fr: Vent en altitude",
-            "    kpis: [chains_chance]\n    title: { fr: Vent en altitude",
-            "KPI 'chains_chance' has no `verdicts`",
-        ),
-        (
             "kpis.yaml",
             '          verdict: { fr: "Restez sur les pistes : grandes avalanches attendues.",'
             ' en: "Stay on open pistes: large avalanches expected.",'
@@ -939,6 +933,18 @@ def test_invalid_station_pages_are_rejected(
         load_config(config_dir)
 
 
+def test_station_tiles_need_verdicts(tmp_path: Path) -> None:
+    config_dir = tiny_config_dir(tmp_path)
+    path = config_dir / "kpis.yaml"
+    text = path.read_text(encoding="utf-8")
+    start = text.index("  - id: chains_chance\n")
+    head = text.index("    verdicts:\n", start)
+    end = text.index("\n    name:", head) + 1
+    path.write_text(text[:head] + text[end:], encoding="utf-8")
+    with pytest.raises(ConfigError, match="KPI 'chains_chance' has no `verdicts`"):
+        load_config(config_dir)
+
+
 def test_the_millesime_breakdown_explains_every_cap(repo_config: Config) -> None:
     """The station tile names its five pillars and every cap the aggregator can apply."""
     from bluebird_pipeline.config import solo_breakdown
@@ -994,6 +1000,20 @@ def test_verdict_note_counts_as_a_time() -> None:
     assert Verdict.model_validate({"text": {**short, "fr": fits}}).text.fr == fits
     with pytest.raises(ValueError, match="two lines"):
         Verdict.model_validate({"text": {**short, "fr": "x" + fits}})
+
+
+def test_verdict_note_counts_as_long_as_its_unit(tmp_path: Path) -> None:
+    # The spring snow's note is a temperature: "{note}" is measured as "−00 °C",
+    # one character more than a time.
+    config_dir = tiny_config_dir(tmp_path)
+    _edit(
+        config_dir,
+        "kpis.yaml",
+        'fr: "Pas de vraie moquette\\u00a0: regel raté ({note})."',
+        f'fr: "{"x" * 51}{{note}}"',
+    )
+    with pytest.raises(ConfigError, match=r"spring_snow_chance.*two lines"):
+        load_config(config_dir)
 
 
 @pytest.mark.parametrize(

@@ -282,6 +282,17 @@
   --solo-flare: rgba(170, 220, 255, 0.6);
   --solo-glint: rgba(214, 150, 20, 0.95);
   --solo-text-shadow: 0 1px 2px rgba(255, 255, 255, 0.55);
+  /* Text over a painted scene (tiles/solo/tileSoloInk.ts): each text takes
+     the ink that stands out on the pixels under it, the same in both modes
+     (the scene paints its own light), with the halo of that ink. */
+  --solo-ink-light: #ffffff;
+  --solo-ink-dark: #0b1530;
+  --solo-halo-light: 0 1px 3px rgba(2, 8, 22, 0.6), 0 0 1px rgba(2, 8, 22, 0.5);
+  --solo-halo-dark: 0 1px 3px rgba(255, 255, 255, 0.55), 0 0 1px rgba(255, 255, 255, 0.6);
+  --solo-halo-light-strong: 0 0 2px rgba(2, 8, 22, 0.75), 0 1px 6px rgba(2, 8, 22, 0.7), 0 0 14px rgba(2, 8, 22, 0.45);
+  --solo-halo-dark-strong: 0 0 2px rgba(255, 255, 255, 0.85), 0 1px 6px rgba(255, 255, 255, 0.75), 0 0 14px rgba(255, 255, 255, 0.5);
+  --solo-icon-halo-light: 0 0 2px rgba(2, 8, 22, 0.7);
+  --solo-icon-halo-dark: 0 0 2px rgba(255, 255, 255, 0.85);
   /* Snow stake (stake, summit_stake): red and white bands, outline, cap;
      the snow (crust, body, deep shade; colder at the summit), the snow
      farther away, the crest behind the summit, the rim of the crust, the
@@ -653,7 +664,10 @@
   }
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+/* A painted stage scene (tiles/solo/tileSoloStage.ts) is a picture with
+   its own light: its tile takes the dark appearance in both modes. */
+[data-appearance='dark'] {
   color-scheme: dark;
   --bg: #050b18;
   --surface: #0b1530;

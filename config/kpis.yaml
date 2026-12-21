@@ -260,6 +260,11 @@ kpis:
     filters: [snow-quality]
     periods: [day, morning, midday, afternoon]
     visibility: { priority: 0.9, floor: 0.3, strong: 0.7 }
+    verdicts:
+      - { max: 0.24, text: { fr: "Seulement {note} de fraîche\u00a0: pas de vraie poudre.", en: "Only {note} of fresh snow: no real powder.", es: "Solo {note} de nieve fresca: nada de polvo." } }
+      - { max: 0.49, text: { fr: "{note} de fraîche, déjà travaillée par le vent.", en: "{note} of fresh snow, already wind-worked.", es: "{note} de nieve fresca, ya trabajada por el viento." } }
+      - { max: 0.74, text: { fr: "{note} de poudre\u00a0: de belles faces à tracer.", en: "{note} of powder: fine faces to track.", es: "{note} de polvo: bonitas caras que trazar." } }
+      - { text: { fr: "{note} de poudre légère\u00a0: journée de rêve\u00a0!", en: "{note} of light powder: a dream day!", es: "{note} de polvo ligero: ¡día de ensueño!" } }
     name: { fr: Poudreuse hors-piste, en: Off-piste powder, es: Nieve polvo fuera de pista }
     description:
       fr: Probabilité de trouver de la poudreuse fraîche hors-piste au début du créneau, au sommet.
@@ -298,6 +303,7 @@ kpis:
       thaw_lookback_hours: 12
       thaw_temp_c: 0.5
       thaw_factor: 0.3
+    display: { kind: percent, note: new_snow_cm_p50 }
     drivers:
       new_snow_cm_p50: { label: { fr: Neige fraîche (médiane), en: Fresh snow (median), es: Nieve fresca (mediana) }, unit: cm, decimals: 0 }
       max_wind_kmh_p50: { label: { fr: Vent max récent, en: Recent max wind, es: Viento máx. reciente }, unit: km/h, decimals: 0 }
@@ -310,11 +316,10 @@ kpis:
     periods: [day, morning, midday, afternoon]
     visibility: { priority: 0.95, floor: 5, strong: 20 }
     verdicts:
-      - { max: 0, text: { fr: Pas de fraîche sur les pistes., en: No fresh snow on the pistes., es: Nada de nieve fresca en las pistas. } }
-      - { max: 4, text: { fr: Un voile de neige sur le damé., en: A dusting on the groomed snow., es: Un velo de nieve sobre la pisada. } }
-      - { max: 14, text: { fr: De la poudreuse sur les pistes., en: Powder on the pistes., es: Nieve polvo en las pistas. } }
-      - { max: 29, text: { fr: Belle poudreuse sur les pistes., en: Lovely powder on the pistes., es: Buena nieve polvo en las pistas. } }
-      - { text: { fr: "Poudreuse profonde, même sur piste.", en: "Deep powder, even on the pistes.", es: "Nieve polvo profunda, incluso en pista." } }
+      - { max: 0, text: { fr: "Damé impeccable\u00a0: rien n’est tombé en {note}.", en: "Spotless corduroy: nothing fell in {note}.", es: "Pisado impecable: nada ha caído en {note}." } }
+      - { max: 4, text: { fr: "Une fine pellicule sur le damé, tombée en {note}.", en: "A thin dusting on the corduroy, in {note}.", es: "Una fina capa sobre el pisado, caída en {note}." } }
+      - { max: 14, text: { fr: "Belle poudre sur piste, tombée en {note}.", en: "Lovely powder on the piste, fallen in {note}.", es: "Buena nieve polvo en pista, caída en {note}." } }
+      - { text: { fr: "Grosse couche sur les pistes, tombée en {note}.", en: "A thick layer on the pistes, fallen in {note}.", es: "Gruesa capa en las pistas, caída en {note}." } }
     name: { fr: Poudreuse sur piste, en: On-piste powder, es: Nieve polvo en pista }
     description:
       fr: Neige tombée sur les pistes depuis la fin du damage, au début du créneau, à mi-altitude.
@@ -345,7 +350,7 @@ kpis:
     params:
       band: mid
       threshold_cm: 5.0
-    display: { kind: value, driver: snow_after_grooming_cm_p50, range: [snow_after_grooming_cm_p10, snow_after_grooming_cm_p90], tolerance: 4 }
+    display: { kind: value, driver: snow_after_grooming_cm_p50, range: [snow_after_grooming_cm_p10, snow_after_grooming_cm_p90], tolerance: 4, note: window_hours }
     value: { unit: cm, decimals: 0 }
     drivers:
       snow_after_grooming_cm_p10: { label: { fr: Neige depuis le damage – scénario bas, en: Snow since grooming – low scenario, es: Nieve desde el pisado – escenario bajo }, unit: cm, decimals: 1 }
@@ -360,6 +365,11 @@ kpis:
     filters: [sky]
     periods: [day]   # a white *day*: today and tomorrow
     visibility: { priority: 0.75, floor: 0.4, strong: 0.8 }
+    verdicts:
+      - { max: 0.24, text: { fr: "Relief bien visible\u00a0: à peine {note} de blanc.", en: "Terrain clearly visible: barely {note} of white.", es: "Relieve bien visible: apenas {note} en blanco." } }
+      - { max: 0.49, text: { fr: "Quelques passages blancs, environ {note}.", en: "A few white spells, about {note}.", es: "Algunos ratos en blanco, unas {note}." } }
+      - { max: 0.74, text: { fr: "Jour blanc probable\u00a0: {note} sans relief.", en: "Likely white day: {note} with flat light.", es: "Día blanco probable: {note} sin relieve." } }
+      - { text: { fr: "Jour blanc\u00a0: {note} sans relief, suivez les jalons.", en: "White day: {note} of flat light, follow the poles.", es: "Día blanco: {note} sin relieve, sigue las balizas." } }
     name: { fr: Jour blanc, en: White day, es: Día blanco }
     description:
       fr: Probabilité d'un jour blanc (sans relief visible) pendant la journée de ski, à mi-altitude.
@@ -399,6 +409,7 @@ kpis:
       snowfall_min_cm_h: 0.5
       clear_sky_index_max: 0.3
       min_white_hours: 6
+    display: { kind: percent, note: white_hours_p50 }
     drivers:
       white_hours_p50: { label: { fr: Heures blanches (médiane), en: White hours (median), es: Horas blancas (mediana) }, unit: h }
       members: { label: { fr: Scénarios analysés, en: Scenarios analysed, es: Escenarios analizados } }
@@ -468,6 +479,11 @@ kpis:
     filters: [snow]
     periods: [day]
     visibility: { priority: 1.0, floor: 20, strong: 50 }
+    verdicts:
+      - { max: 4, text: { fr: "Quelques flocons, jusqu’à {note} au mieux.", en: "A few flakes, {note} at most.", es: "Unos copos, {note} como mucho." } }
+      - { max: 10, text: { fr: "Petite couche, jusqu’à {note} si ça charge.", en: "A thin layer, up to {note} if it builds.", es: "Capa fina, hasta {note} si carga." } }
+      - { max: 29, text: { fr: "Bonne chute en vue, jusqu’à {note}.", en: "A good fall ahead, up to {note}.", es: "Buena nevada a la vista, hasta {note}." } }
+      - { text: { fr: "Alerte poudre\u00a0: jusqu’à {note} en 36 h\u00a0!", en: "Powder alert: up to {note} in 36 h!", es: "¡Alerta polvo: hasta {note} en 36 h!" } }
     name: { fr: Alerte neige, en: Snow alert, es: Alerta de nieve }
     description:
       fr: Neige attendue à mi-altitude sur 36 heures à partir du matin.
@@ -499,6 +515,7 @@ kpis:
       threshold_cm: 30.0
     display:
       kind: value
+      note: snow_cm_p90
       driver: snow_cm_p50
       range: [snow_cm_p10, snow_cm_p90]
       tolerance: 15
@@ -518,6 +535,11 @@ kpis:
     filters: [snow]
     periods: [overnight, night]
     visibility: { priority: 0.45, floor: 3, strong: 8 }
+    verdicts:
+      - { max: 0, text: { fr: "Trop doux pour les canons, {note} au plus froid.", en: "Too mild for the cannons, {note} at coldest.", es: "Demasiado templado para los cañones ({note})." } }
+      - { max: 5, text: { fr: "Quelques heures de canons, jusqu’à {note}.", en: "A few hours of snowmaking, down to {note}.", es: "Unas horas de cañones, hasta {note}." } }
+      - { max: 9, text: { fr: "Bonne nuit pour les canons, {note} au plus froid.", en: "A good night for the cannons, {note} at coldest.", es: "Buena noche para los cañones, {note} mínimo." } }
+      - { text: { fr: "Canons à plein régime toute la nuit ({note}).", en: "Cannons at full blast all night ({note}).", es: "Cañones a tope toda la noche ({note})." } }
     name: { fr: Canons à neige, en: Snow cannons, es: Cañones de nieve }
     description:
       fr: Heures de la nuit assez froides et sèches pour fabriquer de la neige sur les pistes.
@@ -553,7 +575,7 @@ kpis:
       evening_start: "20:00"
       wet_bulb_max_c: -2.5
       min_hours: 6
-    display: { kind: value, driver: cold_hours_p50, range: [cold_hours_p10, cold_hours_p90], tolerance: 3 }
+    display: { kind: value, driver: cold_hours_p50, range: [cold_hours_p10, cold_hours_p90], tolerance: 3, note: wet_bulb_min_c_p50 }
     value: { unit: h, decimals: 0 }
     drivers:
       cold_hours_p10: { label: { fr: Heures favorables – scénario bas, en: Suitable hours – low scenario, es: Horas favorables – escenario bajo }, unit: h }
@@ -568,6 +590,11 @@ kpis:
     filters: [snow-quality]
     periods: [day, morning, midday, afternoon]
     visibility: { priority: 0.7, floor: 0.4, strong: 0.8 }
+    verdicts:
+      - { max: 0.24, text: { fr: "Pas de vraie moquette\u00a0: regel raté ({note}).", en: "No real corn snow: no refreeze ({note}).", es: "Sin nieve transformada: no rehiela ({note})." } }
+      - { max: 0.49, text: { fr: "Moquette possible après un regel à {note}.", en: "Corn snow possible after a {note} refreeze.", es: "Nieve primavera posible tras rehelar a {note}." } }
+      - { max: 0.74, text: { fr: "Belle moquette en vue après un regel à {note}.", en: "Fine corn snow ahead after a {note} refreeze.", es: "Buena nieve primavera tras rehelar a {note}." } }
+      - { text: { fr: "Moquette parfaite\u00a0: regel à {note}, puis soleil\u00a0!", en: "Perfect corn: {note} refreeze, then sunshine!", es: "Primavera perfecta: rehielo a {note} y sol." } }
     name: { fr: Neige de printemps, en: Spring snow, es: Nieve primavera }
     description:
       fr: Probabilité d'une neige transformée qui ramollit pendant le créneau après avoir regelé la nuit.
@@ -606,6 +633,7 @@ kpis:
       soften_min_c: 1.0
       fresh_snow_hours: 24
       fresh_snow_max_cm: 5.0
+    display: { kind: percent, note: night_min_c_p50 }
     drivers:
       night_min_c_p50: { label: { fr: Minimum de la nuit (médiane), en: Night minimum (median), es: Mínima de la noche (mediana) }, unit: °C, decimals: 1 }
       slot_max_c_p50: { label: { fr: Maximum du créneau (médiane), en: Slot maximum (median), es: Máxima de la franja (mediana) }, unit: °C, decimals: 1 }
@@ -617,6 +645,10 @@ kpis:
     filters: [snow-quality]
     periods: [day, morning]
     visibility: { priority: 0.7, floor: 0.25, strong: 0.6 }
+    verdicts:
+      - { max: 0.24, text: { fr: "Neige souple, pas de vrai regel ({note}).", en: "Soft snow, no real refreeze ({note}).", es: "Nieve blanda, sin rehielo real ({note})." } }
+      - { max: 0.59, text: { fr: "Croûte gelée possible ({note} la nuit).", en: "Frozen crust possible ({note} overnight).", es: "Costra helada posible ({note} de noche)." } }
+      - { text: { fr: "Neige dure et glacée\u00a0: regel à {note}.", en: "Hard, icy snow: refrozen at {note}.", es: "Nieve dura y helada: rehielo a {note}." } }
     name: { fr: Neige dure, en: Hard snow, es: Nieve dura }
     description:
       fr: Probabilité d'une neige dure et glacée le matin, après un redoux la veille et un regel la nuit.
@@ -660,6 +692,7 @@ kpis:
       fresh_snow_max_cm: 2.0
     display:
       kind: levels
+      note: night_min_c_p50
       levels:
         - { min: 0.6, label: { fr: Oui, en: "Yes", es: Sí } }
         - { min: 0.25, label: { fr: Possible, en: Possible, es: Posible } }
@@ -675,6 +708,11 @@ kpis:
     filters: [snow-quality]
     periods: [day, midday, afternoon]
     visibility: { priority: 0.6, floor: 0.4, strong: 0.8 }
+    verdicts:
+      - { max: 0.24, text: { fr: "Neige sèche, pas de soupe ({note} au plus).", en: "Dry snow, no slush ({note} at most).", es: "Nieve seca, nada de sopa ({note} como máximo)." } }
+      - { max: 0.49, text: { fr: "La neige peut coller ({note} au plus chaud).", en: "The snow may turn sticky ({note} at warmest).", es: "La nieve puede pegarse ({note} como máximo)." } }
+      - { max: 0.74, text: { fr: "Neige lourde probable, jusqu’à {note}.", en: "Heavy snow likely, up to {note}.", es: "Nieve pesada probable, hasta {note}." } }
+      - { text: { fr: "Soupe assurée à {note}, gare aux genoux\u00a0!", en: "Slush for sure at {note}, mind your knees!", es: "Sopa asegurada a {note}, ¡ojo a las rodillas!" } }
     name: { fr: Neige lourde, en: Heavy snow, es: Nieve pesada }
     description:
       fr: Probabilité d'une neige lourde et collante pendant le créneau (redoux ou neige mouillée).
@@ -706,6 +744,7 @@ kpis:
       warm_min_c: 4.0
       wet_snow_min_c: 0.5
       wet_snow_min_cm: 1.0
+    display: { kind: percent, note: max_temp_c_p50 }
     drivers:
       max_temp_c_p50: { label: { fr: Maximum du créneau (médiane), en: Slot maximum (median), es: Máxima de la franja (mediana) }, unit: °C, decimals: 1 }
       members: { label: { fr: Scénarios analysés, en: Scenarios analysed, es: Escenarios analizados } }
@@ -715,6 +754,11 @@ kpis:
     filters: [snow-quality]
     periods: [day, morning, midday, afternoon]
     visibility: { priority: 0.55, floor: 0.5, strong: 0.9 }
+    verdicts:
+      - { max: 0.24, text: { fr: "Journée noire pour débuter\u00a0: {note} et du vent.", en: "A black day for beginners: {note} and wind.", es: "Día negro para debutar: {note} y viento." } }
+      - { max: 0.49, text: { fr: "Corsé pour débuter, {note} au plus froid.", en: "Tough for beginners, {note} at the coldest.", es: "Duro para debutar, {note} como mínimo." } }
+      - { max: 0.74, text: { fr: "Correct pour débuter, {note} au plus froid.", en: "Fine for beginners, {note} at the coldest.", es: "Correcto para debutar, {note} como mínimo." } }
+      - { text: { fr: "Tout en douceur\u00a0: {note} et peu de vent.", en: "Easy does it: {note} and little wind.", es: "Todo suave: {note} y poco viento." } }
     name: { fr: Conditions faciles, en: Easy conditions, es: Condiciones fáciles }
     description:
       fr: Probabilité de conditions faciles pour débuter pendant le créneau, à mi-altitude.
@@ -750,6 +794,14 @@ kpis:
       temp_min_c: -10
       snowfall_max_cm: 2.0
       white_share_max_pct: 25
+    display:
+      kind: levels
+      note: min_temp_c_p50
+      levels:
+        - { min: 0.75, label: { fr: Verte, en: Green, es: Verde } }
+        - { min: 0.5, label: { fr: Bleue, en: Blue, es: Azul } }
+        - { min: 0.25, label: { fr: Rouge, en: Red, es: Roja } }
+        - { min: 0, label: { fr: Noire, en: Black, es: Negra } }
     drivers:
       max_wind_kmh_p50: { label: { fr: Vent maximal (médiane), en: Maximum wind (median), es: Viento máximo (mediana) }, unit: km/h }
       min_temp_c_p50: { label: { fr: Minimum du créneau (médiane), en: Slot minimum (median), es: Mínima de la franja (mediana) }, unit: °C, decimals: 1 }
@@ -806,6 +858,11 @@ kpis:
     filters: [sky]
     periods: [sunset, evening]
     visibility: { priority: 0.4, floor: 0.5, strong: 0.9 }
+    verdicts:
+      - { max: 0.24, text: { fr: "Ciel couvert\u00a0: à peine {note} de ciel clair.", en: "Overcast: barely {note} of clear sky.", es: "Cielo cubierto: apenas {note} despejado." } }
+      - { max: 0.49, text: { fr: "Quelques étoiles, {note} de ciel clair.", en: "A few stars, {note} of clear sky.", es: "Algunas estrellas, {note} despejado." } }
+      - { max: 0.74, text: { fr: "Belle nuit étoilée, {note} de ciel clair.", en: "A fine starry night, {note} of clear sky.", es: "Bonita noche estrellada, {note} despejado." } }
+      - { text: { fr: "Ciel pur\u00a0: {note} d’étoiles sur les sommets\u00a0!", en: "Pure sky: {note} of stars over the peaks!", es: "Cielo puro: ¡{note} de estrellas en las cumbres!" } }
     name: { fr: Nuit étoilée, en: Starry night, es: Noche estrellada }
     description:
       fr: Probabilité d'un ciel dégagé et étoilé en soirée.
@@ -836,6 +893,7 @@ kpis:
       band: summit
       cloud_max_pct: 20
       min_clear_hours: 4
+    display: { kind: percent, note: clear_hours_p50 }
     drivers:
       clear_hours_p50: { label: { fr: Heures dégagées (médiane), en: Clear hours (median), es: Horas despejadas (mediana) }, unit: h }
       members: { label: { fr: Scénarios analysés, en: Scenarios analysed, es: Escenarios analizados } }
@@ -974,6 +1032,11 @@ kpis:
     filters: [comfort]
     periods: [day]
     visibility: { priority: 0.55, floor: 0.5, strong: 0.9 }
+    verdicts:
+      - { max: 0.24, text: { fr: "Pas un temps de pique-nique ({note} au mieux).", en: "No picnic weather ({note} at best).", es: "No es tiempo de pícnic ({note} como mucho)." } }
+      - { max: 0.49, text: { fr: "Douceur possible, jusqu’à {note}.", en: "Mild spells possible, up to {note}.", es: "Posible suavidad, hasta {note}." } }
+      - { max: 0.74, text: { fr: "Journée douce en vue, {note} au soleil.", en: "A mild day ahead, {note} in the sun.", es: "Día templado a la vista, {note} al sol." } }
+      - { text: { fr: "Pique-nique au soleil\u00a0: {note} sans vent\u00a0!", en: "Picnic in the sun: {note} and no wind!", es: "Pícnic al sol: ¡{note} sin viento!" } }
     name: { fr: Journée douce, en: Mild day, es: Día templado }
     description:
       fr: Probabilité d'une journée douce, ensoleillée et sans vent à mi-altitude (temps de pique-nique).
@@ -1008,6 +1071,7 @@ kpis:
       cloud_max_pct: 30
       clear_sky_index_min: 0.6
       min_sunny_hours: 5
+    display: { kind: percent, note: max_temp_c_p50 }
     drivers:
       max_temp_c_p50: { label: { fr: Maximum (médiane), en: Maximum (median), es: Máxima (mediana) }, unit: °C, decimals: 1 }
       sunny_hours_p50: { label: { fr: Heures ensoleillées (médiane), en: Sunny hours (median), es: Horas soleadas (mediana) }, unit: h }
@@ -1020,6 +1084,10 @@ kpis:
     filters: [access]
     periods: [day]
     visibility: { priority: 0.85, floor: 0.25, strong: 0.6, alert: 0.6 }
+    verdicts:
+      - { max: 0.24, text: { fr: "Route dégagée jusqu’à la station.", en: "Clear road up to the resort.", es: "Carretera despejada hasta la estación." } }
+      - { max: 0.59, text: { fr: "Route peut-être blanche\u00a0: {note} possibles.", en: "The road may turn white: {note} possible.", es: "Carretera quizá blanca: {note} posibles." } }
+      - { text: { fr: "Prévoyez les chaînes\u00a0: {note} sur la route.", en: "Bring chains: {note} on the road.", es: "Lleva cadenas: {note} en la carretera." } }
     name: { fr: Chaînes nécessaires, en: Chains needed, es: Cadenas necesarias }
     description:
       fr: Probabilité de neige sur la route d'accès le matin, au niveau du bas de la station.
@@ -1061,6 +1129,7 @@ kpis:
       threshold_cm: 2.0
     display:
       kind: levels
+      note: road_snow_cm_p50
       levels:
         - { min: 0.6, label: { fr: Oui, en: "Yes", es: Sí } }
         - { min: 0.25, label: { fr: Possible, en: Possible, es: Posible } }
@@ -1142,6 +1211,10 @@ kpis:
     filters: [safety]
     periods: [day]
     visibility: { priority: 0.85, floor: 0.25, strong: 0.6, alert: 0.6 }
+    verdicts:
+      - { max: 0.24, text: { fr: "Peu de neige soufflée, vent à {note}.", en: "Little blown snow, wind at {note}.", es: "Poca nieve venteada, viento a {note}." } }
+      - { max: 0.59, text: { fr: "Neige soufflée possible ({note})\u00a0: prudence.", en: "Blown snow possible ({note}): take care.", es: "Nieve venteada posible ({note}): prudencia." } }
+      - { text: { fr: "Plaques à vent probables ({note})\u00a0: lisez le BRA.", en: "Wind slabs likely ({note}): read the bulletin.", es: "Placas de viento probables ({note}): lee el boletín." } }
     name: { fr: Neige ventée, en: Wind-blown snow, es: Nieve venteada }
     description:
       fr: Probabilité que le vent transporte la neige fraîche au sommet, signe d'alerte hors-piste. Ne remplace jamais le bulletin d'avalanche.
@@ -1179,6 +1252,7 @@ kpis:
       wind_min_kmh: 30
     display:
       kind: levels
+      note: max_wind_kmh_p50
       levels:
         - { min: 0.6, label: { fr: Oui, en: "Yes", es: Sí } }
         - { min: 0.25, label: { fr: Possible, en: Possible, es: Posible } }

@@ -36,7 +36,12 @@
  *   - sunset: the sun setting in a col between two ranges, from a grey deck
  *     to a clear sky on fire: facets of snow lit warm, the shade of the Earth
  *     climbing them, broken clouds with lit undersides, pink cirrus, soft
- *     rays, the disc flattened at the horizon, Venus (tiles/tileSoloSunset.ts).
+ *     rays, the disc flattened at the horizon, Venus (tiles/tileSoloSunset.ts);
+ *   - the stage scenes (tiles/tileSoloStage.ts): spruce, snow_gun, corduroy,
+ *     fresh_tracks, corn, hoarfrost, wet_snow, piste_totem, whiteout,
+ *     milky_way, deckchair, chains, spindrift: a realistic painting per KPI
+ *     between this sky (`stageSceneOf`: its amounts under the painting) and
+ *     the flakes over it.
  *
  * `sceneOf` (pure, tested) gives the amounts; `SoloCanvas` draws the
  * particles, the whole sun and wind scenes and the frozen pane on a canvas (the sky
@@ -47,12 +52,26 @@
 
 import { BubbleScene, type BubbleColours, DEFAULT_BUBBLE_COLOURS, bubbleColours } from './tileSoloBubbles';
 import { fade, mix } from './tileSoloColour';
+import { type Backdrop, backdropOf } from './tileSoloInk';
 import { DEFAULT_STAKE_COLOURS, type StakeColours, StakeScene, stakeColours } from './tileSoloStake';
+import { STAGE_KINDS, StageScene, type StageKind, coverBox, isStageKind, stageNumber } from './tileSoloStage';
 import { DEFAULT_DUSK_COLOURS, type DuskColours, DuskScene, duskColours } from './tileSoloSunset';
 
 export { fade, mix, rgbaOf } from './tileSoloColour';
 
-export type SceneKind = 'snow' | 'sun' | 'bluebird' | 'wind' | 'cold' | 'stake' | 'summit_stake' | 'bubbles' | 'sunset';
+export type SceneKind =
+  | 'snow'
+  | 'sun'
+  | 'bluebird'
+  | 'wind'
+  | 'cold'
+  | 'stake'
+  | 'summit_stake'
+  | 'bubbles'
+  | 'sunset'
+  | StageKind;
+
+export { STAGE_KINDS, isStageKind };
 
 /** Amounts of a scene; counts are fractional while easing between two strengths. */
 export interface Scene {
@@ -130,6 +149,14 @@ export interface Scene {
   cirrus: number;
   shafts: number;
   venus: number;
+  /**
+   * Stage scenes (tiles/tileSoloStage.ts): opacity of the painting, which one
+   * (`stageNumber`, 0 none) and its level (0..1, the band's position). The
+   * last two never ease: a new level fades in over the former painting.
+   */
+  stage: number;
+  stageKind: number;
+  level: number;
 }
 
 /** Most particles a scene can draw (pool sizes). */
@@ -186,6 +213,9 @@ const NONE: Scene = {
   cirrus: 0,
   shafts: 0,
   venus: 0,
+  stage: 0,
+  stageKind: 0,
+  level: 0,
 };
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -214,7 +244,8 @@ export function isSceneKind(kind: string): kind is SceneKind {
     kind === 'stake' ||
     kind === 'summit_stake' ||
     kind === 'bubbles' ||
-    kind === 'sunset'
+    kind === 'sunset' ||
+    isStageKind(kind)
   );
 }
 
@@ -222,6 +253,7 @@ export function isSceneKind(kind: string): kind is SceneKind {
 export function sceneOf(kind: string, strength: number | null): Scene {
   if (strength === null || !isSceneKind(kind)) return NONE;
   const s = clamp(strength);
+  if (isStageKind(kind)) return stageSceneOf(kind, s);
   switch (kind) {
     case 'snow':
       // 0 cm: nothing; a few flurries; steady snow; heavy snow; snowstorm.
@@ -349,6 +381,102 @@ export function sceneOf(kind: string, strength: number | null): Scene {
   }
 }
 
+/**
+ * A stage scene at strength `s`: the painted sky under the painting (sun,
+ * clouds, ridge, the wind's streaks; none when the painting has its own sky)
+ * and the flakes falling over it, band by band (pure, tested).
+ */
+function stageSceneOf(kind: StageKind, s: number): Scene {
+  /** The flakes of a snow scene, to fall over the painting. */
+  const flakesOf = (scene: Scene, extra: Partial<Scene> = {}): Partial<Scene> => ({
+    flakes: scene.flakes,
+    bokeh: scene.bokeh,
+    fall: scene.fall,
+    drift: scene.drift,
+    turbulence: scene.turbulence,
+    ...extra,
+  });
+  let sky: Partial<Scene> = {};
+  let over: Partial<Scene> = {};
+  switch (kind) {
+    case 'spruce':
+      // A grey sky closing in, the snow thicker band by band.
+      sky = {
+        daylight: 1,
+        blue: across(s, [0.3, 0.16, 0.06, 0]),
+        sky: across(s, [0.45, 0.7, 0.9, 1]),
+        deck: MAX.deck * across(s, [0.4, 0.65, 0.9, 1]),
+        sun: across(s, [0.3, 0.14, 0.04, 0]),
+        ridge: across(s, [0.95, 0.7, 0.4, 0.15]),
+      };
+      over = flakesOf(sceneOf('snow', across(s, [0.32, 0.56, 0.8, 1])));
+      break;
+    case 'corduroy':
+      sky = { ...sceneOf('bluebird', across(s, [0.45, 0.62, 0.8, 0.95])), ridge: 0, glitter: 0 };
+      break;
+    case 'fresh_tracks':
+      sky = { ...sceneOf('bluebird', across(s, [0.35, 0.6, 0.85, 1])), ridge: 0, glitter: 0 };
+      break;
+    case 'corn':
+      sky = sceneOf('sun', across(s, [0.3, 0.6, 0.85, 1]));
+      break;
+    case 'wet_snow':
+      // A low grey sky, big wet flakes falling fast.
+      sky = {
+        daylight: 1,
+        blue: across(s, [0.25, 0.1, 0.03, 0]),
+        sky: across(s, [0.5, 0.75, 0.9, 1]),
+        deck: MAX.deck * across(s, [0.5, 0.75, 1, 1]),
+        sun: across(s, [0.2, 0.06, 0, 0]),
+        ridge: across(s, [0.85, 0.6, 0.35, 0.2]),
+      };
+      over = flakesOf(sceneOf('snow', across(s, [0.3, 0.55, 0.78, 0.95])), {
+        fall: across(s, [40, 60, 80, 100]),
+        drift: -4,
+        turbulence: 6,
+      });
+      break;
+    case 'piste_totem':
+      // From a storm (snow and wind streaks) to a bluebird day.
+      sky = sceneOf('bluebird', across(s, [0.05, 0.35, 0.65, 0.95]));
+      if (s < 0.5)
+        over = flakesOf(sceneOf('snow', across(s, [0.55, 0.25, 0, 0])), {
+          streaks: MAX.streaks * across(s, [0.8, 0.3, 0, 0]),
+          gust: 380,
+        });
+      break;
+    case 'whiteout':
+      // From a blue sky to a grey one, the mountains fading behind.
+      sky = {
+        daylight: 1,
+        blue: across(s, [0.9, 0.5, 0.15, 0]),
+        sky: across(s, [0, 0.4, 0.8, 1]),
+        deck: MAX.deck * across(s, [0, 0.5, 0.9, 1]),
+        cumulus: MAX.cumulus * across(s, [0.4, 0.4, 0, 0]),
+        sun: across(s, [0.9, 0.5, 0.15, 0]),
+        ridge: 0,
+      };
+      if (s > 0.5) over = flakesOf(sceneOf('snow', across(s, [0, 0, 0.3, 0.45])));
+      break;
+    case 'deckchair':
+      sky = sceneOf('sun', across(s, [0.2, 0.5, 0.8, 1]));
+      break;
+    case 'chains':
+      if (s > 0.2) over = flakesOf(sceneOf('snow', across(s, [0, 0.35, 0.75])));
+      break;
+    case 'spindrift':
+      // The wind's sky without its windsock: clouds racing, streaks.
+      sky = { ...sceneOf('wind', across(s, [0.2, 0.6, 0.95])), sock: 0 };
+      break;
+    case 'snow_gun':
+    case 'hoarfrost':
+    case 'milky_way':
+      // The painting has its own sky (the blue hour, the dawn, the night).
+      break;
+  }
+  return { ...NONE, ...sky, ...over, stage: 1, stageKind: stageNumber(kind), level: s };
+}
+
 /** Seeded generator (mulberry32): the same particles at every load. */
 export function seeded(seed: number): () => number {
   let a = seed >>> 0;
@@ -373,7 +501,8 @@ export function usesCanvas(scene: Scene): boolean {
     scene.breeze > 0.01 ||
     scene.stake > 0.01 ||
     scene.bubbles > 0.01 ||
-    scene.dusk > 0.01
+    scene.dusk > 0.01 ||
+    scene.stage > 0.01
   );
 }
 
@@ -386,7 +515,8 @@ export function paintsSky(kind: string): boolean {
     kind === 'wind' ||
     kind === 'stake' ||
     kind === 'summit_stake' ||
-    kind === 'sunset'
+    kind === 'sunset' ||
+    isStageKind(kind)
   );
 }
 
@@ -784,10 +914,13 @@ export function easeScene(current: Scene, target: Scene, dt: number): Scene {
   const k = 1 - Math.exp(-dt * 4);
   const next = { ...current };
   for (const key of Object.keys(target) as (keyof Scene)[]) {
-    next[key] = current[key] + (target[key] - current[key]) * k;
+    next[key] = SNAPPED.has(key) ? target[key] : current[key] + (target[key] - current[key]) * k;
   }
   return next;
 }
+
+/** Amounts that never ease: which stage painting, and its level (it fades in itself). */
+const SNAPPED = new Set<keyof Scene>(['stageKind', 'level']);
 
 /**
  * Draws the particles of a scene on a canvas sized to its element. `step`
@@ -835,6 +968,9 @@ export class SoloCanvas {
   private stake = new StakeScene();
   private champagne = new BubbleScene();
   private sunset = new DuskScene();
+  private painting = new StageScene();
+  /** Device pixels per CSS pixel of the canvas (the stage builds its layers at that resolution). */
+  private ratio = 1;
   scene: Scene = NONE;
   colours: SceneColours = DEFAULT_COLOURS;
 
@@ -851,6 +987,7 @@ export class SoloCanvas {
     this.canvas.width = Math.max(1, Math.round(width * ratio));
     this.canvas.height = Math.max(1, Math.round(height * ratio));
     this.ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
+    this.ratio = ratio;
     const spread = this.width === 0;
     this.width = width;
     this.height = height;
@@ -1191,9 +1328,20 @@ export class SoloCanvas {
         }
       }
     }
-    if (s.breeze > 0.01) this.simulateSock(dt);
+    if (s.breeze > 0.01 && s.stage <= 0.01) this.simulateSock(dt);
     if (s.bubbles > 0.01) this.champagne.step(dt, h, s.rise, r);
+    if (s.stage > 0.01) {
+      this.setStage(true);
+      this.painting.step(dt);
+    }
     this.render();
+  }
+
+  /** Builds the stage painting of the scene, at the canvas's resolution. */
+  private setStage(fade: boolean): void {
+    const s = this.scene;
+    const pixels = this.ratio * coverBox(this.width, this.height).scale;
+    this.painting.set(s.stageKind, s.level, pixels, fade);
   }
 
   /** Puts a grain of blown snow back on the near crest at `x`. */
@@ -1206,8 +1354,32 @@ export class SoloCanvas {
   /** Draws the current state as a still frame: the frost fully grown to its level. */
   draw(): void {
     this.growth = this.scene.frost;
-    if (this.scene.breeze > 0.01) this.settleSock();
+    if (this.scene.breeze > 0.01 && this.scene.stage <= 0.01) this.settleSock();
+    if (this.scene.stage > 0.01) {
+      this.setStage(false);
+      this.painting.settle();
+    }
     this.render();
+  }
+
+  /**
+   * What the frame drawn last paints under a box (CSS px of the canvas), over
+   * a card of colour `card`: the light of the text's background
+   * (tileSoloInk.ts); null when nothing can be read.
+   */
+  backdrop(x: number, y: number, w: number, h: number, card: readonly number[]): Backdrop | null {
+    const c = this.ctx;
+    const r = this.ratio;
+    const left = Math.max(0, Math.floor(x * r));
+    const top = Math.max(0, Math.floor(y * r));
+    const right = Math.min(this.canvas.width, Math.ceil((x + w) * r));
+    const bottom = Math.min(this.canvas.height, Math.ceil((y + h) * r));
+    if (!c || right <= left || bottom <= top) return null;
+    try {
+      return backdropOf(c.getImageData(left, top, right - left, bottom - top).data, card);
+    } catch {
+      return null;
+    }
   }
 
   /** Where the windsock stands at the tile's size: pole, hoop, length, ground. */
@@ -1388,12 +1560,29 @@ export class SoloCanvas {
     c.clearRect(0, 0, w, h);
     if (s.daylight > 0.01) this.drawSky(c);
     if (s.pane > 0.01) this.drawPane(c);
-    if (s.breeze > 0.01) this.drawSock(c);
+    if (s.breeze > 0.01 && s.stage <= 0.01) this.drawSock(c);
     if (s.stake > 0.01) this.stake.draw(c, w, h, this.time, s.depth, s.rime, this.colours.stake, s.stake);
     if (s.bubbles > 0.01)
       this.champagne.draw(c, w, h, this.time, s.bubbles, s.fizz, s.twinkle, this.colours.bubbles, Math.min(1, s.bubbles));
     if (s.dusk > 0.01) this.sunset.draw(c, w, h, this.time, s, this.colours.dusk, Math.min(1, s.dusk));
 
+    if (s.stage > 0.01) {
+      // A stage painting: the wind under it, the flakes and the lens over it.
+      this.drawStreaks(c);
+      this.drawBlown(c);
+      this.painting.draw(c, w, h, this.time, this.ratio);
+      this.drawFlakes(c);
+      this.painting.drawOver(c, w, h, this.time);
+    } else {
+      this.drawFlakes(c);
+      this.drawStreaks(c);
+      this.drawBlown(c);
+    }
+    c.globalAlpha = 1;
+  }
+
+  private drawFlakes(c: CanvasRenderingContext2D): void {
+    const { scene: s } = this;
     const sprites = s.flakes > 0.01 || s.bokeh > 0.01 ? this.flakeSprites() : [];
     const bokehSprite = sprites[SHAPES + 1];
     if (sprites.length && bokehSprite) {
@@ -1432,7 +1621,10 @@ export class SoloCanvas {
         c.drawImage(bokehSprite, f.x - size / 2, f.y - size / 2, size, size);
       });
     }
+  }
 
+  private drawStreaks(c: CanvasRenderingContext2D): void {
+    const { scene: s, width: w } = this;
     if (s.streaks > 0.01) {
       c.lineCap = 'round';
       this.streaks.forEach((st, i) => {
@@ -1457,7 +1649,10 @@ export class SoloCanvas {
         c.stroke();
       });
     }
+  }
 
+  private drawBlown(c: CanvasRenderingContext2D): void {
+    const { scene: s, width: w } = this;
     if (s.blown > 0.01) {
       // Snow of the crest, stretched by its speed, thinning as it rises.
       c.fillStyle = this.colours.ridge[1];
@@ -1471,7 +1666,6 @@ export class SoloCanvas {
         c.fill();
       });
     }
-
     c.globalAlpha = 1;
   }
 

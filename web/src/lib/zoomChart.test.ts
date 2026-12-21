@@ -93,8 +93,11 @@ describe('zoom chart', () => {
     });
   });
 
-  it('every station tile of the site has a chart', () => {
-    for (const { tile: t } of stationTiles()) expect(chartOf(t).kind, t.id).not.toBe('list');
+  it('every station tile of the site has a chart, but a levels one (no chart suits it)', () => {
+    for (const { tile: t, kpis: [kpi] } of stationTiles()) {
+      if (kpi?.display?.kind === 'levels') expect(chartOf(t).kind, t.id).toBe('list');
+      else expect(chartOf(t).kind, t.id).not.toBe('list');
+    }
   });
 
   it('plots the time slots, with their range, share and local hours', () => {

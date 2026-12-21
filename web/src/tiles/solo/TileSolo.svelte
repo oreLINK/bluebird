@@ -52,7 +52,8 @@
   import TileValue from '../parts/TileValue.svelte';
   import BadgeMedal from '../parts/BadgeMedal.svelte';
   import TileSoloShare from './TileSoloShare.svelte';
-  import { paintsSky } from './tileSoloScene';
+  import { isStageKind, paintsSky } from './tileSoloScene';
+  import { clearInks, inkTile } from './tileSoloInk';
   import { TileTrack } from '../parts/tileTrack.svelte';
   import BadgeTime from '../parts/BadgeTime.svelte';
 
@@ -117,6 +118,24 @@
 
   $effect(() => track.observe());
 
+  /*
+   * The ink of each text over a painted scene, read from the pixels under it
+   * once the scene has settled (tileSoloInk.ts): white over a dark sky, navy
+   * over bright snow.
+   */
+  let body = $state<HTMLElement>();
+  let fx = $state<ReturnType<typeof TileSoloEffect>>();
+  function ink() {
+    const el = body;
+    const effect = fx;
+    if (!el) return;
+    if (!painted || !effect) return clearInks(el);
+    inkTile(el, track.el?.children[track.index] ?? null, (part) => effect.backdrop(part));
+  }
+  $effect(() => {
+    if (!painted && body) clearInks(body);
+  });
+
   function valueOf(p: SoloPanel): string {
     return p.item ? itemLabel(p.view, p.item, i18n.locale) : i18n.t('solo.noValue');
   }
@@ -150,13 +169,27 @@
 </script>
 
 <!-- data-band here too: the share image reads the bubble colours on the card. -->
-<section class="card solo" bind:this={card} aria-labelledby="{solo.tile.id}-title" data-band={band}>
-  <div class="card-body" class:scale={isScale} class:painted class:split={track.split} data-scale={tone} data-band={band}>
+<section
+  class="card solo"
+  bind:this={card}
+  aria-labelledby="{solo.tile.id}-title"
+  data-band={band}
+  data-appearance={isStageKind(effectKind) ? 'dark' : undefined}
+>
+  <div
+    class="card-body"
+    class:scale={isScale}
+    class:painted
+    class:split={track.split}
+    data-scale={tone}
+    data-band={band}
+    bind:this={body}
+  >
     {#if isScale && sheen > 0 && !prefersReducedMotion.current}
       {#key sheen}<span class="sheen" aria-hidden="true"></span>{/key}
     {/if}
     {#if !isScale}
-      <TileSoloEffect kind={effectKind} {strength} />
+      <TileSoloEffect kind={effectKind} {strength} bind:this={fx} onsettle={ink} />
     {/if}
 
     <div class="head">

@@ -129,17 +129,31 @@ station:
   - station_millesime
   - station_bluebird
   - station_avalanche
-  # Snow
-  - station_snow
+  # Snow (snowfall, station_snow, is not shown: the snow alert takes its place)
   - station_snow_depth_base
   - station_snow_depth_summit
+  - station_powder_alert
+  - station_snowmaking
+  # Snow quality
+  - station_onpiste_powder
+  - station_offpiste_powder
+  - station_spring_snow
+  - station_hard_snow
+  - station_heavy_snow
+  - station_easy_conditions
   # Sky
-  - station_sun
+  - station_whiteout
   - station_sunset
+  - station_starry_night
+  - station_sun
   # Comfort
   - station_wind_chill
+  - station_mild_day
   # Access
+  - station_chains
   - station_lift_wind
+  # Safety
+  - station_wind_slab
 
 # The Spot page (the site's home, web/src/components/PageSpot.svelte): the
 # best resorts within reach of a starting point chosen by the visitor (a city
