@@ -145,13 +145,15 @@ has one. Ski areas are found the same way.
 - Then one tile per indicator, like a weather widget, all the same size:
   the Millésime first (the rating of the day, tinted with its cru), then
   bluebird day and avalanche danger, then by category as on the home page:
-  snow, snow at the bottom and the top of the slopes, sunshine, wind chill
-  and summit wind. Each shows its name with the time badge of the slot in its top
+  snow, snow at the bottom and the top of the slopes, sunshine, sunset,
+  wind chill and summit wind. Each shows its name with the time badge of the slot in its top
   right corner, the resort's own value, a short sentence of two lines at
   most ("Une belle couche de fraîche.") and the three reliability dots.
   The sunshine tile shows the hours of sun, but its sentence and its sky
   follow the share of the slot that is sunny: two sunny hours over the
-  two hours of lunchtime is full sun.
+  two hours of lunchtime is full sun. The sunset tile gives the
+  sunset time in its sentence ("Coucher à 17:49, peut-être entre les
+  nuages.").
   Swipe a tile to the left for the next time slots, to the right to come
   back; small arrows on its sides flash briefly every few seconds, with a
   glint, to show there is more. When an
@@ -175,7 +177,13 @@ has one. Ski areas are found the same way.
   slopes, a red and white snow stake that sinks into realistic snow
   centimetre by centimetre: whole when there is no snow (stones and dry
   grass show), only its tip from 2 m; at the top it stands before a crest
-  in a stronger wind, covered in rime and icicles. It stays still
+  in a stronger wind, covered in rime and icicles; for the sunset, the sun
+  setting in a col between two snowy ranges seen from the top of the
+  resort: a grey sky and only a glow of the sun when the summit is under
+  the clouds, then broken clouds lit from below with rays of light, then
+  pink veils of cirrus and the peaks catching fire, up to a clear sky, the
+  sun flattened on the crest, the peaks on fire, the shadow of the Earth
+  slowly climbing them, and Venus shining. It stays still
   for visitors who turn animations off.
 - The avalanche tile has the codes of the official danger scale: the colour
   of the level fills it, with the level in large figures out of five and
@@ -551,8 +559,8 @@ way:
 - **a percentage** for uncertain events or combinations of conditions: the
   share of the 91 scenarios in which it happens.
 
-The word or time next to a value (risk, sunset time) shows in the full list
-of resorts (tap a tile); on large tiles the word of the leading resort also
+The word next to a value (risk) shows in the full list of resorts (tap a
+tile); the sunset time only shows on the resort page tile; on large tiles the word of the leading resort also
 shows under its value (the cru of the Millésime).
 
 | Category | Indicator | Shown as | Slots | Question | How to read it |
@@ -994,6 +1002,13 @@ the mean of the three best resorts of your place.
 ### Coming next
 
 - New indicators: see [Future indicators](#future-indicators).
+- **Vigilance board on the Spot page**: five squares at the top, one per
+  major danger (avalanche, wind, road, visibility, cold), each in the colour
+  of the day's worst level among the resorts within reach (red, orange,
+  yellow, green when all is well) with the number of resorts concerned; a
+  tap shows which resorts and why, a second tap hides it. Each resort card
+  also shows the icons of its own alerts. It will replace today's single
+  avalanche warning band.
 - A Rewind for each new season, from the 2026/27 season on.
 - **More moods**: **Village side** (On site, for those who stay in the
   village: spa, shops, terraces; it needs the weather down in the village)
@@ -1009,6 +1024,14 @@ the mean of the three best resorts of your place.
   filters per resort, and something to sum up its day at the top (the
   first idea, one sentence such as "Demain, grand beau après 20 cm", is set
   aside for now).
+- **A better sunset**: today the sunset counts the clouds above the
+  summit only, all clouds alike, behind a flat horizon. Next: look at the
+  sky to the west, where the sun goes down (a cloud bank there hides it
+  even under a clear sky); tell the clouds that hide the sun (low ones)
+  from those that set the sky on fire (high veils), with a second reading
+  for a "sky on fire"; count a sea of clouds below the summit as a bonus,
+  not as cloud; give the real sunset time behind the ridges; say whether
+  the top can be reached at that time.
 - **Warmer texts**: every indicator explained like a friend would, without
   losing any information: the question it answers ("Demain, neige fraîche
   et grand ciel bleu ?"), a practical tip, a verdict in words next to the
@@ -1066,7 +1089,11 @@ the mean of the three best resorts of your place.
 - Resort opening status: open lifts and pistes today, and a "closed" or
   "partly open" mark on the other rankings (see "Open lifts" and "Open
   pistes" in Future indicators). Not every resort is covered by the public
-  feeds yet.
+  feeds yet. To make it reliable: a week of checks before anything is
+  shown, an official source asked first (Lumiplan, which serves most resort
+  bulletins, and N'PY for its seven resorts), figures shown only when they
+  are from the same day and consistent, each with its reading time and
+  source, and nothing rather than a doubtful figure.
 - Slope orientation and steepness to refine the powder estimate
   (north-facing slopes keep powder longer).
 - Weekend and week-long slots (with a matching filter level).

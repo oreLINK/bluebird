@@ -90,6 +90,30 @@ describe('sceneOf', () => {
     expect(paintsSky('bubbles')).toBe(false);
   });
 
+  it('turns the sunset to fire band after band, from a grey deck to a clear sky and Venus', () => {
+    const bands = [0, 1 / 3, 2 / 3, 1].map((s) => sceneOf('sunset', s));
+    const [grey, broken, cirrus, clear] = bands as [Scene, Scene, Scene, Scene];
+    bands.forEach((scene) => {
+      expect(scene.dusk).toBe(1);
+      expect(usesCanvas(scene)).toBe(true);
+    });
+    bands.slice(1).forEach((scene, i) => {
+      expect(scene.afterglow).toBeGreaterThan(bands[i]!.afterglow);
+      expect(scene.overcast).toBeLessThanOrEqual(bands[i]!.overcast);
+    });
+    expect(grey.overcast).toBe(1);
+    expect(grey.afterglow).toBe(0);
+    expect(grey.shafts).toBe(0);
+    expect(broken.broken).toBe(1);
+    expect(cirrus.cirrus).toBeGreaterThan(broken.cirrus);
+    expect(cirrus.cirrus).toBeGreaterThan(clear.cirrus);
+    expect(clear.overcast).toBe(0);
+    expect(clear.broken).toBe(0);
+    expect(clear.venus).toBe(1);
+    expect(usesCanvas(sceneOf('sunset', null))).toBe(false);
+    expect(paintsSky('sunset')).toBe(true);
+  });
+
   it('clears the sky band after band, from a grey deck to full sun over fresh snow', () => {
     const bands = [0, 1 / 3, 2 / 3, 1].map((s) => sceneOf('bluebird', s));
     const [overcast, pierced, spells, full] = bands as [Scene, Scene, Scene, Scene];

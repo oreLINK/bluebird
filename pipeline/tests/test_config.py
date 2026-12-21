@@ -985,6 +985,41 @@ def test_verdicts_hold_in_two_lines() -> None:
         Verdict.model_validate({"text": {**short, "es": "x" * (VERDICT_MAX_CHARS + 1)}})
 
 
+def test_verdict_note_counts_as_a_time() -> None:
+    from bluebird_pipeline.config import VERDICT_MAX_CHARS, Verdict
+
+    short = {"fr": "Court.", "en": "Short.", "es": "Corto."}
+    # "{note}" is measured as "00:00": one character less than the placeholder.
+    fits = "x" * (VERDICT_MAX_CHARS - 5) + "{note}"
+    assert Verdict.model_validate({"text": {**short, "fr": fits}}).text.fr == fits
+    with pytest.raises(ValueError, match="two lines"):
+        Verdict.model_validate({"text": {**short, "fr": "x" + fits}})
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "error"),
+    [
+        (
+            'fr: "Coucher à\\u00a0{note}, peut-être entre les nuages."',
+            'fr: "Coucher à\\u00a0{heure}, peut-être entre les nuages."',
+            r"unknown placeholders \['\{heure\}'\]",
+        ),
+        (
+            "display: { kind: percent, note: sunset_time }",
+            "display: { kind: percent }",
+            "uses \\{note\\} but the KPI display has no `note` driver",
+        ),
+    ],
+)
+def test_verdict_placeholders_need_the_note_driver(
+    tmp_path: Path, old: str, new: str, error: str
+) -> None:
+    config_dir = tiny_config_dir(tmp_path)
+    _edit(config_dir, "kpis.yaml", old, new)
+    with pytest.raises(ConfigError, match=error):
+        load_config(config_dir)
+
+
 def test_verdicts_never_repeat_the_name_on_their_medal(tmp_path: Path) -> None:
     config_dir = tiny_config_dir(tmp_path)
     _edit(

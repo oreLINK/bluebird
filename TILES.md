@@ -205,8 +205,10 @@ resort, in the manner of a weather widget:
   but its bands are the sunny share of the slot (0 %, up to 35 %, up to
   70 %, above), so a sunny 2-hour lunchtime reads "Grand soleil"; a
   `scale` KPI uses the `verdict` of its step: the official advice
-  condensed; never generated at runtime), **two lines at most** (56 characters, checked by `bluebird
-  validate`), and the three **reliability dots** alone, at the bottom;
+  condensed; never generated at runtime; `{note}` is the only placeholder,
+  filled with the KPI's `note` driver: the sunset time in "Coucher à
+  17:49, peut-être entre les nuages."), **two lines at most** (56 characters, a `{note}` counted
+  as a time, checked by `bluebird validate`), and the three **reliability dots** alone, at the bottom;
 - the panels slide sideways, each tile on its own (CSS scroll snap): to the
   left for later periods, to the right for earlier ones. Thin arrows,
   centred on the height of the tile, fade in on a side only while there
@@ -253,6 +255,7 @@ resort, in the manner of a weather widget:
   | `stake` | a red and white snow stake without graduation, right of the text, under the time badge and left of the share button, leaning a little, its bands lit as a cylinder, buried by the depth shown: whole at 0 cm (bare ground: rocks with a cap of snow and dry grass) · a thin cover, one rock still showing · deeper and deeper · from the lower bound of the last band (200 cm) only its tip shows. Realistic snow: a lit crust (`--solo-drift-rim`), a grained body from white to a deep shade, wind ripples under the surface, a scour at the foot of the stake and its shadow cast to the left, snow plastered on its windward side, a farther layer behind; spindrift slides to the left over the crust, glints twinkle, a few flakes fall. The snow and the stake are painted on the canvas (`tiles/solo/tileSoloStake.ts`): the text gets its soft shadow and the dots the colour of the text (`paintsSky`) |
   | `bubbles` | champagne bubbles (the Millésime, `tiles/solo/tileSoloBubbles.ts`) rising on the right of the tile, in the colour of the cru (`--solo-bubble-*`, set per `data-band`), cru by cru: a few slow, flat bubbles under a faint glow (piquette) · a thin fizz (petit cru) · a steady stream, part of it in fine strings from three points as in a glass (bon cru) · a lively stream, its first sparkles (premier cru) · a golden flood, the bubbles bigger and brighter, sparkling, a warm glow from the bottom (grand cru); each bubble grows and speeds up a little on its way up |
   | `summit_stake` | the same stake at the top of the slopes: a snowy crest behind, colder snow, a stronger wind (faster spindrift, flakes slanted), and the stake rimed with ice: feathers grown into the wind (right) along its whole height above the snow, a light frost on the other side, a cap of ice with a few icicles, frost over its bands and a shine sliding down it, glints on the ice. A little less icy than the richest drawing (`rime` 0.75: shorter feathers, fewer icicles, a lighter frost) |
+  | `sunset` | "Embrasement" (the sunset, `tiles/solo/tileSoloSunset.ts`): the sun sets in a col between two ranges seen from the top of the ski area, the landscape squeezed into the lower part of the tile (`HORIZON`) so the value and the sentence stay over the sky and the sun sets under the sentence; a far range in backlight lined with gold and lost in a haze, the main snowy range cut into facets (a spur from each peak, a gully from each col: the face right of a peak, turned to the sun, lit warm, the other in a violet shade; couloirs, rock below), a valley mist, a dark middle range, a near snow slope; clouds are fractal value noise (`cloudTexture`, periodic so they drift without a seam), band by band: a grey deck over the summit, the sun only a glow (the KPI counts the cloud cover over the summit) · broken clouds lit from below, the sun piercing, soft crepuscular rays · veils of pink cirrus, the sun on the crest, the faces catching fire, the shade of the Earth climbing them and coming back down (about 32 s) · a clear sky, the disc flattened and wavering, the faces on fire, glints on the near slope, lens-flare ghosts, Venus twinkling under the time badge; a veil (`--solo-dusk-veil`) under the value, the sentence and the head; pastel in light mode (dark ink), deep in dark mode (white text) |
 
   Particles, the sun and wind scenes, the frozen pane and the snow stakes are drawn on a canvas
   (seeded: the same drawing at every load), the sky and clouds of the snow
@@ -643,7 +646,7 @@ on the fronts).
   options:                         # free-form, read by the components
     scene: mountain                # illustration of the `scene` visual
     theme: default                 # default | rewind (overrides the theme)
-    # effect: snow                 # solo only: snow | sun | bluebird | wind | cold | stake | summit_stake | bubbles | none
+    # effect: snow                 # solo only: snow | sun | bluebird | wind | cold | stake | summit_stake | bubbles | sunset | none
 ```
 
 Refused by `bluebird validate`: an unknown `format` or `scope`, `visual` or
@@ -719,10 +722,11 @@ Nothing about it is drawn on a tile.
 | `station_snow_depth_base` | `snow_depth_base` | station | solo | — | live | — |
 | `station_snow_depth_summit` | `snow_depth_summit` | station | solo | — | live | — |
 | `station_sun` | `sunny_slot_chance` | station | solo | — | live | — |
+| `station_sunset` | `sunset_chance` | station | solo | — | live | — |
 | `station_wind_chill` | `wind_chill_chance` | station | solo | — | live | — |
 | `station_lift_wind` | `lift_wind_chance` | station | solo | — | live | — |
 
-Totals: 38 tiles — 5 `full`, 7 `banner`, 17 `compact`, 9 `solo`; 32 live, 6 season;
+Totals: 39 tiles — 5 `full`, 7 `banner`, 17 `compact`, 10 `solo`; 33 live, 6 season;
 1 with a webcam rule.
 
 ### Spot cards (not configured tiles)
@@ -827,6 +831,10 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 | Snow stake: rim of the crust, ripples, shadows, grain, spindrift, glints; rocks, dry grass | `--solo-drift-rim` · `-ripple` · `-shade` · `-grain` · `-spin` · `-glint`; `--solo-rock-1…2` · `--solo-grass` | white · `#a9bbd8` · `#8ea3c6` · white 35 % · white 85 % · `#7fa8ec`; `#6b707a` · `#8c929c` · `#9a8f63` | ice 75 % · `#132039` · `#0b1428` · white 22 % · ice 60 % · `#eef4ff`; `#3a414d` · `#59616e` · `#6c6a4e` |
 | Snow stake at the summit: rime ice, its outline, frost over the stake, glaze of the crust | `--solo-ice` · `--solo-ice-edge` · `--solo-ice-frost` · `--solo-ice-glaze` | `#f5faff` · `#8fb2dd` · white · white 95 % | `#dbe9ff` · ice 90 % · `#cfe0f5` · ice 55 % |
 | Champagne bubbles of `solo` tiles (`bubbles`): outline and fill, glow from the bottom, sparkles, highlight; per cru `--band-<tone>-bubble`, `-bubble-glow`, `-bubble-spark` mapped by `[data-band]` (`base.css`) | `--solo-bubble` · `--solo-bubble-glow` · `--solo-bubble-spark` · `--solo-bubble-shine` | gold `rgba(176,128,14,.75)` · silver `rgba(110,122,142,.65)` · bronze `rgba(150,88,42,.7)` · neutral `rgba(70,98,138,.5)` · wine `rgba(142,42,74,.6)`; shine white 90 % | gold `rgba(243,210,122,.9)` · silver `rgba(227,232,240,.85)` · bronze `rgba(240,185,142,.85)` · neutral `rgba(232,238,255,.6)` · wine `rgba(242,169,196,.6)`; shine white 75 % |
+| Sunset of `solo` tiles (`sunset`): sky grey (top, foot) and clear (zenith → horizon) | `--solo-dusk-grey-1…2` · `--solo-dusk-sky-1…5` | `#a3abba` · `#d6d4da`; `#7f9bd6` · `#a9b4e2` · `#d6b6d8` · `#f8c3a6` · `#ffe2b0` | `#2b3144` · `#6a6872`; `#0d1650` · `#2a3a8c` · `#7e5aa0` · `#f48a62` · `#ffd27e` |
+| Sunset: the sun (rim of the disc, core, bloom, rays), clouds (shade, lit underside), cirrus | `--solo-dusk-sun` · `-core` · `-glow` · `-ray`; `--solo-dusk-cloud-1…2` · `--solo-dusk-cirrus` | `#ffa860` · `#fffdf2` · `#ffd08a` · warm white 60 %; `#a9a6c6` · `#ffc9a0` · `#ffc2cc` | `#ff9a4a` · `#fffbe6` · `#ffc070` · warm white 55 %; `#3a3a5e` · `#ffa86a` · `#ff9fb0` |
+| Sunset: ranges (far; snow in shade, lit face, shadowed face, rock; middle; near slope top, foot) | `--solo-dusk-far` · `-snow` · `-lit` · `-shade` · `-rock` · `-mid` · `-near-1…2` | `#c4a9c6` · `#d8d6ef` · `#ffd8c4` · `#b9b8de` · `#9a96b8` · `#a59fc2` · `#f2e6ee` · `#c3bedb` | `#84507e` · `#6b6aa8` · `#ffb48c` · `#4b4a8a` · `#2b2547` · `#1f1940` · `#b0809a` · `#272450` |
+| Sunset: light on the crests, valley mist, shade of the Earth, Venus, glints, veil under the text | `--solo-dusk-rim` · `-mist` · `-earth` · `-star` · `-glint` · `-veil` | `#fff1e4` · `#ffe6d6` · `#9d9ac8` · white · white · white 50 % | `#ffd2b0` · `#ffb890` · `#2c2a5e` · `#fffaf0` · `#fff0e8` · midnight 55 % |
 | Charts of the expanded solo tile (not shown for now): marks, sunshine fill, chosen period | `--chart-mark` · `--chart-sun` · `--chart-chosen` | `--prob-high` (`#1d4ed8`) · `#c77700` · blue 9 % | `#4f8cff` · `#cc8714` · blue 14 % |
 | Place pill and buttons over the header of the expanded tiles (blurred) | `--expanded-glass` | white 62 % | midnight 55 % |
 | Gauge of a `scale` level in the expanded solo tile | `--scale-swatch` (set by every `data-scale` level) | level colours; level 5 chequered at 6px | same |

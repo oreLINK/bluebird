@@ -30,6 +30,11 @@
       cru (`--solo-bubble-*` per `data-band`), a few slow flat ones for a
       piquette, more, faster and brighter cru by cru, a golden sparkling
       stream for a grand cru (tiles/tileSoloBubbles.ts);
+    - sunset: the sun setting in a col between two ranges, from a grey deck
+      over the summit to a clear sky on fire: facets of snow lit warm, the
+      shade of the Earth climbing them, broken clouds lit from below, pink
+      cirrus, soft rays, the disc flattened at the horizon, Venus
+      (tiles/tileSoloSunset.ts);
   Particles, the sun and wind scenes and the frozen pane are drawn on a canvas
   (tiles/tileSoloScene.ts), the sky and clouds of the snow in CSS; a swipe to another period eases from one scene to the next.
   Inside the tile only (invariant 14); paused off screen; a still frame with

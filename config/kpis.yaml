@@ -761,6 +761,11 @@ kpis:
     filters: [sky]
     periods: [sunset]
     visibility: { priority: 0.5, floor: 0.5, strong: 0.9 }
+    verdicts:
+      - { max: 0.24, text: { fr: "Soleil couché à\u00a0{note}, sans doute derrière les nuages.", en: "Sun down at\u00a0{note}, most likely behind the clouds.", es: "El sol se pone a las\u00a0{note}, seguramente tras las nubes." } }
+      - { max: 0.49, text: { fr: "Coucher à\u00a0{note}, peut-être entre les nuages.", en: "Sunset at\u00a0{note}, maybe between the clouds.", es: "Puesta a las\u00a0{note}, quizá entre las nubes." } }
+      - { max: 0.74, text: { fr: "Un beau coucher de soleil se profile à\u00a0{note}.", en: "A fine sunset is shaping up for\u00a0{note}.", es: "Se perfila una bonita puesta de sol a las\u00a0{note}." } }
+      - { text: { fr: "Coucher de soleil quasi assuré à\u00a0{note}\u00a0!", en: "A sunset all but certain at\u00a0{note}!", es: "¡Puesta de sol casi segura a las\u00a0{note}!" } }
     name: { fr: Coucher de soleil, en: Sunset, es: Puesta de sol }
     description:
       fr: Probabilité d'un coucher de soleil visible depuis le haut du domaine skiable.

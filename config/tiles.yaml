@@ -278,7 +278,7 @@ tiles:
   # ── Station page: one resort, one value per tile (scope station, format solo).
   # Each tile swipes through the periods of its KPI; a tap opens it expanded
   # with the whole forecast and the rank among the massif's resorts. Option
-  # `effect` (snow | sun | bluebird | wind | cold | stake | summit_stake | bubbles | none)
+  # `effect` (snow | sun | bluebird | wind | cold | stake | summit_stake | bubbles | sunset | none)
   # draws a minimal animated layer behind the value; a `scale` KPI (avalanche
   # danger) fills the tile with the colour of its level instead. The sentence under the value comes from the
   # KPI `verdicts` (config/kpis.yaml), or from the scale step names. Option
@@ -352,6 +352,14 @@ tiles:
     title: { fr: Soleil, en: Sunshine, es: Sol }
     icon: sun
     options: { effect: sun, chart: timeline }
+
+  - id: station_sunset
+    scope: station
+    format: solo
+    kpis: [sunset_chance]
+    title: { fr: Coucher de soleil, en: Sunset, es: Puesta de sol }
+    icon: sunset
+    options: { effect: sunset, chart: rings }
 
   - id: station_wind_chill
     scope: station

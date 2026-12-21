@@ -75,7 +75,7 @@ TileVisual = Literal["scene", "photo"]
 TitleStyle = Literal["sunrise", "danger_sign"]
 # Effects of `solo` tiles (TILES.md §2): a minimal animated layer behind the value.
 SoloEffect = Literal[
-    "snow", "sun", "bluebird", "wind", "cold", "stake", "summit_stake", "bubbles", "none"
+    "snow", "sun", "bluebird", "wind", "cold", "stake", "summit_stake", "bubbles", "sunset", "none"
 ]
 # Charts of the expanded solo tile (TILES.md §2): the whole forecast of its KPI.
 SoloChartKind = Literal["list", "columns", "range", "rings", "timeline", "profile"]
@@ -384,6 +384,14 @@ class DisplayBand(StrictModel):
 VERDICT_MAX_CHARS = 56
 """Longest verdict sentence: it must hold in the two lines a `solo` tile gives it."""
 
+VERDICT_NOTE = "{note}"
+"""Placeholder of a verdict for the KPI's `note` driver, filled on the site ("17:49")."""
+
+_VERDICT_NOTE_SAMPLE = "00:00"
+"""What `VERDICT_NOTE` is measured as: a time, the only note driver today."""
+
+_VERDICT_PLACEHOLDER = re.compile(r"\{[^{}]*\}")
+
 
 class Verdict(StrictModel):
     """A sentence of the station page (`solo` tiles) for the values up to `max` (none: above).
@@ -391,6 +399,7 @@ class Verdict(StrictModel):
     Written in advance, never generated: the site picks the band the shown value falls in.
     The band also sets the strength of the tile's effect (TILES.md §2). At most
     `VERDICT_MAX_CHARS` characters in every language, so it holds in two lines.
+    `{note}` stands for the KPI's `note` driver ("Coucher à {note}" → "Coucher à 17:49").
     """
 
     max: float | None = None
@@ -405,7 +414,7 @@ class Verdict(StrictModel):
 def _check_verdict_length(text: Localized) -> None:
     """Refuses a verdict sentence longer than `VERDICT_MAX_CHARS` in any language."""
     for lang, value in text.model_dump().items():
-        if len(value) > VERDICT_MAX_CHARS:
+        if len(value.replace(VERDICT_NOTE, _VERDICT_NOTE_SAMPLE)) > VERDICT_MAX_CHARS:
             raise ValueError(
                 f"verdict '{value}' ({lang}) is longer than {VERDICT_MAX_CHARS} characters:"
                 " a solo tile shows two lines"
@@ -483,7 +492,13 @@ class KpiDisplay(StrictModel):
     steps: list[ScaleStep] = Field(
         default_factory=list, description="scale: the levels, by increasing `value`."
     )
-    note: str | None = Field(default=None, description="Driver shown in small type.")
+    note: str | None = Field(
+        default=None,
+        description=(
+            "Driver of the value's note: it fills `{note}` in the `verdicts` (the sunset"
+            " time) and shows under the value in the facts of the expanded solo tile."
+        ),
+    )
 
     @model_validator(mode="after")
     def _complete(self) -> KpiDisplay:
@@ -664,6 +679,19 @@ class Kpi(StrictModel):
                 raise ValueError(
                     f"KPI '{self.id}': verdict driver '{self.verdict_driver}' is not in `drivers`"
                 )
+        for verdict in self.verdicts:
+            for lang, text in verdict.text.model_dump().items():
+                unknown = [p for p in _VERDICT_PLACEHOLDER.findall(text) if p != VERDICT_NOTE]
+                if unknown:
+                    raise ValueError(
+                        f"KPI '{self.id}': verdict '{text}' ({lang}) has unknown placeholders"
+                        f" {unknown}: only {VERDICT_NOTE}"
+                    )
+                if VERDICT_NOTE in text and self.display.note is None:
+                    raise ValueError(
+                        f"KPI '{self.id}': verdict '{text}' ({lang}) uses {VERDICT_NOTE}"
+                        " but the KPI display has no `note` driver"
+                    )
         # A toned band's name is on its medal beside the sentence: the sentence never repeats it.
         medals = {band.max: band.label for band in self.display.bands if band.tone}
         for verdict in self.verdicts:

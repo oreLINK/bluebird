@@ -56,7 +56,7 @@ export type Tone1 = 'danger-1' | 'danger-2' | 'danger-3' | 'danger-4' | 'danger-
  */
 export type Steps = ScaleStep[];
 /**
- * Driver shown in small type.
+ * Driver of the value's note: it fills `{note}` in the `verdicts` (the sunset time) and shows under the value in the facts of the expanded solo tile.
  */
 export type Note = string | null;
 /**
@@ -309,6 +309,7 @@ export interface SlotThresholds {
  * Written in advance, never generated: the site picks the band the shown value falls in.
  * The band also sets the strength of the tile's effect (TILES.md §2). At most
  * `VERDICT_MAX_CHARS` characters in every language, so it holds in two lines.
+ * `{note}` stands for the KPI's `note` driver ("Coucher à {note}" → "Coucher à 17:49").
  */
 export interface Verdict {
   max?: Max2;
