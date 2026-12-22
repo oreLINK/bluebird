@@ -19,7 +19,7 @@ import type { LayoutFile } from './generated/layout';
 import type { Continent, Massif, MassifsFile } from './generated/massifs';
 import type { Route } from './routes';
 import type { DiamondRewind } from './generated/diamond-rewind';
-import type { MenuLinks, Page, PageSection, PagesFile } from './generated/pages';
+import type { Doc, DocBrowser, DocPage, DocPlatform, InstallRow, InstallScreen, MenuLinks, Page, PageSection, PagesFile } from './generated/pages';
 import type { Rewind, RewindsFile } from './generated/rewinds';
 import type { Attribution, Source, SourcesFile } from './generated/sources';
 import type { StationsFile, Webcam } from './generated/stations';
@@ -28,6 +28,12 @@ import type { Tile, TilesFile } from './generated/tiles';
 export type {
   Attribution,
   Continent,
+  Doc,
+  DocBrowser,
+  DocPage,
+  DocPlatform,
+  InstallRow,
+  InstallScreen,
   DiamondRewind,
   Filter,
   MenuLinks,
@@ -169,6 +175,12 @@ export const filters: Filter[] = enabledFilters(filtersFile);
 export const pages: Page[] = pagesFile.pages;
 export const menu: MenuLinks = pagesFile.menu;
 export const menuLinks: Page[] = menuPages(pagesFile);
+/** The docs (config/pages.yaml `docs`): pages swiped one by one, opened like a page. */
+export const docs: Doc[] = pagesFile.docs ?? [];
+/** The docs of the Menu's Docs section, in menu order. */
+export const menuDocs: Doc[] = (pagesFile.menu.docs ?? []).flatMap((id) => docs.find((d) => d.id === id) ?? []);
+/** The doc offered once on the first visit, if any. */
+export const firstVisitDoc: Doc | undefined = docs.find((d) => d.first_visit);
 export const sources: Source[] = sourcesFile.sources;
 export const attributions: Attribution[] = sourceAttributions(sourcesFile.sources);
 export const rewinds: Rewind[] = enabledRewinds(rewindsFile);

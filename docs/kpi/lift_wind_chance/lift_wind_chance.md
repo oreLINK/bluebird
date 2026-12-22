@@ -88,6 +88,10 @@ The solo tile (values forced band by band over the demo payload, Cauterets, 390 
 |---|---|
 | <img src="screenshots/ranking-light-fr.jpg" width="300" alt="Ranking tile Lifts in the wind on the KPI view"> | <img src="screenshots/expanded-dark-fr.jpg" width="300" alt="Expanded solo tile Lifts in the wind: the scene in the header, then the date, the description and the facts"> |
 
+## Alerts
+
+Family **Wind** of `alerts` in `config/layout.yaml` (README.md "Alerts"): warning (yellow) from 45 km/h, danger (red) from 70 km/h, on the whole-day period of the day chosen; low reliability lowers a danger to a warning. Shown as squares on the Spot page and the station page (`lib/alerts.ts`); "Aller à la tuile" leads to this KPI's solo tile.
+
 ## Limits
 
 - Mean wind only: the ensemble has no gusts, often 1.5 to 2 times stronger in the mountains.

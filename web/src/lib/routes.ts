@@ -6,7 +6,8 @@
  *
  *   home      {base}                                the Spot page (default)
  *   kpi       {base}kpi/                            the KPI view (rankings)
- *   stations  {base}stations/                       the list of resorts
+ *   stations  {base}stations/                       the list of resorts (under Menu)
+ *   favorites {base}favorites/                      the favourite resorts (under Menu)
  *   station   {base}stations/{massif}/{station}/    one resort
  *             {base}stations/{massif}/{area}/{station}/  one resort of a
  *                                                   ski area (domaine)
@@ -25,6 +26,7 @@ export type Route =
   | { kind: 'home' }
   | { kind: 'kpi' }
   | { kind: 'stations' }
+  | { kind: 'favorites' }
   | { kind: 'station'; massif: string; station: string; area?: string }
   | { kind: 'area'; massif: string; area: string }
   | { kind: 'search' }
@@ -35,20 +37,20 @@ export const HOME: Route = { kind: 'home' };
 export const KPI: Route = { kind: 'kpi' };
 
 /** Tabs of the bottom bar and the side rail (components/AppNav.svelte). */
-export type NavTab = 'spot' | 'kpi' | 'stations' | 'search' | 'menu';
+export type NavTab = 'spot' | 'kpi' | 'search' | 'menu';
 
 export const TAB_ROUTES: Record<NavTab, Route> = {
   spot: HOME,
   kpi: KPI,
-  stations: { kind: 'stations' },
   search: { kind: 'search' },
   menu: { kind: 'menu' },
 };
 
 /**
  * The tab shown as current for a view. A station page keeps the tab it was
- * opened from (`from`): Spot from a card, KPI from a ranking, Stations
- * otherwise (the list or the search), so "back" and the bar agree.
+ * opened from (`from`): Spot from a card, KPI from a ranking, Menu
+ * otherwise (the list of all resorts, a Menu sub-view, or the search), so
+ * "back" and the bar agree.
  */
 export function tabOf(view: Route, from: NavTab): NavTab {
   switch (view.kind) {
@@ -56,8 +58,10 @@ export function tabOf(view: Route, from: NavTab): NavTab {
       return 'spot';
     case 'station':
     case 'area':
-      return from === 'kpi' || from === 'spot' ? from : 'stations';
+      return from === 'kpi' || from === 'spot' ? from : 'menu';
     case 'page':
+    case 'stations':
+    case 'favorites':
       return 'menu';
     default:
       return view.kind;
@@ -65,7 +69,7 @@ export function tabOf(view: Route, from: NavTab): NavTab {
 }
 
 /** First path segments the site keeps for itself: never a page id (`bluebird validate`). */
-export const RESERVED_SEGMENTS = ['stations', 'search', 'menu', 'kpi', 'data', 'assets'] as const;
+export const RESERVED_SEGMENTS = ['stations', 'favorites', 'search', 'menu', 'kpi', 'data', 'assets'] as const;
 
 const SLUG = /^[a-z0-9]+(?:[_-][a-z0-9]+)*$/;
 
@@ -89,7 +93,9 @@ export function parsePath(pathname: string, base: string): Route | null {
     if (parts.length === 4 && massif && place && inArea) return { kind: 'station', massif, station: inArea, area: place };
     return null;
   }
-  if (parts.length === 1 && (first === 'search' || first === 'menu' || first === 'kpi')) return { kind: first };
+  if (parts.length === 1 && (first === 'search' || first === 'menu' || first === 'kpi' || first === 'favorites')) {
+    return { kind: first };
+  }
   if (parts.length === 1 && first && !(RESERVED_SEGMENTS as readonly string[]).includes(first)) {
     return { kind: 'page', page: first };
   }
@@ -103,6 +109,7 @@ export function pathOf(route: Route, base: string): string {
     case 'home':
       return root;
     case 'stations':
+    case 'favorites':
     case 'search':
     case 'menu':
     case 'kpi':

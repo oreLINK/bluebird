@@ -248,8 +248,8 @@ bluebird/
 │   │   ├── components/        # the app around the tiles: App*, Page*, Picker*, ChipBar, AppSeason, Flag, FlagCountry, Icon
 │   │   ├── assets/photos/     # banner photos + credits.yaml (see its README)
 │   │   └── styles/            # tokens.css, base.css
-│   ├── public/                # favicon.svg, apple-touch-icon.png; data/diamond/ = demo data for local development only
-│   └── scripts/               # gen-types.mjs, make-apple-icon.sh (+ apple-touch-icon.svg source)
+│   ├── public/                # favicon.svg, apple-touch-icon.png, manifest.webmanifest + icon-*.png; data/diamond/ = demo data for local development only
+│   └── scripts/               # gen-types.mjs, make-apple-icon.sh (+ apple-touch-icon.svg, icon-maskable.svg sources)
 ├── scripts/
 │   ├── setup-github.sh        # one-time GitHub setup (run manually)
 │   ├── ci/publish-gh-pages.sh # used by workflows to write gh-pages
@@ -272,8 +272,8 @@ file lists read as families:
 | `Tile<Part>` | A part of a tile, or a variant of a tile | `TileRanking` (the three ranking formats), `TileExpanded` (the expanded window), `TileArrows`, `TileBack`, `TileRankingRow`, `TileRankingExpanded`, `TileSoloExpanded` |
 | `Badge<Kind>` | A small mark on a tile | `BadgeTime`, `BadgeCertified`, `BadgeLive`, `BadgeRewind`, `BadgeStale`, `BadgeValue` |
 | `Chart<Kind>` | A chart of the expanded solo tile | `ChartForecast` (dispatcher), `ChartValue`, `ChartTimeline`, `ChartRings`, `ChartProfile` |
-| `Page<Name>` | A full page, a view of the navigation or the content of a page block | `PageStation`, `PageStations`, `PageSearch`, `PageMenu`, `PageInfo`, `PageGuide`, `PageStatus`, `PagePrivacyData` |
-| `Picker<Name>` | A view to choose something | `PickerPlace` (the place pill and its menu), `PickerOrigin`, `PickerDrive` |
+| `Page<Name>` | A full page, a view of the navigation or the content of a page block | `PageStation`, `PageStations`, `PageSearch`, `PageMenu`, `PageInfo`, `PageDoc`, `PageStatus`, `PagePrivacyData` |
+| `Picker<Name>` | A view to choose something | `PickerPlace` (the place pill and its menu), `PickerReach` (starting point and longest drive), `PickerDay` (the day toggle) |
 | `App<Name>` | The frame of the site | `AppHeader`, `AppNav` (bottom bar and side rail), `AppLogo`, `AppLogoMark`, `AppSheet`, `AppMessage` |
 
 Plain TypeScript modules of a component family start with its name in
@@ -322,7 +322,7 @@ a Rewind KPI is a **season** KPI.
 | `npm run check` | Type-check Svelte and TypeScript (`svelte-check`). |
 | `npm test` | Unit tests (Vitest). |
 | `npm run gen:types` | Regenerate `src/lib/generated/*.ts` from `config/schemas`. |
-| `scripts/make-apple-icon.sh` | Rebuild `public/apple-touch-icon.png` from `scripts/apple-touch-icon.svg` (macOS, Chrome). |
+| `scripts/make-apple-icon.sh` | Rebuild the home-screen icons from their SVG sources (macOS, Chrome): `public/apple-touch-icon.png` (180 px), `icon-192.png` and `icon-512.png` of the manifest from `scripts/apple-touch-icon.svg`, `icon-maskable-512.png` from `scripts/icon-maskable.svg`. |
 
 ---
 
@@ -660,7 +660,7 @@ User-facing labels are `{fr, en, es}` objects; every language is required.
 | `layout.yaml` | Home page and tile order | `home` (`mode` `layout` / `scored` / `fixed`, `limit` (50), `top` (3), `pinned[] {tile, period}`, `fallback[] {tile, period}`, `relevance {slots, today, tomorrow, early_alerts}`, `reliability`, `diversity`; see [Home page visibility score](#home-page-visibility-score)), `default[]`, `overrides {massif: [tiles]}`, `station[]` (solo tiles of every station page, in order) |
 | `sources.yaml` | Data sources | `id`, `extractor`, `transformer`, `schedule` (`daily` / `on_demand` / `reference` / `season`), `params`, `attribution` |
 | `rewinds.yaml` | Rewinds (closed seasons) | `id` (e.g. `2025-26`), `name`, `start`, `end` (local days, included), `massifs[]`, `kpis[]` (season), `filter` (level-1 filter without levels) |
-| `pages.yaml` | The Menu view's links and the full-window pages | `menu {repository, pages[]}`, `pages[]`: `id` (its address `/<id>/`; not `stations`, `search`, `menu`, `data` or `assets`), `title`, `sections[]`: `id`, `title`, `paragraphs[]`, `links[] {label, url}`, `block?` (`data_sources` / `photo_credits` / `local_data` / `tile_front` / `tile_back` / `time_badges` / `certified` / `service_summary` / `service_sources` / `service_transforms` / `service_kpis` / `service_tiles`) |
+| `pages.yaml` | The Menu view's links and the full-window pages | `menu {repository, pages[], docs[]}`, `docs[]` (see [Docs](#docs)), `pages[]`: `id` (its address `/<id>/`; not `stations`, `search`, `menu`, `data` or `assets`), `title`, `sections[]`: `id`, `title`, `paragraphs[]`, `links[] {label, url}`, `block?` (`data_sources` / `photo_credits` / `local_data` / `service_summary` / `service_sources` / `service_transforms` / `service_kpis` / `service_tiles`) |
 
 > [!IMPORTANT]
 > Validation is strict: unknown keys, wrong types, duplicate ids or YAML keys,
@@ -913,7 +913,7 @@ A new format:
 ### Add a filter (filter bar)
 
 1. Add an entry to `config/filters.yaml` (`id`, `name {fr, en, es}`, `icon`),
-   with its next `levels` (`[subcategory, day, slot]`, `[subcategory, day]` or none) and
+   with its next `levels` (`[subcategory, slot]`, `[subcategory]` or none; the day comes from the day toggle) and
    its `subcategories` (`id`, `name {fr, en, es}`, `kpis`).
 2. Tag the KPIs it should show with its id: `filters: [<id>]` in
    `config/kpis.yaml`, and put each of them in exactly one sub-category.
@@ -1096,8 +1096,9 @@ Code that builds a label never writes `{ fr, en }` by hand: it uses
 The mark lives in `web/src/components/AppLogoMark.svelte` (lens gradient tokens
 `--logo-lens-<phase>-<1..3>` in `styles/tokens.css`, phase hours in
 `lib/timeOfDay.ts`). The favicon (`web/public/favicon.svg`) and the
-home-screen icon source (`web/scripts/apple-touch-icon.svg`) are static copies
-of the `day` version: change all three, then run
+home-screen icon sources (`web/scripts/apple-touch-icon.svg`, and
+`web/scripts/icon-maskable.svg` with a smaller mark inside Android's safe
+circle) are static copies of the `day` version: change all four, then run
 `web/scripts/make-apple-icon.sh`; `src/lib/brandIcons.test.ts` fails when they
 drift.
 
@@ -1138,13 +1139,14 @@ Every view has a real path, so it can be shared, bookmarked and refreshed:
 |---|---|
 | `<base>` | Home page: the [Spot page](#spot-page) (default; tab Spot) |
 | `<base>kpi/` | The KPI view: the rankings, with the place and filter chips (tab KPI) |
-| `<base>stations/` | The list of resorts, massif by massif (tab Stations) |
+| `<base>stations/` | All the resorts, massif by massif (a sub-view of the Menu tab, back button to Menu) |
+| `<base>favorites/` | The favourite resorts and ski areas (a sub-view of the Menu tab, back button to Menu) |
 | `<base>stations/<massif>/<station>/` | One resort: the [station page](#station-page) |
 | `<base>stations/<massif>/<area>/` | One ski area: its page (the station page of the area, its resorts as cards on top) |
 | `<base>stations/<massif>/<area>/<station>/` | A resort of a ski area: its station page |
 | `<base>search/` | The search (the round button of the bottom bar, ⌘K / Ctrl K) |
 | `<base>menu/` | Settings and pages (tab Menu) |
-| `<base><page>/` | A page of `config/pages.yaml` (`guide`, `status`, `legal`…), in a sheet over the view it was opened from |
+| `<base><page>/` | A page of `config/pages.yaml` (`status`, `legal`…), in a sheet over the view it was opened from, or a doc (`first-steps`, `guide`), full window |
 
 - `<base>` is the GitHub Pages sub-path: `/bluebird/` in production, `/`
   locally. `vite.config.ts` reads it from `BASE_PATH` (set by `deploy.yml`
@@ -1186,16 +1188,19 @@ The site's home (`<base>`, tab Spot): the best resorts within reach of a
 starting point, for skiers who want an answer rather than a ranking per
 indicator. Configured in `config/layout.yaml` `spot` (`SpotPage` in
 `config.py`, checked by `_spot_errors`: KPIs live with a `day` period, a
-`value` display for the hero, a `scale` one for the alert; a disabled KPI is
+`value` display for the hero; a disabled KPI is
 left out silently), computed by `src/lib/spot.ts` (pure, tested) and drawn
 by `components/PageSpot.svelte`:
 
 - **Controls**: one row of glass pills opening menus, all on
   `components/AppMenu.svelte` (a native popover under its pill, Liquid
   Glass, shared with the KPI view's `PickerPlace`; rows are
-  `AppMenuOption.svelte`), then the day tickets.
+  `AppMenuOption.svelte`): one pill "Toulouse · ≤ 3 h"
+  (`components/PickerReach.svelte`) whose menu holds the starting point,
+  then a grid of longest drives, then "Voir N stations"; then the day
+  toggle (`PickerDay`, see "Day toggle").
 - **Starting point** (`spot.origins`, preference `spot`,
-  `components/PickerOrigin.svelte`): a city, or "Autour de moi", the first
+  `PickerReach`): a city, or "Autour de moi", the first
   row of the menu (locate icon, "Position de l'appareil, jamais
   enregistrée"), the device's position (`navigator.geolocation`, asked only
   when that row is tapped). The position stays in memory for the visit,
@@ -1212,18 +1217,15 @@ by `components/PageSpot.svelte`:
   candidates are its resorts within the longest drive chosen; none within
   reach: the whole massif, with a note (and the hero says "the best rating
   in the range", `spot.heroWhyFar`).
-- **Longest drive** (`components/PickerDrive.svelte`, preference `drive`,
-  `readSpotRadius`): a pill "≤ 3 h" opening a menu of `radius_options`
+- **Longest drive** (`PickerReach`, preference `drive`,
+  `readSpotRadius`): a grid of `radius_options`
   (1 h to 8 h, every hour; increasing, `radius_min` among them, checked by
   `SpotPage`); `radius_min` (180) is the default. Without `radius_options`
   the radius is a plain label.
-- **Day**: today or tomorrow, two tickets drawn like the time badges
-  (uppercase, radius 6px; the chosen one filled with `--when-today` /
-  `--when-tomorrow`), the whole-day period (`day`) of each KPI; today
-  leaves once the hero KPI's day is over.
-- **Warning band** (`spot.alert`): the highest step of a `scale` KPI at
-  `min` or more among the candidates (avalanche danger 4 or 5), in the
-  scale's colour, with the resorts named.
+- **Day**: today or tomorrow (the day toggle), the whole-day period (`day`)
+  of each KPI; today leaves once the hero KPI's day is over.
+- **Alerts**: the five alert squares of the resorts within reach (see
+  "Alerts").
 - **"Ton spot du jour"** (`spot.hero`, `tiles/spot/TileSpotHero.svelte`):
   the best value of `hero.kpi` (the Millésime) once the drive is counted:
   value − max(0, minutes − `free_min`) / `minutes_per_point` (only to
@@ -1241,6 +1243,90 @@ by `components/PageSpot.svelte`:
   as many full-width cards as fit (one column on a phone). Sizes `--tile-spot-w`,
   `--tile-spot-h`, `--tile-spot-hero-h`, shade `--spot-shade`
   (`base.css`).
+
+
+### Alerts
+
+Five alert families, configured in `config/layout.yaml` `alerts` (`Alerts`,
+`AlertFamily` in `config.py`, checked by `_alert_errors`: one live KPI with
+a `day` period per family, thresholds that are steps of a `scale`, in
+(0, 1] for a `percent` or `levels` display; `short` names of 6 characters at
+most), computed by `src/lib/alerts.ts` (pure, tested in `alerts.test.ts`):
+
+| Family | KPI | Warning (yellow) | Danger (red) |
+|---|---|---|---|
+| Avalanche | `avalanche_risk` (level) | 3 | 4 |
+| Wind | `lift_wind_chance` (km/h) | 45 | 70 |
+| Access | `chains_chance` (probability) | 25 % | 60 % |
+| Visibility | `whiteout_chance` (probability) | 50 % | 75 % |
+| Cold | `wind_chill_chance` (°C, lower is worse) | −15 | −28 |
+
+- Each family compares the quantity its tile shows (`alertQuantity`: the
+  level, the median value, the probability), on the whole-day period of the
+  chosen day. Low reliability turns a danger into a warning (`lowered`).
+  Wind slab does not count; the avalanche squares use the alert colours,
+  not the bulletin's.
+- **Spot page**: five squares (`tiles/alerts/AlertSquares.svelte`, green
+  "Aucune alerte", yellow, red, a count of resorts concerned) over the
+  candidates within reach (`spotAlerts`); danger icons on the cards
+  (`AlertIcons.svelte`, `dangersOf`).
+- **Station page**: an "Alertes" heading with the day toggle, then the
+  squares of the resort (`stationAlerts`; a ski area takes its worst
+  station, "par La Mongie").
+- A tap on a square opens `tiles/alerts/AlertsExpanded.svelte` (in
+  `TileExpanded`): a summary, one card per family (gauge `alertGauge`,
+  thresholds, low-reliability note), the resorts concerned (Spot: a row
+  opens the station page and outlines that family's tile) or "Aller à la
+  tuile" (station page: App's `spotlight` with `{solo: kpi}`).
+- No alerts on the KPI view.
+- Tokens `--alert-{none,warning,danger}-{bg,ink}` (`tokens.css`), set by
+  `[data-alert]` (`base.css`).
+
+### Favourite resorts
+
+A star right of the name on every station and ski area page
+(`components/FavoriteToggle.svelte`, a toggle button, `aria-pressed`): a tap
+adds the place to the favourites, a second tap removes it. The list lives in
+`src/lib/favorites.svelte.ts` (one reactive store; pure helpers in
+`lib/favorites.ts`, tested), keyed `<massif>/<id>` in the order added,
+preference `favorites` (in `PREF_KEYS`, listed and deleted on the privacy
+page); never sent. A ski area is a favourite of its own (its stations are
+not). Unknown ids (a removed station) are dropped when read.
+
+- **Mark**: `tiles/parts/BadgeFavorite.svelte`, a small filled star after
+  the name in the podium and rows of the ranking tiles, the expanded
+  ranking (leader and rows), the Spot cards and spot of the day, and the
+  list of all resorts. Tokens `--favorite` (gold, darker in light mode for
+  3:1 on the plain cards) and `--favorite-on-image` (set as
+  `--favorite-mark` on photos).
+- **Spot page**: a row "Tes stations favorites" between the spot of the
+  day and the sections (`spotFavorites` of `lib/spot.ts`: the hero KPI, the
+  Millésime, on the day shown, best first, whatever the massif and the
+  drive; a ski area valued like the rankings, `groupSkiAreas`). A favourite
+  beyond the longest drive keeps its card, the drive chip in
+  `--favorite-on-image` and "au-delà du temps de route choisi" in its
+  name. No favourite, or none with a value: no row. `App.svelte` loads the
+  payloads of the favourites' other massifs while the Spot page is shown
+  (`favoritePayloads`; a failure only leaves their cards out).
+- **Favourites page** (`components/PageFavorites.svelte`, route
+  `favorites/`, a sub-view of the Menu tab reached from its section
+  "Favoris" between "Toutes les stations" and the settings, with the count):
+  the favourites in the order added, each with its massif ("Domaine ·
+  Pyrénées" for a ski area), a link to its page, and a gold star button
+  outside the link that removes it (tapped again, it comes back). The rows
+  are those of the page's opening, so a removed one keeps its row, star
+  empty, until the next visit. None: "Aucun favori" and how to add one.
+
+### Day toggle
+
+`components/PickerDay.svelte`: a two-option segmented toggle (radiogroup,
+arrow keys) in the type of the time badges ("Auj." / "Dem.", `badge_days`).
+One choice for the whole visit (`lib/dayChoice.svelte.ts`, never stored),
+shown on the Spot page (beside the reach pill), on the station page (above
+the alerts: it also moves every solo tile to that day, `TileSolo` prop
+`day`) and in the KPI view's floating row after the place pill, where it
+replaces the former `day` filter level (`filterState(…, day)`: tomorrow
+remaps each instance to the same period tomorrow).
 
 ### Station page
 
@@ -1413,7 +1499,7 @@ resort's massif, `dataMassif`). The chip bars are hidden (`AppHeader` `bars`).
   split at the bulletin's elevation limit, in the official colours:
   avalanche); without the option, one row per period.
 - **Search and list**: the Search view finds a resort among everything
-  else, the Stations view lists them all (see
+  else, the list "Toutes les stations" (first section of the Menu) shows them all (see
   [Navigation bar and views](#navigation-bar-and-views)).
 - **Links from the rankings**: each row of the full ranking of an expanded
   ranking tile (`TileRankingRow`) is an `<a>` to the resort's page.
@@ -1424,7 +1510,7 @@ order; the filters and the home feed choose among these instances, then
 `stackTiles` gathers them back into one tile per configured tile
 (`TileDeck`: every period of the tile as a panel, day by day, the whole day
 first, opening by the clock on today's whole day, then tonight, then
-tomorrow's; on the chosen day when a day chip is chosen, on the chosen time
+tomorrow's; on the chosen day when the day toggle says tomorrow, on the chosen time
 slot when a slot chip is chosen). The
 title stays the tile's ("Chutes de neige"); each instance gets a `TileTime` (`slotTime`)
 for its time badge: the day (`badge_days`: "Auj.", "Dem.", or `badge_tonight`:
@@ -1450,6 +1536,17 @@ the data is unavailable.
   tokens. The favicon (`public/favicon.svg`) and the home-screen icon
   (`public/apple-touch-icon.png`, 180 px) are static copies of the `day` mark
   (see [Change the logo](#change-the-logo)).
+- **Installable web app**: `public/manifest.webmanifest`, linked from
+  `index.html` (`/manifest.webmanifest`, given the Pages base at build):
+  name Bluebird, `start_url` and `scope` `./` (relative to the manifest, so
+  `/bluebird/` on Pages), `display: standalone`, portrait, navy splash
+  (`#0b2a5b`), icons 192 and 512 px plus a 512 px `maskable` one
+  (`make-apple-icon.sh`). With it, Chrome on Android offers "Installer
+  l'application" and opens the site full screen; iOS uses the
+  `apple-touch-icon` and the `apple-mobile-web-app-*` metas. No service
+  worker yet (offline mode, roadmap). The doc "Installer l'app" shows how,
+  per phone and browser (see [Docs](#docs)). `brandIcons.test.ts` checks
+  the link, the relative paths, standalone and the icon files.
 - **Language**: UI strings in `src/lib/i18n/{fr,en,es}.json`, content labels
   from the YAML `{fr, en, es}` objects. The language follows the browser
   (`detectLocale` on `navigator.languages`, French when none is supported) and,
@@ -1500,14 +1597,14 @@ on that view already scrolls back to the top. On a phone the bar stays
 usable over a page of the Menu (`.nav-layer.over-sheet` in `App.svelte`,
 drawn above the sheet, whose scroll keeps `--page-end` free under its last
 line); it is inert under an expanded tile. A station page keeps the tab it was opened from (`tabOf`,
-tested): Spot from a card, KPI from a ranking, Stations from the list or
-the search.
+tested): Spot from a card, KPI from a ranking, Menu from the list of all
+resorts or the search.
 
 - **Bottom bar** (below 1024 px): Liquid Glass pieces floating
   `--nav-bottom` above the safe area (`--nav-glass`, `--glass-edge`,
   `--nav-shadow`; opaque with reduced transparency): a capsule with the
-  four tabs (icon and label) and the search as a round button 8 px after
-  it; the capsule is 312 px at most (the lens is a quarter of it) and the pair is centred on the screen,
+  three tabs, Spot, KPI and Menu (icon and label), and the search as a round button 8 px after
+  it; the capsule is 312 px at most (the lens is a third of it) and the pair is centred on the screen,
   shrunk or not. A glass lens (`--nav-active`, rim `--nav-lens-rim`) sits
   under the current tab. Choosing another tab moves it like a drop of liquid
   glass, after Apple's Liquid Glass tab bars (`bubble`, Web Animations
@@ -1527,11 +1624,15 @@ the search.
   animations are off with reduced motion.
 - **Side rail** (from 1024 px): one glass column on the left (`--rail-w`):
   Search with its shortcut (⌘K on Apple devices, Ctrl K elsewhere, handled
-  by `App.svelte`), Spot, KPI, Stations, Menu, then a button folding it to its
+  by `App.svelte`), Spot, KPI, Menu, then a button folding it to its
   icons (`--rail-w-narrow`; not remembered). The page moves beside it.
-- **Stations** (`components/PageStations.svelte`): every resort, to stroll
-  through. One section per massif (heading with the resort count, a tap
-  folds or unfolds it; folded massifs are remembered, preference
+- **Toutes les stations** (`components/PageStations.svelte`, route
+  `stations/`): every resort, to stroll through. Not a tab since 2026-12-22:
+  the first section of the Menu view has one row, "Stations par massif"
+  with the resort count (whatever the number of massifs), opening this view, which belongs to the Menu tab
+  (`tabOf`) and has the header's back button (back to Menu). One section per massif (heading with the resort count, a tap
+  folds or unfolds it; every massif starts folded, the unfolded ones are
+  remembered, preference
   `stations`), then its resorts in configuration order, each a link to its
   page with its flags on the right (`stationFlags`); a ski area takes the
   place of its first resort, a link to its page ("Domaine · 2 stations")
@@ -1540,7 +1641,8 @@ the search.
 - **Search** (`components/PageSearch.svelte`, `lib/search.ts`, tested): one
   very large field searching as you type in one index of everything:
   resorts, live KPIs of the shown filters, settings (appearance, language)
-  and every page of `config/pages.yaml` with each section. Case, accents and
+  and every page of `config/pages.yaml` with each section, every doc and
+  each of its pages. Case, accents and
   punctuation are ignored (`searchKey`) and every language is matched
   whatever the one shown; results are grouped by kind (best group first, 5
   per group), the matched part marked (`highlight`). The field turns off
@@ -1550,9 +1652,11 @@ the search.
   (`choose` in `App.svelte`): a resort opens its page; a KPI opens its
   level-1 filter and rings its tile (`.spotlight` in `base.css`); a setting
   is applied at once, then the Menu view rings it; a page opens its sheet,
-  scrolled to the section.
-- **Menu** (`components/PageMenu.svelte`): the settings (appearance and
-  language as segmented buttons, ids `menu-theme` and `menu-language`), the
+  scrolled to the section; a doc opens on the page found.
+- **Menu** (`components/PageMenu.svelte`): "Toutes les stations",
+  "Favoris", "Docs" (`menu.docs`, see [Docs](#docs)), then the settings (appearance and
+  language as segmented buttons, icon above label so no label is cut, a
+  long one wrapping on two lines; ids `menu-theme` and `menu-language`), the
   pages of `menu.pages` in `config/pages.yaml` (the service status row
   carries the state of the last refresh), then the link to the source code
   (`menu.repository`). It replaces the former footer and the header buttons.
@@ -1639,7 +1743,7 @@ the search.
     in `lib/filterLevels.ts`, views per panel by `viewFor` in `App.svelte`);
     it opens by the clock on a whole day: today's while it lasts, then
     tonight's panel ("Cette nuit") when the KPI has a night slot, then
-    tomorrow's; on the chosen day's whole day when a day chip (or the
+    tomorrow's; on the chosen day's whole day when the day toggle (or the
     tomorrow-only sub-mood) is chosen, on the time slot itself when a slot
     chip is chosen (`stackTiles(…, { exact, byClock })`), and swipes through the others like
     a solo tile (`tiles/parts/tileTrack.svelte.ts`,
@@ -1736,22 +1840,11 @@ the search.
   (`/legal/`), so pages can be linked to and the phone back gesture closes
   them.
   `components/PageInfo.svelte` renders each page of `config/pages.yaml` with
-  the built-in blocks `data_sources`, `photo_credits`, `local_data`,
-  `tile_front` / `tile_back` / `time_badges` / `certified` and `service_*`.
-  The page "Lire une tuile" (`/guide/`) uses the middle four
-  (`components/PageGuide.svelte`): an example front and back of a tile with
-  numbered marks (built from the real `BadgeTime`, `ReliabilityDots`,
-  `TileArt`, the snow tile title and the back section labels, so they
-  follow the site), explained by the numbered paragraphs of the next
-  section, and the list of every time badge (`timeLegend` in
-  `lib/periods.ts`, from `config/periods.yaml`); its last section, "Les
-  tuiles certifiées", draws the rosette and the official scale of the first
-  certified KPI with a `scale` display (the avalanche danger 1–5 in its
-  colours, `[data-scale]`), so it follows `config/kpis.yaml`. A new mark on the drawing
-  needs its numbered paragraph in all three languages (checked by
-  `test_tile_guide_page_explains_every_mark`). `local_data` (`components/PagePrivacyData.svelte`, on the privacy
+  the built-in blocks `data_sources`, `photo_credits`, `local_data` and
+  `service_*`. The former page "Lire une tuile" is now a doc (see
+  [Docs](#docs)). `local_data` (`components/PagePrivacyData.svelte`, on the privacy
   page) lists the settings kept in `localStorage` (`bluebird:locale`,
-  `theme`, `geo`, `filter`, `recent`, `stations`, `view`; `storedPrefs` in `lib/prefs.ts`) and deletes
+  `theme`, `geo`, `filter`, `recent`, `stations`, `view`, `start`, `spot`, `drive`, `favorites`, `intro`; `PREF_KEYS` and `storedPrefs` in `lib/prefs.ts`) and deletes
   them with `clearPrefs` (only the site's own `bluebird:` keys), then
   reloads the page so every setting goes back to its default. The privacy
   page also says how long browsers keep them (no expiry; Safari clears them
@@ -1763,6 +1856,74 @@ the search.
   KPI and tile of the current massif (`--state-*` tokens). Periods already
   over are not listed. `App.svelte` passes the status, massif, timezone and
   clock to every `PageInfo` (`service` prop).
+
+### Docs
+
+Short illustrated guides, one screen at a time, swiped sideways (both
+ways) or turned with the round "‹" button and "Suivant"; dots show the
+position. Three today: **Premiers pas sur l'app** (`first-steps`, ten
+screens: the aim of the site, the indicators, a ranking, the Spot page,
+the alerts, the station pages, the Millésime, swiping a tile, favourites,
+privacy) and **Lire une tuile** (`guide`, eleven screens: a tile's
+question, the front with its numbered marks, the three sizes, the time
+badge, swiping, the full ranking, the explanation "?", station tiles, an
+opened station tile, certified tiles, the small signs) and **Installer
+l'app** (`install`: how to put the site on the home screen as a web app,
+numbered steps per phone and browser: iPhone with Safari, Chrome, Firefox,
+Edge; Android with Chrome, Samsung Internet, Firefox, Edge).
+
+- **Config.** `docs` of `config/pages.yaml` (`Doc` / `DocPage` in
+  `config.py`): `id` (its address `/<id>/`, never a page id or a reserved
+  path), `title`, `first_visit` (at most one doc), `pages[]` (1–12): `id`,
+  `visual`, `tiles` / `kpis` (what the visual draws), `title`, then `text`
+  or numbered `steps` (exactly one). `menu.docs` lists them in the Menu
+  view's section "Docs" (between "Favoris" and the settings: a doc icon,
+  the title and a chevron). `_doc_errors` checks ids, the first visit, the
+  menu, and each visual's needs (`DOC_VISUAL_NEEDS`: how many tiles or KPIs,
+  of which scope); a test checks that the steps match the numbered marks
+  of `tile_front` (8), `tile_signs` (6) and `privacy` (4).
+- **Per phone and browser** (`platforms` instead of `pages`, the install
+  doc): `platforms[]` (`ios`, `android`, a `{fr, en, es}` name) hold
+  `browsers[]` (`safari`, `chrome`, `firefox`, `edge`, `samsung`, a brand
+  name), each with its pages; `numbered: true` starts every title but the
+  last with its step number. The visual `install` draws a phone screen
+  from the page's `screen` (`InstallScreen`, `DocInstall.svelte`, tokens
+  `--install-*`, a drawing so it reads in every language and mode): `bar`
+  (the toolbar at its `edge`, its `items`, the `target` ringed), `sheet` /
+  `popup` (a menu, its `rows` with one `target`, labels as each browser
+  writes them), `ios_add`, `android_add` (`title`, `button`), `home`. Under
+  the doc's title a toggle of the platforms and one of their browsers, set
+  at opening to the visitor's own (`detectDevice` on the user agent,
+  `docChoice`; a green dot marks it), then a line ("Ouvert sur ton iPhone,
+  dans Safari…", "Sur ordinateur : choisis…", or "déjà installée" when
+  opened from the home screen, `display-mode: standalone`).
+- **Visuals** (`web/src/docs/DocVisual.svelte`): the real parts of the
+  site drawn with today's payload, so a doc follows the visitor's theme,
+  language and data: ranking tiles (`TILE_COMPONENTS`, scaled to fit),
+  solo tiles, the Spot hero and the alert squares, ranking rows, the time
+  badges, the explanation (`DocTileParts.svelte`, the former guide page's
+  example front and back), the Millésime's crus. `lib/docs.ts` (pure,
+  tested) builds them: `rankingDeck`, `soloTileOf`, `kpiLeader`,
+  `spotSample` (first starting city of `spot.origins`).
+- **Window** (`web/src/docs/PageDoc.svelte`): full window over the page
+  (opened like a page: `sheets`, address `/<doc id>/`, prerendered), the
+  title centred in the head with a round back button on its left; a
+  horizontal scroll-snap track of pages (each scrolls vertically, the
+  others inert), the visual in a box of `--doc-visual-h` (25rem;
+  `--doc-visual-short-h` 14rem for a few icons above long steps), keys ←
+  → and Escape, focus back to the opener. The first-visit doc has
+  "Passer" in the head and ends with "C'est parti"; the others end with
+  "Fermer". The search finds every doc and every page of a doc (it opens
+  on that page, `docPageIndex`).
+- **First visit** (`web/src/docs/DocPrompt.svelte`): 1.2 s after the
+  first load, a discreet card above the bottom bar ("Premiers pas ? Une
+  présentation rapide de Bluebird ?", "Tu peux la retrouver dans Menu ›
+  Docs › Premiers pas sur l'app", "Non merci" / "Oui, montre-moi") offers
+  the `first_visit` doc. A ring draws itself around "Non merci" for 10 s
+  (`CLOSE_AFTER_S`, a CSS animation paused while the card is hovered or
+  focused), then the card answers no by itself. Every answer stores
+  `intro = done` (`offersIntro` of `lib/docs.ts`); never over a page,
+  a doc or an expanded tile. The doc stays in Menu › Docs.
 
 ### Design and accessibility
 
@@ -1902,7 +2063,7 @@ The home page (no filter) shows `millesime`, `bluebird_day` and
 the table above (`home.mode: layout`: Snow, Snow quality, Sky, Comfort,
 Access, Safety), each on its first day-grain period not over. Under a filter, live tiles show once
 per day-grain period of today and tomorrow not over yet ("aujourd'hui",
-"cette nuit", "ce soir"), narrowed by the sub-category and day chips; the
+"cette nuit", "ce soir"), narrowed by the sub-category chips and the day toggle; the
 time-slot instances ("ce matin", "demain midi"…) only once a slot chip is
 chosen. Under the Mood filter, every tile of the chosen mood shows once (its
 best period), ordered by the visibility score (see [Moods](#moods)). Rewind
@@ -2329,8 +2490,8 @@ AGENTS.md §4; scraping must respect the site's terms).
 | Webcam background | `visual: webcam`: the live image of the leading station's webcam fills the image of a `full` / `banner` tile, today only and for the KPIs its position suits (first: bluebird day + summit webcam), instead of today's LIVE link; also a way to calibrate white days (image brightness and contrast) | Skaping serves a still JPG every 30 min at a predictable URL (`skaping.s3.gra.io.cloud.ovh.net/<resort>/<cam>/<view>/YYYY/MM/DD/{large,small,thumb}/HH-MM.jpg`, 360° panorama ~4:1: needs a crop per webcam). Needs the written agreement of Skaping or the resort (images all rights reserved), a privacy notice (visitors load an OVH image) and a fallback to the photo when the image is missing (403) or at night | 🔴 |
 | Resort opening status | Two live KPIs for **today only** (an observed state, never a forecast), `lifts_open` and `pistes_open` ("16/19", ranked by the share open, pistes also by colour, with the time of the reading), in the `access` filter; and a "Fermée" / "Ouverture partielle" mark on the other rankings; later a season KPI "days open" for the Rewinds | Feeds checked on 2026-12-19, both without a key: **open-piste** (`open-piste.raed.dev/resorts`, JSON; daily Parquet history Dec–Apr; CC BY 4.0, data from Lumiplan read four times a day at 05, 08, 14, 21 UTC; 13 of our 18 stations with figures: none for Cauterets, Piau, Val Louron, Font-Romeu, Ascou missing) and **SkiRadar** (`api.skiradar.fr/api/v1/geo-feed?niche=montagne&massif=pyrenees`, one request for the massif, 30 req/min, attribution "skiradar.fr"; 10 of 18, Font-Romeu included). Together ~14 of 18; Cauterets, Piau, Val Louron, Ascou would need the N'PY site (scraper, terms to check) or a paid feed (OnTheSnow partner API, Lumiplan contract). **Approach**: bronze sources `open_piste` and `skiradar` (grouped requests, `attribution` in `sources.yaml`), silver dataset `resort_status` (station, reading time, lifts and pistes open / total, by colour, source), the ids of each feed per station in `config/stations/<massif>.yaml`, the freshest valid reading wins; not `certified` (relayed by a third party). **Limits**: resorts publish around 08:00–09:00, so the 06:00 refresh has no reading of the day (add a ~09:30 refresh for this source, or wait for 12:00); figures are uneven (Peyragudes 16/19 lifts but 2/45 pistes, Gourette "0/1 piste", the two feeds disagree on Saint-Lary): drop readings older than the day or inconsistent, show them as stale; open-piste is a personal project republishing Lumiplan data (rights and lifetime unsure: its CC BY 4.0 covers its own work, not the resorts' data, and it states no Lumiplan permission; no public Lumiplan API was found, 2026-12-21). **Plan for reliable figures** (decided 2026-12-21, next feature): (1) a one-week audit, nothing shown: log both feeds and the official pages of the 19 stations several times a day, measure coverage, publication time and disagreement, and only show the stations that pass (e.g. a reading of the day before 10:00 nine days in ten); (2) official source first: ask Lumiplan for data access (most French resorts' bulletins, likely paid) and N'PY for its 7 resorts (Cauterets, Gourette, Grand Tourmalet, Luz Ardiden, Peyragudes, Piau, La Pierre Saint-Martin), the free feeds only to cross-check or as a fallback; never read Lumiplan's undocumented endpoints without an agreement; (3) trust rules in silver: same-day readings only, open ≤ total, totals close to the `domain_features` counts, contradictions dropped; two sources agreeing = confirmed, one = shown with its source, disagreeing = not shown; Grand Tourmalet at the ski-area level (the feeds publish one domain); (4) light refreshes of this source only at about 09:30 and 11:00 (resorts publish around 08:00–09:00); (5) every figure shows its reading time and source, yesterday's greyed then dropped, "Fermée" marks on other rankings only when confirmed, not `certified` without an official agreement; (6) a line per source on the status page, fixture tests failing on a format change, a daily history (later the Rewind "days open"). Needs the owner's approval (external services, AGENTS.md §4) | 🟡/🔴 |
 | Spot page v2: real road times | The Spot page (v1, built) offers "Autour de moi" (browser position, never stored nor sent) and ranks resorts by driving time, but estimated from the distance as the crow flies (`spot.drive` in `config/layout.yaml`). v2 replaces the estimate with real road times, passes closed in winter excluded, for the cities and for a position | Precomputed by `bluebird reference`, never at runtime: a time matrix from each `spot.origins` city and from a ~10 km grid of starting points to every station (beyond the grid: the estimate), committed as reference data; routing source to choose (openrouteservice with a free key, or the FOSSGIS OSRM/Valhalla instances within their usage policy: owner's approval first, AGENTS.md §4); `driveMinutes` / `reachOf` of `lib/spot.ts` are the only places to change | 🟡/🔴 |
-| Spot page v3: favourites and alerts | Favourite resorts (a star on a card or a station page) shown first on the Spot page in a row of their own, and alerts when a favourite or the spot of the day crosses a threshold (a grand cru, a powder day, avalanche 4/5) | Favourites: a preference on the device (`PREF_KEYS`, privacy page), no account; alerts without a server: static calendar feeds (`.ics`) written by the `publish` job, or notifications once the site works offline (service worker); thresholds from the KPI bands | 🟢/🟡 |
-| Spot page: vigilance board | Five fixed squares at the top of the Spot page, one per major danger the data already allow: **avalanche** (`avalanche_risk`, with `wind_slab_chance`), **wind** (`lift_wind_chance`), **road** (`chains_chance`), **visibility** (`whiteout_chance`), **cold** (`wind_chill_chance`). Each square shows its icon only, in the colour of the day's worst level among the resorts within reach (red danger, orange, yellow, green when nothing to report), with a count badge (resorts concerned). A tap opens the detail under the squares (theme and level, the sentence, the resorts named), a second tap closes it; on desktop the detail opens beside the squares. Every resort card and the spot of the day carry the icons of their own alerts (top right). Replaces today's single avalanche band (`spot.alert`) | 🟢 config first: per KPI, the thresholds of each level (yellow, orange, red) in `layout.yaml` `spot` (a list of categories with their KPIs and bounds, validated like `spot.alert`), computed by a pure helper of `lib/spot.ts` over `reachOf` candidates, drawn with the `data-scale`-style tokens; count over the chosen drive radius. To decide: level names, thresholds per KPI. Storms and rain on snow would need a new source (🟡/🔴) | 🟢 |
+| Spot page v3: alerts on favourites | Favourites are built (README "Favourite resorts": a star on the station pages, a row on the Spot page, marks in the rankings and the list). Next: alerts when a favourite or the spot of the day crosses a threshold (a grand cru, a powder day, avalanche 4/5) | Favourites: a preference on the device (`PREF_KEYS`, privacy page), no account; alerts without a server: static calendar feeds (`.ics`) written by the `publish` job, or notifications once the site works offline (service worker); thresholds from the KPI bands | 🟢/🟡 |
+| Alerts v2 | Built (v1): five alert families (avalanche, wind, access, visibility, cold) as squares on the Spot and station pages, an expanded alerts view, danger icons on the Spot cards, the day toggle (README "Alerts"). Next: the Météo-France weather vigilance (wind, snow and ice, storms), rain on snow, UV, the Spanish avalanche bulletin (AEMET) for resorts in Spain, alerts on favourite resorts | 🟡 new sources (vigilance API with a key: owner's approval; AEMET key) | 🟢 |
 | Around me ("Autour de moi") on the KPI page | A first chip at the far left of the place bar. Tapped, it keeps the N nearest stations **by road** among those less than one hour's drive from the visitor, nearest first, and every ranking then covers only them, like a chosen zone. Road time, not distance as the crow flies: in the mountains 10 minutes as the crow flies is often 30 minutes by car. Stations of other massifs or across the border (Spain, Andorra) count if they are within the hour | **Position**: browser geolocation, asked only on tap, never stored nor sent anywhere; refused or unavailable, the chip says so and the bar stays as it is. **Road times without a server** (GitHub only, AGENTS.md §4): precompute once a season, with `bluebird reference`, one drive-time isochrone per station (15, 30, 45 and 60 min, from the station's access point), committed as reference data in `config/reference/isochrones/<massif>.geojson`; the site then tests the position against those polygons on the phone (point in polygon) and sorts the stations by the smallest band that contains it. Isochrone source: openrouteservice (free API key, so the owner's approval first) or the FOSSGIS Valhalla instance within its usage policy; never at runtime. **Winter closures**: passes closed from November to May (Tourmalet, Aubisque, Portet d'Aspet…) must be excluded when computing (a closed-roads list in config, sent as avoid polygons), otherwise the times are wrong. **In the code**: a place level kind `near` in `lib/geoLevels.ts` (place chip first, before the massifs), the subset passed to `viewFor(…, only)` as for zones (CONTEXT.md invariant 24); the massif shown is the one with most stations in the subset, or several payloads when the hour spans two massifs | 🟡/🔴 |
 | Value for money | Lift pass price per km of pistes | Prices (scraper) + piste km from `domain_features` | 🔴 |
 | Ski area map | Map tile of pistes and lifts | `domain_features` (already collected) | 🟢 |
@@ -2351,9 +2512,8 @@ AGENTS.md §4; scraping must respect the site's terms).
 | Mood Côté village | A Sur place mood for those who stay in the village (spa, shops, terraces, bars): village weather, sunny terrace, sunset, the road | Village weather and rain in the village (a base band in the forecast); no shop, restaurant or hotel data (not weather, external sources need the owner's approval) | 🟢/🟡 |
 | Mood Je monte ce week-end | An En route mood for the coming weekend | Weekend periods and KPIs first (`horizon_days`, more forecast days) | 🟡 |
 | Mood-specific thresholds | A mood overrides the priority or thresholds of a few KPIs (−8 °C felt already counts for a child; a little snow is a party for Piou-Piou) | Optional overrides per mood in `config/filters.yaml`, applied by `moodFeed` | 🟢 |
-| My resorts | A star on stations, kept on the device, and a "Mes stations" chip in the place bar | Preference in `localStorage`; a place level kind narrowing every view like a ski area (`viewFor(…, only)`) | 🟢 |
 | Share a tile | Send a tile as an image ("Chutes de neige demain : La Pierre 12 cm") through the phone's share sheet, plus a link that reopens the same place and filters | Canvas rendering of the tile front, Web Share API (fallback: copy the link); place and filter path in the address (`lib/routes.ts`), read at start | 🟢 |
-| Offline mode | Installable site that keeps the last refresh, for mountains without network | Web app manifest and a service worker (allowed on GitHub Pages) caching the app and `latest.json`; the stale state says how old the data is | 🟢 |
+| Offline mode | Installed site that keeps the last refresh, for mountains without network | The web app manifest is done (installable, `public/manifest.webmanifest`); still to do: a service worker (allowed on GitHub Pages) caching the app and `latest.json`; the stale state says how old the data is | 🟢 |
 | Phrase of the day | At the top of the station page, one sentence summing up the resort's day ("Demain, grand beau après 20 cm"), in French, English and Spanish | Rule-based templates over the station's KPIs (no generated text), wording in config | 🟢 |
 | Yesterday's verdict | "On annonçait 12 cm, il en est tombé 9": forecast against what happened, per resort and KPI, and the way to improve the probabilities over time | Keep a **day-to-day history per station per KPI**: for each period, the probability and median value of each refresh, written once the period is over, with the observed outcome; compact per-season files on `gh-pages`, append-only and never rewritten, the base of "Probability calibration". Observations: Météo-France open data (snow stations, nivôses) or a reanalysis | 🟡 |
 | AI connector (MCP) | Much later, not a priority: a connector so that assistants such as Claude can query Bluebird's forecasts and Rewinds. No open-data page is planned before it | An MCP server reading the published JSON; needs hosting outside GitHub Pages (owner's approval first, AGENTS.md §4) | 🔴 |

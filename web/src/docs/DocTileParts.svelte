@@ -1,5 +1,6 @@
 <!--
-  Examples of the page "Lire une tuile" (config/pages.yaml, page `guide`):
+  Drawn examples of the tile parts, visuals of the docs (DocVisual.svelte,
+  visuals `tile_front`, `tile_back`, `time_badges`, `certified`):
     front   an example ranking tile (banner format: podium of the period,
             edge arrow) with numbered marks;
     back    an example explanation (the "?" of an expanded tile, TileBack),
@@ -9,8 +10,8 @@
     certified  the rosette of certified tiles beside its label, then the
             official scale of the first certified KPI with a `scale` display
             (number in the colour of the level, its name), as on its tiles.
-  The marks are explained by the numbered paragraphs of the next section of
-  the page. Static: nothing here is interactive, the drawings are images for
+  The marks are explained by the numbered `steps` of the doc page
+  (config/pages.yaml; pipeline/tests/test_config.py counts them). Static: nothing here is interactive, the drawings are images for
   screen readers (one label), the badge list is a real list.
 -->
 <script lang="ts">
@@ -22,9 +23,9 @@
   import TileArt from '../tiles/parts/TileArt.svelte';
   import BadgeCertified from '../tiles/parts/BadgeCertified.svelte';
   import ReliabilityDots from '../tiles/parts/ReliabilityDots.svelte';
-  import Icon from './Icon.svelte';
+  import Icon from '../components/Icon.svelte';
 
-  let { part }: { part: 'front' | 'back' | 'badges' | 'certified' } = $props();
+  let { part, marks = true }: { part: 'front' | 'back' | 'badges' | 'certified'; marks?: boolean } = $props();
 
   const legend = timeLegend();
   /** The example: the snow tile, this morning. */
@@ -98,7 +99,7 @@
     </div>
   </figure>
 {:else if part === 'back'}
-  <figure class="example" role="img" aria-label={i18n.t('guide.backAlt')}>
+  <figure class="example" class:no-marks={!marks} role="img" aria-label={i18n.t(marks ? 'guide.backAlt' : 'guide.backAltPlain')}>
     <div class="card back">
       <span class="mark close-mark"><span class="help solid">×</span><i class="pin left">9</i></span>
       <p class="eyebrow">{i18n.t('back.eyebrow')}</p>
@@ -152,6 +153,10 @@
 {/if}
 
 <style>
+  .no-marks .pin {
+    display: none;
+  }
+
   .example {
     margin: 4px 0;
   }

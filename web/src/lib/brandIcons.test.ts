@@ -15,6 +15,13 @@ const mark = read('../components/AppLogoMark.svelte');
 const tokens = read('../styles/tokens.css');
 const favicon = read('../../public/favicon.svg');
 const appleSource = read('../../scripts/apple-touch-icon.svg');
+const maskableSource = read('../../scripts/icon-maskable.svg');
+const manifest = JSON.parse(read('../../public/manifest.webmanifest')) as {
+  start_url: string;
+  scope: string;
+  display: string;
+  icons: { src: string; sizes: string; purpose: string }[];
+};
 const indexHtml = read('../../index.html');
 
 /** Every `d="…"` path of a file. */
@@ -29,10 +36,20 @@ describe('brand icons', () => {
     expect(exists('../../public/apple-touch-icon.png')).toBe(true);
   });
 
+  it('make an installable web app: manifest linked, relative to the Pages base, its icons present', () => {
+    expect(indexHtml).toContain('rel="manifest" href="/manifest.webmanifest"');
+    expect(manifest.start_url).toBe('./');
+    expect(manifest.scope).toBe('./');
+    expect(manifest.display).toBe('standalone');
+    const sizes = manifest.icons.map((i) => `${i.sizes} ${i.purpose}`);
+    expect(sizes).toEqual(expect.arrayContaining(['192x192 any', '512x512 any', '512x512 maskable']));
+    for (const icon of manifest.icons) expect(exists(`../../public/${icon.src}`), icon.src).toBe(true);
+  });
+
   it('copy the shapes of the logo mark', () => {
     const shapes = paths(mark);
     expect(shapes).toHaveLength(4);
-    for (const icon of [favicon, appleSource]) {
+    for (const icon of [favicon, appleSource, maskableSource]) {
       expect(paths(icon)).toEqual(shapes);
     }
   });
@@ -43,6 +60,7 @@ describe('brand icons', () => {
       expect(colour).toBeDefined();
       expect(favicon).toContain(`stop-color="${colour}"`);
       expect(appleSource).toContain(`stop-color="${colour}"`);
+      expect(maskableSource).toContain(`stop-color="${colour}"`);
     }
   });
 

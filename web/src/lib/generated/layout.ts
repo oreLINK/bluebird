@@ -111,8 +111,6 @@ export type MinutesPerPoint = number;
  * KPIs whose values explain the choice (chips).
  */
 export type Reasons = string[];
-export type Kpi1 = string;
-export type Min = number;
 /**
  * @minItems 1
  */
@@ -128,12 +126,37 @@ export type Lon = number;
  */
 export type Sections = [SpotSection, ...SpotSection[]];
 export type Id1 = string;
-export type Kpi2 = string;
+export type Kpi1 = string;
 /**
  * value: best value first (the KPI's order); drive: nearest first.
  */
 export type Sort = 'value' | 'drive';
 export type Icon = string;
+/**
+ * @minItems 1
+ * @maxItems 6
+ */
+export type Families =
+  | [AlertFamily]
+  | [AlertFamily, AlertFamily]
+  | [AlertFamily, AlertFamily, AlertFamily]
+  | [AlertFamily, AlertFamily, AlertFamily, AlertFamily]
+  | [AlertFamily, AlertFamily, AlertFamily, AlertFamily, AlertFamily]
+  | [AlertFamily, AlertFamily, AlertFamily, AlertFamily, AlertFamily, AlertFamily];
+export type Id2 = string;
+export type Kpi2 = string;
+/**
+ * Icon name (web/src/components/Icon.svelte).
+ */
+export type Icon1 = string;
+/**
+ * Yellow from this quantity (included).
+ */
+export type Warning = number;
+/**
+ * Red from this quantity (included).
+ */
+export type Danger = number;
 
 /**
  * Schema of ``config/layout.yaml``: home page and tile order, optionally per massif.
@@ -147,6 +170,10 @@ export interface LayoutFile {
    * The Spot page, the site's home (resorts within reach).
    */
   spot?: SpotPage | null;
+  /**
+   * Alert squares of the Spot and station pages, by family.
+   */
+  alerts?: Alerts | null;
 }
 /**
  * Home page: pinned tiles, then tiles ranked by their visibility score.
@@ -256,7 +283,6 @@ export interface SpotPage {
   per_section: PerSection;
   drive: SpotDrive;
   hero: SpotHero;
-  alert?: SpotAlert | null;
   origins: Origins;
   sections: Sections;
 }
@@ -277,13 +303,6 @@ export interface SpotHero {
   free_min: FreeMin;
   minutes_per_point: MinutesPerPoint;
   reasons?: Reasons;
-}
-/**
- * A warning band when a resort within reach reaches `min` on a `scale` KPI.
- */
-export interface SpotAlert {
-  kpi: Kpi1;
-  min: Min;
 }
 /**
  * A starting point offered by the place pill of the Spot page (a city).
@@ -307,9 +326,57 @@ export interface Localized {
  */
 export interface SpotSection {
   id: Id1;
-  kpi: Kpi2;
+  kpi: Kpi1;
   sort: Sort;
   icon: Icon;
   title: Localized;
   subtitle: Localized;
+}
+/**
+ * The alert squares of the Spot and station pages (README.md "Alerts").
+ */
+export interface Alerts {
+  families: Families;
+}
+/**
+ * A family of alerts: one live KPI compared with two thresholds on the chosen day.
+ *
+ * The quantity compared is the one the tile shows: the level of a `scale`, the
+ * median of a `value` display (rounded as shown), the probability (0..1) of a
+ * `percent` or `levels` display. `danger` above `warning` = the higher the
+ * worse; below it = the lower the worse (a cold).
+ */
+export interface AlertFamily {
+  id: Id2;
+  kpi: Kpi2;
+  icon: Icon1;
+  name: Localized1;
+  short: Localized2;
+  warning: Warning;
+  danger: Danger;
+  say: AlertTexts;
+}
+/**
+ * Full name: the alerts window and the accessible labels.
+ */
+export interface Localized1 {
+  fr: Fr;
+  en: En;
+  es: Es;
+}
+/**
+ * Name under the icon of a square, 6 characters at most.
+ */
+export interface Localized2 {
+  fr: Fr;
+  en: En;
+  es: Es;
+}
+/**
+ * The sentence of an alert family at each level, in every language.
+ */
+export interface AlertTexts {
+  none: Localized;
+  warning: Localized;
+  danger: Localized;
 }

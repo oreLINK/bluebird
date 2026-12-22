@@ -85,6 +85,10 @@ The solo tile (values forced band by band over the demo payload, Cauterets, 390 
 |---|---|
 | <img src="screenshots/ranking-light-fr.jpg" width="300" alt="Ranking tile Chains needed on the KPI view"> | <img src="screenshots/expanded-dark-fr.jpg" width="300" alt="Expanded solo tile Chains needed: the scene in the header, then the date, the description and the facts"> |
 
+## Alerts
+
+Family **Access** of `alerts` in `config/layout.yaml` (README.md "Alerts"): warning (yellow) from 25 %, danger (red) from 60 %, on the whole-day period of the day chosen; low reliability lowers a danger to a warning. Shown as squares on the Spot page and the station page (`lib/alerts.ts`); "Aller à la tuile" leads to this KPI's solo tile.
+
 ## Limits
 
 - The road is placed at the base elevation with a standard lapse rate (0.65 °C per 100 m): real roads climb from far below.

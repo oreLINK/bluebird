@@ -9,7 +9,7 @@ describe('lastView', () => {
     for (const [route, tab] of [
       [HOME, 'spot'],
       [KPI, 'kpi'],
-      [{ kind: 'stations' }, 'stations'],
+      [{ kind: 'stations' }, 'menu'],
       [station, 'kpi'],
       [{ kind: 'menu' }, 'menu'],
     ] as const) {
@@ -35,8 +35,15 @@ describe('lastView', () => {
     });
   });
 
+  it('reads the former Stations tab as Menu', () => {
+    expect(readLastView(JSON.stringify({ path: 'stations/', tab: 'stations' }))).toEqual({
+      route: { kind: 'stations' },
+      tab: 'menu',
+    });
+  });
+
   it('opens the start page only from the home address in a fresh entry', () => {
-    const last = { route: station, tab: 'stations' as const };
+    const last = { route: station, tab: 'menu' as const };
     expect(startView(HOME, true, last, 'last')).toEqual(last);
     expect(startView(HOME, true, last, 'spot')).toBeNull();
     expect(startView(HOME, true, last, 'kpi')).toEqual({ route: KPI, tab: 'kpi' });

@@ -158,7 +158,7 @@ and shown with the "data from HH:MM" badge.
 | Styled title `danger_sign` (**turned off**: the tile no longer sets `title_style` and shows its icon and plain title): on `full`, the editorial title ("RISQUE D'" in small capitals after a small yellow danger sign, then "Avalanche" in Sora 800, `splitSignTitle`); on `banner`, the sign before the standard title and a 6px band of hazard stripes under the image; no animation, no extra font | `TileTitleStyled.svelte`, `lib/titleStyles.ts`, `.edge-line` in `TileRanking.svelte`, `--title-sign-*` tokens |
 | Explanation ("?" of the expanded tile), "Sources": Météo-France alone (`source_ids` of the KPI in the payload, derived from the aggregator's `required_datasets`; `kpiSources` in `lib/kpiView.ts`) | `diamond/_payload.py` (`kpi_source_ids`), `TileBack.svelte` |
 | Explanation: "Certifié" box with the link to the official bulletin (new tab), "Que faire selon le niveau ?" (the five steps and their advice), reliability text about the bulletin's freshness (no scenarios line) | `TileBack.svelte`, strings `back.certified*`, `back.scale`, `back.reliabilityHelpOfficial`, `back.newTab` |
-| Page "Lire une tuile", section "Les tuiles certifiées": the rosette and the five levels in their colours with their names, read from this KPI's `steps` (the first certified KPI with a `scale` display) | `components/PageGuide.svelte` (part `certified`), block `certified` in `config/pages.yaml` |
+| Doc "Lire une tuile", page "Les tuiles certifiées": the rosette and the five levels in their colours with their names, read from this KPI's `steps` (the first certified KPI with a `scale` display) | `web/src/docs/DocVisual.svelte` (visual `certified`), page `certified` of the doc `guide` in `config/pages.yaml` |
 | Expanded tile (a tap on the tile): the photo, the place, the leader's level with its step name and the sentence of the step, then every resort of the place with its level in its colour, links to the station pages | `TileRankingExpanded.svelte`, `parts/TileExpanded.svelte`, `lib/stationPage.ts` (`verdictOf`) |
 | Screen readers: "1. Gourette, niveau 4 sur 5, fort" | `tiles/summary.ts` (`a11y.scale`) |
 | Home page: level of the top 3 of the place vs floor 3 / strong 4; level ≥ 4 is an alert, shown right after the bluebird day | `lib/homeFeed.ts`, `visibility` in `kpis.yaml` |
@@ -252,6 +252,10 @@ uv run bluebird run --source meteofrance_bra --kpi avalanche_risk
 uv run bluebird demo                      # synthetic bulletins (demo.py), no key needed
 ```
 
+## Alerts
+
+Family **Avalanche** of `alerts` in `config/layout.yaml` (README.md "Alerts"): warning (yellow) from level 3, danger (red) from level 4 or 5, on the whole-day period of the day chosen; low reliability lowers a danger to a warning. Shown as squares on the Spot page and the station page (`lib/alerts.ts`); "Aller à la tuile" leads to this KPI's solo tile.
+
 ## Limits
 
 - The level does not tell everything: the full bulletin also gives the
@@ -271,6 +275,6 @@ uv run bluebird demo                      # synthetic bulletins (demo.py), no ke
 | Gold | `gold/aggregator_avalanche_risk.py`, `gold/base.py` (`empty_ok`, `result(confidence=…)`) |
 | Status | `runner.py` (`run_gold_kpi`), `diamond/_status.py` |
 | Demo | `demo.py` (`demo_bulletins`) |
-| Site | `web/src/lib/kpiView.ts`, `web/src/lib/photos.ts`, `web/src/lib/stationPage.ts`, `web/src/tiles/parts/TileBack.svelte`, `TileExpanded.svelte`, `TileRanking.svelte`, `TileRankingExpanded.svelte`, `TileFull.svelte`, `TileSolo.svelte`, `TileSoloShare.svelte` and `tileSoloShareRender.ts` (share image: level colour, step pill), `web/src/lib/shareImage.ts`, `TileSoloExpanded.svelte`, `TileOdds.svelte`, `TileRankingRow.svelte`, `web/src/tiles/parts/BadgeCertified.svelte`, `PageGuide.svelte`, `BadgeValue.svelte`, `web/src/styles/tokens.css`, `base.css` |
+| Site | `web/src/lib/kpiView.ts`, `web/src/lib/photos.ts`, `web/src/lib/stationPage.ts`, `web/src/tiles/parts/TileBack.svelte`, `TileExpanded.svelte`, `TileRanking.svelte`, `TileRankingExpanded.svelte`, `TileFull.svelte`, `TileSolo.svelte`, `TileSoloShare.svelte` and `tileSoloShareRender.ts` (share image: level colour, step pill), `web/src/lib/shareImage.ts`, `TileSoloExpanded.svelte`, `TileOdds.svelte`, `TileRankingRow.svelte`, `web/src/tiles/parts/BadgeCertified.svelte`, `web/src/docs/DocVisual.svelte`, `BadgeValue.svelte`, `web/src/styles/tokens.css`, `base.css` |
 | Tests | `pipeline/tests/bronze/test_extractor_meteofrance_bra.py`, `tests/silver/test_transformer_meteofrance_bra.py` (+ `fixtures/meteofrance_bra_66.xml`), `tests/gold/test_avalanche_risk.py` |
 | CI | `.github/workflows/refresh.yml` (secret on the bronze job of this source) |

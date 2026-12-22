@@ -12,8 +12,8 @@ import {
   readSpotOrigin,
   readSpotRadius,
   skiDayOf,
-  spotAlert,
   spotDays,
+  spotFavorites,
   spotHero,
   spotRows,
 } from './spot';
@@ -57,7 +57,6 @@ const spot: SpotPage = {
   per_section: 5,
   drive: { road_factor: 1.3, speed_kmh: 75, fixed_min: 10, round_min: 5 },
   hero: { kpi: 'rating', free_min: 60, minutes_per_point: 15, reasons: ['powder'] },
-  alert: { kpi: 'danger', min: 4 },
   origins: [{ id: 'toulouse', name: text('Toulouse'), ...TOULOUSE }],
   sections: [
     { id: 'best', kpi: 'rating', sort: 'value', icon: 'glass', title: text('Best'), subtitle: text('') },
@@ -165,6 +164,29 @@ describe('rows', () => {
   });
 });
 
+describe('the favourites row', () => {
+  const places = [
+    { massifId: 'pyrenees', id: 'near', position: STATIONS[0]!.position },
+    { massifId: 'pyrenees', id: 'far', position: STATIONS[2]!.position },
+    { massifId: 'alps', id: 'val' },
+  ];
+
+  it('ranks every favourite with a value, beyond the longest drive too', () => {
+    const cards = spotFavorites(spot, KPIS, { pyrenees: payload }, 'today', MORNING, TOULOUSE, places);
+    expect(cards.map((c) => [c.rank, c.stationId, c.item.value])).toEqual([
+      [1, 'far', 99],
+      [2, 'near', 80],
+    ]);
+    expect(cards[0]!.minutes).toBe(reach.all.find((r) => r.station.id === 'far')!.minutes);
+  });
+
+  it('reads the day shown and has no card without the KPI', () => {
+    const tomorrow = spotFavorites(spot, KPIS, { pyrenees: payload }, 'tomorrow', MORNING, TOULOUSE, places);
+    expect(tomorrow.map((c) => c.stationId)).toEqual(['near', 'far']);
+    expect(spotFavorites(spot, [powder], { pyrenees: payload }, 'today', MORNING, TOULOUSE, places)).toEqual([]);
+  });
+});
+
 describe('the spot of the day', () => {
   it('takes the best value once the drive is counted', () => {
     // mid: 90 − (drive − 60) / 15; near: 80 − ... : mid still wins by far.
@@ -177,15 +199,6 @@ describe('the spot of the day', () => {
     const close = structuredClone(payload) as MassifDaily;
     close.kpis.rating!.periods[0] = day('2026-12-16', { near: 88, mid: 90, far: 99 }) as never;
     expect(spotHero(spot, KPIS, close, '2026-12-16', MORNING, reach.within)?.card.stationId).toBe('near');
-  });
-});
-
-describe('the warning band', () => {
-  it('names the resorts within reach at the level or more', () => {
-    const alert = spotAlert(spot, KPIS, payload, '2026-12-16', MORNING, reach.within);
-    expect(alert?.step.value).toBe(4);
-    expect(alert?.stationIds).toEqual(['mid']);
-    expect(spotAlert(spot, KPIS, payload, '2026-12-17', MORNING, reach.within)).toBeNull();
   });
 });
 

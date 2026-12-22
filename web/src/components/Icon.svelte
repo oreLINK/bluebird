@@ -73,6 +73,30 @@
   {:else if name === 'clock'}
     <circle cx="12" cy="12" r="9" />
     <path d="M12 7.5V12l3 2" />
+  {:else if name === 'star'}
+    <!-- A five-pointed star (favourites). -->
+    <path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" />
+  {:else if name === 'doc'}
+    <!-- A page with a folded corner and lines (the docs of the Menu). -->
+    <path d="M6 3h8l4 4v14H6z" />
+    <path d="M14 3v4h4M9 12h6M9 16h6" />
+  {:else if name === 'shield'}
+    <!-- A shield with a tick (nothing collected). -->
+    <path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" />
+    <path d="m9 12 2 2 4-4" />
+  {:else if name === 'device'}
+    <!-- A phone (settings kept on the device). -->
+    <rect x="7" y="2.5" width="10" height="19" rx="2" />
+    <path d="M11 18h2" />
+  {:else if name === 'trash'}
+    <!-- A bin (delete the stored settings). -->
+    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+  {:else if name === 'avalanche'}
+    <!-- A slope with snow blocks breaking off its top (alert family). -->
+    <path d="M2.5 20 9 8.5l4 5.8 2.8-3.6 5.7 9.3Z" />
+    <circle cx="15.5" cy="4.6" r="1.3" />
+    <circle cx="19" cy="7.2" r="1" />
+    <circle cx="12" cy="3.6" r="0.9" />
   {:else if name === 'alert'}
     <path d="M12 3.5 21.5 20h-19Z" />
     <path d="M12 10v4.5M12 17.5v.01" />

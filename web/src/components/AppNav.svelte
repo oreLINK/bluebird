@@ -1,11 +1,11 @@
 <!--
   The site's navigation between its views (lib/routes.ts `TAB_ROUTES`): Spot
-  (the home page), KPI (the rankings), Stations (the list of resorts),
-  Search, Menu (settings and pages). Real links (`<a href>`), so every view
+  (the home page), KPI (the rankings), Search, Menu (all the resorts,
+  settings and pages). Real links (`<a href>`), so every view
   has its address.
 
   Below 1024 px, a Liquid Glass bar floats at the bottom, centred: one capsule
-  with the four tabs (icon and label) and, just beside it, the search as a
+  with the three tabs (icon and label) and, just beside it, the search as a
   round button. A glass lens sits under the current tab; choosing another tab
   sends it there like a drop of liquid glass (`bubble`: it lifts, stretches
   along the way, overshoots a little and settles, the new icon pops), and a
@@ -17,7 +17,7 @@
   reduced motion.
 
   From 1024 px, a glass rail on the left: Search (⌘K / Ctrl K), Spot, KPI,
-  Stations, Menu, then a button folding it to its icons (`narrow`, bound by
+  Menu, then a button folding it to its icons (`narrow`, bound by
   App.svelte to move the page).
 -->
 <script lang="ts">
@@ -48,20 +48,18 @@
   const LABELS: Record<NavTab, MessageKey> = {
     spot: 'nav.spot',
     kpi: 'nav.kpi',
-    stations: 'nav.stations',
     search: 'nav.search',
     menu: 'nav.menu',
   };
   const ICONS: Record<NavTab, string> = {
     spot: 'compass',
     kpi: 'podium',
-    stations: 'mountain',
     search: 'search',
     menu: 'menu',
   };
   /** Tabs of the capsule; the search is a button of its own. */
-  const BAR_TABS: NavTab[] = ['spot', 'kpi', 'stations', 'menu'];
-  const RAIL_TABS: NavTab[] = ['search', 'spot', 'kpi', 'stations', 'menu'];
+  const BAR_TABS: NavTab[] = ['spot', 'kpi', 'menu'];
+  const RAIL_TABS: NavTab[] = ['search', 'spot', 'kpi', 'menu'];
 
   let mac = $state(true);
   /** The tab the shrunk capsule keeps: the current one, Spot while searching. */
@@ -317,13 +315,13 @@
     flex: 0 0 var(--nav-h-compact);
   }
 
-  /* The glass lens under the current tab (four equal tabs: a quarter each). */
+  /* The glass lens under the current tab (three equal tabs: a third each). */
   .lens {
     position: absolute;
     top: 4px;
     bottom: 4px;
     left: 4px;
-    width: calc((100% - 8px) / 4);
+    width: calc((100% - 8px) / 3);
     border-radius: 999px;
     background: var(--nav-active);
     box-shadow:

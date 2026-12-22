@@ -75,6 +75,9 @@ a {
  * --tile-front-h is derived to keep that true.
  */
 :root {
+  --doc-visual-h: 25rem; /* the visual of a doc page (docs/PageDoc.svelte) */
+  --doc-visual-short-h: 14rem; /* a small visual above a long list of steps */
+  --doc-visual-install-h: 21rem; /* the phone of the install doc, under its toggles */
   --tile-solo-h: 10.75rem; /* every `solo` tile (station page) and every `compact` tile: head, value, two lines */
   --tile-compact-h: var(--tile-solo-h);
   --tile-gap: 18px; /* between tiles, both ways (App.svelte .tiles) */
@@ -84,6 +87,8 @@ a {
      the image band (its head and leader) takes the rest */
   --tile-banner-rows-h: 7rem;
   --tile-banner-h: calc(var(--tile-front-h) - var(--tile-banner-rows-h));
+  /* The alert squares (AlertSquares.svelte): square, at most this wide. */
+  --alert-square: 4.25rem;
   /* Spot page (PageSpot.svelte): the cards of a row (a photo, scrolled
      sideways) and the "spot of the day" above them. */
   --tile-spot-w: 16.75rem;
@@ -174,6 +179,21 @@ a {
  * `--scale-swatch` is the small sample of a level (gauge of the expanded solo tile): set
  * on every level, so a swatch never inherits the fill of its tile.
  */
+/* Alert levels (lib/alerts.ts, tiles/alerts/): a square, a dot, a chip or a
+   gauge segment reads --alert-bg and --alert-ink. */
+[data-alert='none'] {
+  --alert-bg: var(--alert-none-bg);
+  --alert-ink: var(--alert-none-ink);
+}
+[data-alert='warning'] {
+  --alert-bg: var(--alert-warning-bg);
+  --alert-ink: var(--alert-warning-ink);
+}
+[data-alert='danger'] {
+  --alert-bg: var(--alert-danger-bg);
+  --alert-ink: var(--alert-danger-ink);
+}
+
 [data-scale='danger-1'] {
   --scale-bg: var(--danger-1-bg);
   --scale-ink: var(--danger-1-ink);

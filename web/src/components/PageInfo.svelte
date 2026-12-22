@@ -4,8 +4,6 @@
     data_sources   attribution of every enabled source (config/sources.yaml)
     photo_credits  credit of every banner photo (assets/photos/credits.yaml)
     local_data     settings stored on the device, with a button to delete them
-    tile_front, tile_back, time_badges, certified
-                   examples of the page "Lire une tuile" (PageGuide.svelte)
     service_*      status of the last refresh (PageStatus.svelte)
   Open while the address names the page (`/<page id>/`, lib/router.svelte.ts).
 -->
@@ -17,7 +15,6 @@
   import PagePrivacyData from './PagePrivacyData.svelte';
   import PageStatus, { type ServiceBlock, type ServiceContext } from './PageStatus.svelte';
   import AppSheet from './AppSheet.svelte';
-  import PageGuide from './PageGuide.svelte';
 
   let { page, service }: { page: Page; service: ServiceContext } = $props();
 
@@ -68,14 +65,6 @@
         {/if}
       {:else if section.block === 'local_data'}
         <PagePrivacyData />
-      {:else if section.block === 'tile_front'}
-        <PageGuide part="front" />
-      {:else if section.block === 'tile_back'}
-        <PageGuide part="back" />
-      {:else if section.block === 'time_badges'}
-        <PageGuide part="badges" />
-      {:else if section.block === 'certified'}
-        <PageGuide part="certified" />
       {:else if section.block?.startsWith('service_')}
         <PageStatus block={section.block as ServiceBlock} context={service} />
       {/if}

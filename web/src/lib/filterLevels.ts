@@ -2,15 +2,18 @@
  * Filter levels of the filter bar, Spotify-style (unit-tested).
  *
  * The selection is a path: `[]` (home), `['snow']`, `['snow', 'snowfall']`,
- * `['snow', 'snowfall', 'd0']`, `['snow', 'snowfall', 'd0', 'morning']`.
- * Level 1 is a filter of config/filters.yaml; the next levels are the
- * `levels` of that filter, built-in kinds:
+ * `['snow', 'snowfall', 'morning']`. Level 1 is a filter of
+ * config/filters.yaml; the next levels are the `levels` of that filter,
+ * built-in kinds:
  *   subcategory  sub-category of the filter (its `subcategories`); skipped
  *         (no chip, no path item) when fewer than two have tiles
- *   day   ski day of the tile (`d0` today, `d1` tomorrow; `days` labels of
- *         config/periods.yaml)
  *   slot  time slot of the tile (periods without `native_window`, `chip`
- *         labels); whole-day tiles are under no slot.
+ *         labels) on the day of the toggle; whole-day tiles are under no slot.
+ * The day is not a level: the day toggle of the floating row (`day`, 0 today,
+ * 1 tomorrow; components/PickerDay.svelte) chooses it. Today keeps the clock
+ * (today's whole day, then tonight, then tomorrow's once today's is over);
+ * tomorrow opens every tile on tomorrow's whole day (or the same period
+ * tomorrow on the home and mood pages).
  *   mood_group, mood  the two levels of the Mood filter (`moods`): a
  *         sub-mood (Sur place, En route) then a mood (Freerider…). The page
  *         shows every KPI of the chosen mood(s), ordered by the visibility
@@ -89,7 +92,6 @@ export interface FilterState {
 interface LevelContext {
   refDay: string;
   periods: Period[];
-  days: Localized[];
   subcategories: NonNullable<Filter['subcategories']>;
 }
 
@@ -118,13 +120,6 @@ export const LEVEL_KINDS: Record<Exclude<LevelKind, MoodLevelKind>, LevelKindSpe
     match: (instance, id, ctx) =>
       ctx.subcategories.find((g) => g.id === id)?.kpis.includes(kpiOf(instance) ?? '') ?? false,
   },
-  day: {
-    options: (instances, ctx) =>
-      ctx.days.flatMap((name, offset) =>
-        instances.some((i) => dayId(i, ctx) === `d${offset}`) ? [{ id: `d${offset}`, name }] : [],
-      ),
-    match: (instance, id, ctx) => dayId(instance, ctx) === id,
-  },
   slot: {
     options: (instances, ctx) =>
       ctx.periods.flatMap((p) =>
@@ -146,7 +141,10 @@ const chip = (filter: Filter, pressed: boolean): FilterChip => ({
   pressed,
 });
 
-/** What the filter bar and the page show for a selection path. */
+/** The day of the toggle: 0 today, 1 tomorrow. */
+export type DayOffset = 0 | 1;
+
+/** What the filter bar and the page show for a selection path, on the day of the toggle. */
 export function filterState(
   path: string[],
   filters: Filter[],
@@ -155,22 +153,46 @@ export function filterState(
   now: number,
   home: HomeOptions = {},
   periods: Period[] = periodsFile.periods,
-  days: Localized[] = periodsFile.days ?? [],
+  day: DayOffset = 0,
 ): FilterState {
-  const state = filterSelection(path, filters, resolved, payload, now, home, periods, days);
+  const selection = filterSelection(path, filters, resolved, payload, now, home, periods, day);
   const all = expandTiles(resolved, payload, now, periods);
-  // A time slot chosen in the bar: the tiles open on it. A day chosen (a day
-  // chip, or a sub-mood for tomorrow only): on that day's whole day.
+  const refDay = payload ? referenceDay(payload, now) : '';
+  const state =
+    day === 1 && payload ? { ...selection, instances: onDay(selection.instances, all, refDay, day, periods) } : selection;
+  // A time slot chosen in the bar: the tiles open on it. Tomorrow chosen (the
+  // toggle, or a sub-mood for tomorrow only): on tomorrow's whole day.
   // Otherwise by the clock: today's whole day, then tonight, then tomorrow.
   const pressed = (id: string) => state.chips.some((c) => c.pressed && c.id === id);
   const exact = periods.some((p) => !p.native_window && pressed(p.id));
   const dayChosen =
-    days.some((_, offset) => pressed(`d${offset}`)) ||
-    filters.some((f) => (f.moods ?? []).some((g) => g.tomorrow_only && pressed(g.id)));
+    day === 1 || filters.some((f) => (f.moods ?? []).some((g) => g.tomorrow_only && pressed(g.id)));
   return {
     ...state,
     decks: stackTiles(state.instances, all, periods, { exact, byClock: !dayChosen }),
   };
+}
+
+/**
+ * The instances moved to a day: each one's tile on the same period that day,
+ * else on its first day-grain period that day; a tile without either is left
+ * out, a Rewind tile (no period) kept.
+ */
+function onDay(
+  instances: TileInstance[],
+  all: TileInstance[],
+  refDay: string,
+  day: DayOffset,
+  periods: Period[],
+): TileInstance[] {
+  const that = (i: TileInstance) => !!i.slot && daysBetween(refDay, i.slot.skiDay) === day;
+  return instances.flatMap((instance) => {
+    if (!instance.slot || that(instance)) return [instance];
+    const candidates = all.filter((i) => i.tileId === instance.tileId && that(i));
+    const same = candidates.find((i) => i.slot?.periodId === instance.slot?.periodId);
+    const moved = same ?? candidates.find((i) => isDayGrain(i, periods));
+    return moved ? [moved] : [];
+  });
 }
 
 function filterSelection(
@@ -181,7 +203,7 @@ function filterSelection(
   now: number,
   home: HomeOptions = {},
   periods: Period[] = periodsFile.periods,
-  days: Localized[] = periodsFile.days ?? [],
+  day: DayOffset = 0,
 ): Omit<FilterState, 'decks'> {
   const bar = usableFilters(filters, resolved);
   const topic = bar.find((f) => f.id === path[0]);
@@ -198,9 +220,12 @@ function filterSelection(
   const ctx: LevelContext = {
     refDay: payload ? referenceDay(payload, now) : '',
     periods,
-    days,
     subcategories: topic.subcategories ?? [],
   };
+  // Tomorrow: the tiles of tomorrow only. Today: today's time slots at the slot
+  // level, but the whole days of both (the clock opens tomorrow's once today's is over).
+  const onTheDay = (i: TileInstance) => !i.slot || dayId(i, ctx) === `d${day}`;
+  if (day === 1) instances = instances.filter(onTheDay);
   const kept = [topic.id];
   const chips = [chip(topic, true)];
   let slotChosen = false;
@@ -210,7 +235,7 @@ function filterSelection(
     const options =
       kind === 'subcategory'
         ? ctx.subcategories.filter((g) => tiles.some((t) => g.kpis.includes(t.kpis[0]?.id ?? '')))
-        : spec.options(instances, ctx);
+        : spec.options(instances.filter(onTheDay), ctx);
     if (kind === 'subcategory' && options.length < 2) continue; // a single sub-category: skipped
     const level = kept.length + 1;
     const chosen = options.find((o) => o.id === path[kept.length]);
@@ -220,7 +245,7 @@ function filterSelection(
       );
       break;
     }
-    instances = instances.filter((i) => spec.match(i, chosen.id, ctx));
+    instances = instances.filter((i) => spec.match(i, chosen.id, ctx) && (kind !== 'slot' || onTheDay(i)));
     if (kind === 'subcategory') {
       const subcategory = ctx.subcategories.find((g) => g.id === chosen.id);
       tiles = tiles.filter((t) => subcategory?.kpis.includes(t.kpis[0]?.id ?? ''));

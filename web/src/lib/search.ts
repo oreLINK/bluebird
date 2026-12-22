@@ -7,7 +7,8 @@
  *   KPI       enabled live KPIs of a shown filter → its filter, tile spotlighted
  *   station   every station → its station page; every ski area (domaine) →
  *             its page, grouped with the stations
- *   page      every page of config/pages.yaml and each section → the page,
+ *   page      every doc and each of its pages → the doc on that page; every
+ *             page of config/pages.yaml and each section → the page,
  *             scrolled to the section
  *   setting   appearance (System, Light, Dark) and language → applied at once,
  *             then the Menu view with the setting spotlighted
@@ -15,7 +16,7 @@
  * The last ten results chosen are kept on the device (preference `recent`,
  * lib/prefs.ts) and shown while the field is empty.
  */
-import type { Filter, Kpi, Massif, Page, SiteSkiArea, SiteStation } from './config';
+import type { Doc, Filter, Kpi, Massif, Page, SiteSkiArea, SiteStation } from './config';
 import { LOCALES, LOCALE_NAMES, type Locale, type Localized, type MessageKey, translate } from './i18n/core';
 import { searchKey } from './stationPage';
 import { THEMES, THEME_ICONS, type ThemeChoice } from './theme';
@@ -79,6 +80,8 @@ export interface IndexInput {
   stations: SiteStation[];
   massifs: Massif[];
   pages: Page[];
+  /** The docs of the Menu: each doc, and each of its pages. */
+  docs?: Doc[];
   /** Ski areas (domaines): their page, found by their name. */
   skiAreas?: SiteSkiArea[];
 }
@@ -90,6 +93,7 @@ export function buildSearchIndex({
   stations,
   massifs,
   pages,
+  docs = [],
   skiAreas = [],
 }: IndexInput): SearchEntry[] {
   const entries: SearchEntry[] = [];
@@ -164,6 +168,29 @@ export function buildSearchIndex({
     });
   }
 
+  for (const doc of docs) {
+    entries.push({
+      key: `page:${doc.id}`,
+      kind: 'page',
+      label: doc.title,
+      sub: each((l) => translate(l, 'search.doc')),
+      terms: [],
+      icon: 'doc',
+      target: { kind: 'page', page: doc.id },
+    });
+    // A doc per phone and browser (`platforms`) is found by its title only.
+    for (const page of doc.pages ?? []) {
+      entries.push({
+        key: `page:${doc.id}#${page.id}`,
+        kind: 'page',
+        label: page.title,
+        sub: doc.title,
+        terms: [],
+        icon: 'doc',
+        target: { kind: 'page', page: doc.id, section: page.id },
+      });
+    }
+  }
   for (const page of pages) {
     entries.push({
       key: `page:${page.id}`,

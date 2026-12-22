@@ -87,6 +87,10 @@ The solo tile (values forced band by band over the demo payload, Cauterets, 390 
 |---|---|
 | <img src="screenshots/ranking-light-fr.jpg" width="300" alt="Ranking tile Wind chill on the KPI view"> | <img src="screenshots/expanded-dark-fr.jpg" width="300" alt="Expanded solo tile Wind chill: the scene in the header, then the date, the description and the facts"> |
 
+## Alerts
+
+Family **Cold** of `alerts` in `config/layout.yaml` (README.md "Alerts"): warning (yellow) from −15 °C, danger (red) from −28 °C, on the whole-day period of the day chosen; low reliability lowers a danger to a warning. Shown as squares on the Spot page and the station page (`lib/alerts.ts`); "Aller à la tuile" leads to this KPI's solo tile.
+
 ## Limits
 
 - The scale is Environment Canada's; the felt temperature uses the mean wind, without gusts.

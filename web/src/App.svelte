@@ -4,6 +4,7 @@
   import PageMenu from './components/PageMenu.svelte';
   import PageSearch from './components/PageSearch.svelte';
   import PageStations from './components/PageStations.svelte';
+  import PageFavorites from './components/PageFavorites.svelte';
   import AppSeason from './components/AppSeason.svelte';
   import Icon from './components/Icon.svelte';
   import PageInfo from './components/PageInfo.svelte';
@@ -12,9 +13,15 @@
   import PageSpot from './components/PageSpot.svelte';
   import TileSoloExpanded from './tiles/solo/TileSoloExpanded.svelte';
   import TileRankingExpanded from './tiles/ranking/TileRankingExpanded.svelte';
+  import AlertsExpanded from './tiles/alerts/AlertsExpanded.svelte';
+  import { type FamilyAlerts, stationAlerts } from './lib/alerts';
+  import { dayChoice } from './lib/dayChoice.svelte';
   import { soloTiles } from './lib/stationPage';
   import {
     areaPlace,
+    docs,
+    firstVisitDoc,
+    kpis as allKpis,
     filters,
     layout,
     massifs,
@@ -30,11 +37,15 @@
     tilesForMassif,
   } from './lib/config';
   import { readGeoMassif } from './lib/geoLevels';
+  import { favorites } from './lib/favorites.svelte';
   import { type MassifDaily, type ServiceStatus, loadMassif, loadStatus } from './lib/data';
   import { i18n } from './lib/i18n/i18n.svelte';
   import { readLastView, readStartPage, startView, writeLastView } from './lib/lastView';
-  import { type LatLon, nearestMassif, readSpotOrigin } from './lib/spot';
+  import { type LatLon, SPOT_DAYS, type SpotDay, nearestMassif, readSpotOrigin, skiDayOf } from './lib/spot';
   import { readPref, writePref } from './lib/prefs';
+  import { INTRO_DONE, docPageIndex, offersIntro } from './lib/docs';
+  import PageDoc from './docs/PageDoc.svelte';
+  import DocPrompt from './docs/DocPrompt.svelte';
   import { router, sheets } from './lib/router.svelte';
   import { HOME, type NavTab, TAB_ROUTES, sameRoute, tabOf } from './lib/routes';
   import { SCROLL_OPTIONS, type ScrollState, nextScrollState } from './lib/compactHeader';
@@ -78,11 +89,21 @@
    * Where a search result leads, once its view is on screen: a KPI's tile
    * (found among the tiles of its filter) or an element by id (a setting).
    */
-  let spotlight = $state<{ kpi: string } | { id: string } | null>(null);
+  let spotlight = $state<{ kpi: string } | { id: string } | { solo: string } | null>(null);
   /** The expanded solo tile of the station page (TileSoloExpanded.svelte), if open. */
   let zoom = $state<{ tile: number; panel: number; from: DOMRect } | null>(null);
   /** The expanded ranking tile (TileRankingExpanded.svelte), if open: its tile id. */
   let rankZoom = $state<{ id: string; panel: number; from: DOMRect } | null>(null);
+  /**
+   * The alerts window (AlertsExpanded.svelte), if open: on the Spot page the
+   * families over the resorts within reach (as the page computed them), on a
+   * station page the station's (computed here, they follow the day).
+   */
+  let alertZoom = $state<
+    | { kind: 'spot'; focus: string; from: DOMRect; summary: FamilyAlerts[]; day: SpotDay; scope: string }
+    | { kind: 'station'; focus: string; from: DOMRect }
+    | null
+  >(null);
   let status = $state<Status>('loading');
   let payload = $state<MassifDaily | null>(null);
   let serviceStatus = $state<ServiceStatus | null>(null);
@@ -162,12 +183,40 @@
   const resolvedTiles = $derived(tilesForMassif(massifId));
   /** A full-window page is open (`/<page id>/` in the address): the page behind is inert. */
   const sheetOpen = $derived(pages.some((p) => p.id === sheets.current));
+  /** A doc is open (`/<doc id>/`): full window, over the bars too. */
+  const docOpen = $derived(docs.some((d) => d.id === sheets.current));
+  /** The page a doc opens on (a search result names one), else its first. */
+  let docStart = $state(0);
+  /** The answer to the first-visit prompt (pref `intro`). */
+  let introAnswer = $state(readPref('intro'));
+  /** The prompt waits a moment after the first paint, so the page shows first. */
+  let introReady = $state(false);
+  $effect(() => {
+    const timer = setTimeout(() => (introReady = true), 1200);
+    return () => clearTimeout(timer);
+  });
+  const showIntro = $derived(introReady && offersIntro(introAnswer, router.route, firstVisitDoc));
+
+  function answerIntro(yes: boolean) {
+    introAnswer = INTRO_DONE;
+    writePref('intro', INTRO_DONE);
+    if (yes && firstVisitDoc) {
+      docStart = 0;
+      router.openPage(firstVisitDoc.id);
+    }
+  }
   /** Chips of the filter bar and tiles of the page for the chosen filters (home: lib/homeFeed.ts). */
   const filtered = $derived(
-    filterState(filterPath, filters, resolvedTiles, payload, now, {
-      config: layout.home,
-      rankAt,
-    }),
+    filterState(
+      filterPath,
+      filters,
+      resolvedTiles,
+      payload,
+      now,
+      { config: layout.home, rankAt },
+      undefined,
+      dayChoice.value === 'tomorrow' ? 1 : 0,
+    ),
   );
   const visibleTiles = $derived(filtered.tiles);
   /** The Rewind of the chosen filter: its tiles do not depend on the live forecasts. */
@@ -291,15 +340,61 @@
   );
   const routePage = $derived.by(() => {
     const route = router.route;
-    return route.kind === 'page' ? pages.find((p) => p.id === route.page) : undefined;
+    return route.kind === 'page' ? (pages.find((p) => p.id === route.page) ?? docs.find((d) => d.id === route.page)) : undefined;
   });
 
   /** The station page: the massif of its resort is the one loaded. */
   const onStation = $derived((router.view.kind === 'station' || router.view.kind === 'area') && !!routeStation);
+  /**
+   * The payloads of the other massifs of the favourites, for the Spot page's
+   * row of favourites (lib/favorites.svelte.ts): loaded once each while the
+   * Spot page is shown, never required (a failure leaves their cards out).
+   */
+  let favoritePayloads = $state<Record<string, MassifDaily>>({});
+  $effect(() => {
+    if (router.view.kind !== 'home') return;
+    const wanted = new Set(favorites.keys.map((key) => key.split('/')[0] ?? '').filter(Boolean));
+    for (const id of wanted) {
+      if (id === spotMassif || id in favoritePayloads) continue;
+      loadMassif(id)
+        .then((result) => {
+          if (result) favoritePayloads = { ...favoritePayloads, [id]: result };
+        })
+        .catch((error: unknown) => console.error(error));
+    }
+  });
+
   const dataMassif = $derived(routeStation?.massifId ?? (router.view.kind === 'home' ? spotMassif : massifId));
   const stationTileList = stationTiles();
   const solos = $derived(routeStation ? soloTiles(stationTileList, payload, routeStation.id, now) : []);
   const zoomed = $derived(zoom ? solos[zoom.tile] : undefined);
+  /** The days a station page can show (its tiles have panels on them), and the day shown. */
+  const stationDays = $derived<SpotDay[]>(
+    payload
+      ? SPOT_DAYS.filter((d) => {
+          const day = skiDayOf(payload!, d, now);
+          return solos.some((s) => s.panels.some((p) => p.slot.skiDay === day));
+        })
+      : [...SPOT_DAYS],
+  );
+  const stationDay = $derived<SpotDay>(
+    stationDays.includes(dayChoice.value) ? dayChoice.value : (stationDays[0] ?? 'today'),
+  );
+  const stationSkiDay = $derived(payload ? skiDayOf(payload, stationDay, now) : undefined);
+  /** The alerts of the station page: the resort, or the worst station of a ski area. */
+  const routeAlerts = $derived(
+    payload && routeStation && stationSkiDay && layout.alerts
+      ? stationAlerts(
+          layout.alerts.families,
+          allKpis,
+          payload,
+          stationSkiDay,
+          now,
+          routeMembers.length ? routeMembers.map((m) => m.id) : [routeStation.id],
+        )
+      : [],
+  );
+  const shortNameOf = (id: string) => siteStations.find((s) => s.id === id)?.shortName ?? id;
   const rankZoomed = $derived(rankZoom ? decks.find((d) => d.id === rankZoom?.id && d.panels.length > 0) : undefined);
 
   // Another view: the expanded tile closes.
@@ -307,6 +402,7 @@
     void router.view;
     zoom = null;
     rankZoom = null;
+    alertZoom = null;
   });
 
   // An address naming a station or a page the site does not have: the home page.
@@ -378,6 +474,7 @@
     const views: Partial<Record<string, string>> = {
       kpi: i18n.t('nav.kpi'),
       stations: i18n.t('stations.title'),
+      favorites: i18n.t('favorites.title'),
       search: i18n.t('search.title'),
       menu: i18n.t('menu.title'),
     };
@@ -394,7 +491,7 @@
   function choose(target: SearchTarget) {
     switch (target.kind) {
       case 'station':
-        lastTab = 'stations';
+        lastTab = 'menu';
         router.go(placeRoute(target.massif, target.station));
         break;
       case 'kpi':
@@ -403,7 +500,13 @@
         spotlight = { kpi: target.kpi };
         router.go(TAB_ROUTES.kpi);
         break;
-      case 'page':
+      case 'page': {
+        const doc = docs.find((d) => d.id === target.page);
+        if (doc) {
+          docStart = docPageIndex(doc, target.section);
+          router.openPage(target.page);
+          break;
+        }
         router.openPage(target.page);
         if (target.section) {
           const id = `${target.page}-${target.section}`;
@@ -411,6 +514,7 @@
           setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: smooth() }), 420);
         }
         break;
+      }
       case 'theme':
         theme.set(target.theme);
         spotlight = { id: 'menu-theme' };
@@ -435,6 +539,10 @@
     if ('id' in target) {
       if (view !== 'menu') return;
       id = target.id;
+    } else if ('solo' in target) {
+      // A family of the alerts: its tile on the station page.
+      if (!onStation || status === 'loading') return;
+      id = solos.find((s) => s.kpi.id === target.solo)?.tile.id;
     } else {
       if (view !== 'kpi' || (showsLive && status === 'loading')) return;
       id = decks.find((d) => d.panels.length > 0 && d.kpis.some((k) => k.id === target.kpi))?.id;
@@ -460,6 +568,19 @@
     }
   }
 
+  /** The KPI of an alert family. */
+  const familyKpiId = (familyId: string) => layout.alerts?.families.find((f) => f.id === familyId)?.kpi;
+
+  /** A resort of the Spot alerts window: its page, on the family's tile. */
+  function goToAlert(stationId: string, familyId: string) {
+    const station = siteStations.find((s) => s.id === stationId);
+    const kpi = familyKpiId(familyId);
+    alertZoom = null;
+    if (!station) return;
+    if (kpi) spotlight = { solo: kpi };
+    router.go(placeRoute(station.massifId, station.id));
+  }
+
   function selectFilter(key: string) {
     const chip = filtered.chips.find((c) => c.key === key);
     if (!chip) return;
@@ -474,7 +595,7 @@
 <div
   class="page"
   class:narrow={railNarrow}
-  inert={sheetOpen || !!zoomed || !!rankZoomed}
+  inert={sheetOpen || docOpen || !!zoomed || !!rankZoomed || !!alertZoom}
 >
   <AppHeader
     filters={filtered.chips}
@@ -487,7 +608,7 @@
     overPhoto={onStation}
     station={onStation ? routeStation : null}
     stationShown={onStation && !stationHeading}
-    onback={onStation ? () => router.back(TAB_ROUTES[tab]) : undefined}
+    onback={onStation || view === 'stations' || view === 'favorites' ? () => router.back(TAB_ROUTES[tab]) : undefined}
   />
 
   {#key viewKey}
@@ -500,6 +621,12 @@
       members={routeMembers}
       {solos}
       {status}
+      alerts={routeAlerts}
+      day={stationDay}
+      days={stationDays}
+      skiDay={stationSkiDay}
+      ondaychange={(day) => (dayChoice.value = day)}
+      onalerts={(focus, from) => (alertZoom = { kind: 'station', focus, from })}
       onretry={() => attempt++}
       onopen={(tile, panel, from) => (zoom = { tile, panel, from })}
       onheading={(visible) => (stationHeading = visible)}
@@ -507,6 +634,7 @@
   {:else if view === 'home' && spotConfig && spotFrom}
     <PageSpot
       {payload}
+      payloads={favoritePayloads}
       {status}
       {now}
       from={spotFrom}
@@ -517,9 +645,12 @@
       {locateError}
       onretry={() => attempt++}
       onorigin={chooseOrigin}
+      onalerts={(open) => (alertZoom = { kind: 'spot', ...open })}
     />
   {:else if view === 'stations'}
     <PageStations />
+  {:else if view === 'favorites'}
+    <PageFavorites />
   {:else if view === 'search'}
     <PageSearch onchoose={choose} ontyping={(value) => (typing = value)} />
   {:else if view === 'menu'}
@@ -605,7 +736,7 @@
   Menu), not over an expanded tile; on a phone it is drawn above the page
   sheet.
 -->
-<div class="nav-layer" class:over-sheet={sheetOpen} inert={!!zoomed || !!rankZoomed}>
+<div class="nav-layer" class:over-sheet={sheetOpen} inert={docOpen || !!zoomed || !!rankZoomed || !!alertZoom}>
   <AppNav {tab} {compact} {typing} bind:narrow={railNarrow} />
 </div>
 
@@ -631,9 +762,61 @@
   />
 {/if}
 
+{#if alertZoom?.kind === 'spot'}
+  <AlertsExpanded
+    from={alertZoom.from}
+    day={alertZoom.day}
+    focus={alertZoom.focus}
+    scope={alertZoom.scope}
+    nameOf={shortNameOf}
+    spot={alertZoom.summary}
+    ongo={goToAlert}
+    onclose={() => (alertZoom = null)}
+  />
+{:else if alertZoom?.kind === 'station' && routeStation}
+  <AlertsExpanded
+    from={alertZoom.from}
+    day={stationDay}
+    focus={alertZoom.focus}
+    scope={i18n.t(stationDay === 'today' ? 'spot.today' : 'spot.tomorrow')}
+    nameOf={shortNameOf}
+    station={{
+      name: routeStation.shortName ?? routeStation.id,
+      alerts: routeAlerts,
+      tileOf: (kpiId) => {
+        const solo = solos.find((s) => s.kpi.id === kpiId);
+        return solo ? i18n.pick(solo.tile.title ?? solo.kpi.name) : undefined;
+      },
+    }}
+    ontile={(familyId) => {
+      const kpi = familyKpiId(familyId);
+      if (kpi) spotlight = { solo: kpi };
+    }}
+    onclose={() => (alertZoom = null)}
+  />
+{/if}
+
 {#each pages as page (page.id)}
   <PageInfo {page} service={serviceContext} />
 {/each}
+
+{#each docs as doc (doc.id)}
+  <PageDoc
+    {doc}
+    open={sheets.current === doc.id}
+    start={docStart}
+    {payload}
+    {now}
+    onclose={() => {
+      docStart = 0;
+      sheets.close();
+    }}
+  />
+{/each}
+
+{#if showIntro && firstVisitDoc && !zoomed && !rankZoomed && !alertZoom}
+  <DocPrompt doc={firstVisitDoc} onanswer={answerIntro} />
+{/if}
 
 <style>
   /* Room for the bottom bar under the last tile; beside the side rail on wide screens. */

@@ -34,7 +34,7 @@ export interface LastView {
   tab: NavTab;
 }
 
-const TABS: readonly NavTab[] = ['spot', 'kpi', 'stations', 'search', 'menu'];
+const TABS: readonly NavTab[] = ['spot', 'kpi', 'search', 'menu'];
 
 /** Whether a view is remembered as the last one seen. */
 function remembered(route: Route): boolean {
@@ -61,6 +61,8 @@ export function readLastView(stored: string | null): LastView | null {
   if (typeof path !== 'string') return null;
   const route = parsePath(`/${path}`, '/');
   if (!route || !remembered(route)) return null;
+  // The former Stations tab is now under Menu.
+  if (tab === 'stations') return { route, tab: 'menu' };
   return { route, tab: TABS.includes(tab as NavTab) ? (tab as NavTab) : 'spot' };
 }
 

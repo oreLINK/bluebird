@@ -2,33 +2,40 @@
   The Spot page, the site's home (route `home`): the best resorts within
   reach of a starting point (config/layout.yaml `spot`, lib/spot.ts).
 
-  On top, a row of controls: the starting point (PickerOrigin.svelte: a
-  glass pill and its menu, "Autour de moi" then the cities), the longest
-  drive (PickerDrive.svelte, `spot.radius_options`, 3 h by default,
-  preference `drive`) and the day (two tickets in the colours of the time
-  badges, today or tomorrow; today leaves once its whole day is over). Then a warning band when a resort within reach is at
-  a high avalanche danger, "Ton spot du jour" (TileSpotHero.svelte) and one
-  row per section, each a sideways list of TileSpot.svelte cards ("Tout voir"
-  shows every resort of the row). Driving times are estimates, said once at
-  the bottom.
+  On top, one row of controls: the reach (PickerReach.svelte: one glass
+  pill "Toulouse · ≤ 3 h" and one menu, the starting point then the longest
+  drive, `spot.radius_options`, 3 h by default, preference `drive`) and the
+  day toggle (PickerDay.svelte, shared with the station and KPI pages; today
+  leaves once its whole day is over). Then the five alert squares of the
+  resorts within reach (AlertSquares.svelte, lib/alerts.ts; a tap opens the
+  alerts window, `onalerts`, drawn by App), "Ton spot du jour"
+  (TileSpotHero.svelte), the row of the visitor's favourites (any massif,
+  any drive: lib/spot.ts `spotFavorites`, `payloads` of their massifs
+  loaded by App; none: no row) and one row per section, each a sideways list of
+  TileSpot.svelte cards ("Tout voir" shows every resort of the row), their
+  dangers as red rounds. Driving times are estimates, said once at the
+  bottom.
 -->
 <script lang="ts">
-  import { type SiteStation, kpis, layout, siteStations } from '../lib/config';
+  import { areaPlace, kpis, layout, siteSkiAreas, siteStations } from '../lib/config';
+  import { parseFavoriteKey } from '../lib/favorites';
+  import { favorites } from '../lib/favorites.svelte';
   import type { MassifDaily } from '../lib/data';
   import { i18n } from '../lib/i18n/i18n.svelte';
-  import { shortName } from '../lib/kpiView';
+  import { type FamilyAlerts, dangersOf, spotAlerts } from '../lib/alerts';
+  import { dayChoice } from '../lib/dayChoice.svelte';
   import {
     type LatLon,
-    type SpotDay,
     driveParts,
     reachOf,
     readSpotRadius,
     skiDayOf,
-    spotAlert,
     spotDays,
+    spotFavorites,
     spotHero,
     spotRows,
   } from '../lib/spot';
+  import AlertSquares from '../tiles/alerts/AlertSquares.svelte';
   import TileSpot from '../tiles/spot/TileSpot.svelte';
   import TileSpotHero from '../tiles/spot/TileSpotHero.svelte';
   import type { Attachment } from 'svelte/attachments';
@@ -36,11 +43,12 @@
   import { readPref, writePref } from '../lib/prefs';
   import AppMessage from './AppMessage.svelte';
   import Icon from './Icon.svelte';
-  import PickerDrive from './PickerDrive.svelte';
-  import PickerOrigin from './PickerOrigin.svelte';
+  import PickerDay from './PickerDay.svelte';
+  import PickerReach from './PickerReach.svelte';
 
   let {
     payload,
+    payloads = {},
     status,
     now,
     from,
@@ -51,8 +59,11 @@
     locateError = false,
     onretry,
     onorigin,
+    onalerts,
   }: {
     payload: MassifDaily | null;
+    /** The payloads of the favourites' other massifs (App), for their row. */
+    payloads?: Readonly<Record<string, MassifDaily>>;
     status: 'loading' | 'ready' | 'empty' | 'error';
     now: number;
     /** The starting point. */
@@ -67,11 +78,18 @@
     onretry: () => void;
     /** Called with an origin id or `here`. */
     onorigin: (id: string) => void;
+    /** A square tapped: the alerts window on that family, grown from the square. */
+    onalerts: (open: {
+      focus: string;
+      from: DOMRect;
+      summary: FamilyAlerts[];
+      day: 'today' | 'tomorrow';
+      scope: string;
+    }) => void;
   } = $props();
 
   const uid = $props.id();
   const spot = layout.spot!;
-  let chosenDay = $state<SpotDay>('today');
   /** The longest drive (minutes), remembered on the device. */
   let radiusMin = $state(readSpotRadius(readPref('drive'), spot));
   const reachConfig = $derived({ ...spot, radius_min: radiusMin });
@@ -90,16 +108,43 @@
   const radius = $derived(driveText(radiusMin));
   const reach = $derived(reachOf(siteStations, massifId, from, reachConfig));
   const days = $derived(payload ? spotDays(payload, spot, now) : []);
-  const day = $derived(days.includes(chosenDay) ? chosenDay : (days[0] ?? chosenDay));
+  const day = $derived(days.includes(dayChoice.value) ? dayChoice.value : (days[0] ?? dayChoice.value));
   const skiDay = $derived(payload ? skiDayOf(payload, day, now) : '');
   const rows = $derived(payload ? spotRows(spot, kpis, payload, skiDay, now, reach) : []);
   const hero = $derived(payload ? spotHero(spot, kpis, payload, skiDay, now, reach.within) : null);
-  const alert = $derived(payload ? spotAlert(spot, kpis, payload, skiDay, now, reach.within) : null);
+  const families = layout.alerts?.families ?? [];
+  const alerts = $derived(
+    payload && families.length
+      ? spotAlerts(families, kpis, payload, skiDay, now, reach.within.map((r) => r.station.id))
+      : [],
+  );
+  /** The favourites as places: a station, or a ski area at its first station's position. */
+  const favoritePlaces = $derived(
+    favorites.keys.flatMap((key) => {
+      const place = parseFavoriteKey(key);
+      if (!place) return [];
+      const station = siteStations.find((s) => s.massifId === place.massifId && s.id === place.id);
+      const area = siteSkiAreas.find((a) => a.massifId === place.massifId && a.id === place.id);
+      const position = station?.position ?? (area ? areaPlace(area).position : undefined);
+      return station || area ? [{ ...place, position }] : [];
+    }),
+  );
+  const favoriteCards = $derived(
+    payload && favoritePlaces.length
+      ? spotFavorites(spot, kpis, { ...payloads, [payload.massif_id]: payload }, day, now, from, favoritePlaces)
+      : [],
+  );
+  const favoriteKpi = $derived(favoriteCards[0]?.view.kpi);
+  const FAVORITES_ROW = 'favorites';
   const iconOf = (kpiId: string) => spot.sections.find((s) => s.kpi === kpiId)?.icon ?? 'sparkle';
-  const nameOf = (id: string) => {
-    const view = rows[0]?.cards[0]?.view ?? hero?.card.view;
-    return view ? shortName(view, id) : (siteStations.find((s: SiteStation) => s.id === id)?.shortName ?? id);
-  };
+  /** What the alerts cover: the resorts within reach, or the whole massif. */
+  const scope = $derived(
+    reach.far
+      ? i18n.t('alerts.scopeFar')
+      : origin === 'here'
+        ? i18n.t('alerts.scopeHere', { time: radius })
+        : i18n.t('alerts.scope', { time: radius, place: placeName }),
+  );
 
   function chooseRadius(minutes: number) {
     radiusMin = minutes;
@@ -144,26 +189,23 @@
   <h1 class="visually-hidden">{i18n.t('spot.title')}</h1>
 
   <div class="controls">
-    <PickerOrigin chosen={origin} {placeName} {locating} onchoose={onorigin} />
-    {#if spot.radius_options?.length}
-      <PickerDrive minutes={radiusMin} options={spot.radius_options} text={driveText} onchoose={chooseRadius} />
-    {:else}
-      <span class="radius"><Icon name="clock" size={15} />{i18n.t('spot.radius', { time: radius })}</span>
-    {/if}
-    <div class="days" role="group" aria-label={i18n.t('spot.day')}>
-      {#each ['today', 'tomorrow'] as const as option (option)}
-        <button
-          type="button"
-          class="day"
-          data-when={option}
-          aria-pressed={day === option}
-          disabled={payload !== null && !days.includes(option)}
-          onclick={() => (chosenDay = option)}
-        >
-          {i18n.t(option === 'today' ? 'spot.today' : 'spot.tomorrow')}
-        </button>
-      {/each}
-    </div>
+    <PickerReach
+      {origin}
+      {placeName}
+      {locating}
+      minutes={radiusMin}
+      options={spot.radius_options ?? []}
+      text={driveText}
+      count={reach.within.length}
+      {onorigin}
+      onradius={chooseRadius}
+    />
+    <PickerDay
+      value={day}
+      available={payload ? days : ['today', 'tomorrow']}
+      floating
+      onchange={(d) => (dayChoice.value = d)}
+    />
   </div>
 
   {#if locateError}
@@ -197,18 +239,15 @@
       <p class="note">{i18n.t('spot.far', { time: radius })}</p>
     {/if}
 
-    {#if alert}
-      <p class="alert" role="note" data-scale={alert.step.tone}>
-        <Icon name="alert" size={18} />
-        <span>
-          {i18n.t('spot.alert', {
-            kpi: i18n.pick(alert.kpi.name),
-            level: String(alert.step.value),
-            step: i18n.pick(alert.step.label),
-            stations: alert.stationIds.map(nameOf).join(', '),
-          })}
-        </span>
-      </p>
+    {#if alerts.length}
+      <section class="alerts" aria-labelledby="{uid}-alerts">
+        <h2 class="alerts-title" id="{uid}-alerts">{i18n.t('alerts.title')}</h2>
+        <AlertSquares
+          items={alerts.map((a) => ({ family: a.family, level: a.level, count: a.rows.length }))}
+          label={i18n.t('alerts.title')}
+          onopen={(focus, from) => onalerts({ focus, from, summary: alerts, day, scope })}
+        />
+      </section>
     {/if}
 
     {#if hero}
@@ -218,7 +257,73 @@
         why={reach.far ? i18n.t('spot.heroWhyFar') : i18n.t('spot.heroWhy', { time: radius })}
         drive={driveText(hero.card.minutes)}
         {iconOf}
+        dangers={dangersOf(alerts, hero.card.stationId)}
       />
+    {/if}
+
+    {#if favoriteCards.length && favoriteKpi}
+      {@const all = opened.includes(FAVORITES_ROW)}
+      {@const shown = all ? favoriteCards : favoriteCards.slice(0, spot.per_section)}
+      {@const edge = edges[FAVORITES_ROW]}
+      <section class="section favorites" aria-labelledby="{uid}-{FAVORITES_ROW}">
+        <div class="section-head">
+          <span class="section-icon star" aria-hidden="true"><Icon name="star" size={18} /></span>
+          <div class="section-text">
+            <h2 class="section-title" id="{uid}-{FAVORITES_ROW}">{i18n.t('spot.favoritesTitle')}</h2>
+            <p class="section-sub">{i18n.t('spot.favoritesSub', { kpi: i18n.pick(favoriteKpi.name) })}</p>
+          </div>
+          {#if !all && edge && !(edge.start && edge.end)}
+            <div class="slide">
+              <button
+                type="button"
+                class="glass-round"
+                aria-label={i18n.t('spot.prev')}
+                aria-controls="{uid}-{FAVORITES_ROW}-list"
+                disabled={edge.start}
+                onclick={() => slide(FAVORITES_ROW, -1)}
+              >
+                <Icon name="chevron-left" size={18} />
+              </button>
+              <button
+                type="button"
+                class="glass-round"
+                aria-label={i18n.t('spot.next')}
+                aria-controls="{uid}-{FAVORITES_ROW}-list"
+                disabled={edge.end}
+                onclick={() => slide(FAVORITES_ROW, 1)}
+              >
+                <Icon name="chevron-right" size={18} />
+              </button>
+            </div>
+          {/if}
+          {#if favoriteCards.length > spot.per_section}
+            <button
+              type="button"
+              class="see-all"
+              aria-expanded={all}
+              aria-controls="{uid}-{FAVORITES_ROW}-list"
+              onclick={() => toggle(FAVORITES_ROW)}
+            >
+              {i18n.t(all ? 'spot.seeLess' : 'spot.seeAll')}
+              <Icon name={all ? 'chevron-left' : 'chevron-right'} size={16} />
+            </button>
+          {/if}
+        </div>
+        <ul class="row" class:all id="{uid}-{FAVORITES_ROW}-list" {@attach tracked(FAVORITES_ROW)}>
+          {#each shown as card (`${card.massifId}/${card.stationId}`)}
+            <li>
+              <TileSpot
+                {card}
+                kpi={favoriteKpi}
+                icon={iconOf(favoriteKpi.id)}
+                drive={driveText(card.minutes)}
+                beyond={card.minutes > radiusMin}
+                dangers={card.massifId === massifId ? dangersOf(alerts, card.stationId) : []}
+              />
+            </li>
+          {/each}
+        </ul>
+      </section>
     {/if}
 
     {#each rows as row (row.section.id)}
@@ -272,7 +377,13 @@
         <ul class="row" class:all id="{uid}-{row.section.id}-list" {@attach tracked(row.section.id)}>
           {#each shown as card (card.stationId)}
             <li>
-              <TileSpot {card} kpi={row.kpi} icon={row.section.icon} drive={driveText(card.minutes)} />
+              <TileSpot
+                {card}
+                kpi={row.kpi}
+                icon={row.section.icon}
+                drive={driveText(card.minutes)}
+                dangers={dangersOf(alerts, card.stationId)}
+              />
             </li>
           {/each}
         </ul>
@@ -300,69 +411,13 @@
     gap: 8px;
   }
 
-  /* The day: two tickets like the time badges (BadgeTime.svelte), the
-     chosen one filled with the colour of its day. */
-  .days {
-    display: inline-flex;
-    gap: 6px;
+  .section-icon.star {
+    color: var(--favorite);
   }
 
-  .day {
-    position: relative;
-    height: 2.125rem;
-    padding: 0 12px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--surface-2);
-    color: var(--ink-soft);
-    font: inherit;
-    font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 1.3;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    cursor: pointer;
-  }
-
-  /* A 44 px tap target around the 34 px ticket. */
-  .day::after {
-    content: '';
-    position: absolute;
-    inset: -5px -3px;
-  }
-
-  .day[aria-pressed='true'] {
-    border-color: transparent;
-    background: var(--when-today);
-    color: var(--when-ink);
-  }
-
-  .day[data-when='tomorrow'][aria-pressed='true'] {
-    background: var(--when-tomorrow);
-  }
-
-  .day:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-
-  .day:focus-visible,
   .see-all:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
-  }
-
-  .radius {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 2.5rem;
-    padding: 0 12px;
-    border: 1px dashed var(--line);
-    border-radius: 999px;
-    color: var(--ink-soft);
-    font-size: 0.8125rem;
-    font-weight: 600;
   }
 
   .note,
@@ -378,24 +433,16 @@
     color: var(--ink-faint);
   }
 
-  /* A level of the official scale in its colour (data-scale, styles/base.css). */
-  .alert {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    margin: 0;
-    padding: 12px 14px;
-    border-radius: var(--radius-m);
-    background: var(--scale-bg);
-    color: var(--scale-ink);
-    font-size: 0.875rem;
-    font-weight: 600;
-    line-height: 1.4;
+  .alerts {
+    display: grid;
+    gap: 8px;
   }
 
-  .alert :global(svg) {
-    flex: none;
-    margin-top: 1px;
+  .alerts-title {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 600;
   }
 
   .section {

@@ -89,6 +89,10 @@ The solo tile (values forced band by band over the demo payload, Cauterets, 390 
 |---|---|
 | <img src="screenshots/ranking-light-fr.jpg" width="300" alt="Ranking tile White day on the KPI view"> | <img src="screenshots/expanded-dark-fr.jpg" width="300" alt="Expanded solo tile White day: the scene in the header, then the date, the description and the facts"> |
 
+## Alerts
+
+Family **Visibility** of `alerts` in `config/layout.yaml` (README.md "Alerts"): warning (yellow) from 50 %, danger (red) from 75 %, on the whole-day period of the day chosen; low reliability lowers a danger to a warning. Shown as squares on the Spot page and the station page (`lib/alerts.ts`); "Aller à la tuile" leads to this KPI's solo tile.
+
 ## Limits
 
 - Ensemble cloud and humidity at a ~10–25 km grid: a local cloud sitting on the resort can be missed, a cloud in the valley counted.
