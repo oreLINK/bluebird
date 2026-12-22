@@ -190,26 +190,26 @@ docs:
             de la mejor Añada a la peor, y en Menú › Favoritas.
       - id: privacy
         visual: privacy
-        title: { fr: "Tes données restent chez toi", en: "Your data stays with you", es: "Tus datos se quedan contigo" }
+        title: { fr: "Ta vie privée, respectée", en: "Your privacy, respected", es: "Tu privacidad, respetada" }
         steps:
           - fr: >-
-              Pas de compte, pas de cookie, pas de pub. Seul un compteur de
-              visites anonyme (GoatCounter) dit quelles pages servent.
+              Pas de compte, pas de cookie, pas de pub, rien à remplir.
             en: >-
-              No account, no cookie, no ads. Only an anonymous visit counter
-              (GoatCounter) tells which pages are used.
+              No account, no cookie, no ads, nothing to fill in.
             es: >-
-              Ni cuenta, ni cookies, ni publicidad. Solo un contador de visitas
-              anónimo (GoatCounter) dice qué páginas se usan.
+              Ni cuenta, ni cookies, ni publicidad, nada que rellenar.
           - fr: >-
               Tes réglages (langue, favoris, ville de départ…) restent dans
-              ton navigateur et ne sont jamais envoyés.
+              ton navigateur, jamais envoyés. Menu › Confidentialité les
+              efface d'un tap.
             en: >-
               Your settings (language, favourites, starting city…) stay in
-              your browser and are never sent.
+              your browser, never sent. Menu › Privacy deletes them in one
+              tap.
             es: >-
               Tus ajustes (idioma, favoritas, ciudad de salida…) se quedan
-              en tu navegador y nunca se envían.
+              en tu navegador y nunca se envían. Menú › Privacidad los borra
+              con un toque.
           - fr: >-
               « Autour de moi » lit ta position sur demande, le temps de la
               visite, sans la garder.
@@ -220,13 +220,17 @@ docs:
               «Cerca de mí» lee tu posición cuando la pides, solo durante la
               visita, sin guardarla.
           - fr: >-
-              Menu › Confidentialité liste ce qui est gardé et l'efface d'un
-              tap.
+              Un compteur anonyme (GoatCounter) compte les pages vues pour
+              savoir quoi améliorer, sans savoir qui tu es. Menu ›
+              Confidentialité explique tout.
             en: >-
-              Menu › Privacy lists what is kept and deletes it in one tap.
+              An anonymous counter (GoatCounter) counts the pages viewed, to
+              know what to improve, without knowing who you are. Menu ›
+              Privacy explains it all.
             es: >-
-              Menú › Privacidad muestra lo que se guarda y lo borra con un
-              toque.
+              Un contador anónimo (GoatCounter) cuenta las páginas vistas para
+              saber qué mejorar, sin saber quién eres. Menú › Privacidad lo
+              explica todo.
 
   - id: guide
     title: { fr: "Lire une tuile", en: "Reading a tile", es: "Cómo leer una tarjeta" }

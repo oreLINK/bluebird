@@ -1045,7 +1045,7 @@ the mean of the three best resorts of your place.
   **First steps in the app** (ten screens: what Bluebird is for, the
   indicators, a ranking, the Spot page, the alerts, the resort pages, the
   Millésime, swiping a tile to change the time, favourites, and what
-  happens to your data) is offered once, on the first visit, by a small
+  happens to your data, the anonymous visit counter included) is offered once, on the first visit, by a small
   card above the bottom bar ("Non merci" or "Oui, montre-moi"; without an
   answer it closes by itself after 10 seconds, the outline of "Non merci"
   filling up meanwhile; the tour can be skipped at any time with
