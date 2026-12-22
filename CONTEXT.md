@@ -1245,6 +1245,12 @@ npm run dev
   user agent); `setDeviceMetricsOverride({ mobile: true })` alone keeps the
   desktop user agent, so the doc shows "Sur ordinateur".
 
+- **A reading width on a whole card.** The Spot hero's `.body` had
+  `max-width: 40rem`: on a wide screen its head (danger icons) and its
+  foot ("Voir la station") stopped in the middle of the card. Only the
+  text block (`.main`) keeps the reading width; parts meant to sit at the
+  card's right edge stay in a full-width row. Check such cards at 1600 px.
+
 - **No `uv` on the PATH.** Run the pipeline with the project venv:
   `cd pipeline && PYTHONPATH=src .venv/bin/python3 -m pytest` (and
   `.venv/bin/ruff`).
