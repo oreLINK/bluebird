@@ -1547,6 +1547,24 @@ the data is unavailable.
   worker yet (offline mode, roadmap). The doc "Installer l'app" shows how,
   per phone and browser (see [Docs](#docs)). `brandIcons.test.ts` checks
   the link, the relative paths, standalone and the icon files.
+- **Audience measurement**: GoatCounter (hosted, free; no cookie, no
+  personal data, IP and user agent kept in memory 8 h at most to count a
+  visit once; only hourly and daily totals stored), approved by the owner
+  on 2026-12-22. `index.html` loads `https://gc.zgo.at/count.js` with the
+  site's endpoint (`data-goatcounter`) and `no_onload`: the site counts
+  its own views, since the address changes without a reload.
+  `src/lib/analytics.ts` (`viewCounter`, tested) counts the path of
+  `router.route` without the Pages base (`/stations/pyrenees/cauterets/`,
+  a page sheet `/privacy/`) once it has stayed `SETTLE_MS` (600 ms; an
+  address replaced at once by the start page or a canonical address is
+  not counted), never the same path twice in a row, with the tab title;
+  only the first view keeps the visit's referrer. It waits for `count.js`
+  (retry every second, ten times). `count.js` skips localhost, frames and
+  prerendering, so development, previews and the screenshot iframes count
+  nothing. A content blocker stops it; the site works the same. The
+  privacy page (`audience` section of `config/pages.yaml`) and the
+  first-steps doc say why and what is sent. Statistics: the GoatCounter
+  dashboard of the site (owner's account).
 - **Language**: UI strings in `src/lib/i18n/{fr,en,es}.json`, content labels
   from the YAML `{fr, en, es}` objects. The language follows the browser
   (`detectLocale` on `navigator.languages`, French when none is supported) and,
@@ -2535,7 +2553,8 @@ history). The score stays invisible to visitors.
 </details>
 
 **Constraints.** No push notifications (no server: hosting stays on GitHub);
-no audience tracking (see the Privacy page); every new source declares its
+no tracking beyond the anonymous GoatCounter visit counter (see the Privacy
+page); every new source declares its
 attribution in `config/sources.yaml` and stays within its rate limits.
 
 ---

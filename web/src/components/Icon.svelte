@@ -88,6 +88,9 @@
     <!-- A phone (settings kept on the device). -->
     <rect x="7" y="2.5" width="10" height="19" rx="2" />
     <path d="M11 18h2" />
+  {:else if name === 'stats'}
+    <path d="M4 20h16" />
+    <path d="M7 16v-4M12 16V6M17 16v-7" />
   {:else if name === 'trash'}
     <!-- A bin (delete the stored settings). -->
     <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />

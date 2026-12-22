@@ -16,7 +16,9 @@
     tile_swipe       the ranking tile of `tiles[0]`, swiped by itself (still
                      with reduced motion), a finger showing the gesture
     favorites        a large star over the favourites (else three resorts)
-    privacy          four numbered signs, explained by the page's steps
+    privacy          four numbered signs (no account, settings kept on the
+                     device, position, anonymous visit counter), explained
+                     by the page's steps
     tile_kinds       a ranking tile and a station tile (`tiles`), named
     tile_front, tile_back, time_badges, certified
                      the drawings of DocTileParts.svelte
@@ -254,7 +256,7 @@
     <DocInstall screen={page.screen} />
   {:else if page.visual === 'privacy'}
     <ol class="signs grid">
-      {#each ['shield', 'device', 'pin', 'trash'] as icon, index (icon)}
+      {#each ['shield', 'device', 'pin', 'stats'] as icon, index (icon)}
         <li><span class="number">{index + 1}</span><Icon name={icon} size={36} /></li>
       {/each}
     </ol>
