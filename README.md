@@ -20,6 +20,7 @@
 [Product overview](PROJECT.md) ·
 [Tiles](TILES.md) ·
 [KPI pages](docs/kpi/README.md) ·
+[Features](docs/features/current.md) ·
 [AI briefing](CONTEXT.md) ·
 [Agent rules](AGENTS.md)
 
@@ -199,6 +200,12 @@ bluebird/
 ├── TILES.md                   # tile axes with pictures + inventory of every tile
 ├── CLAUDE.md                  # imports AGENTS.md + CONTEXT.md for Claude Code
 ├── docs/tiles/                # render.mjs → mockups of TILES.md (generated SVGs)
+├── docs/kpi/                  # one page per KPI: current/<id>/ (source to screen, screenshots), future/<id>/ (to come)
+│   ├── current.md, future.md  # the two indexes (state pills, summary, date added)
+│   └── README.md              # layout, page templates, checks
+├── docs/features/             # one page per feature: current/<id>/ (in the code), future/<id>/ (to come)
+│   ├── current.md, future.md  # the two indexes (state pills, summary, date added)
+│   └── README.md              # layout, page templates, checks
 ├── config/                    # human-edited configuration (single source of truth)
 │   ├── massifs.yaml
 │   ├── stations/<massif>.yaml
@@ -613,7 +620,7 @@ medal tones wine, neutral, bronze, silver, gold. No
 rating without both snow depths (no bulletin: `empty_ok`); the avalanche
 level is optional. Weights, curve and caps are starting values, to be
 fitted on season 2025/26 so that grand cru stays rare (≈ 10 % of
-station-days). Page: [docs/kpi/millesime](docs/kpi/millesime/millesime.md).
+station-days). Page: [docs/kpi/millesime](docs/kpi/current/millesime/millesime.md).
 
 </details>
 
@@ -687,7 +694,7 @@ of the class (`ExtractorOpenMeteoEnsemble` →
 |---|---|
 | Add a resort | [Station](#add-a-station) · [Foreign resort](#add-a-foreign-resort-spain-andorra) · [Massif](#add-a-massif) |
 | Add data | [Data source](#add-a-data-source-api-or-scraper) · [Reference source](#add-a-reference-source-slow-changing-data) · [Storage backend](#add-a-storage-backend) |
-| Add an indicator | [Live KPI](#add-a-kpi) · [Rewind](#add-a-rewind-a-closed-season) · [Season KPI](#add-a-historical-kpi) · [Period](#add-a-period) |
+| Add an indicator | [Live KPI](#add-a-kpi) · [Rewind](#add-a-rewind-a-closed-season) · [Season KPI](#add-a-season-kpi) · [Period](#add-a-period) |
 | Change the site | [Tile format](#add-a-tile-format) · [Webcam link](#link-a-station-webcam) · [Filter](#add-a-filter-filter-bar) · [Filter level kind](#add-a-kind-of-filter-level) · [Banner photo](#add-a-banner-photo) · [Page](#add-a-page-menu-link) · [Tile order](#reorder-tiles) · [UI language](#add-a-ui-language) · [Logo](#change-the-logo) |
 
 ### Add a station
@@ -836,8 +843,9 @@ the workflow).
 4. **Tests**: synthetic silver data with a known answer (see `tests/gold/`).
 5. Update [Tiles on the site](#tiles-on-the-site), TILES.md §7 and PROJECT.md
    "Available indicators".
-6. Write its page `docs/kpi/<id>/<id>.md` (with `screenshots/`) and its row
-   in [docs/kpi/README.md](docs/kpi/README.md); `tests/test_kpi_docs.py`
+6. Write its page `docs/kpi/current/<id>/<id>.md` (with `screenshots/`; move
+   its folder from `docs/kpi/future/` if it was planned) and its row in
+   [docs/kpi/current.md](docs/kpi/current.md); `tests/test_kpi_docs.py`
    fails without them.
 
 No frontend change is needed for a KPI shown in a `full`, `banner` or
@@ -2497,60 +2505,17 @@ More pitfalls already met, with their fixes, are listed in
 
 ## Roadmap
 
-Ideas under study; future KPIs are listed in PROJECT.md ("Future
-indicators"). Feasibility: 🟢 data already in the project or one more
-Open-Meteo variable (no key); 🟡 new open, free source (open data, API without
-key); 🔴 API key, scraping or agreement needed (needs the owner's approval,
-AGENTS.md §4; scraping must respect the site's terms).
-
-| Feature | What it does | Data and approach | Feasibility |
-|---|---|---|---|
-| Webcam background | `visual: webcam`: the live image of the leading station's webcam fills the image of a `full` / `banner` tile, today only and for the KPIs its position suits (first: bluebird day + summit webcam), instead of today's LIVE link; also a way to calibrate white days (image brightness and contrast) | Skaping serves a still JPG every 30 min at a predictable URL (`skaping.s3.gra.io.cloud.ovh.net/<resort>/<cam>/<view>/YYYY/MM/DD/{large,small,thumb}/HH-MM.jpg`, 360° panorama ~4:1: needs a crop per webcam). Needs the written agreement of Skaping or the resort (images all rights reserved), a privacy notice (visitors load an OVH image) and a fallback to the photo when the image is missing (403) or at night | 🔴 |
-| Resort opening status | Two live KPIs for **today only** (an observed state, never a forecast), `lifts_open` and `pistes_open` ("16/19", ranked by the share open, pistes also by colour, with the time of the reading), in the `access` filter; and a "Fermée" / "Ouverture partielle" mark on the other rankings; later a season KPI "days open" for the Rewinds | Feeds checked on 2026-12-19, both without a key: **open-piste** (`open-piste.raed.dev/resorts`, JSON; daily Parquet history Dec–Apr; CC BY 4.0, data from Lumiplan read four times a day at 05, 08, 14, 21 UTC; 13 of our 18 stations with figures: none for Cauterets, Piau, Val Louron, Font-Romeu, Ascou missing) and **SkiRadar** (`api.skiradar.fr/api/v1/geo-feed?niche=montagne&massif=pyrenees`, one request for the massif, 30 req/min, attribution "skiradar.fr"; 10 of 18, Font-Romeu included). Together ~14 of 18; Cauterets, Piau, Val Louron, Ascou would need the N'PY site (scraper, terms to check) or a paid feed (OnTheSnow partner API, Lumiplan contract). **Approach**: bronze sources `open_piste` and `skiradar` (grouped requests, `attribution` in `sources.yaml`), silver dataset `resort_status` (station, reading time, lifts and pistes open / total, by colour, source), the ids of each feed per station in `config/stations/<massif>.yaml`, the freshest valid reading wins; not `certified` (relayed by a third party). **Limits**: resorts publish around 08:00–09:00, so the 06:00 refresh has no reading of the day (add a ~09:30 refresh for this source, or wait for 12:00); figures are uneven (Peyragudes 16/19 lifts but 2/45 pistes, Gourette "0/1 piste", the two feeds disagree on Saint-Lary): drop readings older than the day or inconsistent, show them as stale; open-piste is a personal project republishing Lumiplan data (rights and lifetime unsure: its CC BY 4.0 covers its own work, not the resorts' data, and it states no Lumiplan permission; no public Lumiplan API was found, 2026-12-21). **Plan for reliable figures** (decided 2026-12-21, next feature): (1) a one-week audit, nothing shown: log both feeds and the official pages of the 19 stations several times a day, measure coverage, publication time and disagreement, and only show the stations that pass (e.g. a reading of the day before 10:00 nine days in ten); (2) official source first: ask Lumiplan for data access (most French resorts' bulletins, likely paid) and N'PY for its 7 resorts (Cauterets, Gourette, Grand Tourmalet, Luz Ardiden, Peyragudes, Piau, La Pierre Saint-Martin), the free feeds only to cross-check or as a fallback; never read Lumiplan's undocumented endpoints without an agreement; (3) trust rules in silver: same-day readings only, open ≤ total, totals close to the `domain_features` counts, contradictions dropped; two sources agreeing = confirmed, one = shown with its source, disagreeing = not shown; Grand Tourmalet at the ski-area level (the feeds publish one domain); (4) light refreshes of this source only at about 09:30 and 11:00 (resorts publish around 08:00–09:00); (5) every figure shows its reading time and source, yesterday's greyed then dropped, "Fermée" marks on other rankings only when confirmed, not `certified` without an official agreement; (6) a line per source on the status page, fixture tests failing on a format change, a daily history (later the Rewind "days open"). Needs the owner's approval (external services, AGENTS.md §4) | 🟡/🔴 |
-| Spot page v2: real road times | The Spot page (v1, built) offers "Autour de moi" (browser position, never stored nor sent) and ranks resorts by driving time, but estimated from the distance as the crow flies (`spot.drive` in `config/layout.yaml`). v2 replaces the estimate with real road times, passes closed in winter excluded, for the cities and for a position | Precomputed by `bluebird reference`, never at runtime: a time matrix from each `spot.origins` city and from a ~10 km grid of starting points to every station (beyond the grid: the estimate), committed as reference data; routing source to choose (openrouteservice with a free key, or the FOSSGIS OSRM/Valhalla instances within their usage policy: owner's approval first, AGENTS.md §4); `driveMinutes` / `reachOf` of `lib/spot.ts` are the only places to change | 🟡/🔴 |
-| Spot page v3: alerts on favourites | Favourites are built (README "Favourite resorts": a star on the station pages, a row on the Spot page, marks in the rankings and the list). Next: alerts when a favourite or the spot of the day crosses a threshold (a grand cru, a powder day, avalanche 4/5) | Favourites: a preference on the device (`PREF_KEYS`, privacy page), no account; alerts without a server: static calendar feeds (`.ics`) written by the `publish` job, or notifications once the site works offline (service worker); thresholds from the KPI bands | 🟢/🟡 |
-| Alerts v2 | Built (v1): five alert families (avalanche, wind, access, visibility, cold) as squares on the Spot and station pages, an expanded alerts view, danger icons on the Spot cards, the day toggle (README "Alerts"). Next: the Météo-France weather vigilance (wind, snow and ice, storms), rain on snow, UV, the Spanish avalanche bulletin (AEMET) for resorts in Spain, alerts on favourite resorts | 🟡 new sources (vigilance API with a key: owner's approval; AEMET key) | 🟢 |
-| Around me ("Autour de moi") on the KPI page | A first chip at the far left of the place bar. Tapped, it keeps the N nearest stations **by road** among those less than one hour's drive from the visitor, nearest first, and every ranking then covers only them, like a chosen zone. Road time, not distance as the crow flies: in the mountains 10 minutes as the crow flies is often 30 minutes by car. Stations of other massifs or across the border (Spain, Andorra) count if they are within the hour | **Position**: browser geolocation, asked only on tap, never stored nor sent anywhere; refused or unavailable, the chip says so and the bar stays as it is. **Road times without a server** (GitHub only, AGENTS.md §4): precompute once a season, with `bluebird reference`, one drive-time isochrone per station (15, 30, 45 and 60 min, from the station's access point), committed as reference data in `config/reference/isochrones/<massif>.geojson`; the site then tests the position against those polygons on the phone (point in polygon) and sorts the stations by the smallest band that contains it. Isochrone source: openrouteservice (free API key, so the owner's approval first) or the FOSSGIS Valhalla instance within its usage policy; never at runtime. **Winter closures**: passes closed from November to May (Tourmalet, Aubisque, Portet d'Aspet…) must be excluded when computing (a closed-roads list in config, sent as avoid polygons), otherwise the times are wrong. **In the code**: a place level kind `near` in `lib/geoLevels.ts` (place chip first, before the massifs), the subset passed to `viewFor(…, only)` as for zones (CONTEXT.md invariant 24); the massif shown is the one with most stations in the subset, or several payloads when the hour spans two massifs | 🟡/🔴 |
-| Value for money | Lift pass price per km of pistes | Prices (scraper) + piste km from `domain_features` | 🔴 |
-| Ski area map | Map tile of pistes and lifts | `domain_features` (already collected) | 🟢 |
-| Alps and cross-border resorts | Northern and Southern Alps, Andorra, Spain, Switzerland, Italy in the place menu (massifs grouped by continent; ski areas in the rankings; a flag for foreign resorts) | Config only for the navigation, but two limits: **Open-Meteo quota** — the ensemble request weighs every location and member, and ~120 Alpine resorts × 2 bands is ~7 times today's request (split the source by massif, stagger the refreshes or keep one band); **payload size** — ~360 KB for 18 resorts, ~2 MB for a large massif (publish per-zone payloads, or keep the top N plus the chosen zone per ranking) | 🟢/🟡 |
-| Comparator | Two resorts side by side on every KPI | Existing payloads | 🟢 |
-| Place stories | Full-screen stories personalised by the chosen place (massif, ski area): one screen per highlight of the day (leader, value, next two), progress bar, tap or swipe to the next one | Existing payloads narrowed with `viewFor(…, only)` (`lib/geoLevels.ts`); highlights picked by the visibility score (`lib/homeFeed.ts`); a full-window component in the spirit of `AppSheet.svelte` | 🟢 |
-| Animated KPI banners | When the station ranked first has no free photo, the image of a `full` / `banner` tile shows an animation of its KPI instead of the static illustration: falling snow (snow, snow alert, powder), sun rays (bluebird day, full sun, mild day), drifting clouds or fog (white day), twinkling stars (starry night), a setting sun (sunset), gusts and swaying cables (lifts in the wind), blowing snow (wind-blown snow), snow cannons (snowmaking)… | Extend `tiles/parts/TileArt.svelte`: one animated SVG/CSS scene per KPI (a `scene` per KPI or tile in `tiles.yaml`, default from the KPI), used only when `visual: photo` finds no photo (`lib/photos.ts`). No library, no video: inline SVG with CSS animations on transform/opacity only, paused when the tile is off screen (IntersectionObserver) or turned over, static frame with `prefers-reduced-motion`, colours from tokens (light and dark). Keep it inside the banner: the page background stays plain (CONTEXT.md invariant 14) | 🟢 |
-| Slope aspect and steepness | Refine powder KPIs (north faces keep powder) | IGN RGE ALTI or Copernicus DEM | 🟡 |
-| Rewind calendar | Season timeline: storms, white days, bluebird days | Committed season hourly file | 🟢 |
-| All Time data | Season ranks since 1950, trends, records, "when to go" | Open-Meteo ERA5-Land (1950, 9 km) or CERRA (1985–2021, 5.5 km), as a new `schedule: season`-like archive; Météo-France snow observations (open data) to validate | 🟢/🟡 |
-| Avalanche bulletin archive (BRA) | High-danger days for Rewind/All Time (the live level is built: `avalanche_risk`) | Public XML archive of the bulletins on data.gouv.fr since March 2016, no key; same parser as the live source | 🟡 |
-| School holidays | Crowd index, "holiday luck" Rewind | Open data school calendar (education.gouv) | 🟡 |
-| Probability calibration | "Our success rate" (Brier score, reliability diagram) | The day-to-day history per station per KPI (see "Yesterday's verdict") vs observed snow | 🟢/🟡 |
-| Human KPI texts | Warmer, more human texts for every KPI without losing their information: the description becomes the skier's question ("Demain, neige fraîche et grand ciel bleu ?"), a practical tip ("Partez après 11 h, quand le soleil a ramolli la piste"), a verdict in words next to the number by value band ("Foncez" / "Ça se tente" / "Pas cette fois"; "Quelques flocons" … "Grosse chute"), the method told in three plain steps ("91 versions possibles de la météo", "la valeur du milieu") with the technical text folded under "Détails techniques", reliability as a human confidence ("Les prévisions sont d'accord / hésitent / se contredisent"), friendlier tile-back labels ("En bref", "Quand ?", "Comment on le sait", "Peut-on s'y fier ?"), the skier's vocabulary ("au milieu du domaine", "en haut des pistes", "chances"), a tone that follows the stakes (light humour for pleasure KPIs, sober for safety ones), talking empty states, Rewind figures with telling comparisons; written natively in each language, not translated | New `{fr, en, es}` fields per KPI in `config/kpis.yaml` (`tagline`, `advice` and `verdicts` per value band, a plain `summary` of the method beside the technical `method`), validated like `method` placeholders so figures always match the params; new labels in `lib/i18n/*.json`; `TileBack` with a folded technical section; a short voice guide (tu or vous, humour level, words to avoid) next to TILES.md §9. Open choices: tu or vous (the site says vous today), humour level, order (back labels, descriptions and verdicts first) | 🟢 |
-| Tile effects | The `solo` tiles of the station page already have permanent effects (`effect` option, `tiles/solo/TileSoloEffect.svelte`); still to come on the ranking tiles: a layer between the tile's background (photo or illustration) and its text. **Permanent** effects loop as long as the tile is shown, e.g. falling snow on the Snow tiles; **flash** effects play once, e.g. a sun glint across the Bluebird day tile, only when the visitor actually sees the tile on screen (and again on a later view) | A tile field `effect: { name, mode: permanent \| flash }` (or a default per KPI), one CSS/SVG or canvas component per effect in an effect registry, laid between `TileMedia` and the content (`z-index`), pointer-events off. Flash effects start from an `IntersectionObserver` (e.g. 60 % of the tile visible), at most once per view; permanent ones pause off screen and when the card is turned over. Static or off with `prefers-reduced-motion`; transform/opacity only; text keeps ≥ 4.5:1 over the effect (TILES.md §9). Inside the tile only: the page background stays plain (CONTEXT.md invariant 14). Works with "Animated KPI banners", which replace the illustration itself | 🟢 |
-| Odds that move | An arrow ↑ / ↓ next to each value of the podium when the probability rose or fell since the previous refresh, like moving odds in betting apps | Values of the previous refresh of the same ski day, already restored by `scripts/ci/fetch-gh-pages-data.sh`; a `previous` probability (or a `delta`) per ranking entry in the diamond payload (`schema_version` bump) | 🟢 |
-| Calendar alerts | Subscribe in any calendar app to a station or KPI feed: an event "Journée bluebird probable demain à Cauterets (78 %)" when a probability passes a threshold | The `publish` job writes static `.ics` feeds on `gh-pages` (one per station, one per KPI), updated every refresh; no server, no push service | 🟢 |
-| Mood Côté village | A Sur place mood for those who stay in the village (spa, shops, terraces, bars): village weather, sunny terrace, sunset, the road | Village weather and rain in the village (a base band in the forecast); no shop, restaurant or hotel data (not weather, external sources need the owner's approval) | 🟢/🟡 |
-| Mood Je monte ce week-end | An En route mood for the coming weekend | Weekend periods and KPIs first (`horizon_days`, more forecast days) | 🟡 |
-| Mood-specific thresholds | A mood overrides the priority or thresholds of a few KPIs (−8 °C felt already counts for a child; a little snow is a party for Piou-Piou) | Optional overrides per mood in `config/filters.yaml`, applied by `moodFeed` | 🟢 |
-| Share a tile | Send a tile as an image ("Chutes de neige demain : La Pierre 12 cm") through the phone's share sheet, plus a link that reopens the same place and filters | Canvas rendering of the tile front, Web Share API (fallback: copy the link); place and filter path in the address (`lib/routes.ts`), read at start | 🟢 |
-| Offline mode | Installed site that keeps the last refresh, for mountains without network | The web app manifest is done (installable, `public/manifest.webmanifest`); still to do: a service worker (allowed on GitHub Pages) caching the app and `latest.json`; the stale state says how old the data is | 🟢 |
-| Phrase of the day | At the top of the station page, one sentence summing up the resort's day ("Demain, grand beau après 20 cm"), in French, English and Spanish | Rule-based templates over the station's KPIs (no generated text), wording in config | 🟢 |
-| Yesterday's verdict | "On annonçait 12 cm, il en est tombé 9": forecast against what happened, per resort and KPI, and the way to improve the probabilities over time | Keep a **day-to-day history per station per KPI**: for each period, the probability and median value of each refresh, written once the period is over, with the observed outcome; compact per-season files on `gh-pages`, append-only and never rewritten, the base of "Probability calibration". Observations: Météo-France open data (snow stations, nivôses) or a reanalysis | 🟡 |
-| AI connector (MCP) | Much later, not a priority: a connector so that assistants such as Claude can query Bluebird's forecasts and Rewinds. No open-data page is planned before it | An MCP server reading the published JSON; needs hosting outside GitHub Pages (owner's approval first, AGENTS.md §4) | 🔴 |
-| Indicator categories as level 2 | The categories (PROJECT.md "Categories"; today the six level-1 filters `snow`, `snow-quality`, `sky`, `comfort`, `access`, `safety`) move under the activity filter | KPI tags and a `category` filter level kind in `lib/filterLevels.ts` | 🟢 |
-| Activity filter (level 1) | Alpine skiing, snowshoeing, cross-country, village, next to the Rewind filter | Activity tags on KPIs; nordic and snowshoe sites (OSM `piste:type=nordic` / `hike`, today only `downhill` is fetched) as a new kind of station | 🟡 |
-| Terrain filter level | Easy pistes (green/blue), steeper pistes (red/black), off-piste, for alpine skiing; replaces a skier-level filter | Piste difficulty already in `domain_features` (`piste_km_by_difficulty`); KPIs sampled along pistes of each difficulty; `terrain` level kind, `MAX_FILTER_LEVELS` 4 → 5 | 🟢 |
-| Skip single-choice levels | A filter level with one option is applied automatically | `filterState` in `lib/filterLevels.ts` | 🟢 |
-
-<details>
-<summary><strong>Next steps for the tile ordering</strong></summary>
-
-The home page follows the layout order today; in `scored` mode it is ranked
-by the [visibility score](#home-page-visibility-score). Not built yet: a **popularity** factor (an editorial weight per tile and/or
-local preferences of the device, tiles opened or flipped in `localStorage`,
-never sent), **novelty** (change since yesterday, needs the day-to-day
-history), and a review of the thresholds against what really happened (same
-history). The score stays invisible to visitors.
-
-</details>
+The state of every feature is kept in [docs/features/](docs/features/README.md),
+one folder and one page per feature:
+[current.md](docs/features/current.md) indexes the features in the code
+(published, in test, in development), each page saying how it works from
+config to screen with screenshots and a code map;
+[future.md](docs/features/future.md) indexes the features to come
+(specification, framing, idea), each page with its data, approach,
+feasibility (🟢 🟡 🔴), dependencies, open questions and next step.
+`pipeline/tests/test_feature_docs.py` checks the folders, the index rows and
+their pills, and the pictures. Future KPIs are listed in PROJECT.md ("Future
+indicators").
 
 **Constraints.** No push notifications (no server: hosting stays on GitHub);
 no tracking beyond the anonymous GoatCounter visit counter (see the Privacy

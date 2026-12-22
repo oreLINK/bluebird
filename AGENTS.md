@@ -26,11 +26,13 @@ before you report the work as done.
 | [CONTEXT.md](CONTEXT.md) | AI agents | file map, invariants, recipes, commands, pitfalls met, roadmap context |
 | [PROJECT.md](PROJECT.md) | Site users | what users see or can do, how numbers are computed, data sources, schedule, features (now and next), limits, **the list of KPIs** ("Available indicators") |
 | [TILES.md](TILES.md) | Developers, AI agents | anything about tiles: an axis (`scope`, `format`, `visual`, kind), a value, a format component, an option, a corner badge, the tile design (§9: palette, type scale, sizes, glass recipes; a new axis, value or format follows it), a tile added, removed or changed in `config/tiles.yaml` (its inventory is checked by `web/src/lib/tilesDoc.test.ts`); regenerate its pictures with `node docs/tiles/render.mjs` when the look of a tile changes |
-| `docs/kpi/<kpi_id>/<kpi_id>.md` | Developers, AI agents | anything about that KPI, from its source to its tile: source, request, parsing, maths, periods, display, tile, back, home page, visuals in `docs/kpi/<kpi_id>/screenshots/` (the tile formats able to show it, by size, a format that cannot in grey and struck through; front and back) (one folder per KPI, every KPI has one, listed in `docs/kpi/README.md`, checked by `pipeline/tests/test_kpi_docs.py`; one file per feature in `docs/features/` will follow) |
+| `docs/kpi/current/<kpi_id>/<kpi_id>.md`, `docs/kpi/future/<kpi_id>/<kpi_id>.md`, their indexes `docs/kpi/current.md` and `future.md` | Developers, AI agents | anything about that KPI, from its source to its tile: source, request, parsing, maths, periods, display, tile, back, home page, visuals in `docs/kpi/current/<kpi_id>/screenshots/` (the tile formats able to show it, by size, a format that cannot in grey and struck through; front and back) (one folder per KPI of `config/kpis.yaml` in `current/`, its row and state pill in `current.md`: published, or in test while its tiles are hidden); a future indicator (PROJECT.md "Future indicators") has its page in `future/` and its row in `future.md` (specification, framing, idea), and its folder moves to `current/` when it is built; templates in `docs/kpi/README.md`; checked by `pipeline/tests/test_kpi_docs.py` |
+| `docs/features/current/<feature-id>/<feature-id>.md`, `docs/features/future/<feature-id>/<feature-id>.md`, their indexes `current.md` and `future.md` | Developers, AI agents, the owner | anything about a feature (the reference for its **state** and how it works): one folder per feature, `current/` for the features in the code (published first, then in test: on `main` but hidden or turned off, then in development: a branch open), with its screenshots in `screenshots/`; `future/` for the features to come (specification first, then framing, then idea). The page follows the template of `docs/features/README.md`; a feature built, changed, shipped, hidden, dropped or studied further changes its page, its row and pill in the index in the same task (its folder moves from `future/` to `current/` when its branch starts); indicators stay in `docs/kpi/`; checked by `pipeline/tests/test_feature_docs.py` |
 | AGENTS.md | AI agents | the rules themselves |
 
-- Check all four documents each time, and the KPI page in `docs/kpi/` of
-  every KPI the change touches. Most changes touch README and
+- Check all four documents each time, the KPI page in `docs/kpi/current/` of
+  every KPI the change touches, and the page of every feature it
+  touches in `docs/features/`. Most changes touch README and
   CONTEXT; PROJECT changes whenever user-visible behaviour, data sources or
   the roadmap change; TILES.md changes with every tile-related change.
 - Keep the documents true: remove or rewrite statements your change made
@@ -113,6 +115,7 @@ before you report the work as done.
 Before your final reply, confirm each line:
 
 - [ ] README.md, CONTEXT.md, PROJECT.md and TILES.md reviewed and updated where needed.
+- [ ] The page and the state of every feature touched are right in `docs/features/`.
 - [ ] New pitfalls added to CONTEXT.md §8.
 - [ ] Tests added or updated; all checks of CONTEXT.md §9 pass.
 - [ ] Generated files regenerated, not hand-edited.

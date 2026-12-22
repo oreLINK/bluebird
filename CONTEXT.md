@@ -67,7 +67,7 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   aggregators of its input KPIs (param `inputs`) on the same silver tables
   (no order between gold jobs): five weighted pillars (snow cover, snow
   quality, sky, wind, comfort), then caps (thin snow, avalanche 4/5, lift
-  wind, white day). README.md "Millésime", `docs/kpi/millesime/`.
+  wind, white day). README.md "Millésime", `docs/kpi/current/millesime/`.
 - **Spot** (route `home`, the site's home since 2026-12-20; the KPI view
   moved to `/kpi/`): the best resorts within reach of a starting point, a
   city of `spot.origins` (`layout.yaml`) or "Autour de moi" (browser
@@ -252,7 +252,8 @@ mapped by `DisplayerMassifDaily`; filters have
 |---|---|
 | `AGENTS.md` | Mandatory rules for AI agents, applied on every prompt. |
 | `TILES.md`, `docs/tiles/render.mjs`, `docs/tiles/*.svg` | The tile axes (scope, format, visual, kind), corner badges, fields and the inventory of every tile, with one mockup per value. Kept up to date with every tile change (AGENTS.md §1); the inventory and totals are checked by `web/src/lib/tilesDoc.test.ts`. The SVGs are **generated** by `node docs/tiles/render.mjs` (same mockup and example data for all; edit the script, never the SVGs). |
-| `docs/kpi/<kpi_id>/<kpi_id>.md`, `docs/kpi/<kpi_id>/screenshots/` | One folder per KPI: its page, the data from source to screen (config, request, parsing, maths, display, back, home page, failures, code map), and its screenshots. Every KPI has one (the sunset's with its v2 ideas), listed in `docs/kpi/README.md`; `pipeline/tests/test_kpi_docs.py` checks each KPI of `kpis.yaml` has its page and index row, and that the pictures a page shows exist. Season KPIs have no screenshot while the Rewind filter is hidden. Kept up to date with the KPI (AGENTS.md §1). |
+| `docs/kpi/README.md`, `current.md`, `future.md`, `current/<kpi_id>/<kpi_id>.md` (+ `screenshots/`), `future/<kpi_id>/<kpi_id>.md` | Laid out like `docs/features/` (its state pills in `docs/features/badges/`). `current/`: one folder per KPI of `kpis.yaml`, its page with the data from source to screen (config, request, parsing, maths, display, back, home page, failures, code map) and its screenshots; under the title a quote with the state pill (published; in test while its tiles are hidden: the Rewind KPIs), the date added and the pull request. `future/`: one folder per indicator of PROJECT.md "Future indicators" (73), a proposed snake-case id, its pill (specification, framing, idea), feasibility, question, data, and for framing ones why, approach, open questions, next step; it moves to `current/` when built. `current.md` / `future.md` are the indexes (four columns: name, pill, summary with the category emoji, date added; by state, then newest first). Templates in `docs/kpi/README.md`. Every KPI has a page (the sunset's with its v2 ideas); `pipeline/tests/test_kpi_docs.py` checks each KPI of `kpis.yaml` has its page and row in `current/` and nothing else is there, its pill follows the config (published when enabled in a shown filter or pinned), future pages have their row and an unused id, the pills match the rows, and the pictures a page shows exist. Season KPIs have no screenshot while the Rewind filter is hidden. Kept up to date with the KPI (AGENTS.md §1). |
+| `docs/features/README.md`, `current.md`, `future.md`, `current/<id>/<id>.md`, `future/<id>/<id>.md`, `badges/` | The reference for the state and the working of every feature (KPIs excluded: `docs/kpi/`), one folder per feature like the KPIs. `current/<id>/<id>.md` (in the code: published, in test (on `main` but hidden or turned off: Rewind, Moods, the scored home mode, the forecast chart, styled titles), in development): pill, date added and pull request, At a glance, What the visitor sees (screenshots in `screenshots/`, 390 px, or KPI screenshots linked from `docs/kpi/`), How it works (mermaid and steps), Rules to keep, Run and test, History, Limits and next (links to `future/`), Code map. `future/<id>/<id>.md` (specification, framing, idea): pill, date added, feasibility (🟢 🟡 🔴), At a glance, Why, How it would work, Open questions, Next step (ideas the short form; a long plan in a folded `<details>`). The templates are in `docs/features/README.md`. `current.md` and `future.md` are the indexes: a legend, the counts, one table (four columns: name linking to the page, state pill, summary, date added; by state, then newest first; a non-breaking hyphen in the dates keeps them on one line on a phone). The pills are hand-drawn SVGs in `badges/` (one per state, no external service). A feature that changes state moves in the same task (AGENTS.md §1), its folder from `future/` to `current/` when its branch starts. `pipeline/tests/test_feature_docs.py` checks every folder has its page titled `# Feature \`<id>\``, each index lists every folder once sorted by state, the page's pill matches its row, and the pictures exist. PROJECT.md "Available now" / "Coming next" and README.md "Roadmap" summarise and link them. |
 | `CLAUDE.md` | Imports `AGENTS.md` and `CONTEXT.md` for Claude Code. |
 | `config/filters.yaml` | Level-1 chips of the filter bar, their `levels` (`subcategory`, `day`, `slot`) and their `subcategories` (every KPI of a filter in exactly one); KPIs opt in with `filters: [id]` in `kpis.yaml`; `enabled: false` hides a filter on the site (`filters` of `lib/config.ts` keeps the enabled ones, `allFilters` all of them: tile themes still resolve from a hidden filter). The Mood filter instead has `levels: [mood_group, mood]` and a `moods` tree (sub-moods with `tomorrow_only`, moods with `kpis`; a KPI in several moods, no tag needed). Chip labels of the levels: `days` and period `chip` in `periods.yaml`. |
 | `config/periods.yaml` | `day_start` (06:00), `horizon_days`, `days` (day labels), `badge_days` / `badge_tonight` (day cell of the time badge: short label + day tone), periods (time slots covering the ski day + `day` with `native_window`) with their labels per day (the period written out), `chip`, `badge` (short moment cell of the time badge; none for the whole day) and `tone` (its colour). Day-grain periods (`native_window`): `day`, `sunset` (06:00–22:00), `overnight` (06:00 → 06:00). |
@@ -528,7 +529,7 @@ with `scripts/ci/fetch-gh-pages-data.sh` before computing (fallback).
     while the period shown is in progress (today): a webcam shows the
     present, never a forecast. Never display, download or store a webcam
     image (resort webcams are all rights reserved) until the owner agrees;
-    `visual: webcam` is the planned background (README.md "Roadmap").
+    `visual: webcam` is the planned background (docs/features/future.md).
 
 26. **The visibility score is invisible.** It only orders the mood pages
     and the home page in `scored` mode (`lib/homeFeed.ts`; today the home
@@ -617,7 +618,7 @@ npm run dev
 | Add a massif | `config/massifs.yaml` (with its `continent`), new `config/stations/<id>.yaml`, optional `layout.yaml` override | `bluebird reference --massif <id>`, `bluebird validate`, `bluebird demo` |
 | Add reference data | `bronze/extractor_<x>.py`, `silver/transformer_<x>.py` with `reference_suffix`, `reference_file`, `read_reference`; source with `schedule: reference` | `bluebird reference`, `pytest`, commit `config/reference/` |
 | Add a source | `bronze/extractor_<x>.py` (one grouped request if the API allows), `silver/transformer_<x>.py`, `config/sources.yaml` (+ attribution), tests; with an API key (owner's approval first): a GitHub secret read from the environment, passed to that source's bronze job only (`refresh.yml`, see `METEOFRANCE_BRA_API_KEY`), never stored in a record, and listed in README.md "First-time GitHub setup" | `bluebird validate`, `pytest` |
-| Add a KPI | `gold/aggregator_<x>.py` (live: `compute(ctx, ref, period)`, every dataset it reads in `required_datasets` / `optional_datasets`; season: `required_columns`: they set the sources on its tiles' back), PROJECT.md "Available indicators", README.md "Tiles on the site", `config/kpis.yaml` (name, description, `method` with `{param}` placeholders, params, drivers, filters, `periods` for live KPIs, including a day-grain one (`day`, with `day_or_slot` for KPIs that also have slots), `display`: percent / value / levels / scale, `visibility`: priority, floor, strong, optional alert and slots, also in README.md "Home page visibility score" and PROJECT.md "How the home page is chosen"), `config/tiles.yaml` (title without the period), its group in `config/filters.yaml`, `config/layout.yaml`, tests, TILES.md §7, its page `docs/kpi/<kpi_id>/<kpi_id>.md` with `screenshots/` (model: `docs/kpi/avalanche_risk/`) and its row in `docs/kpi/README.md` | `bluebird validate`, `pytest`, `bluebird demo` |
+| Add a KPI | `gold/aggregator_<x>.py` (live: `compute(ctx, ref, period)`, every dataset it reads in `required_datasets` / `optional_datasets`; season: `required_columns`: they set the sources on its tiles' back), PROJECT.md "Available indicators", README.md "Tiles on the site", `config/kpis.yaml` (name, description, `method` with `{param}` placeholders, params, drivers, filters, `periods` for live KPIs, including a day-grain one (`day`, with `day_or_slot` for KPIs that also have slots), `display`: percent / value / levels / scale, `visibility`: priority, floor, strong, optional alert and slots, also in README.md "Home page visibility score" and PROJECT.md "How the home page is chosen"), `config/tiles.yaml` (title without the period), its group in `config/filters.yaml`, `config/layout.yaml`, tests, TILES.md §7, its page `docs/kpi/current/<kpi_id>/<kpi_id>.md` with `screenshots/` (model: `docs/kpi/current/avalanche_risk/`; the folder of `docs/kpi/future/` moved there if it was planned) and its row in `docs/kpi/current.md` (removed from `future.md`) | `bluebird validate`, `pytest`, `bluebird demo` |
 | Add a period | `config/periods.yaml` (slot + labels per day + short `badge` and `tone`, none for a whole-day period; keep slots tiling the day), `periods` of the KPIs | `bluebird validate`, `pytest`, `bluebird demo` |
 | Add a tile format | TILES.md (§2, a picture in `docs/tiles/render.mjs`, §7), README.md "Tiles on the site" when used, `web/src/tiles/ranking/Tile<Xyz>.svelte`, `web/src/tiles/registry.ts` (id `xyz` + `skeletonVariant` + `tileRows`), `TileFormat` in `config.py`, `config/tiles.yaml` (`format: xyz`) | `bluebird schemas`, `npm run gen:types`, `npm run check`, `npm test`, 390 px screenshots |
 | Link a station webcam | TILES.md §5/§7, `webcams` of the station in `config/stations/<massif>.yaml` (`position`, `provider`, official `url`), tile `webcam: { positions, min_probability }` (live `full`/`banner` only) | `bluebird validate`, `npm test`, 390 px screenshot with a frozen clock (the badge only shows while the period is in progress) |
@@ -639,6 +640,7 @@ npm run dev
 | Add a UI string | `web/src/lib/i18n/fr.json`, `en.json` **and** `es.json` | `npm test` |
 | Add a UI language | `LOCALES`, `LOCALE_NAMES`, `LOCALE_FLAGS` in `web/src/lib/i18n/core.ts` (+ its flag in `Flag.svelte`, `--flag-*` tokens), `<locale>.json`, `INTL_LOCALE` in `lib/format.ts`, the field in `Localized` (`config.py`), the label in every `{…}` object of `config/`, test fixtures (web and the YAML snippets of `pipeline/tests/test_config.py`) | `bluebird validate`, `bluebird schemas`, `npm run gen:types`, `pytest`, `npm test` |
 | Change the logo or its colours | `web/src/components/AppLogoMark.svelte`, lens/frame tokens in `web/src/styles/tokens.css`, phase hours in `web/src/lib/timeOfDay.ts`, the `day` copies `web/public/favicon.svg`, `web/scripts/apple-touch-icon.svg` and `web/scripts/icon-maskable.svg` | `web/scripts/make-apple-icon.sh`, `npm test`, 390 px screenshots |
+| Start, ship or plan a feature | its page `docs/features/future/<id>/<id>.md` (specification, framing, idea) or `docs/features/current/<id>/<id>.md` (published, in test, in development; screenshots in its `screenshots/`), following the template of `docs/features/README.md`; its row in `future.md` or `current.md` (pill, summary, date added, the counts under the legend), moved to its new state in the same task (the folder moves from `future/` to `current/` when its branch starts); the summary in PROJECT.md "Available now" / "Coming next" | `pytest tests/test_feature_docs.py` |
 
 ## 8. Pitfalls already met
 
@@ -1255,6 +1257,18 @@ npm run dev
   `cd pipeline && PYTHONPATH=src .venv/bin/python3 -m pytest` (and
   `.venv/bin/ruff`).
 
+- **`cp -R dir/` on macOS copies the contents, not the folder.** Copying
+  the screenshots of several features with `cp -R out/*/ docs/features/current/`
+  merged every folder into one: BSD `cp` treats a trailing slash as "the
+  contents of". Copy folder by folder in a loop, or drop the slash.
+- **Screenshots of the demo need the demo's clock.** The demo payload is
+  dated 2027-01-15 (06:00 refresh): seen at the real date, every period is
+  over or far ahead and the tiles are empty. The feature screenshots
+  replace `Date` with a fixed clock (2027-01-15 09:40 Paris) through
+  `Page.addScriptToEvaluateOnNewDocument`, set the prefs (`bluebird:locale`,
+  `theme`, `intro=done`, `spot`, `favorites`) in `localStorage`, and stub
+  `navigator.canShare` (see the share sheet above).
+
 ## 9. Definition of done
 
 A change is done when all of these pass locally:
@@ -1272,10 +1286,16 @@ this file when behaviour, commands or conventions change.
 
 ## 10. Roadmap context
 
+The state of every feature is in `docs/features/current.md` (in the code)
+and `docs/features/future.md` (to come), each feature with its own page
+(`docs/features/<current|future>/<id>/<id>.md`; the plan of a future
+feature is there); this section only gives the context an agent needs
+while coding.
+
 The KPI view's place is a massif (the menu groups massifs by continent; ski areas are in the rankings); adding the
 Alps or foreign resorts is configuration, but mind the Open-Meteo ensemble
 quota (every location weighs) and the payload size of large massifs
-(README.md "Future features").
+(docs/features/future.md "Alps and cross-border resorts").
 Indicators are grouped into six categories (Snow, Snow quality, Sky,
 Comfort, Getting there, Safety; PROJECT.md "Categories" and "Future
 indicators"), the level-1 filters today. Future live KPIs that the
@@ -1300,14 +1320,14 @@ depth feeds the snow on the ground (`snow_depth_base`, `snow_depth_summit`; thei
 season against the archive, the live error to follow); its fresh snow
 forecast (`NEIGEFRAICHE`) and wind are unused so far. The Mood filter (wish of the day) is built;
 planned moods: Côté village, Je monte ce week-end, mood-specific
-thresholds. Planned filter levels (PROJECT.md "Coming next", README.md
-"Future features"): activity (a feature apart from the moods) (level 1, next to the Rewind) → category →
+thresholds. Planned filter levels (docs/features/future.md): activity (a feature apart from the moods) (level 1, next to the Rewind) → category →
 terrain (piste difficulty from `domain_features`, instead of a skier level)
 → day → time slot, `MAX_FILTER_LEVELS` 5, single-choice levels skipped.
 Reference pistes/lifts are used by the Rewind (domain and off-piste
 sampling points) but not by any live KPI or tile yet. Future KPIs (live,
 Rewind, All Time) are listed in PROJECT.md "Future indicators"; future
-features and their feasibility in README.md "Future features". The home
+features, their state and feasibility in docs/features/future.md (features in the
+code, published or in test, in docs/features/current.md). The home
 page follows the layout order (`home.mode: layout`); the visibility score
 (`lib/homeFeed.ts`, `scored` mode) is kept; still to come
 for it: popularity (local preferences only) and novelty (needs the
@@ -1317,7 +1337,7 @@ Periods are ready for longer horizons: weekend and week periods (needs
 days, then a `week` filter level kind); the time badge then needs two
 more day tones in `DayTone` (`config.py`) and `--when-*` tokens: week-end
 (bronze) and next week (slate), as drawn in TILES.md §9.
-Animated KPI banners (README.md "Roadmap"): when `visual: photo` finds no
+Animated KPI banners (docs/features/future.md): when `visual: photo` finds no
 free photo, `TileArt.svelte` would animate a scene per KPI (falling snow,
 sun rays, fog, stars…) in SVG/CSS, inside the banner only (invariant 14:
 the page background stays plain), paused off screen and static with
@@ -1329,7 +1349,7 @@ filters per resort, a phrase of the day replacement. Sunset v2 ideas
 (look west along the sun's azimuth, clouds by layer and a "sky on fire"
 reading, a sea of clouds as a bonus, the real horizon from an elevation
 model, a finer window, dust, calibration, where to watch it; the sun placed
-by its azimuth on the tile) are in `docs/kpi/sunset_chance/sunset_chance.md`.
+by its azimuth on the tile) are in `docs/kpi/current/sunset_chance/sunset_chance.md`.
 The navigation bar is built (Spot, KPI, Menu, global search, a liquid
 glass lens moving between tabs; a rail on desktop) with the centred header
 and its floating row of glass pills, always shown on the KPI view. Possible next: drag
@@ -1337,35 +1357,35 @@ the lens across the tabs, like iOS. The Rewind and Mood filters are hidden
 (`enabled: false`) until they come back.
 Tile axis ready for what comes next: `visual: webcam`
 (the leading station's live webcam image as the tile background, today only,
-once Skaping or the resort agrees; README.md "Roadmap" has the image URL
+once Skaping or the resort agrees; docs/features/future.md has the image URL
 pattern and the constraints). Until then only the LIVE link exists.
 The Spot page v1 is built (starting city or browser position, estimated
-drives); next for it (README.md "Roadmap"): v2 real road times (replace
+drives); next for it (docs/features/future.md): v2 real road times (replace
 `driveMinutes` / `reachOf` in `lib/spot.ts` with precomputed times, winter
 passes excluded; routing source needs the owner's approval), v3 alerts on
 the favourite resorts (the favourites themselves are built).
 Alerts v1 are built (five families, squares on the Spot and station
 pages, `AlertsExpanded`, thresholds in `alerts` of `layout.yaml`, never
-constants in code); next (README.md "Roadmap" "Alerts v2"): Météo-France
+constants in code); next (docs/features/future.md "Alerts v2"): Météo-France
 weather vigilance, rain on snow, UV, AEMET for Spain.
-Planned "Autour de moi" place choice on the KPI view, first of the place menu (README.md
-"Roadmap"): the N nearest stations by road within one hour's drive. Road
+Planned "Autour de moi" place choice on the KPI view, first of the place menu
+(docs/features/future.md): the N nearest stations by road within one hour's drive. Road
 times come from drive-time isochrones per station (15/30/45/60 min, winter
 passes excluded) precomputed by `bluebird reference` and committed as
 reference data; the site tests the browser position against them locally,
 never sends or stores it, and narrows views with `viewFor(…, only)`
 (invariant 24). No routing API at runtime.
-Planned human KPI texts (README.md "Roadmap"): question-style
+Planned human KPI texts (docs/features/future.md): question-style
 descriptions, tips and word verdicts per value band, a plain method summary
 beside the technical `method` (folded on the back), human reliability
 wording and friendlier back labels; new `{fr, en, es}` KPI fields validated
 against the params, plus a voice guide. Open: tu or vous, humour level.
-Planned tile effects (README.md "Roadmap"): a layer between a tile's
+Planned tile effects (docs/features/future.md): a layer between a tile's
 background and its text, `permanent` (looping, e.g. falling snow on Snow
 tiles; paused off screen and when turned) or `flash` (once per view, started
 by an `IntersectionObserver`, e.g. a sun glint on Bluebird day); off or
 static with reduced motion, inside the tile only (invariant 14).
-Other planned features (README.md "Roadmap"): odds that move (↑/↓ against
+Other planned features (docs/features/future.md): odds that move (↑/↓ against
 the previous refresh, a `previous`/`delta` in the payload), calendar alerts
 (static `.ics` feeds written by the `publish` job), sharing a tile (canvas image, place and filters in the
 address), offline mode (the manifest is done: a service worker caching the app and the last payload), a phrase of the day at the
@@ -1376,14 +1396,14 @@ outcome, append-only per-season files on `gh-pages`) also feeding
 probability calibration. An MCP connector for AI assistants is much later and
 not a priority; no open-data page is planned.
 Place stories (full-screen highlights of the day for the chosen place,
-README.md "Future features") reuse `viewFor(…, only)` and the visibility
+docs/features/future.md) reuse `viewFor(…, only)` and the visibility
 score of `lib/homeFeed.ts`; the current tile design stays (a 2026-11 redesign study kept it).
 For the sunniest resort, use the stored `shortwave_wm2`, not `sunshine_s`
 (see §8). Planned next (see PROJECT.md): high avalanche danger days for the
 Rewinds from the public BRA archive (data.gouv.fr, no key, same parser),
 resort opening status (`lifts_open`, `pistes_open`, today only, an
 observed state; feeds without a key open-piste and SkiRadar cover ~14 of
-the 18 stations, README.md "Roadmap"; owner's approval needed; next
+the 18 stations, docs/features/future.md; owner's approval needed; next
 feature: audit week first, then Lumiplan / N'PY access, same-day and
 consistent readings only, never Lumiplan's undocumented endpoints without
 an agreement), slope/aspect from an IGN or

@@ -511,6 +511,9 @@ it is computed and the sources of that indicator only. A line above the tiles re
 
 ## Available indicators
 
+Each indicator has its own page, from where its data come from to how it
+is shown: [docs/kpi/current.md](docs/kpi/current.md).
+
 ### Categories
 
 Every indicator, available or planned, belongs to one category that answers a
@@ -687,6 +690,8 @@ computed once from archived forecasts, under the red **Rewind 25/26** filter.
 Ideas under study, not yet on the site, by category. The most likely next
 ones are marked ⭐. Each will be checked against the data really available
 before it is built.
+Each one has its own page, with how far it has been studied and the data
+it would need: [docs/kpi/future.md](docs/kpi/future.md).
 
 - **When**: *6 h* = a probability for today and tomorrow, refreshed every 6
   hours; *Today* = the state of the day as the resorts publish it,
@@ -953,10 +958,21 @@ the mean of the three best resorts of your place.
 
 ### Available now
 
-- Pyrenees: 18 French resorts, from La Pierre Saint-Martin to Formiguères.
+The state of every feature, published or still hidden, is listed in
+[docs/features/current.md](docs/features/current.md); each one has its own
+page explaining how it works, with screenshots.
+
+- Pyrenees: 19 French resorts, from La Pierre Saint-Martin to Formiguères,
+  among them the ski area Grand Tourmalet (La Mongie and Barèges).
 - The Spot page, the home page: the best resorts within reach of a city or
   of where you are, today or tomorrow, with your spot of the day and rows
   of photo cards (see [The Spot page](#the-spot-page)).
+- **Alerts**: five families (avalanche, wind, access, visibility, cold)
+  as coloured squares on the Spot page and each resort's page (see
+  [Alerts](#alerts)).
+- **Favourite resorts**: a star on each resort's page, a row of your
+  favourites on the Spot page and a Favourites page in the Menu (see
+  [Favourite resorts](#favourite-resorts)).
 - The Millésime, a rating of the day out of 100 for each resort (grand cru
   to piquette), first on the Spot page, the KPI page and each resort's page, built
   from the indicators below.
@@ -995,19 +1011,19 @@ the mean of the three best resorts of your place.
   webcams: Cauterets.
 - Enlarged tiles: the full ranking, the exact date and hours of the moment, and a **?** that explains the indicator and the reliability for that moment.
 - Filters in levels, like a music app: category of indicator (Snow, Snow
-  quality, Sky, Comfort, Getting there, Safety), then sub-category, then day (Today, Tomorrow), then time
-  slot (the only level showing time-slot tiles); **Moods** for the wish of
+  quality, Sky, Comfort, Getting there, Safety), then sub-category, then time
+  slot of the day chosen with the Today / Tomorrow toggle (the only level
+  showing time-slot tiles); **Moods** for the wish of
   the day (On site: Freerider, Carver, Dolce vita, Snowplough, Little ones;
-  On the way: heading up or down tomorrow; hidden for now); a home page led by the
-  bluebird day, then the tiles that matter most right now (big snowfalls,
-  alerts, the next time slot, tomorrow from the evening), up to 50.
+  On the way: heading up or down tomorrow; hidden for now); with no filter chosen, the Millésime, the
+  bluebird day and the avalanche danger first, then every other indicator
+  grouped by category, up to 50.
 - **Rewind 25/26**: the review of the 2025/26 season in the Pyrenees (most
   snow, longest snowfall, most snow on the slopes, most off-piste snow, ideal
   snow cover days, fewest white days), behind its own red filter (hidden
   for now).
-- A row of floating glass buttons under the logo: the place (mountain
-  range, then ski area when there is one, chosen
-  in a window that grows out of the button) and the filter buttons with
+- A row of floating glass buttons under the logo: the place (the mountain
+  range, chosen in a window that grows out of the button) and the filter buttons with
   icons; the language (French, English
   or Spanish) and the appearance (System, the default, Light or Dark) are
   in the Menu. All are remembered on your device, the place down to the
@@ -1025,7 +1041,7 @@ the mean of the three best resorts of your place.
   titles, numbers and text, and the sporty italic kept for the logo. The large
   tiles show their picture across the whole card. Light and dark mode follow
   your phone's setting unless you choose one, without background animation.
-- A ski goggle logo at the top left whose lens changes colour with the time
+- A ski goggle logo, centred at the top, whose lens changes colour with the time
   of day in the resorts: peach and lavender at dawn (from 6 am), orange
   during the day (from 9 am), pink and violet at dusk (from 5 pm), deep blue
   at night (from 8 pm). The browser tab icon and the home-screen icon always
@@ -1035,7 +1051,7 @@ the mean of the three best resorts of your place.
   Ascou-Pailhères and Le Mourtis show an illustration until a free winter
   photo is found. Each photo is credited in the explanation of its tile and in the
   legal notice.
-- A page per resort (see [A page per resort](#a-page-per-resort)): eight
+- A page per resort (see [A page per resort](#a-page-per-resort)): 22
   indicator tiles for the resort alone, swiped through the time slots,
   each with a button to share it as a picture.
 - **Docs**: short illustrated guides, read one screen at a time, swiped
@@ -1073,135 +1089,42 @@ the mean of the three best resorts of your place.
   also goes back to the Menu).
   Each page has its own web address (for example `…/bluebird/legal/`), so it
   can be shared or bookmarked; the Bluebird logo always leads back to the
-  indicators.
+  home page.
 - Works on any modern phone browser; add it to your home screen for an
   app-like experience.
 - Respects "reduce motion" and "reduce transparency" accessibility settings.
 
 ### Coming next
 
-- New indicators: see [Future indicators](#future-indicators).
-- **More alerts**: the official Météo-France weather vigilance, rain on
-  snow, UV, the Spanish avalanche bulletin for resorts in Spain.
-- A Rewind for each new season, from the 2026/27 season on.
-- **More moods**: **Village side** (On site, for those who stay in the
-  village: spa, shops, terraces; it needs the weather down in the village)
-  and **Heading up this weekend** (On the way, once weekend forecasts
-  exist). Later, a mood could weigh some indicators differently (−8 °C felt
-  already matters for a child).
-- **Webcam picture in the tile**: the live image of the leading resort's
-  webcam as the picture of the tile, today only and for the indicators the
-  camera's position suits (the summit camera for a bluebird day first).
-  It needs the agreement of the webcam's owner: until then, the tile only
-  links to the webcam.
-- **More on the resort pages**: more indicators, a different order or
-  filters per resort, and something to sum up its day at the top (the
-  first idea, one sentence such as "Demain, grand beau après 20 cm", is set
-  aside for now).
-- **A better sunset**: today the sunset counts the clouds above the
-  summit only, all clouds alike, behind a flat horizon. Next: look at the
-  sky to the west, where the sun goes down (a cloud bank there hides it
-  even under a clear sky); tell the clouds that hide the sun (low ones)
-  from those that set the sky on fire (high veils), with a second reading
-  for a "sky on fire"; count a sea of clouds below the summit as a bonus,
-  not as cloud; give the real sunset time behind the ridges; say whether
-  the top can be reached at that time.
-- **Warmer texts**: every indicator explained like a friend would, without
-  losing any information: the question it answers ("Demain, neige fraîche
-  et grand ciel bleu ?"), a practical tip, a verdict in words next to the
-  number ("Foncez", "Ça se tente"), how it is computed in three simple
-  steps (the technical details stay one tap away), and how far you can
-  trust it ("les prévisions sont d'accord" or "elles hésitent").
-- **Tile effects**: a light animation between the picture and the text of
-  a tile. Some stay on, like snow falling on the Snow tiles; others play
-  once, like a glint of sun across the Bluebird day tile when it comes into
-  view. None for people who reduce motion on their phone.
-- **Odds that move**: an arrow ↑ or ↓ next to each value of the podium when the
-  probability rose or fell since the previous update, like the odds of a
-  betting app.
-- **Calendar alerts**: subscribe in your calendar app to a resort or an
-  indicator, and get an event such as "Journée bluebird probable demain à
-  Cauterets (78 %)".
-- **Share a tile**: send a tile as an image, or a link that reopens the
-  same place and filters.
-- **Offline mode**: the site can already be installed on your phone (see
-  "Install the app" in Menu › Docs); next, it will keep the last update for
-  when there is no network in the mountains.
-- **Yesterday's verdict**: what we forecast against what really happened
-  ("we said 12 cm, 9 cm fell"), resort by resort, kept day after day to
-  make the percentages better over time.
-- **Spot page, real road times** (v2): driving times are estimated from
-  the distance as the crow flies for now; they will come from road times
-  computed in advance from each city and from where you are, passes closed
-  in winter excluded.
-- **Alerts on your favourites** (Spot page v3): an alert when one of your
-  favourite resorts (or your spot of the day) has a great day ahead: a
-  grand cru, a powder day, or a high avalanche danger.
-- **Around me on the KPI page**: a first button "Autour de moi" at the far left of the place
-  line. It keeps the resorts less than one hour away **by road** from where
-  you are, the nearest first, and every ranking then covers only them. Road
-  time, not distance: in the mountains, 10 minutes as the crow flies is often
-  30 minutes by car, and passes closed in winter are taken into account.
-  Your position is asked only when you tap the button and never leaves your
-  phone.
-- A comparator of two resorts and a season calendar for the Rewind.
-- A home page that also learns what you open most (stored only on your
-  phone) and that highlights what changed since yesterday.
-- **Animated banners**: for a resort without a photo we may publish, the
-  banner of a tile shows a small animation that matches the indicator
-  instead of a still drawing: falling snow, a bright sun, drifting fog,
-  twinkling stars, a setting sun, wind in the lift cables… Still images for
-  people who reduce motion on their phone.
-- **Stories for your place**: a full-screen summary of the day for the place
-  you chose (massif or ski area), one screen per highlight
-  (snow tonight, bluebird day tomorrow, the windiest lifts…) with the leading
-  resort, its value and the next two; tap or swipe to go to the next story.
-- Days of high avalanche danger (level 4 or 5) in the season reviews, from
-  Météo-France's public archive of the bulletins.
-- Resort opening status: open lifts and pistes today, and a "closed" or
-  "partly open" mark on the other rankings (see "Open lifts" and "Open
-  pistes" in Future indicators). Not every resort is covered by the public
-  feeds yet. To make it reliable: a week of checks before anything is
-  shown, an official source asked first (Lumiplan, which serves most resort
-  bulletins, and N'PY for its seven resorts), figures shown only when they
-  are from the same day and consistent, each with its reading time and
-  source, and nothing rather than a doubtful figure.
-- Slope orientation and steepness to refine the powder estimate
-  (north-facing slopes keep powder longer).
-- Weekend and week-long slots (with a matching filter level).
-- **Planned filters**, one level at a time (at most five):
-  1. **Activity**: alpine skiing, snowshoeing, cross-country skiing, village
-     (non-skiers), next to **Rewind 25/26** (unchanged). Snowshoeing and
-     cross-country need their own sites (nordic areas and trails), which
-     will be added to the resort list first.
-  2. **Category**: Snow, Snow quality, Sky, Comfort, Getting there, Safety
-     (see [Categories](#categories); the level-1 filters until the activity
-     filter arrives), only those with indicators for the activity.
-  3. **Terrain**, for alpine skiing: easy pistes (green and blue), steeper
-     pistes (red and black), off-piste.
-  4. **Day**: today, tomorrow (and later the weekend).
-  5. **Time slot**: morning to night.
+Every planned feature, with its state (specified, being framed, or an
+idea), the data it needs and what it depends on, is listed in
+[docs/features/future.md](docs/features/future.md), each with its own page. New indicators are in
+[Future indicators](#future-indicators). In short:
 
-  A level with a single choice is applied on its own and skipped. There will
-  still be no skier level (beginner to expert): the weather is the same for
-  everyone, but it differs by terrain, which the piste map tells apart. The
-  **Moods** are not levels but the wish of the day: Snowplough and Little
-  ones gather the conditions that matter to beginners and children, not a
-  skiing technique.
-- A 7-day trend tile and a map of the ski areas (piste and lift data from
-  OpenStreetMap is already collected and refreshed once a season).
-- More mountain ranges: Northern and Southern Alps, Massif Central, Vosges,
-  Jura, with their ski areas, and resorts across the
-  borders marked with a small flag: first the Spanish and Andorran Pyrenees
-  (Baqueira-Beret, Formigal, Cerler, La Molina, Grandvalira…), then
-  Switzerland and Italy for the Alps.
-  Météo-France's avalanche massifs (Haute-Bigorre, Vanoise…) will be kept as
-  data for the avalanche indicator, not as a navigation level.
-- Checking past forecasts against observed snow to make the percentages more
-  accurate, from a day-to-day history of every forecast, resort by resort
-  and indicator by indicator.
-- Much later, not a priority: a connector so that AI assistants such as
-  Claude can ask Bluebird for its forecasts.
+- **Specified, next in line**: the **opening status** of the resorts (open
+  lifts and pistes today, checked for a week before anything is shown, an
+  official source asked first); **Around me** on the KPI page (the resorts
+  less than one hour away by road); **real road times** on the Spot page;
+  the **webcam picture** in the tile (needs the webcam owner's agreement);
+  **animated banners** and **tile effects** on the rankings; a **Rewind**
+  for each new season.
+- **Being framed**: more alerts (weather vigilance, rain on snow, UV, the
+  Spanish avalanche bulletin), alerts on your favourites, warmer texts for
+  every indicator, an offline mode, yesterday's verdict and better
+  percentages over time, odds that move, calendar alerts, sharing a ranking
+  and a link to the same view, a better sunset, more mountain ranges (the
+  Alps, Spain and Andorra), weekend and week-long slots, new filter levels
+  (activity, terrain), more moods, more on the resort pages, a phrase of the
+  day, stories for your place, days of high avalanche danger in the season
+  reviews, a home page that learns what you open most.
+- **Ideas**: a map of the ski areas, a 7-day trend, a comparator of two
+  resorts, a season calendar, records since 1950, school holidays, slope
+  orientation, value for money, and much later a connector for AI
+  assistants.
+
+There will still be no skier level (beginner to expert): the weather is the
+same for everyone, but it differs by terrain, which the piste map tells
+apart.
 
 ## Limits and safety
 
