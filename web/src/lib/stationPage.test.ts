@@ -162,9 +162,10 @@ describe('station page', () => {
       display: { kind: 'percent', note: 'time' },
       verdicts: [{ text: { fr: 'Coucher à {note} !', en: 'Sunset at {note}!', es: 'Puesta a las {note}.' } }],
     };
-    const item = { stationId: 'a', value: 0.8, share: 0, note: '17:49' };
+    const entry = { drivers: { time: '17:49' } } as unknown as RankItem['entry'];
+    const item = { stationId: 'a', value: 0.8, share: 0, entry };
     expect(verdictOf(sunset, item)).toEqual({ fr: 'Coucher à 17:49 !', en: 'Sunset at 17:49!', es: 'Puesta a las 17:49.' });
-    expect(verdictOf(sunset, { ...item, note: undefined })?.fr).toBe('Coucher à – !');
+    expect(verdictOf(sunset, { ...item, entry: undefined })?.fr).toBe('Coucher à – !');
     // The config's sentence is never changed in place.
     expect(sunset.verdicts?.[0]?.text.fr).toBe('Coucher à {note} !');
   });

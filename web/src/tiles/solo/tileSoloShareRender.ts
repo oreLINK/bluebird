@@ -31,6 +31,7 @@ import {
 import type { DayPhase } from '../../lib/timeOfDay';
 import { fade, mix, rgbaOf } from './tileSoloColour';
 import { SoloCanvas, isSceneKind, paintsSky, sceneColours, sceneOf } from './tileSoloScene';
+import { backdropOf, luminance as inkLuminance, pickInk } from './tileSoloInk';
 
 /** Everything the image shows, already in the language of the site. */
 export interface ShareContent {
@@ -251,9 +252,9 @@ export async function renderShare(host: HTMLElement, content: ShareContent): Pro
   const scaleInk = get('scale-ink', '#ffffff');
   // Over the scene: white in dark mode, the page ink in light mode, the
   // ink of the level over a scale colour; a soft shadow under light ink.
-  const overInk = content.scale ? scaleInk : ink;
-  const lightInk = luminance(rgbaOf(overInk)) > 0.5;
-  const shadow = lightInk ? fade(get('scrim-solid', 'rgba(1, 6, 16, 0.85)'), 0.55) : 'transparent';
+  let overInk = content.scale ? scaleInk : ink;
+  let lightInk = luminance(rgbaOf(overInk)) > 0.5;
+  let shadow = lightInk ? fade(get('scrim-solid', 'rgba(1, 6, 16, 0.85)'), 0.55) : 'transparent';
 
   // ---- Background, scene band and its fade into the page.
   ctx.fillStyle = bg;
@@ -302,6 +303,27 @@ export async function renderShare(host: HTMLElement, content: ShareContent): Pro
     ctx.fillRect(0, fadeFrom, W, fadeTo - fadeFrom + 1);
   }
 
+  // Over a painted scene, the resort's name takes the ink that stands out on
+  // the pixels under it, as the texts of the tile do (tileSoloInk.ts).
+  if (!content.scale && paintsSky(content.effect.kind)) {
+    const top = L.pad.top + L.logo + L.headGap;
+    const height = L.station + L.massif * 1.8;
+    const under = backdropOf(ctx.getImageData(L.pad.x, top, W - 2 * L.pad.x, height).data, rgbaOf(surface));
+    if (under) {
+      const tone = (name: string, fallback: string) => {
+        const [r, g, b] = rgbaOf(get(name, fallback));
+        return inkLuminance([r, g, b]);
+      };
+      const inks = { light: tone('solo-ink-light', '#ffffff'), dark: tone('solo-ink-dark', '#0b1530') };
+      const { ink: chosen } = pickInk(under, lightInk ? 'light' : 'dark', inks);
+      lightInk = chosen === 'light';
+      overInk = get(lightInk ? 'solo-ink-light' : 'solo-ink-dark', lightInk ? '#ffffff' : '#0b1530');
+      shadow = lightInk
+        ? fade(get('scrim-solid', 'rgba(1, 6, 16, 0.85)'), 0.55)
+        : fade(get('solo-ink-light', '#ffffff'), 0.7);
+    }
+  }
+
   // A medal tone: a wash of its chip from the top right corner, as on the
   // tile (`radial-gradient(130% 100% at 100% 0%, chip, transparent 70%)`).
   const band = content.band && !content.step ? content.band : null;
@@ -325,7 +347,7 @@ export async function renderShare(host: HTMLElement, content: ShareContent): Pro
 
   // ---- Top: the logo, the resort and its massif, over the scene.
   ctx.save();
-  if (lightInk) {
+  if (shadow !== 'transparent') {
     ctx.shadowColor = shadow;
     ctx.shadowBlur = 18;
     ctx.shadowOffsetY = 2;

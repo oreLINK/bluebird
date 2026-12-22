@@ -650,7 +650,7 @@
     },
     "Verdict": {
       "additionalProperties": false,
-      "description": "A sentence of the station page (`solo` tiles) for the values up to `max` (none: above).\n\nWritten in advance, never generated: the site picks the band the shown value falls in.\nThe band also sets the strength of the tile's effect (TILES.md §2). At most\n`VERDICT_MAX_CHARS` characters in every language, so it holds in two lines.\n`{note}` stands for the KPI's `note` driver (\"Coucher à {note}\" → \"Coucher à 17:49\").",
+      "description": "A sentence of the station page (`solo` tiles) for the values up to `max` (none: above).\n\nWritten in advance, never generated: the site picks the band the shown value falls in.\nThe band also sets the strength of the tile's effect (TILES.md §2). At most\n`VERDICT_MAX_CHARS` characters in every language, so it holds in two lines.\n`{note}` stands for the KPI's `note` driver (\"Coucher à {note}\" → \"Coucher à 17:49\"; a\nnumber is rounded with its unit: \"−3 °C\", \"45 km/h\"), measured as long as its unit\nwrites it (`_verdict_note_sample`).",
       "properties": {
         "max": {
           "anyOf": [

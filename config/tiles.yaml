@@ -279,7 +279,10 @@ tiles:
   # Each tile swipes through the periods of its KPI; a tap opens it expanded
   # with the whole forecast and the rank among the massif's resorts. Option
   # `effect` (snow | sun | bluebird | wind | cold | stake | summit_stake | bubbles | sunset | none)
-  # draws a minimal animated layer behind the value; a `scale` KPI (avalanche
+  # draws a minimal animated layer behind the value, or a painted scene
+  # (spruce | snow_gun | corduroy | fresh_tracks | corn | hoarfrost | wet_snow |
+  # piste_totem | whiteout | milky_way | deckchair | chains | spindrift: a
+  # realistic picture, dark in both modes); a `scale` KPI (avalanche
   # danger) fills the tile with the colour of its level instead. The sentence under the value comes from the
   # KPI `verdicts` (config/kpis.yaml), or from the scale step names. Option
   # `chart` draws the whole forecast in the expanded tile (TILES.md §2):
@@ -376,6 +379,110 @@ tiles:
     title: { fr: Vent en altitude, en: Summit wind, es: Viento en altura }
     icon: wind
     options: { effect: wind, chart: columns }
+
+  - id: station_powder_alert
+    scope: station
+    format: solo
+    kpis: [powder_alert_chance]
+    title: { fr: Alerte neige, en: Snow alert, es: Alerta de nieve }
+    icon: snowflake
+    options: { effect: spruce, chart: columns }
+
+  - id: station_snowmaking
+    scope: station
+    format: solo
+    kpis: [snowmaking_chance]
+    title: { fr: Canons à neige, en: Snow cannons, es: Cañones de nieve }
+    icon: snowflake
+    options: { effect: snow_gun, chart: columns }
+
+  - id: station_onpiste_powder
+    scope: station
+    format: solo
+    kpis: [onpiste_powder_chance]
+    title: { fr: Poudreuse sur piste, en: On-piste powder, es: Nieve polvo en pista }
+    icon: piste
+    options: { effect: corduroy, chart: columns }
+
+  - id: station_offpiste_powder
+    scope: station
+    format: solo
+    kpis: [offpiste_powder_chance]
+    title: { fr: Poudreuse hors-piste, en: Off-piste powder, es: Nieve polvo fuera de pista }
+    icon: mountain
+    options: { effect: fresh_tracks, chart: rings }
+
+  - id: station_spring_snow
+    scope: station
+    format: solo
+    kpis: [spring_snow_chance]
+    title: { fr: Neige de printemps, en: Spring snow, es: Nieve primavera }
+    icon: piste
+    options: { effect: corn, chart: rings }
+
+  - id: station_hard_snow
+    scope: station
+    format: solo
+    kpis: [hard_snow_chance]
+    title: { fr: Neige dure, en: Hard snow, es: Nieve dura }
+    icon: piste
+    options: { effect: hoarfrost }
+
+  - id: station_heavy_snow
+    scope: station
+    format: solo
+    kpis: [heavy_snow_chance]
+    title: { fr: Neige lourde, en: Heavy snow, es: Nieve pesada }
+    icon: piste
+    options: { effect: wet_snow, chart: rings }
+
+  - id: station_easy_conditions
+    scope: station
+    format: solo
+    kpis: [easy_conditions_chance]
+    title: { fr: Conditions faciles, en: Easy conditions, es: Condiciones fáciles }
+    icon: piste
+    options: { effect: piste_totem }
+
+  - id: station_whiteout
+    scope: station
+    format: solo
+    kpis: [whiteout_chance]
+    title: { fr: Jour blanc, en: White day, es: Día blanco }
+    icon: fog
+    options: { effect: whiteout, chart: rings }
+
+  - id: station_starry_night
+    scope: station
+    format: solo
+    kpis: [starry_night_chance]
+    title: { fr: Nuit étoilée, en: Starry night, es: Noche estrellada }
+    icon: moon
+    options: { effect: milky_way, chart: rings }
+
+  - id: station_mild_day
+    scope: station
+    format: solo
+    kpis: [mild_day_chance]
+    title: { fr: Journée douce, en: Mild day, es: Día templado }
+    icon: sun
+    options: { effect: deckchair, chart: rings }
+
+  - id: station_chains
+    scope: station
+    format: solo
+    kpis: [chains_chance]
+    title: { fr: Chaînes nécessaires, en: Chains needed, es: Cadenas necesarias }
+    icon: car
+    options: { effect: chains }
+
+  - id: station_wind_slab
+    scope: station
+    format: solo
+    kpis: [wind_slab_chance]
+    title: { fr: Neige ventée, en: Wind-blown snow, es: Nieve venteada }
+    icon: alert
+    options: { effect: spindrift }
 
   - id: station_avalanche
     scope: station

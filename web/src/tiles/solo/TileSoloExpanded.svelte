@@ -43,7 +43,8 @@
   import TileSoloEffect from './TileSoloEffect.svelte';
   import TileValue from '../parts/TileValue.svelte';
   import BadgeMedal from '../parts/BadgeMedal.svelte';
-  import { paintsSky } from './tileSoloScene';
+  import { isStageKind, paintsSky } from './tileSoloScene';
+  import { clearInks, inkTile } from './tileSoloInk';
   import { TileTrack } from '../parts/tileTrack.svelte';
 
   let {
@@ -85,6 +86,21 @@
   const valueDecimals = $derived(solo.kpi.value?.decimals ?? 0);
   /** Facts of the grid: an odd count lets the last one take the whole row. */
   const factCount = $derived(1 + (range || scenarios ? 1 : 0) + (item?.reliability ? 1 : 0) + (panel?.rank ? 1 : 0));
+
+  /* The ink of each text over a painted scene (tileSoloInk.ts), as on the tile. */
+  let hero = $state<HTMLElement>();
+  let fx = $state<ReturnType<typeof TileSoloEffect>>();
+  const HERO_PARTS = { panel: ['.kpi', '.value', '.rated', '.verdict'], tile: ['.edge'] };
+  function ink() {
+    const el = hero;
+    const effect = fx;
+    if (!el) return;
+    if (!painted || !effect) return clearInks(el);
+    inkTile(el, track.el?.children[track.index] ?? null, (part) => effect.backdrop(part), HERO_PARTS);
+  }
+  $effect(() => {
+    if (!painted && hero) clearInks(hero);
+  });
 
   function valueOf(p: SoloPanel): string {
     return p.item ? itemLabel(p.view, p.item, i18n.locale) : i18n.t('solo.noValue');
@@ -142,9 +158,17 @@
       <p class="visually-hidden" aria-live="polite">{spoken}</p>
 
       <!-- Header: the effect, larger; the value of each period swipes like the tile's. -->
-      <div class="hero" class:painted class:scale={isScale} data-scale={item?.step?.tone} data-band={isScale ? undefined : item?.tone}>
+      <div
+        class="hero"
+        class:painted
+        class:scale={isScale}
+        data-scale={item?.step?.tone}
+        data-band={isScale ? undefined : item?.tone}
+        data-appearance={isStageKind(effectKind) ? 'dark' : undefined}
+        bind:this={hero}
+      >
         {#if !isScale}
-          <TileSoloEffect kind={effectKind} {strength} />
+          <TileSoloEffect kind={effectKind} {strength} bind:this={fx} onsettle={ink} />
         {/if}
         <p class="place" data-fade>
           {#if massif}<span>{i18n.pick(massif.name)}</span><Icon name="chevron-right" size={14} />{/if}

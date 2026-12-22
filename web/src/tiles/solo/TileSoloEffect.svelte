@@ -35,6 +35,12 @@
       shade of the Earth climbing them, broken clouds lit from below, pink
       cirrus, soft rays, the disc flattened at the horizon, Venus
       (tiles/tileSoloSunset.ts);
+    - the painted scenes (spruce, snow_gun, corduroy, fresh_tracks, corn,
+      hoarfrost, wet_snow, piste_totem, whiteout, milky_way, deckchair,
+      chains, spindrift): a realistic picture per band
+      (tiles/tileSoloStage.ts), dark in both modes;
+  Once a scene has settled, `onsettle` lets the tile read the light under
+  its texts (`backdrop`, tiles/tileSoloInk.ts) and pick their ink.
   Particles, the sun and wind scenes and the frozen pane are drawn on a canvas
   (tiles/tileSoloScene.ts), the sky and clouds of the snow in CSS; a swipe to another period eases from one scene to the next.
   Inside the tile only (invariant 14); paused off screen; a still frame with
@@ -44,8 +50,19 @@
   import { untrack } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
   import { SoloCanvas, easeScene, isSceneKind, sceneColours, sceneOf, usesCanvas } from './tileSoloScene';
+  import { type Backdrop } from './tileSoloInk';
+  import { rgbaOf } from './tileSoloColour';
 
-  let { kind, strength }: { kind: string; strength: number | null } = $props();
+  let {
+    kind,
+    strength,
+    onsettle,
+  }: {
+    kind: string;
+    strength: number | null;
+    /** Called once the scene shown has settled (eased in, resized, recoloured): its light can be read (`backdrop`). */
+    onsettle?: () => void;
+  } = $props();
 
   let layer = $state<HTMLElement>();
   let canvas = $state<HTMLCanvasElement>();
@@ -54,6 +71,30 @@
 
   const target = $derived(sceneOf(kind, strength));
   const particles = $derived(isSceneKind(kind));
+
+  /** The time a new scene takes to ease in and fade over the former one, before its light is read. */
+  const SETTLE_MS = 900;
+  let settleTimer: ReturnType<typeof setTimeout> | undefined;
+  function settling() {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => onsettle?.(), SETTLE_MS);
+  }
+  $effect(() => () => clearTimeout(settleTimer));
+
+  /**
+   * What the scene paints under an element of the tile (text, button): the
+   * light of the last frame over the card's `--surface` (tileSoloInk.ts);
+   * null without a canvas or outside it.
+   */
+  export function backdrop(el: Element): Backdrop | null {
+    const p = painter;
+    const box = layer?.getBoundingClientRect();
+    if (!p || !box || !layer) return null;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return null;
+    const [cr, cg, cb] = rgbaOf(getComputedStyle(layer).getPropertyValue('--surface').trim() || '#0b1530');
+    return p.backdrop(r.left - box.left, r.top - box.top, r.width, r.height, [cr, cg, cb]);
+  }
 
   function readColours(p: SoloCanvas) {
     if (!layer) return;
@@ -73,12 +114,14 @@
       const box = el.getBoundingClientRect();
       p.resize(box.width, box.height);
       p.draw();
+      settling();
     };
     fit();
     painter = p;
     const recolour = () => {
       readColours(p);
       p.draw();
+      settling();
     };
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
     resize?.observe(el);
@@ -105,6 +148,7 @@
     const p = painter;
     const goal = target;
     if (!p) return;
+    untrack(settling);
     // The colours can change with the scene (the bubbles take the colour of the band shown).
     readColours(p);
     if (prefersReducedMotion.current || (!usesCanvas(goal) && !usesCanvas(p.scene))) {

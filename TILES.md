@@ -257,7 +257,34 @@ resort, in the manner of a weather widget:
   | `summit_stake` | the same stake at the top of the slopes: a snowy crest behind, colder snow, a stronger wind (faster spindrift, flakes slanted), and the stake rimed with ice: feathers grown into the wind (right) along its whole height above the snow, a light frost on the other side, a cap of ice with a few icicles, frost over its bands and a shine sliding down it, glints on the ice. A little less icy than the richest drawing (`rime` 0.75: shorter feathers, fewer icicles, a lighter frost) |
   | `sunset` | "Embrasement" (the sunset, `tiles/solo/tileSoloSunset.ts`): the sun sets in a col between two ranges seen from the top of the ski area, the landscape squeezed into the lower part of the tile (`HORIZON`) so the value and the sentence stay over the sky and the sun sets under the sentence; a far range in backlight lined with gold and lost in a haze, the main snowy range cut into facets (a spur from each peak, a gully from each col: the face right of a peak, turned to the sun, lit warm, the other in a violet shade; couloirs, rock below), a valley mist, a dark middle range, a near snow slope; clouds are fractal value noise (`cloudTexture`, periodic so they drift without a seam), band by band: a grey deck over the summit, the sun only a glow (the KPI counts the cloud cover over the summit) · broken clouds lit from below, the sun piercing, soft crepuscular rays · veils of pink cirrus, the sun on the crest, the faces catching fire, the shade of the Earth climbing them and coming back down (about 32 s) · a clear sky, the disc flattened and wavering, the faces on fire, glints on the near slope, lens-flare ghosts, Venus twinkling under the time badge; a veil (`--solo-dusk-veil`) under the value, the sentence and the head; pastel in light mode (dark ink), deep in dark mode (white text) |
 
-  Particles, the sun and wind scenes, the frozen pane and the snow stakes are drawn on a canvas
+  **Painted scenes** (`tiles/solo/tileSoloStage.ts`, the paintings in
+  `tileSoloStageSnow.ts`, `tileSoloStageGlide.ts`, `tileSoloStageSky.ts`,
+  `tileSoloStageMountain.ts`, their brushes in `tileSoloStageKit.ts`): a
+  realistic picture drawn on a 358 × 172 design (`STAGE_W`, `STAGE_H`),
+  covering the tile anchored on its bottom right (`coverBox`), one painting
+  per band (a new band fades in over the former one in half a second),
+  under the flakes, streaks and sky of the engine (`sceneOf` gives each kind
+  its sky and flakes). A painting has its own light: the tile takes the
+  dark appearance in both modes (`data-appearance="dark"`, also on the
+  header of the expanded tile, so the share image is dark too).
+
+  | Effect | KPI | Bands | The painting, band by band |
+  |---|---|---|---|
+  | `spruce` | `powder_alert_chance` | 4 | a spruce in the snow, its branches loaded more and more, falling snow thicker |
+  | `snow_gun` | `snowmaking_chance` | 4 | a French fan gun (orange padded mast, turret, nozzle), its plume from the centre of the nozzle, longer, denser and further left |
+  | `corduroy` | `onpiste_powder_chance` | 4 | a groomed piste in corduroy, then under a dusting, powder, a thick layer; the edge of the piste between the two lines of text |
+  | `fresh_tracks` | `offpiste_powder_chance` | 4 | an off-piste face, crust to deep light powder with fresh tracks |
+  | `corn` | `spring_snow_chance` | 4 | corn snow in the sun, grains glinting more and more |
+  | `hoarfrost` | `hard_snow_chance` | 3 | a frozen slope under a frost over the whole scene |
+  | `wet_snow` | `heavy_snow_chance` | 4 | wet, heavy flakes, drops on the lens (`over`) |
+  | `piste_totem` | `easy_conditions_chance` | 4 | a piste sign, black, red, blue, green |
+  | `whiteout` | `whiteout_chance` | 4 | mountains fading into the white |
+  | `milky_way` | `starry_night_chance` | 4 | a night sky clearing to the Milky Way over the ridges |
+  | `deckchair` | `mild_day_chance` | 4 | a deckchair on a terrace, grey to sunny |
+  | `chains` | `chains_chance` | 3 | a car's front wheel coming from the right on a scrolling road (sky still, far ridge, forest and road at their own speeds): wet asphalt, slush with wheel tracks, packed snow with ruts; the tyre slips now and then |
+  | `spindrift` | `wind_slab_chance` | 3 | snow blown off a ridge, more and more |
+
+  Particles, the sun and wind scenes, the frozen pane, the snow stakes and the paintings are drawn on a canvas
   (seeded: the same drawing at every load), the sky and clouds of the snow
   in CSS; a swipe eases from one scene to the next
   in about half a second. Paused off screen, a still frame with reduced
@@ -646,7 +673,7 @@ on the fronts).
   options:                         # free-form, read by the components
     scene: mountain                # illustration of the `scene` visual
     theme: default                 # default | rewind (overrides the theme)
-    # effect: snow                 # solo only: snow | sun | bluebird | wind | cold | stake | summit_stake | bubbles | sunset | none
+    # effect: snow                 # solo only: snow | sun | bluebird | wind | cold | stake | summit_stake | bubbles | sunset | a painted scene (spruce … spindrift) | none
 ```
 
 Refused by `bluebird validate`: an unknown `format` or `scope`, `visual` or
@@ -718,16 +745,31 @@ Nothing about it is drawn on a tile.
 | `station_millesime` | `millesime` | station | solo | — | live | — |
 | `station_bluebird` | `bluebird_day_chance` | station | solo | — | live | — |
 | `station_avalanche` | `avalanche_risk` | station | solo | — | live | — |
-| `station_snow` | `snowfall_chance` | station | solo | — | live | — |
 | `station_snow_depth_base` | `snow_depth_base` | station | solo | — | live | — |
 | `station_snow_depth_summit` | `snow_depth_summit` | station | solo | — | live | — |
-| `station_sun` | `sunny_slot_chance` | station | solo | — | live | — |
+| `station_powder_alert` | `powder_alert_chance` | station | solo | — | live | — |
+| `station_snowmaking` | `snowmaking_chance` | station | solo | — | live | — |
+| `station_onpiste_powder` | `onpiste_powder_chance` | station | solo | — | live | — |
+| `station_offpiste_powder` | `offpiste_powder_chance` | station | solo | — | live | — |
+| `station_spring_snow` | `spring_snow_chance` | station | solo | — | live | — |
+| `station_hard_snow` | `hard_snow_chance` | station | solo | — | live | — |
+| `station_heavy_snow` | `heavy_snow_chance` | station | solo | — | live | — |
+| `station_easy_conditions` | `easy_conditions_chance` | station | solo | — | live | — |
+| `station_whiteout` | `whiteout_chance` | station | solo | — | live | — |
 | `station_sunset` | `sunset_chance` | station | solo | — | live | — |
+| `station_starry_night` | `starry_night_chance` | station | solo | — | live | — |
+| `station_sun` | `sunny_slot_chance` | station | solo | — | live | — |
 | `station_wind_chill` | `wind_chill_chance` | station | solo | — | live | — |
+| `station_mild_day` | `mild_day_chance` | station | solo | — | live | — |
+| `station_chains` | `chains_chance` | station | solo | — | live | — |
 | `station_lift_wind` | `lift_wind_chance` | station | solo | — | live | — |
+| `station_wind_slab` | `wind_slab_chance` | station | solo | — | live | — |
+| `station_snow` | `snowfall_chance` | station | solo | — | live | — |
 
-Totals: 39 tiles — 5 `full`, 7 `banner`, 17 `compact`, 10 `solo`; 33 live, 6 season;
-1 with a webcam rule.
+Totals: 52 tiles — 5 `full`, 7 `banner`, 17 `compact`, 23 `solo`; 46 live, 6 season;
+1 with a webcam rule. `station_snow` is defined but left out of `station` in
+`config/layout.yaml`, so the station page does not show it (the snow alert,
+`station_powder_alert`, takes its place).
 
 ### Spot cards (not configured tiles)
 
@@ -964,6 +1006,33 @@ A theme may make the rows solid: the Rewind theme sets red
 - The expanded ranking tile shows the same image, larger, in its header.
 - White text and white glass appear only on an image with its shade; marks
   laid on an image (reliability dots, bars) are white too.
+
+### Text over a painted scene
+
+A painted solo scene (an effect whose `paintsSky` is true: sun, bluebird,
+wind, snow stakes, sunset and the painted scenes) has bright snow under a
+dark sky: no single ink reads everywhere. Once the scene has settled (the
+effect's `onsettle`, about 0.9 s after a change, a resize or a new
+appearance), `inkTile` (`tiles/solo/tileSoloInk.ts`) reads the pixels under
+each text and control (title, value, sentence, dots, arrows, share button;
+on the expanded header: title, value, sentence, arrows) and gives it an ink
+(`data-ink`):
+
+- `light`: `--solo-ink-light` with the dark halo `--solo-halo-light`;
+  `dark`: `--solo-ink-dark` with the light halo `--solo-halo-dark`; icons
+  get `--solo-icon-halo-*` as a drop shadow (rules in `styles/base.css`);
+- the tile keeps its own ink while it reaches 4.5:1 (`INK_CONTRAST`) on the
+  mean of the backdrop, its brightest tenth for a light ink (its darkest for
+  a dark one) counting ×1.6 for the halo, or while the other ink is not
+  1.3 times better (`INK_SWITCH`: a white title over a blue sky and a small
+  cloud stays white);
+- when even the chosen ink falls short, a strong halo (`data-halo="strong"`,
+  `--solo-halo-*-strong`);
+- the share image does the same for the resort's name over its scene.
+
+Measured on every band of every scene (390 px, both modes): the sentence of
+`corduroy`, `fresh_tracks`, `corn`, `hoarfrost`, `whiteout` and `deckchair`
+turns navy over the snow; the light ink stays over the night skies.
 - Photos (`visual: photo`) are free-licence pictures of the leading station;
   without one, the illustration (`TileArt`, colours `--banner-*`).
 

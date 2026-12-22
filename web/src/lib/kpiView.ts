@@ -233,17 +233,32 @@ function liveItems(kpi: Kpi, ranking: RankingEntry[]): RankItem[] {
       };
     });
   }
-  return ranking.map((entry) => {
-    const note = display.note ? entry.drivers[display.note] : undefined;
-    return {
-      stationId: entry.station_id,
-      value: entry.probability,
-      share: entry.probability,
-      reliability: entry.reliability,
-      entry,
-      note: typeof note === 'string' || typeof note === 'number' ? String(note) : undefined,
-    };
-  });
+  return ranking.map((entry) => ({
+    stationId: entry.station_id,
+    value: entry.probability,
+    share: entry.probability,
+    reliability: entry.reliability,
+    entry,
+    note: driverNote(kpi, entry),
+  }));
+}
+
+/**
+ * The KPI's `note` driver as a sentence writes it (`{note}` of the verdicts,
+ * lib/stationPage.ts): a text as is ("17:49"), a number rounded to a whole
+ * one with its unit and a real minus sign ("−3 °C", "45 km/h"), a plus sign
+ * on a warm temperature ("+6 °C"); undefined when the entry has none.
+ */
+export function driverNote(kpi: Kpi, entry: RankingEntry | undefined): string | undefined {
+  const id = displayOf(kpi).note;
+  const raw = id && entry ? entry.drivers[id] : undefined;
+  if (typeof raw === 'string') return raw || undefined;
+  if (typeof raw !== 'number' || !Number.isFinite(raw) || !id) return undefined;
+  const value = Math.round(raw);
+  const unit = kpi.drivers?.[id]?.unit;
+  const sign = value < 0 ? '\u2212' : unit === '°C' && value > 0 ? '+' : '';
+  const text = `${sign}${Math.abs(value)}`;
+  return unit ? `${text}\u00a0${unit}` : text;
 }
 
 /** Keeps the entries of the chosen place (lib/geoLevels.ts); `null` keeps them all. */

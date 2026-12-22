@@ -15,7 +15,7 @@ import { type Kpi, type SiteStation, type Tile, skiAreaOf } from './config';
 import type { MassifDaily } from './data';
 import type { Localized } from './generated/kpis';
 import { LOCALES } from './i18n/core';
-import { type LiveView, type RankItem, displayOf, groupSkiAreas, liveView } from './kpiView';
+import { type LiveView, type RankItem, displayOf, driverNote, groupSkiAreas, liveView } from './kpiView';
 import {
   type Period,
   type Slot,
@@ -90,20 +90,20 @@ export function verdictOf(kpi: Kpi, item: RankItem | undefined): Localized | und
   if (display.kind === 'scale') return item.step?.verdict ?? item.step?.label;
   const band = bandOf(kpi, item);
   const text = band ? kpi.verdicts?.[band.index]?.text : undefined;
-  return text && fillNote(text, item);
+  return text && fillNote(kpi, text, item);
 }
 
 /** Placeholder of a verdict for the KPI's `note` driver (the sunset time). */
 export const NOTE_PLACEHOLDER = '{note}';
 
 /**
- * A verdict with `{note}` replaced by the item's note driver ("17:49"),
- * a dash when the payload has none; the sentence is still written in
- * `kpis.yaml`, only the value is filled in.
+ * A verdict with `{note}` replaced by the KPI's note driver ("17:49",
+ * "−3 °C", `driverNote`), a dash when the payload has none; the sentence is
+ * still written in `kpis.yaml`, only the value is filled in.
  */
-function fillNote(text: Localized, item: RankItem): Localized {
+function fillNote(kpi: Kpi, text: Localized, item: RankItem): Localized {
   if (!LOCALES.some((locale) => text[locale].includes(NOTE_PLACEHOLDER))) return text;
-  const note = typeof item.note === 'string' && item.note ? item.note : '–';
+  const note = driverNote(kpi, item.entry) ?? '–';
   const filled = { ...text };
   for (const locale of LOCALES) filled[locale] = text[locale].replaceAll(NOTE_PLACEHOLDER, note);
   return filled;

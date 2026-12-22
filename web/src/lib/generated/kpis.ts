@@ -309,7 +309,9 @@ export interface SlotThresholds {
  * Written in advance, never generated: the site picks the band the shown value falls in.
  * The band also sets the strength of the tile's effect (TILES.md §2). At most
  * `VERDICT_MAX_CHARS` characters in every language, so it holds in two lines.
- * `{note}` stands for the KPI's `note` driver ("Coucher à {note}" → "Coucher à 17:49").
+ * `{note}` stands for the KPI's `note` driver ("Coucher à {note}" → "Coucher à 17:49"; a
+ * number is rounded with its unit: "−3 °C", "45 km/h"), measured as long as its unit
+ * writes it (`_verdict_note_sample`).
  */
 export interface Verdict {
   max?: Max2;
