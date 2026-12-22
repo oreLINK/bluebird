@@ -12,7 +12,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { filters, kpis, massifs, pages, siteSkiAreas, siteStations } from '../lib/config';
+  import { docs, filters, kpis, massifs, pages, siteSkiAreas, siteStations } from '../lib/config';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import type { MessageKey } from '../lib/i18n/core';
   import { readPref, writePref } from '../lib/prefs';
@@ -45,7 +45,7 @@
   };
 
   const uid = $props.id();
-  const index = buildSearchIndex({ kpis, filters, stations: siteStations, massifs, pages, skiAreas: siteSkiAreas });
+  const index = buildSearchIndex({ kpis, filters, stations: siteStations, massifs, pages, docs, skiAreas: siteSkiAreas });
 
   let query = $state('');
   let recents = $state(readRecents(readPref('recent')));

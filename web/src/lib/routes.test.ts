@@ -58,6 +58,7 @@ describe('pathOf', () => {
     for (const path of [
       '/bluebird/',
       '/bluebird/stations/',
+      '/bluebird/favorites/',
       '/bluebird/stations/pyrenees/font-romeu/',
       '/bluebird/stations/pyrenees/grand-tourmalet/bareges/',
       '/bluebird/search/',
@@ -104,15 +105,18 @@ describe('tabOf', () => {
     const station = { kind: 'station', massif: 'pyrenees', station: 'cauterets' } as const;
     expect(tabOf(station, 'kpi')).toBe('kpi');
     expect(tabOf(station, 'spot')).toBe('spot');
-    expect(tabOf(station, 'stations')).toBe('stations');
-    expect(tabOf(station, 'search')).toBe('stations');
+    expect(tabOf(station, 'menu')).toBe('menu');
+    expect(tabOf(station, 'search')).toBe('menu');
+    // the list of all resorts is a sub-view of Menu
+    expect(tabOf({ kind: 'stations' }, 'spot')).toBe('menu');
+    expect(tabOf({ kind: 'favorites' }, 'kpi')).toBe('menu');
     expect(tabOf({ kind: 'page', page: 'guide' }, 'kpi')).toBe('menu');
   });
 });
 
 describe('backStep', () => {
   it('steps back in the history only from an entry the site pushed', () => {
-    const list = TAB_ROUTES.stations;
+    const list = TAB_ROUTES.menu;
     expect(backStep({ pushed: true, scroll: 120 }, list)).toBe('history');
     // opened from outside (a shared link, a search engine): the tab's view instead
     expect(backStep(null, list)).toEqual(list);
@@ -126,14 +130,14 @@ describe('tabTap', () => {
   it('goes back to the view of the tab from a station page or a page sheet', () => {
     expect(tabTap('kpi', station)).toEqual({ kind: 'kpi' });
     expect(tabTap('spot', station)).toEqual(HOME);
-    expect(tabTap('stations', station)).toEqual({ kind: 'stations' });
+    expect(tabTap('menu', station)).toEqual({ kind: 'menu' });
+    expect(tabTap('menu', { kind: 'stations' })).toEqual({ kind: 'menu' });
     expect(tabTap('menu', { kind: 'page', page: 'about' })).toEqual({ kind: 'menu' });
   });
 
   it('scrolls to the top when the view of the tab is already shown', () => {
     expect(tabTap('spot', HOME)).toBe('top');
     expect(tabTap('kpi', { kind: 'kpi' })).toBe('top');
-    expect(tabTap('stations', { kind: 'stations' })).toBe('top');
     expect(tabTap('menu', { kind: 'menu' })).toBe('top');
   });
 });

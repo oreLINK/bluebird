@@ -15,9 +15,9 @@
  */
 import type { MassifDaily } from './data';
 import type { SiteStation } from './config';
-import type { Kpi, Localized, ScaleStep } from './generated/kpis';
+import type { Kpi, Localized } from './generated/kpis';
 import type { SpotDrive, SpotPage, SpotSection } from './generated/layout';
-import { type LiveView, type RankItem, displayOf, liveView } from './kpiView';
+import { type LiveView, type RankItem, displayOf, groupSkiAreas, liveView } from './kpiView';
 import { type Slot, addDays, referenceDay } from './periods';
 import { verdictOf } from './stationPage';
 
@@ -234,26 +234,6 @@ export function spotHero(
   };
 }
 
-/** The warning band: the highest step reached within reach (at `alert.min` or more) and its resorts. */
-export function spotAlert(
-  spot: SpotPage,
-  kpis: readonly Kpi[],
-  payload: MassifDaily,
-  skiDay: string,
-  now: number,
-  within: Reach[],
-): { kpi: Kpi; step: ScaleStep; stationIds: string[] } | null {
-  const alert = spot.alert;
-  const kpi = alert ? kpis.find((k) => k.id === alert.kpi && k.enabled !== false) : undefined;
-  if (!alert || !kpi) return null;
-  const view = dayView(kpi, payload, skiDay, now, new Set(within.map((r) => r.station.id)));
-  const hits = (view?.items ?? []).filter((i) => known(i) && i.value >= alert.min && i.step);
-  if (hits.length === 0) return null;
-  const top = Math.max(...hits.map((i) => i.value));
-  const step = hits.find((i) => i.value === top)?.step;
-  return step ? { kpi, step, stationIds: hits.map((i) => i.stationId) } : null;
-}
-
 /**
  * The longest drive chosen (preference `drive`, minutes): one of
  * `radius_options`, else `radius_min`, the default.
@@ -267,4 +247,58 @@ export function readSpotRadius(stored: string | null, spot: Pick<SpotPage, 'radi
 export function readSpotOrigin(stored: string | null, spot: Pick<SpotPage, 'origins'>): string {
   if (stored === 'here') return 'here';
   return spot.origins.some((o) => o.id === stored) ? stored! : spot.origins[0].id;
+}
+
+/** A favourite place (lib/favorites.ts): a station or a ski area of a massif. */
+export interface FavoritePlace {
+  massifId: string;
+  id: string;
+  position?: LatLon;
+}
+
+/**
+ * The row of favourites of the Spot page: every favourite with a value of
+ * the hero's KPI (the Millésime) on the day shown, whatever its massif
+ * (`payloads`: the payload of each massif read) and its driving time, best
+ * first. A ski area reads its value like the rankings (`groupSkiAreas`).
+ */
+export function spotFavorites(
+  spot: SpotPage,
+  kpis: readonly Kpi[],
+  payloads: Readonly<Record<string, MassifDaily>>,
+  day: SpotDay,
+  now: number,
+  from: LatLon,
+  places: readonly FavoritePlace[],
+): SpotCard[] {
+  const kpi = kpis.find((k) => k.id === spot.hero.kpi && k.enabled !== false);
+  if (!kpi) return [];
+  const views = new Map<string, LiveView | null>();
+  const viewOf = (massifId: string): LiveView | null => {
+    if (!views.has(massifId)) {
+      const payload = payloads[massifId];
+      const slot = payload ? daySlot(payload, kpi.id, skiDayOf(payload, day, now), now) : null;
+      views.set(massifId, payload && slot ? groupSkiAreas(liveView(kpi, payload, slot)) : null);
+    }
+    return views.get(massifId) ?? null;
+  };
+  const cards: SpotCard[] = [];
+  for (const place of places) {
+    const view = viewOf(place.massifId);
+    const item = view?.items.find((i) => i.stationId === place.id);
+    if (!view || !known(item)) continue;
+    cards.push({
+      stationId: place.id,
+      massifId: place.massifId,
+      minutes: place.position ? driveMinutes(distanceKm(from, place.position), spot.drive) : 0,
+      rank: 0,
+      view,
+      item,
+      verdict: verdictOf(kpi, item),
+    });
+  }
+  const sign = kpi.order === 'asc' ? -1 : 1;
+  return cards
+    .sort((a, b) => sign * (b.item.value - a.item.value))
+    .map((card, index) => ({ ...card, rank: index + 1 }));
 }

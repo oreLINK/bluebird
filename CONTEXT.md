@@ -80,16 +80,46 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   `spotDays`
   (today until the hero KPI's `day` ends, tomorrow), `spotHero` (best
   `hero.kpi` value − max(0, minutes − `free_min`) / `minutes_per_point`,
-  chips of `hero.reasons`), `spotAlert` (`scale` KPI at `min` or more),
+  chips of `hero.reasons`),
   `spotRows` (`spot.sections`: `sort: value` = the KPI's `liveView` order
   among the candidates, `sort: drive` = every resort by time). Drawn by
-  `PageSpot.svelte` (controls: `PickerOrigin.svelte` (pill + menu,
-  "Autour de moi" first) and `PickerDrive.svelte` (pill "≤ 3 h" + menu),
-  both on `AppMenu.svelte` like the KPI view's place pill, then the day as
-  two time-badge tickets (`--when-today` / `--when-tomorrow`); warning
-  band, `TileSpotHero`, rows of `TileSpot` photo cards, "Tout voir").
-  Bottom bar: four tabs (Spot, KPI,
-  Stations, Menu) + search. Start page (Menu, pref `start`: `spot`
+  `PageSpot.svelte` (controls: `PickerReach.svelte`, one pill "Toulouse ·
+  ≤ 3 h" on `AppMenu.svelte` whose menu holds the starting point ("Autour
+  de moi" first), a grid of drives and "Voir N stations", then the day
+  toggle `PickerDay.svelte`; the alert squares, `TileSpotHero`, rows of
+  `TileSpot` photo cards with danger icons, "Tout voir").
+- **Alerts** (`alerts` of `layout.yaml`, `lib/alerts.ts`, README.md
+  "Alerts"): five families (avalanche, wind, access, visibility, cold),
+  each one live KPI with a warning and a danger threshold on the quantity
+  its tile shows; low reliability lowers a danger to a warning; squares on
+  the Spot page (resorts within reach) and the station page (a ski area =
+  its worst station), `AlertsExpanded` on tap; never on the KPI view.
+- **Favourite resorts** (`lib/favorites.svelte.ts`, pref `favorites`,
+  keys `<massif>/<id>`, README.md "Favourite resorts"): a star toggle
+  right of the name of each station or ski area page (`FavoriteToggle`);
+  a filled star (`BadgeFavorite`) after the name in the ranking tiles,
+  the expanded ranking, the Spot cards and the list of all resorts; a
+  Spot row "Tes stations favorites" (`spotFavorites`: the Millésime,
+  every massif and drive, App loads the other massifs' payloads; none: no
+  row); the page `/favorites/` (`PageFavorites`, a sub-view of Menu, its
+  rows fixed at opening so a removed one stays until the next visit).
+- **Docs** (`docs` of `config/pages.yaml`, `web/src/docs/`, README.md
+  "Docs"): short guides swiped page by page, each page a visual drawn with
+  the real tiles and today's data, a title and a text or numbered steps.
+  "Premiers pas sur l'app" (`first-steps`, `first_visit`: offered once by
+  a card above the bottom bar, `DocPrompt`, pref `intro`) and "Lire une
+  tuile" (`guide`, the former guide page) and "Installer l'app"
+  (`install`: `platforms` → `browsers` → pages, numbered steps, a drawn
+  phone screen per step, the visitor's phone and browser chosen by
+  default, toggles to change them); listed in Menu › Docs
+  (`menu.docs`, between Favoris and the settings) and in the search.
+- **Day toggle** (`PickerDay.svelte`, `lib/dayChoice.svelte.ts`, one choice
+  per visit, never stored): Spot page, station page (moves the solo tiles)
+  and the KPI view's floating row, where it replaces the former `day`
+  filter level.
+  Bottom bar: three tabs (Spot, KPI, Menu) + search; the list of all
+  resorts (`/stations/`) is a sub-view of Menu, opened from its first
+  section "Toutes les stations". Start page (Menu, pref `start`: `spot`
   default, `kpi`, `last`; `startView` of `lib/lastView.ts`).
 - **Rewinds** review a closed season with **season** KPIs (values, not
   probabilities), built once by `bluebird rewind`. First instance: *Rewind
@@ -104,7 +134,7 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   templates are expanded per period, the filters choose among these
   instances, then `stackTiles` gathers them back into one tile per
   configured tile opening by the clock on today's whole day, then tonight,
-  then tomorrow's whole day (the chosen day when a day chip is chosen, the
+  then tomorrow's whole day (the chosen day when the day toggle says tomorrow, the
   slot once a slot chip is chosen); the title stays "Chutes de neige"
   and a **time badge** names the period shown: a small rectangular ticket with
   short labels per language, "Dem. | Matin": day cell in the dark colour of
@@ -140,8 +170,8 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   the filter chips (`ChipBar.svelte` `floating`, glass pills with an icon; Spotify-style **filter levels**: level 1 =
   topics of `filters.yaml`; a chosen chip fills with a × and hides its siblings,
   tapped again = home), then the next levels as chips in the same row: `subcategory`
-  (sub-categories, skipped when single), `day` (Aujourd'hui, Demain) then
-  `slot` (Matin…Nuit), at most 4 levels; above the slot level only
+  (sub-categories, skipped when single) then
+  `slot` (Matin…Nuit) of the day chosen by the day toggle (`PickerDay`, after the place pill), at most 4 levels; above the slot level only
   day-grain tiles are shown, time-slot tiles only once a slot is chosen;
   the **Mood** filter (hidden for now; between Rewind and Neige, chip text and border in
   moving colours, `theme: mood`) has its own two levels, sub-mood (Sur
@@ -161,7 +191,7 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   mood pages). No date line above the live tiles (a Rewind shows its
   season, `AppSeason`); the edge arrows flash 0.9 s every 5 s with a glint. Each row of the expanded ranking is a
   link to the resort's **station page**
-  (`/stations/<massif>/<station>/`, also reached from the Stations view and
+  (`/stations/<massif>/<station>/`, also reached from the list of all resorts (Menu) and
   the search): hero (photo fading into the page, short name, flags, then one
   line: massif, base and summit elevations), then the `solo` tiles (`scope: station`, order
   `station` of `layout.yaml`): one KPI each, swiped through its periods
@@ -220,7 +250,7 @@ mapped by `DisplayerMassifDaily`; filters have
 | `docs/kpi/<kpi_id>/<kpi_id>.md`, `docs/kpi/<kpi_id>/screenshots/` | One folder per KPI: its page, the data from source to screen (config, request, parsing, maths, display, back, home page, failures, code map), and its screenshots. Every KPI has one (the sunset's with its v2 ideas), listed in `docs/kpi/README.md`; `pipeline/tests/test_kpi_docs.py` checks each KPI of `kpis.yaml` has its page and index row, and that the pictures a page shows exist. Season KPIs have no screenshot while the Rewind filter is hidden. Kept up to date with the KPI (AGENTS.md §1). |
 | `CLAUDE.md` | Imports `AGENTS.md` and `CONTEXT.md` for Claude Code. |
 | `config/filters.yaml` | Level-1 chips of the filter bar, their `levels` (`subcategory`, `day`, `slot`) and their `subcategories` (every KPI of a filter in exactly one); KPIs opt in with `filters: [id]` in `kpis.yaml`; `enabled: false` hides a filter on the site (`filters` of `lib/config.ts` keeps the enabled ones, `allFilters` all of them: tile themes still resolve from a hidden filter). The Mood filter instead has `levels: [mood_group, mood]` and a `moods` tree (sub-moods with `tomorrow_only`, moods with `kpis`; a KPI in several moods, no tag needed). Chip labels of the levels: `days` and period `chip` in `periods.yaml`. |
-| `config/periods.yaml` | `day_start` (06:00), `horizon_days`, `days` (day chips), `badge_days` / `badge_tonight` (day cell of the time badge: short label + day tone), periods (time slots covering the ski day + `day` with `native_window`) with their labels per day (the period written out), `chip`, `badge` (short moment cell of the time badge; none for the whole day) and `tone` (its colour). Day-grain periods (`native_window`): `day`, `sunset` (06:00–22:00), `overnight` (06:00 → 06:00). |
+| `config/periods.yaml` | `day_start` (06:00), `horizon_days`, `days` (day labels), `badge_days` / `badge_tonight` (day cell of the time badge: short label + day tone), periods (time slots covering the ski day + `day` with `native_window`) with their labels per day (the period written out), `chip`, `badge` (short moment cell of the time badge; none for the whole day) and `tone` (its colour). Day-grain periods (`native_window`): `day`, `sunset` (06:00–22:00), `overnight` (06:00 → 06:00). |
 | `config/rewinds.yaml` | Rewinds: season `start`/`end` (local days, included), massifs, season KPIs, its level-1 filter (no levels). |
 | `config/rewind/<id>/<massif>.hourly.parquet`, `.json` | **Generated** by `bluebird rewind`, committed via PR: the season hour by hour (silver `season_hourly`) and the ranked payload the site bundles. Never edit by hand. |
 | `config/pages.yaml` | `menu` (pages listed in the Menu view, GitHub repository link) and full-window pages (about, legal notice, privacy) with `{fr, en, es}` sections and built-in blocks. |
@@ -281,23 +311,26 @@ mapped by `DisplayerMassifDaily`; filters have
 | `web/src/tiles/parts/TileBack.svelte` (bands of the medal tones: "Que veut dire la note ?"), `tileTrack.svelte.ts`, `TileArrows.svelte` | `TileBack`: the explanation of a tile, shown by "?" of the expanded tiles: one section each for description, time window, method, reliability, update, sources (only its KPI's: `kpiSources` of `lib/kpiView.ts`), photo credit. `TileTrack` (generic over `DayPanel` of `lib/stationPage.ts`: index, `measure`, `show`, `step`, `jumpDay`, `daySwipe`, `split`, `prevDay` / `nextDay`) and `TileArrows` (day layer, double and single arrows, `ontap`; the arrows flash 0.9 s every 5 s with a glint, `edge-hint` / `edge-glint`, kept on hover/focus, still with reduced motion): the swiped periods of the solo and ranking tiles and of their expanded headers. |
 | `web/src/lib/transitions.ts` | `arrive` / `leave` tile transitions, `rise` for sheets, and `motion()` (reduced-motion aware). |
 | `web/src/lib/photos.ts`, `web/src/assets/photos/` | Banner photos `<massif>/<station_id>/<station_id>_<n>.*` (tile `visual: photo` draws one of the leading station at random per page load; `scene` = none; a ski area falls back to its stations' photos, `pickPhoto(…, fallbackIds)`) and `credits.yaml`. |
-| `web/src/components/AppNav.svelte` | Navigation (README.md "Navigation bar and views"). Phone: a Liquid Glass capsule of four tab links (Spot, KPI, Stations, Menu; `TAB_ROUTES`) (312 px at most) and a round search link 8 px after it, the pair centred on the screen; a glass `.lens` under the current tab (`--lens-at`, a quarter of the capsule each) moved by `bubble` (Web Animations API: lift, stretch along the way, overshoot, settle, `.glint`; the new icon pops; grows in place back from the search, `pop` of the search button), squeezed by `press` on the current tab; a tap leads back to the tab's own view, `tabTap` of `lib/routes.ts` (Spot or KPI page from a station page, list, Menu from its pages), or scrolls smoothly to the top when already there; App draws it outside the inert page (`.nav-layer`), above a Menu page sheet on a phone (`over-sheet`), inert under the expanded tiles; `compact` (from App, like the header's island) shrinks it to the current tab and a smaller search; hidden while typing in the search on a touch screen (`typing`). From 1024 px: a glass rail on the left (search with ⌘K / Ctrl K, the four tabs, a fold button; `narrow` bindable = icons only, `--rail-w` / `--rail-w-narrow`). Tokens `--nav-glass`, `--nav-active`, `--nav-lens-rim`, `--nav-shadow`; still with reduced motion, opaque with reduced transparency. |
-| `web/src/components/PageStations.svelte`, `PageSearch.svelte`, `PageMenu.svelte` | The three views of the bar (routes `stations/`, `search/`, `menu/`; shared `.view*` classes of `base.css`). Stations: one foldable section per massif (folded ids in pref `stations`), resorts in config order, a ski area at the place of its first station (a link to its page, its stations nested under it), rows = links (`placeRoute`) with `stationFlags` (no search). Search: a large field (autocomplete, autocorrect, autocapitalize off, `spellcheck=false`, `enterkeyhint=search`: smallest phone keyboard), focused on mount; the ten recent choices (pref `recent`) when empty, else grouped results with `<mark>`; Enter picks the first; `onchoose(target)` → App `choose`. Menu: appearance and language segments (`#menu-theme`, `#menu-language`), the `menu.pages` list (a state dot on `status`), the GitHub link. `Flag.svelte`: SVG flags with `--flag-*` tokens (no emoji: Windows shows letters). |
+| `web/src/components/AppNav.svelte` | Navigation (README.md "Navigation bar and views"). Phone: a Liquid Glass capsule of three tab links (Spot, KPI, Menu; `TAB_ROUTES`) (312 px at most) and a round search link 8 px after it, the pair centred on the screen; a glass `.lens` under the current tab (`--lens-at`, a third of the capsule each) moved by `bubble` (Web Animations API: lift, stretch along the way, overshoot, settle, `.glint`; the new icon pops; grows in place back from the search, `pop` of the search button), squeezed by `press` on the current tab; a tap leads back to the tab's own view, `tabTap` of `lib/routes.ts` (Spot or KPI page from a station page, Menu from its pages and the list of all resorts), or scrolls smoothly to the top when already there; App draws it outside the inert page (`.nav-layer`), above a Menu page sheet on a phone (`over-sheet`), inert under the expanded tiles; `compact` (from App, like the header's island) shrinks it to the current tab and a smaller search; hidden while typing in the search on a touch screen (`typing`). From 1024 px: a glass rail on the left (search with ⌘K / Ctrl K, the three tabs, a fold button; `narrow` bindable = icons only, `--rail-w` / `--rail-w-narrow`). Tokens `--nav-glass`, `--nav-active`, `--nav-lens-rim`, `--nav-shadow`; still with reduced motion, opaque with reduced transparency. |
+| `web/src/components/PageStations.svelte`, `PageSearch.svelte`, `PageMenu.svelte` | The views of the bar (routes `search/`, `menu/`, and `stations/` and `favorites/`, sub-views of Menu: `tabOf` gives `menu`, header back button to Menu; shared `.view*` classes of `base.css`). Stations ("Toutes les stations"): one foldable section per massif, folded by default (unfolded ids in pref `stations`, `open:a,b`; a value without the prefix, the former folded list, is ignored), resorts in config order, a ski area at the place of its first station (a link to its page, its stations nested under it), rows = links (`placeRoute`) with `stationFlags` (no search). Search: a large field (autocomplete, autocorrect, autocapitalize off, `spellcheck=false`, `enterkeyhint=search`: smallest phone keyboard), focused on mount; the ten recent choices (pref `recent`) when empty, else grouped results with `<mark>`; Enter picks the first; `onchoose(target)` → App `choose`. Menu: first "Toutes les stations" (one row "Stations par massif" with the resort count, a link to `stations/`; the massif names are on that list), "Favoris" (one row with the count, a link to `favorites/`), "Docs" (`menuDocs`: a doc icon, the title, a chevron), then appearance and language segments (`#menu-theme`, `#menu-language`), the `menu.pages` list (a state dot on `status`), the GitHub link. `Flag.svelte`: SVG flags with `--flag-*` tokens (no emoji: Windows shows letters). |
 | `web/src/lib/lastView.ts` | Pure, tested: the start page and the last view seen. `StartPage` (`spot` default, `kpi`, `last`; pref `start`, `readStartPage`, chosen in `PageMenu`), pref `view` (`{path, tab}`; never the search view nor a page sheet: the view under it). `writeLastView` (App `$effect`), `readLastView`, `startView(current, fresh, last, start)` (only at the home address in a fresh history entry, `history.state == null`: App then `router.go`es the KPI view or the last view over home and restores its tab). Place (`geo`) and filters (`filter`) are separate prefs. |
-| `web/src/lib/spot.ts`, `web/src/components/PageSpot.svelte`, `PickerOrigin.svelte`, `PickerDrive.svelte`, `web/src/tiles/spot/TileSpot.svelte`, `TileSpotHero.svelte` | The Spot page (§1 "Spot", README.md "Spot page"): pure helpers (tested in `spot.test.ts`), the page (controls row, warning band in `data-scale` colours, hero, rows: sideways scroll-snap on every screen, prev / next `.glass-round` arrows from 768 px with a mouse (`edges` per row, disabled at the ends), "Tout voir" = every card in an auto-fill grid of `--tile-spot-w` columns), the starting point menu ("Autour de moi" with its locate icon, then the cities) and the longest drive menu (`radius_options`, pref `drive`), the cards (photo `tilePhoto('leader')` under `--spot-shade`, rank and drive chips on `--podium-glass-solid`, value in the band metal with its photo medal, verdict, dots; an `<a>` to the station page). Config `spot` of `layout.yaml` (`SpotPage`, `_spot_errors` in `config.py`); sizes `--tile-spot-w`, `--tile-spot-h`, `--tile-spot-hero-h`, `--spot-shade(-side)`, `--spot-open-*` (`base.css`). `SiteStation.position` (lat/lon) feeds the drives. |
-| `web/src/lib/search.ts` | Pure, tested: the global search. `buildSearchIndex` (stations; live KPIs of a shown non-mood filter, target = that filter; theme and locale settings; pages and each section), labels and terms in the three languages (a word of any language finds it), `searchIndex` (score 0–3 on `searchKey`, grouped by kind, `GROUP_LIMIT`), `highlight` (match mapped back to the original text), `readRecents` / `pushRecent` / `recentEntries` (`RECENT_LIMIT` 10). App `choose(target)`: station → its page (tab Stations); KPI → filter path `[filter]`, home, the deck outlined (`.spotlight` of `base.css`, found by its DOM id); theme / locale → applied, Menu with the row outlined; page → `router.openPage` then the section scrolled into view. |
+| `web/src/lib/spot.ts`, `web/src/components/PageSpot.svelte`, `PickerReach.svelte`, `PickerDay.svelte`, `lib/dayChoice.svelte.ts`, `web/src/tiles/spot/TileSpot.svelte`, `TileSpotHero.svelte` | The Spot page (§1 "Spot", README.md "Spot page"): pure helpers (tested in `spot.test.ts`), the page (controls row, warning band in `data-scale` colours, hero, rows: sideways scroll-snap on every screen, prev / next `.glass-round` arrows from 768 px with a mouse (`edges` per row, disabled at the ends), "Tout voir" = every card in an auto-fill grid of `--tile-spot-w` columns), the starting point menu ("Autour de moi" with its locate icon, then the cities) and the longest drive menu (`radius_options`, pref `drive`), the cards (photo `tilePhoto('leader')` under `--spot-shade`, rank and drive chips on `--podium-glass-solid`, value in the band metal with its photo medal, verdict, dots; an `<a>` to the station page). Config `spot` of `layout.yaml` (`SpotPage`, `_spot_errors` in `config.py`); sizes `--tile-spot-w`, `--tile-spot-h`, `--tile-spot-hero-h`, `--spot-shade(-side)`, `--spot-open-*` (`base.css`). `SiteStation.position` (lat/lon) feeds the drives. |
+| `web/src/lib/alerts.ts`, `web/src/tiles/alerts/AlertSquares.svelte`, `AlertIcons.svelte`, `AlertsExpanded.svelte` | Alerts (README.md "Alerts"): pure, tested `alertQuantity`, `levelOf` (0 none, 1 warning, 2 danger; low reliability lowers a danger), `spotAlerts` (candidates, worst first), `stationAlerts` (a ski area: worst station, `via`), `dangersOf`, `levelCounts`, `alertGauge`; the five squares (`data-alert`, count badge, `onopen(family, rect)`), the danger rounds of the Spot cards, the expanded view (`TileExpanded`; Spot rows → `ongo`, station → `ontile` after the window shrinks; App `goToAlert`, spotlight `{solo}`). Tokens `--alert-*`. |
+| `web/src/lib/favorites.ts`, `favorites.svelte.ts`, `web/src/components/FavoriteToggle.svelte`, `PageFavorites.svelte`, `web/src/tiles/parts/BadgeFavorite.svelte` | Favourite resorts and ski areas: pure `favoriteKey`, `parseFavoriteKey`, `readFavorites` (known keys only, no duplicates), `writeFavorites`, `toggleFavorite` (tested); the store `favorites` (`keys`, `has(massif, id)`, `toggle`, pref `favorites`); the 44 px star button of the station page hero (`aria-pressed`, a status line for screen readers, a pop); the filled star mark (`--favorite`, `--favorite-mark` on images, `silent` where the name is said elsewhere). Spot row: `spotFavorites` in `lib/spot.ts`, `favoritePayloads` in App. |
+| `web/src/lib/search.ts` | Pure, tested: the global search. `buildSearchIndex` (stations; live KPIs of a shown non-mood filter, target = that filter; theme and locale settings; pages and each section), labels and terms in the three languages (a word of any language finds it), `searchIndex` (score 0–3 on `searchKey`, grouped by kind, `GROUP_LIMIT`), `highlight` (match mapped back to the original text), `readRecents` / `pushRecent` / `recentEntries` (`RECENT_LIMIT` 10). App `choose(target)`: station → its page (tab Menu); KPI → filter path `[filter]`, home, the deck outlined (`.spotlight` of `base.css`, found by its DOM id); theme / locale → applied, Menu with the row outlined; page → `router.openPage` then the section scrolled into view. |
 | `web/src/lib/theme.ts`, `theme.svelte.ts` | Appearance: `THEMES` (`system` default, `light`, `dark`), `THEME_ICONS` (`sun-moon`: a sun and a moon split by a slash; `sun`, `moon`), `parseTheme`, `applyTheme` (`data-theme` on `<html>`, removed for `system`; `theme-color` metas follow a forced mode), pure and tested; reactive store `theme` (preference `theme`). `index.html` applies the stored mode before the first paint. |
-| `web/src/components/AppMenu.svelte`, `AppMenuOption.svelte` | The glass pill and its menu shared by `PickerPlace`, `PickerOrigin` and `PickerDrive`: a native `popover="auto"` (top layer, light dismiss, Escape, focus back), placed under the pill by `menuPosition(…, { align: 'start', prefer: 'below' })` of `lib/shareImage.ts` from `offsetWidth`/`offsetHeight`, grown out of it on a `linear()` spring (`@starting-style`; a fade with reduced motion), closed by a scroll or a resize; props `label`, `heading`, `width`, `size` (`small` 2.25rem in the header, `medium` 2.5rem on the Spot page), snippets `pill`, `children(close)`, `foot`; the chevron turns while open; `--menu-glass` / `--menu-row` / `--menu-shadow`. `AppMenuOption`: a row (`lead` icon round, name, hint, check when `pressed`, `busy`, `dense` 44 px). |
+| `web/src/components/AppMenu.svelte`, `AppMenuOption.svelte` | The glass pill and its menu shared by `PickerPlace` and `PickerReach` (`foot` receives `close`): a native `popover="auto"` (top layer, light dismiss, Escape, focus back), placed under the pill by `menuPosition(…, { align: 'start', prefer: 'below' })` of `lib/shareImage.ts` from `offsetWidth`/`offsetHeight`, grown out of it on a `linear()` spring (`@starting-style`; a fade with reduced motion), closed by a scroll or a resize; props `label`, `heading`, `width`, `size` (`small` 2.25rem in the header, `medium` 2.5rem on the Spot page), snippets `pill`, `children(close)`, `foot`; the chevron turns while open; `--menu-glass` / `--menu-row` / `--menu-shadow`. `AppMenuOption`: a row (`lead` icon round, name, hint, check when `pressed`, `busy`, `dense` 44 px). |
 | `web/src/components/AppHeader.svelte`, `PickerPlace.svelte`, `web/src/lib/compactHeader.ts` | Header (README.md "Header, logo and language"): the logo (`AppLogo` scale 1.12, an `h1` when the bars are shown) centred in a fixed `.top` (white over the station photo with `overPhoto`, no spacer then), inside a `.lockup` that shrinks (`scale(0.6)`) over its glass `.island` when `compact`; `.edge`, a fixed gradient of `--bg` under it when `scrolled` (scaled taller when the floating row shows); a spacer `--header-h`; on the KPI view (`bars`) the fixed `.float` row under the logo (`--header-float-top`, lifted with the island when `compact`; the spacer grows to start the page under it): a `ChipBar` with `floating` (glass chips) whose `lead` snippet is the place pill (`PickerPlace`: pin, the massif shown, chevron turning up while open; a native `popover` menu under it, left edges aligned, `menuPosition(…, { align: 'start', prefer: 'below' })` of `lib/shareImage.ts`, Liquid Glass `--menu-*` tokens, closed by a tap outside, Escape, a scroll or a resize; a choice calls `onplace(massifId)`, App `choosePlace`, pref `geo`); not on the other views (`bars` false); on a station page, the resort's `.identity` island takes that place once its name has scrolled away (`stationShown`, the `.edge` fade reaching below it like the floating row's), and a round glass back button `.back` sits left of the logo (`onback`, App: `router.back(TAB_ROUTES[tab])`; `header.back`). `compactHeader.ts`: `nextScrollState` (shrink after 12 px down below 96 px, grow after 12 px up; anchor = lowest point while open, highest while shrunk), pure and tested; App keeps one `compact` and `scrolled` for the header and `AppNav`. Transforms and opacity only (`--ease-spring`, `--ease-out-soft`). |
 | `web/src/components/ChipBar.svelte`, `AppLogo.svelte` | Scrollable chip bar, the filter chips of the header (glass pills 2.5rem, 0.9375rem 600, icon 18 px; options with `pressed`/`removable` (×), `resetScroll`, `floating` (Liquid Glass chips of the floating row, 2.25rem), `lead` snippet drawn first, chips grow in and slide with `animate:flip`), logo (goggle mark + wordmark; phase of the day of the first massif's timezone, checked every minute). |
 | `web/src/components/AppLogoMark.svelte`, `web/src/lib/timeOfDay.ts` | Ski goggle mark (three-quarter view): only the lens gradient changes, tokens `--logo-lens-<phase>-<1..3>` (`--logo-frame`, `--logo-glare`); pure `dayPhase(now, timezone)` (dawn 06, day 09, dusk 17, night 20), tested. |
-| `web/public/favicon.svg`, `web/public/apple-touch-icon.png`, `web/scripts/apple-touch-icon.svg`, `web/scripts/make-apple-icon.sh` | Static copies of the `day` mark: favicon, and the 180 px home-screen icon rendered from its SVG source (headless Chrome + `sips`, macOS). `src/lib/brandIcons.test.ts` checks shapes, day colours and links stay in sync with `AppLogoMark.svelte`. |
+| `web/public/favicon.svg`, `web/public/apple-touch-icon.png`, `web/public/manifest.webmanifest`, `web/public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `web/scripts/apple-touch-icon.svg`, `icon-maskable.svg`, `web/scripts/make-apple-icon.sh` | Static copies of the `day` mark: favicon, and the home-screen icons rendered from their SVG sources (headless Chrome + `sips`, macOS; the maskable one with a smaller mark inside Android's safe circle). The web app manifest (installable: `start_url`/`scope` `./`, standalone, those icons; linked from `index.html`, base added at build; no service worker yet). `src/lib/brandIcons.test.ts` checks shapes, day colours, links, the manifest and its icons stay in sync with `AppLogoMark.svelte`. |
 | `web/src/lib/homeFeed.ts` | Pure, tested: the "home page" of the KPI view (`/kpi/` with no filter; the site's home is the Spot page). `homeFeed(resolved, payload, now, { config: layout.home, only, rankAt })` → pinned instances, then (`mode: layout`) every other live tile of `resolved` in its order on its first day-grain instance (placeholders while loading: pinned then the layout's live tiles), or (`mode: scored`) alerts, then the others by visibility score (`visibilityOf`: priority × `impactOf` (top-`top` mean of the place vs `floor`/`strong`, both directions) × `relevanceOf` (ski day clock `skiClock`/`clockOf`, `stepFactor`; slots current/next/later, today steps per day-grain period, tomorrow steps, `early_alerts`) × `reliabilityOf`), one per KPI, diversity among the first ones, `limit`; fallback when nothing is significant; `mode: fixed` = pinned + fallback. `moodFeed(…, { kpis, tomorrowOnly })`: a mood page, every KPI once (best period), alerts, significant by score, then the others by priority; no pin, no diversity, nothing hidden; `tomorrowOnly` keeps tomorrow at any hour. Defaults mirror `HomePage` in `config.py` (`DEFAULTS`). Never displayed. |
-| `web/src/lib/filterLevels.ts` | Pure, tested: `filterState(path, …)` → chips, tiles, tile instances of the filter path and `decks` (one per configured tile, `stackTiles`: `byClock` unless a day chip or a `tomorrow_only` sub-mood is pressed, `exact` when a slot chip is) (home = `homeFeed` of `lib/homeFeed.ts`), `LEVEL_KINDS` (`subcategory`, `day`, `slot`: options + match; a single sub-category is skipped), `isDayGrain` (grain rule: day-grain tiles until a slot is chosen), `nextPath` (tap = choose, tap a chosen chip = remove it and the levels after), `moodState` (the Mood filter: sub-mood and mood chips with icons, then `moodFeed`), `readFilterPath` / `writeFilterPath` (the whole path in `localStorage` `filter`, joined with `/`, up to 4 levels; an old level-1 value reads the same). |
+| `web/src/lib/filterLevels.ts` | Pure, tested: `filterState(path, …)` → chips, tiles, tile instances of the filter path and `decks` (one per configured tile, `stackTiles`: `byClock` unless the day toggle says tomorrow or a `tomorrow_only` sub-mood is pressed, `exact` when a slot chip is) (home = `homeFeed` of `lib/homeFeed.ts`), `LEVEL_KINDS` (`subcategory`, `day`, `slot`: options + match; a single sub-category is skipped), `isDayGrain` (grain rule: day-grain tiles until a slot is chosen), `nextPath` (tap = choose, tap a chosen chip = remove it and the levels after), `moodState` (the Mood filter: sub-mood and mood chips with icons, then `moodFeed`), `readFilterPath` / `writeFilterPath` (the whole path in `localStorage` `filter`, joined with `/`, up to 4 levels; an old level-1 value reads the same). |
 | `web/src/lib/geoLevels.ts` | Pure, tested: the place of the KPI view, one massif. `placeGroups(massifs, siteStations, continents, chosen)` → the massifs of the place menu (`PickerPlace`) grouped by continent (a group without heading below two continents with massifs), each with its station count, the chosen one marked; `readGeoMassif(stored, legacy, massifs)` (preference `geo`: the massif of a former path such as `pyrenees/grand-tourmalet` is kept; else the former `massif` pref, else the first massif); `flagOf` (ISO code → flag emoji). `stationCountries` (`lib/config.ts`) feeds the flag of `shortName` in `lib/kpiView.ts`. |
 | `web/src/components/AppSheet.svelte` | Generic full-window sheet (Liquid Glass, a round glass back button `.glass-round` left of the title, rises from the bottom), opened through `sheets` of `lib/router.svelte.ts` (`/<id>/` in the address, back gesture closes; a page opened by a link sits over the Menu view, so back leads there). Reuse it for any future over-page. |
 | `web/src/lib/routes.ts`, `web/src/lib/router.svelte.ts`, `web/scripts/prerender-routes.mjs` | Addresses (invariant 11): `parsePath` / `pathOf` (pure, tested; home `<base>`, station `<base>stations/<massif>/<station>/` (also a ski area: App tells them apart with `skiAreaOf`), area `{kind: 'area'}` and a station of an area `<base>stations/<massif>/<area>/<station>/` (`area` field), canonical address `placeRoute` of `lib/config.ts` (App `router.replace`s any other), page `<base><page>/`; `RESERVED_SEGMENTS` = `RESERVED_PATHS` of `config.py`, tested), the router (`router.view`, `router.go`, `router.follow` for `<a>` clicks, `router.replace`, `router.back(fallback)` (the back button: `history.back()` when the entry was pushed by `go`, marked `{ pushed: true }`, else `fallback` in its place; pure `backStep`, tested); `sheets.open/close/current`; former `#<page>` links rewritten; scroll restored on back; routes `stations/`, `search/`, `menu/` too; `NavTab`, `TAB_ROUTES`, `tabOf(view, from)`: the tab of a view, a station page keeping the tab it was opened from) and the build step writing one `index.html` per station, page and view, plus `404.html`. App sends an unknown station or page home and keeps the tab title in step. |
-| `web/src/components/PageInfo.svelte`, `PagePrivacyData.svelte`, `PageGuide.svelte` | A `pages.yaml` page in an `AppSheet` (blocks `data_sources`, `photo_credits`, `local_data`, `tile_front` / `tile_back` / `time_badges` / `certified`, `service_*`); `PageGuide` (page `guide`, "Lire une tuile") draws an example front (marks 1–8) and back (marks 1–9) from the real tile parts, lists every time badge (`timeLegend`) and, in the section "Les tuiles certifiées", shows the rosette and the official scale of the first certified `scale` KPI, the marks being explained by the numbered paragraphs of `front-marks` / `back-marks` (a pytest checks the counts: change both together); `local_data` (privacy page) lists the `localStorage` preferences (`PREF_KEYS`, `storedPrefs` in `lib/prefs.ts`) and deletes them (`clearPrefs`: only `bluebird:` keys), then reloads (no footer since 2026-12-19: the pages are in the Menu view). A new preference key goes in `PREF_KEYS`, its label in `PagePrivacyData.svelte` (`localData.*` strings) and the privacy page text. |
+| `web/src/components/PageInfo.svelte`, `PagePrivacyData.svelte` | A `pages.yaml` page in an `AppSheet` (blocks `data_sources`, `photo_credits`, `local_data`, `service_*`); `local_data` (privacy page) lists the `localStorage` preferences (`PREF_KEYS`, `storedPrefs` in `lib/prefs.ts`) and deletes them (`clearPrefs`: only `bluebird:` keys), then reloads (no footer since 2026-12-19: the pages are in the Menu view). A new preference key goes in `PREF_KEYS`, its label in `PagePrivacyData.svelte` (`localData.*` strings) and the privacy page text. |
+| `web/src/docs/PageDoc.svelte`, `DocVisual.svelte`, `DocTileParts.svelte`, `DocInstall.svelte`, `DocPrompt.svelte`, `web/src/lib/docs.ts` | Docs (README.md "Docs"): `docs` of `config/pages.yaml` (`Doc`, `DocPage`, `DocVisual`, `DOC_VISUAL_NEEDS`, `_doc_errors` in `config.py`; `docs`, `menuDocs`, `firstVisitDoc` of `lib/config.ts`). `PageDoc`: full window opened like a page (`sheets`, `/<doc id>/`, prerendered), centred title, back button, "Passer" on the `first_visit` doc, a horizontal scroll-snap track of pages (others `inert`; visual in `--doc-visual-h`, `--doc-visual-short-h` for `SHORT` visuals), prev / dots / next ("C'est parti" or "Fermer" last), ← → Escape. `DocVisual`: every `visual` drawn with the real parts and today's payload (ranking tiles scaled by `fitted` to the box width, solo tiles, Spot hero, alert squares, rows, time badges, crus…); `DocTileParts` (the former `PageGuide`): example front and back with numbered marks (`marks`). `DocInstall`: the phone screen of the `install` visual (`screen.kind`: bar, sheet, popup, ios_add, android_add, home; `--install-*` tokens). A doc with `platforms` (`DocPlatform`, `DocBrowser`, `numbered`): `PageDoc` draws platform and browser toggles under the title, opens on `detectDevice(userAgent)` through `docChoice`, shows `docPages` with `docPageTitle` (step numbers); the open `$effect` sets the choice in `untrack` so a toggle is not undone. `DocPrompt`: the first-visit card above the bottom bar, pref `intro`; a 10 s ring around "Non merci" (`CLOSE_AFTER_S`, `animationend` answers no; paused on hover or focus). `lib/docs.ts` (pure, tested): `offersIntro`, `detectDevice`, `docChoice`, `docPages`, `docPageTitle`, `docPageIndex`, `rankingDeck`, `soloTileOf`, `kpiLeader`, `spotSample`. |
 | `web/src/components/AppSeason.svelte` | Plain text above the tiles of a Rewind filter: the season ("Saison 2025/2026") and a small line. Live views have no date line. |
 | `web/src/tiles/parts/TileFallback.svelte`, `TileSkeleton.svelte` | Plain card shown in development for an unknown tile format; loading placeholder shaped like each ranking format (title, podium; `skeletonVariant`: full, banner, compact), same heights. |
 | `web/src/tiles/ranking/TileRankingRow.svelte` | One row of the expanded ranking (rank, name + reliability dots, bar, value pill (with a band's word under it, never a `note` driver such as the sunset time), a small `.glass-round` arrow with a `--line` ring telling it opens the station page; the leader's row tinted), an `<a>` to the resort's station page (`placeRoute`, `router.follow`). A ski area (`item.area`): "par <station>" under the name, a `.fold` round button (outside the link, in place of the arrow, `aria-expanded`) unfolding its stations as nested rows without rank (`rank={null}`, the component imports itself). |
@@ -381,8 +414,8 @@ with `scripts/ci/fetch-gh-pages-data.sh` before computing (fallback).
     forecast.) The CLI refuses `--date` with the
     bronze layer; keep it that way.
 11. **Real addresses under the Pages base.** Every view has a path
-    (`lib/routes.ts`: home (Spot), `kpi/`, `stations/<massif>/<station>/`, `stations/`,
-    `search/`, `menu/`, `<page>/`) and
+    (`lib/routes.ts`: home (Spot), `kpi/`, `stations/<massif>/<station>/`, `stations/`, `favorites/`,
+    `search/`, `menu/`, `<page>/`, `<doc>/`) and
     its own prerendered `index.html` (`scripts/prerender-routes.mjs`, run by
     `npm run build`), so links and refreshes answer 200. The base is
     absolute: `BASE_PATH` at build (`/bluebird/` from `deploy.yml`, `/`
@@ -461,7 +494,7 @@ with `scripts/ci/fetch-gh-pages-data.sh` before computing (fallback).
     configured tile** (`stackTiles`, DOM id = the tile id): every period of
     the tile not over yet is a panel; it opens by the clock (`byClock`:
     today's whole day, then tonight's night slot, then tomorrow's whole
-    day), on the chosen day's whole day when a day chip or the
+    day), on the chosen day's whole day when the day toggle (tomorrow) or the
     tomorrow-only sub-mood is chosen, on the chosen instance itself only
     when a slot chip is chosen (`stackTiles(…, { exact, byClock })`). **Grain rule:** above the slot filter level only instances of
     day-grain periods (`native_window`) are chosen, so every live KPI needs
@@ -592,13 +625,14 @@ npm run dev
 | Add a kind of filter level | `FilterLevel` in `config.py`, `LEVEL_KINDS` in `web/src/lib/filterLevels.ts`, its `{fr, en, es}` chip labels in config, tests (max 4 levels: `MAX_FILTER_LEVELS`) | `bluebird schemas`, `npm run gen:types`, `pytest`, `npm test` |
 | Add a banner photo | found on [Openverse](https://openverse.org/fr) or Wikimedia Commons (its API gives licence, author, date and categories) under a reusable licence (CC0, PDM, CC BY, CC BY-SA; never ND), checked on its source page; `web/src/assets/photos/<path>.webp` (≤ 300 KB), `credits.yaml` (author, licence, source URL, changes made), tile `visual: photo` | `npm test`, `npm run build`, 390 px screenshots |
 | Add a page | `config/pages.yaml` (`pages[]`, optional `menu.pages`; its sections are indexed by the search) | `bluebird validate`, `npm test`, 390 px screenshots |
+| Add a doc | `docs` of `config/pages.yaml` (`id`, `{fr, en, es}` title, pages with a `visual`, its `tiles` / `kpis`, a title, `text` or `steps`; or `platforms` → `browsers` → pages for steps that depend on the phone, `numbered`, visual `install` with a `screen`), `menu.docs`; a new visual: `DocVisual` (`config.py`) + `DOC_VISUAL_NEEDS`, its branch in `web/src/docs/DocVisual.svelte`, a builder in `lib/docs.ts` if it needs data | `bluebird validate`, `bluebird schemas`, `npm run gen:types`, `pytest`, `npm test`, 390 px screenshots of `/<doc id>/` |
 | Add another kind of over-page | content inside `components/AppSheet.svelte`, opened with `sheets.open(id)` (`lib/router.svelte.ts`) | `npm run check`, `npm test` |
 | Add a kind of address | `Route` in `web/src/lib/routes.ts` (+ tests), its view in `App.svelte`, its `index.html` copies in `web/scripts/prerender-routes.mjs`, a reserved first segment in `RESERVED_SEGMENTS` and `RESERVED_PATHS` (`config.py`) if it can clash with a page id, README.md "Addresses" | `npm test`, `BASE_PATH=/bluebird/ npm run build`, check direct links and the back gesture in Chrome |
 | Add a Rewind | `config/rewinds.yaml`, its filter (`theme: rewind`, no levels) first in `filters.yaml`, KPI tags, tiles of any type + layout (Rewind and theme come from the KPI), TILES.md §7 | after the season: `bluebird rewind --rewind <id>`, review and commit `config/rewind/<id>/` |
 | Add a season KPI | `gold/aggregator_season_<x>.py` (`SeasonAggregator`, value in its native unit), `kpis.yaml` (`kind: season`, `value {unit, decimals, scale, max}` — snow totals use `m` with `scale: 0.01`, percentages `%` with `scale: 100, max: 100`; method, drivers, filter), PROJECT.md "Available indicators", README.md "Tiles on the site", Rewind `kpis`, tile + layout, tests, TILES.md §7 | `bluebird validate`, `pytest`, `bluebird rewind --no-fetch` |
 | Add a UI string | `web/src/lib/i18n/fr.json`, `en.json` **and** `es.json` | `npm test` |
 | Add a UI language | `LOCALES`, `LOCALE_NAMES`, `LOCALE_FLAGS` in `web/src/lib/i18n/core.ts` (+ its flag in `Flag.svelte`, `--flag-*` tokens), `<locale>.json`, `INTL_LOCALE` in `lib/format.ts`, the field in `Localized` (`config.py`), the label in every `{…}` object of `config/`, test fixtures (web and the YAML snippets of `pipeline/tests/test_config.py`) | `bluebird validate`, `bluebird schemas`, `npm run gen:types`, `pytest`, `npm test` |
-| Change the logo or its colours | `web/src/components/AppLogoMark.svelte`, lens/frame tokens in `web/src/styles/tokens.css`, phase hours in `web/src/lib/timeOfDay.ts`, the `day` copies `web/public/favicon.svg` and `web/scripts/apple-touch-icon.svg` | `web/scripts/make-apple-icon.sh`, `npm test`, 390 px screenshots |
+| Change the logo or its colours | `web/src/components/AppLogoMark.svelte`, lens/frame tokens in `web/src/styles/tokens.css`, phase hours in `web/src/lib/timeOfDay.ts`, the `day` copies `web/public/favicon.svg`, `web/scripts/apple-touch-icon.svg` and `web/scripts/icon-maskable.svg` | `web/scripts/make-apple-icon.sh`, `npm test`, 390 px screenshots |
 
 ## 8. Pitfalls already met
 
@@ -1184,6 +1218,31 @@ npm run dev
   `levels` KPI (hard snow, easy conditions, chains, wind-blown snow) has no
   `chart` (the list), and `zoomChart.test.ts` allows that.
 
+- **`vite preview` answers on IPv6 only.** A DevTools-protocol script
+  loading `http://127.0.0.1:4173/` was refused: the preview server listens
+  on `localhost` (`::1`). Use `http://localhost:4173/`. In such scripts
+  `.row` also matches the Spot page's `<ul class="row">`: scope selectors
+  (`.zoom button.row`).
+- **A tile drawn in a narrower box.** Ranking tiles are laid out at
+  358 px; a doc page's visual (padding 24 px) is 342 px wide at 390 px,
+  so a tile at scale 1 was clipped on its right edge. `DocVisual` scales
+  them by `fitted` (`min(scale, width / 358)`, `bind:clientWidth`); any
+  new place drawing a ranking tile below 358 px does the same.
+
+- **An effect that sets state it reads.** `PageDoc`'s open `$effect`
+  first set the install doc's choice and then read it through
+  `docPages(doc, choice)`: the effect depended on `choice`, so every toggle
+  re-ran it and put the detected browser back (the toggles seemed dead).
+  Set such state in `untrack` and compute from a local value.
+- **Testing the install doc's detection** in headless Chrome:
+  `Emulation.setUserAgentOverride` before loading (an iPhone or Samsung
+  user agent); `setDeviceMetricsOverride({ mobile: true })` alone keeps the
+  desktop user agent, so the doc shows "Sur ordinateur".
+
+- **No `uv` on the PATH.** Run the pipeline with the project venv:
+  `cd pipeline && PYTHONPATH=src .venv/bin/python3 -m pytest` (and
+  `.venv/bin/ruff`).
+
 ## 9. Definition of done
 
 A change is done when all of these pass locally:
@@ -1259,7 +1318,7 @@ filters per resort, a phrase of the day replacement. Sunset v2 ideas
 reading, a sea of clouds as a bonus, the real horizon from an elevation
 model, a finer window, dust, calibration, where to watch it; the sun placed
 by its azimuth on the tile) are in `docs/kpi/sunset_chance/sunset_chance.md`.
-The navigation bar is built (Spot, KPI, Stations, Menu, global search, a liquid
+The navigation bar is built (Spot, KPI, Menu, global search, a liquid
 glass lens moving between tabs; a rail on desktop) with the centred header
 and its floating row of glass pills, always shown on the KPI view. Possible next: drag
 the lens across the tabs, like iOS. The Rewind and Mood filters are hidden
@@ -1271,14 +1330,12 @@ pattern and the constraints). Until then only the LIVE link exists.
 The Spot page v1 is built (starting city or browser position, estimated
 drives); next for it (README.md "Roadmap"): v2 real road times (replace
 `driveMinutes` / `reachOf` in `lib/spot.ts` with precomputed times, winter
-passes excluded; routing source needs the owner's approval), v3 favourite
-resorts and alerts.
-Planned vigilance board at the top of the Spot page (README.md "Roadmap"):
-five fixed squares (avalanche, wind, road, visibility, cold) coloured by
-the worst level among the candidates, a count badge, the detail on tap
-(closed by a second tap), and the icons of each resort's alerts on its
-cards; it replaces `spot.alert`. Levels come from per-KPI thresholds in
-`layout.yaml` `spot` (validated), never from constants in code.
+passes excluded; routing source needs the owner's approval), v3 alerts on
+the favourite resorts (the favourites themselves are built).
+Alerts v1 are built (five families, squares on the Spot and station
+pages, `AlertsExpanded`, thresholds in `alerts` of `layout.yaml`, never
+constants in code); next (README.md "Roadmap" "Alerts v2"): Météo-France
+weather vigilance, rain on snow, UV, AEMET for Spain.
 Planned "Autour de moi" place choice on the KPI view, first of the place menu (README.md
 "Roadmap"): the N nearest stations by road within one hour's drive. Road
 times come from drive-time isochrones per station (15/30/45/60 min, winter
@@ -1298,9 +1355,8 @@ by an `IntersectionObserver`, e.g. a sun glint on Bluebird day); off or
 static with reduced motion, inside the tile only (invariant 14).
 Other planned features (README.md "Roadmap"): odds that move (↑/↓ against
 the previous refresh, a `previous`/`delta` in the payload), calendar alerts
-(static `.ics` feeds written by the `publish` job), favourite resorts (a
-place level kind), sharing a tile (canvas image, place and filters in the
-address), offline mode (manifest + service worker), a phrase of the day at the
+(static `.ics` feeds written by the `publish` job), sharing a tile (canvas image, place and filters in the
+address), offline mode (the manifest is done: a service worker caching the app and the last payload), a phrase of the day at the
 top of the station page (rule-based templates; dropped from v1), and yesterday's
 verdict, which needs a **day-to-day history per station per KPI** (each
 refresh's probability and median value per period, with the observed

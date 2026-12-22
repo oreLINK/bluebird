@@ -117,7 +117,7 @@ of the solo tiles:
   `lib/filterLevels.ts`): by the clock, today's whole-day panel, like the
   solo tiles, then tonight's ("Cette nuit", a night slot of today) once
   today's day is over, then tomorrow's whole day; the chosen day's whole
-  day when a day chip (or the tomorrow-only sub-mood) is chosen; the time
+  day when the day toggle says tomorrow (or the tomorrow-only sub-mood is chosen); the time
   slot itself once a slot chip is chosen (`stackTiles(…, { exact, byClock })`); a Rewind tile has one panel;
 - the **head**: the title on the left (its icon and the plain title on
   every format, styled titles being turned off; the rosette of a certified
@@ -581,10 +581,11 @@ like anywhere else on it. The explanation ("?") shows a "Certifié" box
 ("Donnée officielle"), with a link to the source itself when the KPI has an
 `certified_source` ("Lire le bulletin officiel", new tab, brand colours); the
 reliability text then speaks of the bulletin's freshness and the scenarios
-line is hidden. The page "Lire une tuile" explains the rosette in its own
-section, "Les tuiles certifiées" (block `certified` of `PageGuide.svelte`:
-the rosette and the official scale in its colours), rather than on the
-example tile, which is a snow tile and not certified.
+line is hidden. The doc "Lire une tuile" explains the rosette on its own
+page, "Les tuiles certifiées" (visual `certified` of
+`web/src/docs/DocVisual.svelte`: the rosette and the official scale in its
+colours), rather than on the example tile, which is a snow tile and not
+certified.
 
 </td>
 </tr>
@@ -771,6 +772,25 @@ Totals: 52 tiles — 5 `full`, 7 `banner`, 17 `compact`, 23 `solo`; 46 live, 6 s
 `config/layout.yaml`, so the station page does not show it (the snow alert,
 `station_powder_alert`, takes its place).
 
+### Alert squares and alerts window (not configured tiles)
+
+| Part | File | Content |
+|---|---|---|
+| Squares | `web/src/tiles/alerts/AlertSquares.svelte` | five squares (avalanche, wind, access, visibility, cold; square on every screen, `--alert-square` 4.25rem at most, smaller on a narrow phone, aligned left) on the Spot page and under the station page hero: icon, short name (6 characters at most), level colour `data-alert` (`--alert-none-*` green, `--alert-warning-*` yellow, `--alert-danger-*` red, `tokens.css`), a count badge of resorts concerned on the Spot page. A `<button>` each, opening the window. |
+| Window | `web/src/tiles/alerts/AlertsExpanded.svelte` | in `TileExpanded`: summary chips, one card per family (level, gauge with the warning and danger marks, low-reliability note), the resorts concerned as rows (Spot: links to the station page, outlining that tile) or "Aller à la tuile" (station page), then the calm families. |
+
+### Favourite mark
+
+`web/src/tiles/parts/BadgeFavorite.svelte`: a small filled star right after
+the name of a favourite resort or ski area (lib/favorites.svelte.ts): the
+podium leader (15 px) and rows (13 px) of every ranking format, the leader
+and rows of the expanded ranking, the Spot cards and spot of the day, the
+list of all resorts. Colour `--favorite` (gold: `#b07800` light, `#f6c343`
+dark), `--favorite-on-image` (`#f6c343`) on photos through
+`--favorite-mark`; never cut by an ellipsis (the name shrinks before it).
+The star toggle of the station page hero is `components/FavoriteToggle.svelte`
+(44 px, outline in the text colour when off).
+
 ### Spot cards (not configured tiles)
 
 The [Spot page](README.md#spot-page), the site's home, shows **cards**
@@ -782,7 +802,7 @@ tones, sentences (`verdicts`) and reliability match the tiles.
 
 | Part | Component | Content |
 |---|---|---|
-| Card | `web/src/tiles/spot/TileSpot.svelte` | the resort's photo (`tilePhoto('leader')`, the mountain scene without one) under `--spot-shade`; top: rank and driving time chips; bottom: short name, the row's icon and KPI name, value (in its band metal with the band's medal for a toned band), sentence on two lines at most, reliability dots in the text colour. An `<a>` to the station page. |
+| Card | `web/src/tiles/spot/TileSpot.svelte` | the resort's photo (`tilePhoto('leader')`, the mountain scene without one) under `--spot-shade`; top: rank and driving time chips, a red round per danger alert of the resort (`tiles/alerts/AlertIcons.svelte`); bottom: short name, the row's icon and KPI name, value (in its band metal with the band's medal for a toned band), sentence on two lines at most, reliability dots in the text colour. An `<a>` to the station page. |
 | Spot of the day | `web/src/tiles/spot/TileSpotHero.svelte` | the same on a large card (`--tile-spot-hero-h`): eyebrow "Ton spot du jour", name, value 3.25rem with its medal, sentence, chips of the `hero.reasons` values and the drive, how it was chosen, "Voir la station". |
 
 ### Station cards (not configured tiles)
@@ -807,7 +827,7 @@ counted above.
 | Add a visual or a scope | the `Tile*` literal in `config.py`, the components, this file (§1/§3 + a picture) |
 | Add or reorder a station page tile | a `scope: station`, `format: solo` tile in `config/tiles.yaml` (one live KPI, option `effect`), its id in `station` of `config/layout.yaml`, the KPI `verdicts` in `config/kpis.yaml` (three languages; none for a `scale` display), this file (§7), README.md "Station page" |
 | Link a station webcam | `webcams` in `config/stations/<massif>.yaml`, tile `webcam` rule, this file (§5, §7) |
-| Change what a tile shows (a badge, the podium, a section of the explanation) | the components, then the page "Lire une tuile" for users: `PageGuide.svelte` (example tile and explanation with numbered marks) and the numbered paragraphs of the page `guide` in `config/pages.yaml` (`front-marks`, `back-marks`, same count as the marks) |
+| Change what a tile shows (a badge, the podium, a section of the explanation) | the components, then the doc "Lire une tuile" for users: `web/src/docs/DocTileParts.svelte` (example tile and explanation with numbered marks), `DocVisual.svelte` (the other visuals) and the steps of the doc `guide` in `config/pages.yaml` (page `front`: 8 steps, page `signs`: 6, same count as the marks, tested) |
 | Show a KPI on an official scale, or as certified | `display: scale` with its `steps`, `certified`, `certified_source` in `config/kpis.yaml`; colours `--danger-*` / `--verified-*` in `tokens.css`, `[data-scale]` in `base.css`; this file (§4) and `render.mjs` (`display: 'scale'`) |
 | Add a styled title | `TitleStyle` in `config.py`, its editorial split, emblem and edge in `TileTitleStyled.svelte` / `TileRanking.svelte` (`.edge-line`) with `--title-*` tokens, tile `title_style`; this file (§3, §9) and `render.mjs` (`emblem`, `editorialTitle`) |
 | Change the time badge | labels and `tone` of the periods in `config/periods.yaml`, colours `--when-*` / `--tone-*` / `--ticket-*` in `tokens.css`, `BadgeTime.svelte`, `TONE_ICONS` in `web/src/lib/periods.ts`, this file (§5, §9) |
@@ -1061,7 +1081,7 @@ turns navy over the snow; the light ink stays over the night skies.
 - [ ] Image rules above; badges in the corner slot (on `compact`: the badge
       row), the time badge first on every live tile.
 - [ ] Works in the Rewind theme (through tokens, no kind-specific CSS).
-- [ ] The page "Lire une tuile" (`PageGuide.svelte`, page `guide`) still
+- [ ] The doc "Lire une tuile" (`web/src/docs/`, doc `guide`) still
       matches the tile.
 - [ ] Checked at 390 px, light and dark, French, English and Spanish.
 - [ ] A picture in `docs/tiles/render.mjs`, and §1–§5 and §7 of this file.

@@ -156,14 +156,14 @@ def test_kpi_filters_must_exist_and_every_filter_must_match_a_kpi(tmp_path: Path
         ),
         (
             "filters.yaml",
-            "levels: [subcategory, day]\n",
-            "levels: [subcategory, day, day]\n",
+            "levels: [subcategory]\n",
+            "levels: [subcategory, subcategory]\n",
             "only appear once",
         ),
         (
             "filters.yaml",
+            "levels: [subcategory]\n",
             "levels: [subcategory, day]\n",
-            "levels: [subcategory, week]\n",
             "Input should be",
         ),
         (
@@ -186,8 +186,8 @@ def test_kpi_filters_must_exist_and_every_filter_must_match_a_kpi(tmp_path: Path
         ),
         (
             "filters.yaml",
-            "levels: [subcategory, day]\n",
-            "levels: [day]\n",
+            "levels: [subcategory]\n",
+            "levels: [slot]\n",
             "`subcategory` level and `subcategories`",
         ),
         (
@@ -366,8 +366,8 @@ def test_repository_periods_cover_the_ski_day(repo_config: Config) -> None:
 def test_menu_pages_must_exist(tmp_path: Path) -> None:
     config_dir = tiny_config_dir(tmp_path)
     pages = (config_dir / "pages.yaml").read_text(encoding="utf-8")
-    assert "pages: [about, guide, status, legal, privacy]" in pages
-    pages = pages.replace("pages: [about, guide, status, legal, privacy]", "pages: [about, nope]")
+    assert "pages: [about, status, legal, privacy]" in pages
+    pages = pages.replace("pages: [about, status, legal, privacy]", "pages: [about, nope]")
     (config_dir / "pages.yaml").write_text(pages, encoding="utf-8")
     with pytest.raises(ConfigError, match="menu references unknown page 'nope'"):
         load_config(config_dir)
@@ -480,7 +480,7 @@ def test_tile_periods_default_to_those_of_its_kpis(repo_config: Config) -> None:
         (
             "filters.yaml",
             "    theme: rewind\n",
-            "    theme: rewind\n    levels: [day]\n",
+            "    theme: rewind\n    levels: [slot]\n",
             "filter 'rewind-2025-26' cannot have levels",
         ),
         ("rewinds.yaml", "    end: 2026-05-01", "    end: 2025-11-01", "end must be after start"),
@@ -531,20 +531,73 @@ def test_service_status_page_is_listed_in_the_menu(repo_config: Config) -> None:
     ]
 
 
-def test_tile_guide_page_explains_every_mark(repo_config: Config) -> None:
-    pages = {p.id: p for p in repo_config.pages.pages}
-    assert "guide" in repo_config.pages.menu.pages
-    sections = {s.id: s for s in pages["guide"].sections}
-    assert [s.block for s in pages["guide"].sections if s.block] == [
-        "tile_front",
-        "time_badges",
-        "tile_back",
-        "certified",
-    ]
-    # One numbered paragraph per mark drawn by web/src/components/TileGuide.svelte.
-    for section_id, marks in (("front-marks", 8), ("back-marks", 9)):
-        numbers = [p.fr.split(".")[0] for p in sections[section_id].paragraphs]
-        assert numbers == [str(n) for n in range(1, marks + 1)]
+def test_docs_are_listed_and_explain_their_marks(repo_config: Config) -> None:
+    docs = {d.id: d for d in repo_config.pages.docs}
+    assert repo_config.pages.menu.docs == ["first-steps", "guide", "install"]
+    assert [d.id for d in repo_config.pages.docs if d.first_visit] == ["first-steps"]
+    # The install doc: every browser of iPhone and Android, numbered steps, the home screen last.
+    install = docs["install"]
+    assert install.numbered
+    assert {p.id: [b.id for b in p.browsers] for p in install.platforms} == {
+        "ios": ["safari", "chrome", "firefox", "edge"],
+        "android": ["chrome", "samsung", "firefox", "edge"],
+    }
+    for _, pages in install.page_runs():
+        assert pages[-1].screen is not None and pages[-1].screen.kind == "home"
+        assert all(p.screen and p.screen.kind != "home" for p in pages[:-1])
+    # One step per mark drawn by web/src/docs/DocVisual.svelte.
+    marks = {"tile_front": 8, "tile_signs": 6, "privacy": 4}
+    for doc in docs.values():
+        for page in [p for _, ps in doc.page_runs() for p in ps]:
+            if page.visual in marks:
+                assert len(page.steps) == marks[page.visual], (doc.id, page.id)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("    first_visit: true\n", "    first_visit: true\n    first_visit: true\n", "duplicate"),
+        (
+            "  docs: [first-steps, guide, install]",
+            "  docs: [first-steps, nope]",
+            "unknown doc 'nope'",
+        ),
+        ("            target: more\n", "            target: share\n", "a `target` among them"),
+        (
+            "          visual: install\n",
+            "          visual: logo\n",
+            "goes with the `install` visual",
+        ),
+        (
+            "            - icon: copy\n",
+            "            - icon: copy\n              target: true\n",
+            "one `target`",
+        ),
+        (
+            "      - id: chrome\n        name: Chrome\n",
+            "      - id: safari\n        name: Chrome\n",
+            "duplicate browsers",
+        ),
+        (
+            "        tiles: [station_millesime]\n",
+            "        tiles: [millesime]\n",
+            "needs station tiles",
+        ),
+        (
+            "        visual: favorites\n",
+            "        visual: favorites\n        tiles: [millesime]\n",
+            "takes no tiles",
+        ),
+        ("  - id: guide\n", "  - id: about\n", "also a page id"),
+    ],
+)
+def test_doc_errors(tmp_path: Path, old: str, new: str, message: str) -> None:
+    config_dir = tiny_config_dir(tmp_path)
+    pages = (config_dir / "pages.yaml").read_text(encoding="utf-8")
+    assert old in pages
+    (config_dir / "pages.yaml").write_text(pages.replace(old, new, 1), encoding="utf-8")
+    with pytest.raises(ConfigError, match=message):
+        load_config(config_dir)
 
 
 @pytest.mark.parametrize(
@@ -732,7 +785,11 @@ def test_mood_sits_between_rewind_and_snow(repo_config: Config) -> None:
             "    levels: [mood, mood_group]\n",
             "exactly the levels",
         ),
-        ("    levels: [mood_group, mood]\n", "    levels: [day, slot]\n", "exactly the levels"),
+        (
+            "    levels: [mood_group, mood]\n",
+            "    levels: [subcategory, slot]\n",
+            "exactly the levels",
+        ),
     ],
 )
 def test_invalid_moods_are_rejected(tmp_path: Path, old: str, new: str, message: str) -> None:
@@ -1083,11 +1140,6 @@ def test_scale_step_sentences_hold_in_two_lines() -> None:
             "    kpi: bluebird_day_chance\n    free_min:",
             "'spot.hero': KPI 'bluebird_day_chance' needs a `value` display",
         ),
-        (
-            "{ kpi: avalanche_risk, min: 4 }",
-            "{ kpi: chains_chance, min: 4 }",
-            "'spot.alert': KPI 'chains_chance' needs a `scale` display",
-        ),
         ("    - id: nearest\n", "    - id: best\n", "duplicate layout 'spot' section id 'best'"),
         (
             "    - { id: bordeaux,",
@@ -1112,6 +1164,58 @@ def test_invalid_spot_pages_are_rejected(tmp_path: Path, old: str, new: str, mes
     _edit(config_dir, "layout.yaml", old, new)
     with pytest.raises(ConfigError, match=message):
         load_config(config_dir)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("      kpi: lift_wind_chance\n", "      kpi: lift_wind\n", "unknown KPI 'lift_wind'"),
+        (
+            "      kpi: whiteout_chance\n",
+            "      kpi: season_white_days\n",
+            "KPI 'season_white_days' is not a live KPI",
+        ),
+        (
+            "      kpi: wind_chill_chance\n",
+            "      kpi: snowmaking_chance\n",
+            "KPI 'snowmaking_chance' has no period 'day'",
+        ),
+        ("      warning: 3   ", "      warning: 2.5   ", r"thresholds \[2.5\] are not steps"),
+        ("      warning: 0.5\n", "      warning: 50\n", r"thresholds must be in \(0, 1\]"),
+        ("      danger: -28\n", "      danger: -15\n", "`warning` and `danger` must differ"),
+        (
+            "    - id: wind\n",
+            "    - id: avalanche\n",
+            "duplicate layout 'alerts' family id 'avalanche'",
+        ),
+        (
+            "      kpi: whiteout_chance\n",
+            "      kpi: chains_chance\n",
+            "duplicate layout 'alerts' family KPI 'chains_chance'",
+        ),
+        ("short: { fr: Aval.,", "short: { fr: Avalanche,", "longer than 6 characters"),
+    ],
+)
+def test_invalid_alert_families_are_rejected(
+    tmp_path: Path, old: str, new: str, message: str
+) -> None:
+    config_dir = tiny_config_dir(tmp_path)
+    _edit(config_dir, "layout.yaml", old, new)
+    with pytest.raises(ConfigError, match=message):
+        load_config(config_dir)
+
+
+def test_five_alert_families_compare_what_their_tiles_show(repo_config: Config) -> None:
+    alerts = repo_config.layout.alerts
+    assert alerts is not None
+    families = {f.id: f for f in alerts.families}
+    assert list(families) == ["avalanche", "wind", "access", "visibility", "cold"]
+    assert (families["avalanche"].warning, families["avalanche"].danger) == (3, 4)
+    assert (families["wind"].warning, families["wind"].danger) == (45, 70)
+    assert (families["access"].warning, families["access"].danger) == (0.25, 0.6)
+    assert (families["visibility"].warning, families["visibility"].danger) == (0.5, 0.75)
+    assert families["cold"].danger < families["cold"].warning  # the lower the worse
+    assert "wind_slab_chance" not in {f.kpi for f in alerts.families}
 
 
 def test_the_spot_page_ranks_resorts_within_three_hours(repo_config: Config) -> None:

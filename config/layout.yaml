@@ -171,7 +171,6 @@ spot:
     free_min: 60            # the first hour of driving costs nothing…
     minutes_per_point: 15   # …then one point per quarter of an hour
     reasons: [onpiste_powder_chance, sunny_slot_chance]
-  alert: { kpi: avalanche_risk, min: 4 }   # a band when a resort within reach is at 4 or 5
   origins:
     - { id: toulouse, name: { fr: Toulouse, en: Toulouse, es: Toulouse }, lat: 43.6045, lon: 1.4440 }
     - { id: bordeaux, name: { fr: Bordeaux, en: Bordeaux, es: Burdeos }, lat: 44.8378, lon: -0.5792 }
@@ -214,3 +213,71 @@ spot:
       icon: sun
       title: { fr: Grand beau, en: Blue skies, es: Cielo despejado }
       subtitle: { fr: Heures de grand soleil, en: Hours of full sun, es: Horas de pleno sol }
+
+# Alerts (README.md "Alerts"): five squares on the Spot page (the resorts
+# within reach) and on every station page (that resort, or the worst station
+# of a ski area), for the day chosen (today or tomorrow). Each family reads
+# the whole-day period (`day`) of one live KPI and compares what its tile
+# shows: the level of a `scale`, the median of a `value` display (rounded as
+# shown), the probability (0..1) of a `percent` or `levels` display.
+#   warning   yellow from this quantity; danger: red from this one. `danger`
+#             below `warning` means the lower the worse (the cold).
+#   A danger of low reliability is shown as a warning. No alert: green.
+#   short     under the icon, 6 characters at most (Sora 700, 11 px).
+alerts:
+  families:
+    - id: avalanche
+      kpi: avalanche_risk
+      icon: avalanche
+      name: { fr: Avalanche, en: Avalanche, es: Avalancha }
+      short: { fr: Aval., en: Aval., es: Aludes }
+      warning: 3                # marqué
+      danger: 4                 # fort, très fort
+      say:
+        none: { fr: Risque faible à limité., en: Low to moderate danger., es: Peligro débil a limitado. }
+        warning: { fr: "Risque marqué\u00a0: prudence hors-piste.", en: "Considerable danger: take care off-piste.", es: "Peligro notable: prudencia fuera de pista." }
+        danger: { fr: "Risque fort\u00a0: hors-piste à éviter.", en: "High danger: avoid the off-piste.", es: "Peligro fuerte: evita el fuera de pista." }
+    - id: wind
+      kpi: lift_wind_chance
+      icon: wind
+      name: { fr: Vent, en: Wind, es: Viento }
+      short: { fr: Vent, en: Wind, es: Viento }
+      warning: 45               # km/h at the top, median of the day's strongest hour
+      danger: 70
+      say:
+        none: { fr: Pas de vent gênant pour les remontées., en: No wind trouble for the lifts., es: Sin viento molesto para los remontes. }
+        warning: { fr: "Vent fort au sommet\u00a0: fermetures possibles.", en: "Strong wind at the top: closures possible.", es: "Viento fuerte arriba: posibles cierres." }
+        danger: { fr: "Vent violent\u00a0: remontées du haut sans doute fermées.", en: "Violent wind: top lifts likely closed.", es: "Viento violento: remontes altos quizá cerrados." }
+    - id: access
+      kpi: chains_chance
+      icon: car
+      name: { fr: Accès, en: Access, es: Acceso }
+      short: { fr: Accès, en: Access, es: Acceso }
+      warning: 0.25             # chains "Possible"
+      danger: 0.6               # chains "Oui"
+      say:
+        none: { fr: Pas de neige prévue sur la route., en: No snow expected on the road., es: Sin nieve prevista en la carretera. }
+        warning: { fr: "Route peut-être blanche\u00a0: prévoyez les chaînes.", en: "Snow possible on the road: bring chains.", es: "Posible nieve en la carretera: lleva cadenas." }
+        danger: { fr: "Neige sur la route\u00a0: chaînes ou pneus neige.", en: "Snow on the road: chains or winter tyres.", es: "Nieve en la carretera: cadenas o neumáticos." }
+    - id: visibility
+      kpi: whiteout_chance
+      icon: fog
+      name: { fr: Visibilité, en: Visibility, es: Visibilidad }
+      short: { fr: Visib., en: Visib., es: Visib. }
+      warning: 0.5
+      danger: 0.75
+      say:
+        none: { fr: Relief bien lisible., en: Terrain easy to read., es: Relieve fácil de leer. }
+        warning: { fr: "Passages en jour blanc, relief difficile à lire.", en: "Spells of flat light, terrain hard to read.", es: "Ratos de luz plana, relieve difícil de leer." }
+        danger: { fr: "Jour blanc\u00a0: restez sur les pistes balisées.", en: "Whiteout: stay on the marked pistes.", es: "Día blanco: quédate en las pistas balizadas." }
+    - id: cold
+      kpi: wind_chill_chance
+      icon: thermometer
+      name: { fr: Froid, en: Cold, es: Frío }
+      short: { fr: Froid, en: Cold, es: Frío }
+      warning: -15              # °C felt, the lower the worse
+      danger: -28
+      say:
+        none: { fr: Pas de froid notable., en: No notable cold., es: Sin frío notable. }
+        warning: { fr: "Ça pique\u00a0: cagoule et masque conseillés.", en: "Biting cold: balaclava and goggles advised.", es: "Frío intenso: braga y máscara aconsejadas." }
+        danger: { fr: "Froid extrême\u00a0: couvrez chaque centimètre de peau.", en: "Extreme cold: cover every inch of skin.", es: "Frío extremo: cubre cada centímetro de piel." }

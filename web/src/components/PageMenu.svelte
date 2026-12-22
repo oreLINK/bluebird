@@ -1,5 +1,12 @@
 <!--
-  The Menu view (`/menu/`, tab Menu of AppNav): the settings, then the pages
+  The Menu view (`/menu/`, tab Menu of AppNav): first "Toutes les stations",
+  one row ("Stations par massif" and the resort count, whatever the number of
+  massifs) opening the list of all resorts (`/stations/`,
+  PageStations, a sub-view of Menu with a back button), then "Favoris", one
+  row opening the favourites (`/favorites/`, PageFavorites, also a sub-view
+  of Menu) with their count, then "Docs", one row per doc of `menu.docs`
+  (each opening its doc at `/<doc id>/`, docs/PageDoc.svelte), then the
+  settings, then the pages
   of config/pages.yaml (`menu.pages`, each opening its full-window sheet at
   `/<page id>/`; the service status page carries the state of the last
   refresh), then the link to the source code (`menu.repository`). Replaces
@@ -12,7 +19,8 @@
   spotlights (App.svelte).
 -->
 <script lang="ts">
-  import { menu, menuLinks } from '../lib/config';
+  import { menu, menuDocs, menuLinks, siteStations } from '../lib/config';
+  import { favorites } from '../lib/favorites.svelte';
   import type { ServiceStatus } from '../lib/data';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import { LOCALES, LOCALE_FLAGS, LOCALE_NAMES } from '../lib/i18n/core';
@@ -41,11 +49,67 @@
   }
 
   const uid = $props.id();
+  /** Every resort of every massif, counted on the "Toutes les stations" row. */
+  const stationCount = siteStations.length;
+  const STATIONS = { kind: 'stations' } as const;
+  const FAVORITES = { kind: 'favorites' } as const;
+  const favoriteCount = $derived(favorites.keys.length);
   const serviceState = $derived(status ? statusView(status, massifId, now).state : 'down');
 </script>
 
 <main class="container view menu">
   <h1 class="view-title">{i18n.t('menu.title')}</h1>
+
+  <section aria-labelledby="{uid}-stations">
+    <h2 id="{uid}-stations" class="view-heading">{i18n.t('stations.title')}</h2>
+    <ul class="view-list">
+      <li>
+        <a class="view-row" href={router.href(STATIONS)} onclick={(event) => router.follow(event, STATIONS)}>
+          <Icon name="mountain" size={20} class="row-icon" />
+          <span class="page-title">{i18n.t('menu.stationsByMassif')}</span>
+          <span class="state-text">{i18n.t('stations.count', { count: stationCount })}</span>
+          <Icon name="chevron-right" size={18} class="row-chevron" />
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="{uid}-favorites">
+    <h2 id="{uid}-favorites" class="view-heading">{i18n.t('menu.favorites')}</h2>
+    <ul class="view-list">
+      <li>
+        <a class="view-row" href={router.href(FAVORITES)} onclick={(event) => router.follow(event, FAVORITES)}>
+          <Icon name="star" size={20} class="row-icon star-icon" />
+          <span class="page-title">{i18n.t('menu.favoritesRow')}</span>
+          <span class="state-text"
+            >{i18n.t(favoriteCount === 1 ? 'favorites.countOne' : 'favorites.countMany', { count: favoriteCount })}</span
+          >
+          <Icon name="chevron-right" size={18} class="row-chevron" />
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  {#if menuDocs.length}
+    <section aria-labelledby="{uid}-docs">
+      <h2 id="{uid}-docs" class="view-heading">{i18n.t('menu.docs')}</h2>
+      <ul class="view-list">
+        {#each menuDocs as doc (doc.id)}
+          <li>
+            <a
+              class="view-row"
+              href={router.href({ kind: 'page', page: doc.id })}
+              onclick={(event) => router.follow(event, { kind: 'page', page: doc.id })}
+            >
+              <Icon name="doc" size={20} class="row-icon" />
+              <span class="page-title">{i18n.pick(doc.title)}</span>
+              <Icon name="chevron-right" size={18} class="row-chevron" />
+            </a>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
 
   <section aria-labelledby="{uid}-settings">
     <h2 id="{uid}-settings" class="view-heading">{i18n.t('menu.settings')}</h2>
@@ -151,34 +215,39 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
     padding: 4px;
-    border-radius: 999px;
+    border-radius: 22px;
     background: color-mix(in srgb, var(--ink) 6%, transparent);
   }
 
+  /* Icon above its label, as in a phone's segmented controls: the label
+     gets the whole width of its third and never needs an ellipsis; a long
+     word still wraps on two lines rather than being cut. */
   .segment {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 3px;
     min-width: 0;
-    height: 2.75rem;
-    padding: 0 8px;
+    min-height: 3.5rem;
+    padding: 6px 4px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 18px;
     background: none;
     color: var(--ink);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
     cursor: pointer;
     transition: background 0.2s ease;
   }
 
   .segment span:last-child {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 
   .segment :global(svg),
@@ -234,6 +303,15 @@
   .state[data-state='down'] {
     background: var(--state-down-bg);
     color: var(--state-down-ink);
+  }
+
+  .view-row :global(.row-icon) {
+    flex: none;
+    color: var(--ink-soft);
+  }
+
+  .view-row :global(.star-icon) {
+    color: var(--favorite);
   }
 
   .view-row :global(.row-chevron) {

@@ -1,7 +1,21 @@
 # yaml-language-server: $schema=./schemas/pages.schema.json
 #
-# The Menu view's links and the full-window pages (opened over the site, like a sheet).
+# The Menu view's links, the docs and the full-window pages (opened over the site, like a sheet).
 #
+#   menu.docs          ids of the docs of the Menu's "Docs" section, in order.
+#   docs               each doc opens at <site>/<id>/: pages swiped one by one, all on
+#                      the same model (web/src/docs/PageDoc.svelte): a `visual`
+#                      drawn by the site from the real tile parts and today's data
+#                      (DocVisual.svelte; `tiles` / `kpis` name what it draws), a
+#                      `title`, then a short `text` or numbered `steps` that answer
+#                      the visual's marks. `first_visit: true` (one doc at most) is
+#                      offered once, by a discreet prompt, on the first visit.
+#                      `numbered: true` starts every title but the last with its
+#                      step number. Instead of `pages`, `platforms` (ios, android)
+#                      hold `browsers`, each with its pages: the doc opens on the
+#                      visitor's phone and browser, with a toggle for each. The
+#                      `install` visual draws a phone screen (`screen`, its `kind`:
+#                      bar, sheet, popup, ios_add, android_add, home).
 #   menu.pages         ids of the pages listed in the Menu view (bottom bar), in order.
 #   menu.repository    link to the source code, at the end of the Menu view.
 #   pages              each page opens at <site>/<id>/. A section has a title
@@ -12,11 +26,6 @@
 #                                       (web/src/assets/photos/credits.yaml)
 #                        local_data     settings stored on the device and a
 #                                       button to delete them
-#                        tile_front,    an example tile (front or back) with
-#                        tile_back      numbered marks, explained by the
-#                                       numbered paragraphs of the next section
-#                        time_badges    every tile time badge: days, then
-#                                       moments (config/periods.yaml)
 #                        service_summary, service_sources, service_transforms,
 #                        service_kpis, service_tiles
 #                                       status of the last refresh
@@ -28,7 +37,851 @@
 # Write long texts with the `>-` folded style, one {fr, en, es} set per paragraph.
 menu:
   repository: https://github.com/oreLINK/bluebird
-  pages: [about, guide, status, legal, privacy]
+  docs: [first-steps, guide, install]
+  pages: [about, status, legal, privacy]
+
+docs:
+  - id: first-steps
+    title: { fr: "Premiers pas sur l'app", en: "First steps in the app", es: "Primeros pasos en la app" }
+    first_visit: true
+    pages:
+      - id: welcome
+        visual: logo
+        title: { fr: "Où skier, aujourd'hui ou demain ?", en: "Where to ski, today or tomorrow?", es: "¿Dónde esquiar, hoy o mañana?" }
+        text:
+          fr: >-
+            Bluebird lit les prévisions météo et le bulletin d'avalanche,
+            compare les stations et te dit où les conditions seront les
+            meilleures. Mis à jour toutes les 6 heures.
+          en: >-
+            Bluebird reads the weather forecasts and the avalanche bulletin,
+            compares the resorts and tells you where conditions will be best.
+            Updated every 6 hours.
+          es: >-
+            Bluebird lee las previsiones meteorológicas y el boletín de
+            aludes, compara las estaciones y te dice dónde estarán las mejores
+            condiciones. Actualizado cada 6 horas.
+      - id: indicators
+        visual: kpi_questions
+        kpis: [snowfall_chance, bluebird_day_chance, lift_wind_chance, chains_chance]
+        title: { fr: "Un indicateur, une question", en: "One indicator, one question", es: "Un indicador, una pregunta" }
+        text:
+          fr: >-
+            Va-t-il neiger ? Grand beau ? Chaque indicateur répond à une
+            question simple, station par station : une chance en %, une valeur
+            ou un niveau. Les trois points disent si la prévision est fiable.
+          en: >-
+            Will it snow? Clear blue sky? Each indicator answers one simple
+            question, resort by resort: a chance in %, a value or a level. The
+            three dots say how reliable the forecast is.
+          es: >-
+            ¿Nevará? ¿Cielo despejado? Cada indicador responde a una pregunta
+            sencilla, estación por estación: una probabilidad en %, un valor o
+            un nivel. Los tres puntos dicen si la previsión es fiable.
+      - id: rankings
+        visual: ranking_tile
+        tiles: [millesime]
+        title: { fr: "Un classement par indicateur", en: "A ranking for each indicator", es: "Una clasificación por indicador" }
+        text:
+          fr: >-
+            Dans KPI, chaque tuile classe les stations, le podium en tête.
+            Filtre par thème, touche une tuile pour le classement complet, et
+            « ? » pour savoir comment c'est calculé.
+          en: >-
+            In KPI, each tile ranks the resorts, the podium first. Filter by
+            topic, tap a tile for the full ranking, and "?" to see how it is
+            computed.
+          es: >-
+            En KPI, cada tarjeta clasifica las estaciones, con el podio
+            delante. Filtra por tema, toca una tarjeta para ver la
+            clasificación completa y «?» para saber cómo se calcula.
+      - id: spot
+        visual: spot_hero
+        title: { fr: "Ton spot du jour", en: "Your spot of the day", es: "Tu spot del día" }
+        text:
+          fr: >-
+            Choisis ta ville, ton temps de route et le jour. Bluebird te
+            propose la meilleure station, la route comptée, avec ses alertes
+            en un coup d'œil.
+          en: >-
+            Pick your city, your longest drive and the day. Bluebird suggests
+            the best resort, drive included, with its alerts at a glance.
+          es: >-
+            Elige tu ciudad, tu tiempo máximo de viaje y el día. Bluebird te
+            propone la mejor estación, contando la carretera, con sus alertas
+            de un vistazo.
+      - id: alerts
+        visual: alert_squares
+        title: { fr: "Les alertes d'un coup d'œil", en: "Alerts at a glance", es: "Las alertas de un vistazo" }
+        text:
+          fr: >-
+            Avalanche, vent, accès, visibilité, froid : vert sans alerte,
+            jaune pour un avertissement, rouge pour un danger, avec le nombre
+            de stations concernées. Touche un carré pour les voir.
+          en: >-
+            Avalanche, wind, access, visibility, cold: green with no alert,
+            yellow for a warning, red for a danger, with the number of resorts
+            concerned. Tap a square to see them.
+          es: >-
+            Aludes, viento, acceso, visibilidad, frío: verde sin alerta,
+            amarillo para un aviso, rojo para un peligro, con el número de
+            estaciones afectadas. Toca un cuadrado para verlas.
+      - id: stations
+        visual: station_tiles
+        tiles: [station_sunset, station_snow_depth_summit]
+        title: { fr: "La page de chaque station", en: "Each resort's page", es: "La página de cada estación" }
+        text:
+          fr: >-
+            Touche une station dans un classement : sa page réunit ses alertes
+            et toutes ses tuiles, chacune avec une phrase claire, à partager
+            en image.
+          en: >-
+            Tap a resort in a ranking: its page gathers its alerts and all its
+            tiles, each with a plain sentence, to share as an image.
+          es: >-
+            Toca una estación en una clasificación: su página reúne sus
+            alertas y todas sus tarjetas, cada una con una frase clara, para
+            compartir como imagen.
+      - id: millesime
+        visual: millesime
+        tiles: [station_millesime]
+        title: { fr: "Le Millésime, la note du jour", en: "The Vintage, the day's rating", es: "La Añada, la nota del día" }
+        text:
+          fr: >-
+            Chaque station reçoit une note sur 100, de la piquette au grand
+            cru : la neige, la glisse, le ciel, le vent et le confort réunis.
+          en: >-
+            Each resort gets a rating out of 100, from plonk to grand cru:
+            snow cover, snow quality, sky, wind and comfort in one.
+          es: >-
+            Cada estación recibe una nota sobre 100, de peleón a gran reserva:
+            la nieve, el deslizamiento, el cielo, el viento y el confort
+            juntos.
+      - id: swipe
+        visual: tile_swipe
+        tiles: [sunny_slot]
+        title: { fr: "Glisse une tuile pour changer de moment", en: "Swipe a tile to change the moment", es: "Desliza una tarjeta para cambiar de momento" }
+        text:
+          fr: >-
+            Chaque tuile s'ouvre sur la journée entière. Glisse-la vers la
+            gauche pour le matin, le midi, l'après-midi, puis demain, et vers
+            la droite pour revenir. La double flèche saute d'un jour.
+          en: >-
+            Each tile opens on the whole day. Swipe it left for the morning,
+            midday, afternoon, then tomorrow, and right to come back. The
+            double arrow jumps a day.
+          es: >-
+            Cada tarjeta se abre en el día entero. Deslízala a la izquierda
+            para la mañana, el mediodía, la tarde y luego mañana, y a la
+            derecha para volver. La doble flecha salta un día.
+      - id: favorites
+        visual: favorites
+        title: { fr: "Tes stations favorites", en: "Your favourite resorts", es: "Tus estaciones favoritas" }
+        text:
+          fr: >-
+            Touche l'étoile à côté du nom d'une station : elle remonte dans
+            Spot, du meilleur Millésime au moins bon, et se retrouve dans Menu
+            › Favoris.
+          en: >-
+            Tap the star next to a resort's name: it comes up on Spot, from
+            the best Vintage down, and in Menu › Favourites.
+          es: >-
+            Toca la estrella junto al nombre de una estación: aparece en Spot,
+            de la mejor Añada a la peor, y en Menú › Favoritas.
+      - id: privacy
+        visual: privacy
+        title: { fr: "Tes données restent chez toi", en: "Your data stays with you", es: "Tus datos se quedan contigo" }
+        steps:
+          - fr: >-
+              Rien n'est collecté : pas de compte, pas de cookie, pas de
+              pub, pas de mesure d'audience.
+            en: >-
+              Nothing is collected: no account, no cookie, no ads, no
+              analytics.
+            es: >-
+              No se recoge nada: ni cuenta, ni cookies, ni publicidad, ni
+              medición de audiencia.
+          - fr: >-
+              Tes réglages (langue, favoris, ville de départ…) restent dans
+              ton navigateur et ne sont jamais envoyés.
+            en: >-
+              Your settings (language, favourites, starting city…) stay in
+              your browser and are never sent.
+            es: >-
+              Tus ajustes (idioma, favoritas, ciudad de salida…) se quedan
+              en tu navegador y nunca se envían.
+          - fr: >-
+              « Autour de moi » lit ta position sur demande, le temps de la
+              visite, sans la garder.
+            en: >-
+              "Around me" reads your position on request, for the visit
+              only, and never keeps it.
+            es: >-
+              «Cerca de mí» lee tu posición cuando la pides, solo durante la
+              visita, sin guardarla.
+          - fr: >-
+              Menu › Confidentialité liste ce qui est gardé et l'efface d'un
+              tap.
+            en: >-
+              Menu › Privacy lists what is kept and deletes it in one tap.
+            es: >-
+              Menú › Privacidad muestra lo que se guarda y lo borra con un
+              toque.
+
+  - id: guide
+    title: { fr: "Lire une tuile", en: "Reading a tile", es: "Cómo leer una tarjeta" }
+    pages:
+      - id: question
+        visual: tile_kinds
+        tiles: [powder_alert, station_snow_depth_summit]
+        title: { fr: "Une tuile, une question", en: "One tile, one question", es: "Una tarjeta, una pregunta" }
+        text:
+          fr: >-
+            Va-t-il neiger ce matin ? Y aura-t-il de la poudreuse demain ?
+            Chaque tuile répond à une question pour un moment précis : en
+            classant les stations, ou pour une seule station sur sa page.
+          en: >-
+            Will it snow this morning? Will there be powder tomorrow? Each
+            tile answers one question for one moment: by ranking the resorts,
+            or for one resort on its page.
+          es: >-
+            ¿Nevará esta mañana? ¿Habrá nieve polvo mañana? Cada tarjeta
+            responde a una pregunta para un momento concreto: clasificando las
+            estaciones, o para una sola estación en su página.
+      - id: front
+        visual: tile_front
+        title: { fr: "Lire un classement", en: "Reading a ranking", es: "Leer una clasificación" }
+        steps:
+          - fr: >-
+              Quand : le jour et le moment de la journée.
+            en: >-
+              When: the day and the moment of the day.
+            es: >-
+              Cuándo: el día y el momento del día.
+          - fr: >-
+              Live : la webcam de la station en tête, en direct.
+            en: >-
+              Live: the leading resort's webcam, live.
+            es: >-
+              En directo: la webcam de la estación en cabeza.
+          - fr: >-
+              La question, avec la rosette bleue si la donnée est
+              officielle.
+            en: >-
+              The question, with the blue rosette when the data is official.
+            es: >-
+              La pregunta, con la roseta azul si el dato es oficial.
+          - fr: >-
+              La valeur de la station en tête, en grand.
+            en: >-
+              The leading resort's value, in large.
+            es: >-
+              El valor de la estación en cabeza, en grande.
+          - fr: >-
+              Son nom, et la fiabilité en trois points.
+            en: >-
+              Its name, and the reliability in three dots.
+            es: >-
+              Su nombre, y la fiabilidad en tres puntos.
+          - fr: >-
+              La deuxième et la troisième station.
+            en: >-
+              The second and third resorts.
+            es: >-
+              La segunda y la tercera estación.
+          - fr: >-
+              Les autres moments, d'un glissement ou d'une flèche.
+            en: >-
+              The other moments, with a swipe or an arrow.
+            es: >-
+              Los otros momentos, deslizando o con una flecha.
+          - fr: >-
+              Touche la tuile pour le classement complet.
+            en: >-
+              Tap the tile for the full ranking.
+            es: >-
+              Toca la tarjeta para la clasificación completa.
+      - id: formats
+        visual: tile_formats
+        tiles: [millesime, onpiste_powder, powder_alert]
+        title: { fr: "Trois tailles, une lecture", en: "Three sizes, one reading", es: "Tres tamaños, una lectura" }
+        text:
+          fr: >-
+            Les grandes tuiles montrent une photo de la station en tête, sur
+            toute la carte ou en bandeau. Les compactes, sans image, servent
+            plus bas dans la page. Toutes se lisent de la même façon.
+          en: >-
+            Large tiles show a photo of the leading resort, across the whole
+            card or as a band. Compact tiles, without a picture, are used
+            lower on the page. All read the same way.
+          es: >-
+            Las tarjetas grandes muestran una foto de la estación en cabeza,
+            en toda la tarjeta o en una franja. Las compactas, sin imagen, se
+            usan más abajo en la página. Todas se leen igual.
+      - id: time-badge
+        visual: time_badges
+        title: { fr: "La pastille temporelle", en: "The time badge", es: "La etiqueta de tiempo" }
+        text:
+          fr: >-
+            À gauche le jour, dans sa couleur sombre ; à droite le moment de
+            la journée, en clair. Une tuile pour la journée entière ne montre
+            que le jour. La tuile ouverte redonne la date et les heures.
+          en: >-
+            On the left the day, in its dark colour; on the right the moment
+            of the day, in a light one. A tile for the whole day shows the day
+            alone. The opened tile gives the date and hours.
+          es: >-
+            A la izquierda el día, en su color oscuro; a la derecha el momento
+            del día, en claro. Una tarjeta para todo el día solo muestra el
+            día. La tarjeta abierta indica la fecha y las horas.
+      - id: swipe
+        visual: tile_swipe
+        tiles: [sunny_slot]
+        title: { fr: "Glisse pour changer de moment", en: "Swipe to change the moment", es: "Desliza para cambiar de momento" }
+        text:
+          fr: >-
+            Une tuile s'ouvre sur la journée entière. Glisse vers la gauche
+            pour les moments suivants, vers la droite pour revenir. Quand un
+            jour en a plusieurs, la moitié haute saute d'un jour à l'autre.
+          en: >-
+            A tile opens on the whole day. Swipe left for the next moments,
+            right to come back. When a day has several, the top half jumps
+            from day to day.
+          es: >-
+            Una tarjeta se abre en el día entero. Desliza a la izquierda para
+            los momentos siguientes y a la derecha para volver. Cuando un día
+            tiene varios, la mitad superior salta de un día a otro.
+      - id: ranking
+        visual: ranking_list
+        tiles: [millesime]
+        title: { fr: "Le classement complet", en: "The full ranking", es: "La clasificación completa" }
+        text:
+          fr: >-
+            Touche une tuile : toutes les stations, avec leur valeur et leur
+            fiabilité. Chaque ligne mène à la page de la station ; un domaine
+            se déplie en ses stations.
+          en: >-
+            Tap a tile: every resort, with its value and reliability. Each row
+            leads to the resort's page; a ski area unfolds into its resorts.
+          es: >-
+            Toca una tarjeta: todas las estaciones, con su valor y su
+            fiabilidad. Cada fila lleva a la página de la estación; un dominio
+            se despliega en sus estaciones.
+      - id: explanation
+        visual: tile_back
+        title: { fr: "L'explication « ? »", en: "The \"?\" explanation", es: "La explicación «?»" }
+        text:
+          fr: >-
+            En haut à droite de la tuile ouverte : ce que mesure l'indicateur,
+            quand, comment c'est calculé, la fiabilité, la mise à jour et les
+            sources.
+          en: >-
+            In the top right corner of the opened tile: what the indicator
+            measures, when, how it is computed, the reliability, the update
+            and the sources.
+          es: >-
+            Arriba a la derecha de la tarjeta abierta: qué mide el indicador,
+            cuándo, cómo se calcula, la fiabilidad, la actualización y las
+            fuentes.
+      - id: station-tiles
+        visual: station_tiles
+        tiles: [station_sunset, station_lift_wind]
+        title: { fr: "Les tuiles d'une station", en: "A resort's tiles", es: "Las tarjetas de una estación" }
+        text:
+          fr: >-
+            Sur la page d'une station, une tuile par indicateur : la valeur,
+            une phrase claire et une scène qui suit la valeur. Le bouton en
+            bas à droite en fait une image à partager.
+          en: >-
+            On a resort's page, one tile per indicator: the value, a plain
+            sentence and a scene that follows the value. The button in the
+            bottom right corner turns it into an image to share.
+          es: >-
+            En la página de una estación, una tarjeta por indicador: el valor,
+            una frase clara y una escena que sigue el valor. El botón de abajo
+            a la derecha la convierte en una imagen para compartir.
+      - id: opened
+        visual: solo_facts
+        tiles: [station_millesime]
+        title: { fr: "La tuile de station ouverte", en: "The opened resort tile", es: "La tarjeta de estación abierta" }
+        text:
+          fr: >-
+            Touche-la : la date exacte, ce que mesure l'indicateur, la valeur
+            médiane, la fourchette probable, la fiabilité et le rang dans le
+            massif.
+          en: >-
+            Tap it: the exact date, what the indicator measures, the median
+            value, the likely range, the reliability and the rank in the
+            mountain range.
+          es: >-
+            Tócala: la fecha exacta, qué mide el indicador, el valor mediano,
+            el rango probable, la fiabilidad y el puesto en el macizo.
+      - id: certified
+        visual: certified
+        title: { fr: "Les tuiles certifiées", en: "Certified tiles", es: "Las tarjetas certificadas" }
+        text:
+          fr: >-
+            La rosette bleue marque une donnée officielle, relayée telle
+            quelle. Le risque d'avalanche vient du bulletin de Météo-France :
+            son échelle de 1 à 5, ses couleurs et ses conseils.
+          en: >-
+            The blue rosette marks official data, passed on as is. The
+            avalanche danger comes from the Météo-France bulletin: its scale
+            from 1 to 5, its colours and its advice.
+          es: >-
+            La roseta azul marca un dato oficial, transmitido tal cual. El
+            riesgo de aludes viene del boletín de Météo-France: su escala de 1
+            a 5, sus colores y sus consejos.
+      - id: signs
+        visual: tile_signs
+        title: { fr: "Les petits signes", en: "The small signs", es: "Los pequeños signos" }
+        steps:
+          - fr: >-
+              Fiabilité : plus de points pleins, plus les scénarios de
+              prévision sont d'accord.
+            en: >-
+              Reliability: the more filled dots, the more the forecast
+              scenarios agree.
+            es: >-
+              Fiabilidad: cuantos más puntos llenos, más coinciden los
+              escenarios de previsión.
+          - fr: >-
+              Horloge orange : une valeur d'une mise à jour plus ancienne.
+            en: >-
+              Orange clock: a value from an earlier update.
+            es: >-
+              Reloj naranja: un valor de una actualización anterior.
+          - fr: >-
+              Live : la webcam de la station en tête, pendant le créneau.
+            en: >-
+              Live: the leading resort's webcam, during the slot.
+            es: >-
+              En directo: la webcam de la estación en cabeza, durante la
+              franja.
+          - fr: >-
+              Le cru : la note Millésime en mots.
+            en: >-
+              The cru: the Vintage rating in words.
+            es: >-
+              La categoría: la nota de la Añada en palabras.
+          - fr: >-
+              Étoile : une de tes stations favorites.
+            en: >-
+              Star: one of your favourite resorts.
+            es: >-
+              Estrella: una de tus estaciones favoritas.
+          - fr: >-
+              Rosette bleue : une donnée officielle.
+            en: >-
+              Blue rosette: official data.
+            es: >-
+              Roseta azul: un dato oficial.
+  - id: install
+    title: {fr: Installer l'app, en: Install the app, es: Instalar la app}
+    numbered: true
+    platforms:
+    - id: ios
+      name: {fr: iPhone, en: iPhone, es: iPhone}
+      browsers:
+      - id: safari
+        name: Safari
+        pages:
+        - id: menu
+          visual: install
+          title: {fr: Touche « ··· », en: Tap "···", es: Toca «···»}
+          text: {fr: 'Le bouton rond à droite de la barre d''adresse, en bas de l''écran.', en: 'The round button right of the address bar, at the bottom of the screen.', es: 'El botón redondo a la derecha de la barra de direcciones, abajo.'}
+          screen:
+            kind: bar
+            edge: bottom
+            items:
+            - back
+            - addr
+            - more
+            target: more
+        - id: share
+          visual: install
+          title: {fr: Touche « Partager », en: Tap "Share", es: Toca «Compartir»}
+          text: {fr: En haut du menu qui s'ouvre., en: At the top of the menu that opens., es: Arriba del menú que se abre.}
+          screen:
+            kind: sheet
+            rows:
+            - icon: share
+              label: {fr: Partager, en: Share, es: Compartir}
+              target: true
+            - icon: star
+              label: {fr: Ajouter aux favoris, en: Add to Favourites, es: Añadir a favoritos}
+            - icon: tabs
+              label: {fr: Nouvel onglet, en: New Tab, es: Nueva pestaña}
+        - id: home-screen
+          visual: install
+          title: {fr: Touche « Sur l'écran d'accueil », en: Tap "Add to Home Screen", es: Toca «Añadir a pantalla de inicio»}
+          text: {fr: Dans la feuille de partage. Fais défiler vers le bas si tu ne le vois pas., en: In the share sheet. Scroll down if you don't see it., es: En la hoja de compartir. Desliza hacia abajo si no lo ves.}
+          screen:
+            kind: sheet
+            rows:
+            - icon: copy
+              label: {fr: Copier, en: Copy, es: Copiar}
+            - icon: book
+              label: {fr: Liste de lecture, en: Reading List, es: Lista de lectura}
+            - icon: add
+              label: {fr: Sur l'écran d'accueil, en: Add to Home Screen, es: Añadir a pantalla de inicio}
+              target: true
+        - id: add
+          visual: install
+          title: {fr: Touche « Ajouter », en: Tap "Add", es: Toca «Añadir»}
+          text: {fr: 'Laisse « Ouvrir en tant qu''app web » activé : Bluebird s''ouvrira en plein écran, sans barre d''adresse.', en: 'Leave "Open as Web App" on: Bluebird will open full screen, with no address bar.', es: 'Deja activado «Abrir como app web»: Bluebird se abrirá a pantalla completa, sin barra de direcciones.'}
+          screen:
+            kind: ios_add
+        - id: done
+          visual: install
+          title: {fr: C'est installé !, en: Installed!, es: ¡Instalada!}
+          text: {fr: 'Touche l''icône Bluebird : le site s''ouvre en plein écran, comme une app. Les menus peuvent changer un peu d''une version de navigateur à l''autre.', en: 'Tap the Bluebird icon: the site opens full screen, like an app. Menus may differ slightly from one browser version to another.', es: 'Toca el icono de Bluebird: la web se abre a pantalla completa, como una app. Los menús pueden cambiar un poco según la versión del navegador.'}
+          screen:
+            kind: home
+      - id: chrome
+        name: Chrome
+        pages:
+        - id: share
+          visual: install
+          title: {fr: Touche le bouton Partager, en: Tap the Share button, es: Toca el botón Compartir}
+          text: {fr: 'Le carré avec une flèche, à droite de la barre d''adresse, en haut de l''écran.', en: 'The square with an arrow, right of the address bar, at the top of the screen.', es: 'El cuadrado con una flecha, a la derecha de la barra de direcciones, arriba.'}
+          screen:
+            kind: bar
+            edge: top
+            items:
+            - addr
+            - share
+            target: share
+        - id: home-screen
+          visual: install
+          title: {fr: Touche « Sur l'écran d'accueil », en: Tap "Add to Home Screen", es: Toca «Añadir a pantalla de inicio»}
+          text: {fr: Dans la feuille de partage. Fais défiler vers le bas si tu ne le vois pas., en: In the share sheet. Scroll down if you don't see it., es: En la hoja de compartir. Desliza hacia abajo si no lo ves.}
+          screen:
+            kind: sheet
+            rows:
+            - icon: copy
+              label: {fr: Copier, en: Copy, es: Copiar}
+            - icon: book
+              label: {fr: Liste de lecture, en: Reading List, es: Lista de lectura}
+            - icon: add
+              label: {fr: Sur l'écran d'accueil, en: Add to Home Screen, es: Añadir a pantalla de inicio}
+              target: true
+        - id: add
+          visual: install
+          title: {fr: Touche « Ajouter », en: Tap "Add", es: Toca «Añadir»}
+          text: {fr: 'Laisse « Ouvrir en tant qu''app web » activé : Bluebird s''ouvrira en plein écran, sans barre d''adresse.', en: 'Leave "Open as Web App" on: Bluebird will open full screen, with no address bar.', es: 'Deja activado «Abrir como app web»: Bluebird se abrirá a pantalla completa, sin barra de direcciones.'}
+          screen:
+            kind: ios_add
+        - id: done
+          visual: install
+          title: {fr: C'est installé !, en: Installed!, es: ¡Instalada!}
+          text: {fr: 'Touche l''icône Bluebird : le site s''ouvre en plein écran, comme une app. Les menus peuvent changer un peu d''une version de navigateur à l''autre.', en: 'Tap the Bluebird icon: the site opens full screen, like an app. Menus may differ slightly from one browser version to another.', es: 'Toca el icono de Bluebird: la web se abre a pantalla completa, como una app. Los menús pueden cambiar un poco según la versión del navegador.'}
+          screen:
+            kind: home
+      - id: firefox
+        name: Firefox
+        pages:
+        - id: menu
+          visual: install
+          title: {fr: Touche le menu ≡, en: Tap the ≡ menu, es: Toca el menú ≡}
+          text: {fr: En bas à droite de l'écran., en: At the bottom right of the screen., es: Abajo a la derecha de la pantalla.}
+          screen:
+            kind: bar
+            edge: bottom
+            items:
+            - back
+            - addr
+            - tabs
+            - menu
+            target: menu
+        - id: share
+          visual: install
+          title: {fr: Touche « Partager », en: Tap "Share", es: Toca «Compartir»}
+          text: {fr: Dans le menu qui s'ouvre., en: In the menu that opens., es: En el menú que se abre.}
+          screen:
+            kind: sheet
+            rows:
+            - icon: share
+              label: {fr: Partager, en: Share, es: Compartir}
+              target: true
+            - icon: star
+              label: {fr: Ajouter aux favoris, en: Add to Favourites, es: Añadir a favoritos}
+            - icon: book
+              label: {fr: Liste de lecture, en: Reading List, es: Lista de lectura}
+        - id: home-screen
+          visual: install
+          title: {fr: Touche « Sur l'écran d'accueil », en: Tap "Add to Home Screen", es: Toca «Añadir a pantalla de inicio»}
+          text: {fr: Dans la feuille de partage. Fais défiler vers le bas si tu ne le vois pas., en: In the share sheet. Scroll down if you don't see it., es: En la hoja de compartir. Desliza hacia abajo si no lo ves.}
+          screen:
+            kind: sheet
+            rows:
+            - icon: copy
+              label: {fr: Copier, en: Copy, es: Copiar}
+            - icon: book
+              label: {fr: Liste de lecture, en: Reading List, es: Lista de lectura}
+            - icon: add
+              label: {fr: Sur l'écran d'accueil, en: Add to Home Screen, es: Añadir a pantalla de inicio}
+              target: true
+        - id: add
+          visual: install
+          title: {fr: Touche « Ajouter », en: Tap "Add", es: Toca «Añadir»}
+          text: {fr: 'Laisse « Ouvrir en tant qu''app web » activé : Bluebird s''ouvrira en plein écran, sans barre d''adresse.', en: 'Leave "Open as Web App" on: Bluebird will open full screen, with no address bar.', es: 'Deja activado «Abrir como app web»: Bluebird se abrirá a pantalla completa, sin barra de direcciones.'}
+          screen:
+            kind: ios_add
+        - id: done
+          visual: install
+          title: {fr: C'est installé !, en: Installed!, es: ¡Instalada!}
+          text: {fr: 'Touche l''icône Bluebird : le site s''ouvre en plein écran, comme une app. Les menus peuvent changer un peu d''une version de navigateur à l''autre.', en: 'Tap the Bluebird icon: the site opens full screen, like an app. Menus may differ slightly from one browser version to another.', es: 'Toca el icono de Bluebird: la web se abre a pantalla completa, como una app. Los menús pueden cambiar un poco según la versión del navegador.'}
+          screen:
+            kind: home
+      - id: edge
+        name: Edge
+        pages:
+        - id: menu
+          visual: install
+          title: {fr: Touche « ··· », en: Tap "···", es: Toca «···»}
+          text: {fr: 'Au centre de la barre, en bas de l''écran.', en: In the middle of the bottom bar., es: En el centro de la barra inferior.}
+          screen:
+            kind: bar
+            edge: bottom
+            items:
+            - back
+            - more
+            - tabs
+            target: more
+        - id: share
+          visual: install
+          title: {fr: Touche « Partager », en: Tap "Share", es: Toca «Compartir»}
+          text: {fr: Dans le menu qui s'ouvre., en: In the menu that opens., es: En el menú que se abre.}
+          screen:
+            kind: sheet
+            rows:
+            - icon: share
+              label: {fr: Partager, en: Share, es: Compartir}
+              target: true
+            - icon: star
+              label: {fr: Ajouter aux favoris, en: Add to Favourites, es: Añadir a favoritos}
+            - icon: tabs
+              label: {fr: Nouvel onglet, en: New Tab, es: Nueva pestaña}
+        - id: home-screen
+          visual: install
+          title: {fr: Touche « Sur l'écran d'accueil », en: Tap "Add to Home Screen", es: Toca «Añadir a pantalla de inicio»}
+          text: {fr: Dans la feuille de partage. Fais défiler vers le bas si tu ne le vois pas., en: In the share sheet. Scroll down if you don't see it., es: En la hoja de compartir. Desliza hacia abajo si no lo ves.}
+          screen:
+            kind: sheet
+            rows:
+            - icon: copy
+              label: {fr: Copier, en: Copy, es: Copiar}
+            - icon: book
+              label: {fr: Liste de lecture, en: Reading List, es: Lista de lectura}
+            - icon: add
+              label: {fr: Sur l'écran d'accueil, en: Add to Home Screen, es: Añadir a pantalla de inicio}
+              target: true
+        - id: add
+          visual: install
+          title: {fr: Touche « Ajouter », en: Tap "Add", es: Toca «Añadir»}
+          text: {fr: 'Laisse « Ouvrir en tant qu''app web » activé : Bluebird s''ouvrira en plein écran, sans barre d''adresse.', en: 'Leave "Open as Web App" on: Bluebird will open full screen, with no address bar.', es: 'Deja activado «Abrir como app web»: Bluebird se abrirá a pantalla completa, sin barra de direcciones.'}
+          screen:
+            kind: ios_add
+        - id: done
+          visual: install
+          title: {fr: C'est installé !, en: Installed!, es: ¡Instalada!}
+          text: {fr: 'Touche l''icône Bluebird : le site s''ouvre en plein écran, comme une app. Les menus peuvent changer un peu d''une version de navigateur à l''autre.', en: 'Tap the Bluebird icon: the site opens full screen, like an app. Menus may differ slightly from one browser version to another.', es: 'Toca el icono de Bluebird: la web se abre a pantalla completa, como una app. Los menús pueden cambiar un poco según la versión del navegador.'}
+          screen:
+            kind: home
+    - id: android
+      name: {fr: Android, en: Android, es: Android}
+      browsers:
+      - id: chrome
+        name: Chrome
+        pages:
+        - id: menu
+          visual: install
+          title: {fr: Touche « ⋮ », en: Tap "⋮", es: Toca «⋮»}
+          text: {fr: 'En haut à droite, à côté de la barre d''adresse.', en: 'At the top right, next to the address bar.', es: 'Arriba a la derecha, junto a la barra de direcciones.'}
+          screen:
+            kind: bar
+            edge: top
+            items:
+            - home
+            - addr
+            - tabs
+            - kebab
+            target: kebab
+        - id: home-screen
+          visual: install
+          title: {fr: Touche « Ajouter à l'écran d'accueil », en: Tap "Add to Home screen", es: Toca «Añadir a pantalla de inicio»}
+          text: {fr: 'Selon la version, il s''appelle aussi « Installer l''application ».', en: 'Depending on the version, it may read "Install app".', es: 'Según la versión, también se llama «Instalar aplicación».'}
+          screen:
+            kind: popup
+            rows:
+            - icon: tabs
+              label: {fr: Nouvel onglet, en: New Tab, es: Nueva pestaña}
+            - icon: star
+              label: {fr: Favoris, en: Bookmarks, es: Favoritos}
+            - icon: install
+              label: {fr: Ajouter à l'écran d'accueil, en: Add to Home screen, es: Añadir a pantalla de inicio}
+              target: true
+        - id: add
+          visual: install
+          title: {fr: Touche « Installer », en: Tap "Install", es: Toca «Instalar»}
+          text: {fr: 'Rien n''est téléchargé : c''est le site Bluebird, en plein écran, sur ton écran d''accueil et dans tes applications.', en: 'Nothing is downloaded: it''s the Bluebird site, full screen, on your home screen and in your apps.', es: 'No se descarga nada: es la web de Bluebird, a pantalla completa, en tu pantalla de inicio y en tus apps.'}
+          screen:
+            kind: android_add
+            title: {fr: 'Installer l''application ?', en: 'Install app?', es: '¿Instalar aplicación?'}
+            button: {fr: Installer, en: Install, es: Instalar}
+        - id: done
+          visual: install
+          title: {fr: C'est installé !, en: Installed!, es: ¡Instalada!}
+          text: {fr: 'Touche l''icône Bluebird : le site s''ouvre en plein écran, comme une app. Les menus peuvent changer un peu d''une version de navigateur à l''autre.', en: 'Tap the Bluebird icon: the site opens full screen, like an app. Menus may differ slightly from one browser version to another.', es: 'Toca el icono de Bluebird: la web se abre a pantalla completa, como una app. Los menús pueden cambiar un poco según la versión del navegador.'}
+          screen:
+            kind: home
+      - id: samsung
+        name: Samsung Internet
+        pages:
+        - id: menu
+          visual: install
+          title: {fr: Touche le menu ≡, en: Tap the ≡ menu, es: Toca el menú ≡}
+          text: {fr: En bas à droite de l'écran., en: At the bottom right of the screen., es: Abajo a la derecha de la pantalla.}
+          screen:
+            kind: bar
+            edge: bottom
+            items:
+            - back
+            - home
+            - addr
+            - tabs
+            - menu
+            target: menu
+        - id: add-page
+          visual: install
+          title: {fr: Touche « Ajouter la page à », en: Tap "Add page to", es: Toca «Añadir página a»}
+          text: {fr: Dans le menu qui s'ouvre., en: In the menu that opens., es: En el menú que se abre.}
+          screen:
+            kind: sheet
+            rows:
+            - icon: add
+              label: {fr: Ajouter la page à, en: Add page to, es: Añadir página a}
+              target: true
+            - icon: star
+              label: {fr: Favoris, en: Bookmarks, es: Favoritos}
+            - icon: share
+              label: {fr: Partager, en: Share, es: Compartir}
+        - id: home-screen
+          visual: install
+          title: {fr: Touche « Écran d'accueil », en: Tap "Home screen", es: Toca «Pantalla de inicio»}
+          text: {fr: Choisis où ajouter la page., en: Choose where to add the page., es: Elige dónde añadir la página.}
+          screen:
+            kind: sheet
+            rows:
+            - icon: star
+              label: {fr: Favoris, en: Bookmarks, es: Favoritos}
+            - icon: home
+              label: {fr: Écran d'accueil, en: Home screen, es: Pantalla de inicio}
+              target: true
+            - icon: book
+              label: {fr: Pages enregistrées, en: Saved pages, es: Páginas guardadas}
+        - id: add
+          visual: install
+          title: {fr: Touche « Ajouter », en: Tap "Add", es: Toca «Añadir»}
+          text: {fr: 'Rien n''est téléchargé : c''est le site Bluebird, en plein écran, sur ton écran d''accueil et dans tes applications.', en: 'Nothing is downloaded: it''s the Bluebird site, full screen, on your home screen and in your apps.', es: 'No se descarga nada: es la web de Bluebird, a pantalla completa, en tu pantalla de inicio y en tus apps.'}
+          screen:
+            kind: android_add
+            title: {fr: 'Ajouter à l''écran d''accueil ?', en: 'Add to Home screen?', es: '¿Añadir a pantalla de inicio?'}
+            button: {fr: Ajouter, en: Add, es: Añadir}
+        - id: done
+          visual: install
+          title: {fr: C'est installé !, en: Installed!, es: ¡Instalada!}
+          text: {fr: 'Touche l''icône Bluebird : le site s''ouvre en plein écran, comme une app. Les menus peuvent changer un peu d''une version de navigateur à l''autre.', en: 'Tap the Bluebird icon: the site opens full screen, like an app. Menus may differ slightly from one browser version to another.', es: 'Toca el icono de Bluebird: la web se abre a pantalla completa, como una app. Los menús pueden cambiar un poco según la versión del navegador.'}
+          screen:
+            kind: home
+      - id: firefox
+        name: Firefox
+        pages:
+        - id: menu
+          visual: install
+          title: {fr: Touche « ⋮ », en: Tap "⋮", es: Toca «⋮»}
+          text: {fr: À droite de la barre d'adresse., en: Right of the address bar., es: A la derecha de la barra de direcciones.}
+          screen:
+            kind: bar
+            edge: top
+            items:
+            - home
+            - addr
+            - tabs
+            - kebab
+            target: kebab
+        - id: home-screen
+          visual: install
+          title: {fr: Touche « Ajouter à l'écran d'accueil », en: Tap "Add to Home screen", es: Toca «Añadir a pantalla de inicio»}
+          text: {fr: Dans le menu qui s'ouvre., en: In the menu that opens., es: En el menú que se abre.}
+          screen:
+            kind: popup
+            rows:
+            - icon: star
+              label: {fr: Favoris, en: Bookmarks, es: Favoritos}
+            - icon: share
+              label: {fr: Partager, en: Share, es: Compartir}
+            - icon: install
+              label: {fr: Ajouter à l'écran d'accueil, en: Add to Home screen, es: Añadir a pantalla de inicio}
+              target: true
+        - id: add
+          visual: install
+          title: {fr: Touche « Ajouter », en: Tap "Add", es: Toca «Añadir»}
+          text: {fr: 'Rien n''est téléchargé : c''est le site Bluebird, en plein écran, sur ton écran d''accueil et dans tes applications.', en: 'Nothing is downloaded: it''s the Bluebird site, full screen, on your home screen and in your apps.', es: 'No se descarga nada: es la web de Bluebird, a pantalla completa, en tu pantalla de inicio y en tus apps.'}
+          screen:
+            kind: android_add
+            title: {fr: 'Ajouter à l''écran d''accueil ?', en: 'Add to Home screen?', es: '¿Añadir a pantalla de inicio?'}
+            button: {fr: Ajouter, en: Add, es: Añadir}
+        - id: done
+          visual: install
+          title: {fr: C'est installé !, en: Installed!, es: ¡Instalada!}
+          text: {fr: 'Touche l''icône Bluebird : le site s''ouvre en plein écran, comme une app. Les menus peuvent changer un peu d''une version de navigateur à l''autre.', en: 'Tap the Bluebird icon: the site opens full screen, like an app. Menus may differ slightly from one browser version to another.', es: 'Toca el icono de Bluebird: la web se abre a pantalla completa, como una app. Los menús pueden cambiar un poco según la versión del navegador.'}
+          screen:
+            kind: home
+      - id: edge
+        name: Edge
+        pages:
+        - id: menu
+          visual: install
+          title: {fr: Touche le menu ≡, en: Tap the ≡ menu, es: Toca el menú ≡}
+          text: {fr: 'Au centre de la barre, en bas de l''écran.', en: In the middle of the bottom bar., es: En el centro de la barra inferior.}
+          screen:
+            kind: bar
+            edge: bottom
+            items:
+            - back
+            - menu
+            - tabs
+            target: menu
+        - id: add
+          visual: install
+          title: {fr: Touche « Ajouter au téléphone », en: Tap "Add to phone", es: Toca «Añadir al teléfono»}
+          text: {fr: Dans le menu qui s'ouvre., en: In the menu that opens., es: En el menú que se abre.}
+          screen:
+            kind: sheet
+            rows:
+            - icon: install
+              label: {fr: Ajouter au téléphone, en: Add to phone, es: Añadir al teléfono}
+              target: true
+            - icon: star
+              label: {fr: Favoris, en: Bookmarks, es: Favoritos}
+            - icon: share
+              label: {fr: Partager, en: Share, es: Compartir}
+        - id: install
+          visual: install
+          title: {fr: Touche « Installer », en: Tap "Install", es: Toca «Instalar»}
+          text: {fr: 'Rien n''est téléchargé : c''est le site Bluebird, en plein écran, sur ton écran d''accueil et dans tes applications.', en: 'Nothing is downloaded: it''s the Bluebird site, full screen, on your home screen and in your apps.', es: 'No se descarga nada: es la web de Bluebird, a pantalla completa, en tu pantalla de inicio y en tus apps.'}
+          screen:
+            kind: android_add
+            title: {fr: 'Installer l''application ?', en: 'Install app?', es: '¿Instalar aplicación?'}
+            button: {fr: Installer, en: Install, es: Instalar}
+        - id: done
+          visual: install
+          title: {fr: C'est installé !, en: Installed!, es: ¡Instalada!}
+          text: {fr: 'Touche l''icône Bluebird : le site s''ouvre en plein écran, comme une app. Les menus peuvent changer un peu d''une version de navigateur à l''autre.', en: 'Tap the Bluebird icon: the site opens full screen, like an app. Menus may differ slightly from one browser version to another.', es: 'Toca el icono de Bluebird: la web se abre a pantalla completa, como una app. Los menús pueden cambiar un poco según la versión del navegador.'}
+          screen:
+            kind: home
 
 pages:
   - id: about
@@ -103,312 +956,6 @@ pages:
           en: Data sources
           es: Fuentes de datos
         block: data_sources
-
-  - id: guide
-    title:
-      fr: Lire une tuile
-      en: Reading a tile
-      es: Cómo leer una tarjeta
-    sections:
-      - id: intro
-        title:
-          fr: Une tuile, une question
-          en: One tile, one question
-          es: Una tarjeta, una pregunta
-        paragraphs:
-          - fr: >-
-              Chaque tuile répond à une question pour un moment précis : va-t-il
-              neiger ce matin, y aura-t-il de la poudreuse demain ? Les stations y
-              sont classées de la plus favorable à la moins favorable, comme les
-              cotes d'un match sur un site de paris.
-            en: >-
-              Each tile answers one question for one moment: will it snow this
-              morning, will there be powder tomorrow? Resorts are ranked from the
-              most to the least favourable, like the odds of a match on a betting
-              site.
-            es: >-
-              Cada tarjeta responde a una pregunta para un momento concreto:
-              ¿nevará esta mañana?, ¿habrá nieve polvo mañana? Las estaciones se
-              ordenan de la más favorable a la menos favorable, como las cuotas de
-              un partido en una web de apuestas.
-          - fr: >-
-              Faites glisser une tuile pour passer d'un moment à l'autre. Touchez-la
-              pour l'agrandir et voir le classement complet, puis « ? » pour lire
-              comment l'indicateur est calculé ; « × » la referme.
-            en: >-
-              Swipe a tile to go from one moment to the next. Tap it to enlarge it
-              and see the full ranking, then "?" to read how the indicator is
-              computed; "×" closes it.
-            es: >-
-              Desliza una tarjeta para pasar de un momento a otro. Tócala para
-              ampliarla y ver la clasificación completa, y luego «?» para leer cómo
-              se calcula el indicador; «×» la cierra.
-      - id: front
-        title:
-          fr: La tuile
-          en: The tile
-          es: La tarjeta
-        paragraphs:
-          - fr: Les numéros renvoient à la liste ci-dessous.
-            en: The numbers refer to the list below.
-            es: Los números remiten a la lista de abajo.
-        block: tile_front
-      - id: front-marks
-        title:
-          fr: Ce que montre la tuile
-          en: What the tile shows
-          es: Lo que muestra la tarjeta
-        paragraphs:
-          - fr: >-
-              1. La pastille temporelle : le jour et le moment de la journée de ces
-              prévisions (détails plus bas).
-            en: >-
-              1. The time badge: the day and the moment of the day of these
-              forecasts (details below).
-            es: >-
-              1. La etiqueta de tiempo: el día y el momento del día de estas
-              previsiones (detalles más abajo).
-          - fr: >-
-              2. LIVE : la webcam de la station en tête, à regarder en direct
-              pendant le créneau (nouvel onglet). Les bilans de saison portent ici
-              REWIND. Une petite horloge orange à gauche de l'étiquette de temps
-              signale des valeurs d'une mise à jour plus ancienne ; son heure est
-              écrite dans la tuile agrandie.
-            en: >-
-              2. LIVE: the webcam of the leading resort, to watch live during the
-              slot (new tab). Season reviews carry REWIND here. A small orange
-              clock left of the time label marks values from an earlier update;
-              its time is written in the expanded tile.
-            es: >-
-              2. LIVE: la webcam de la estación en cabeza, para verla en directo
-              durante la franja (nueva pestaña). Los balances de temporada llevan
-              aquí REWIND. Un pequeño reloj naranja a la izquierda de la etiqueta
-              de tiempo señala valores de una actualización anterior; su hora
-              figura en la tarjeta ampliada.
-          - fr: >-
-              3. Le titre : ce qui est estimé (neige, poudreuse, grand soleil…),
-              avec la rosette bleue quand la donnée est officielle.
-            en: >-
-              3. The title: what is estimated (snow, powder, full sun…), with the
-              blue rosette when the data is official.
-            es: >-
-              3. El título: lo que se estima (nieve, nieve polvo, pleno sol…), con
-              la roseta azul cuando el dato es oficial.
-          - fr: >-
-              4. La valeur de la station en tête, en grand. Selon l'indicateur,
-              c'est une probabilité (82 %), une quantité probable (18 cm, 9 h), un
-              verdict (Oui, Possible, Non) ou un niveau d'une échelle officielle.
-            en: >-
-              4. The value of the leading resort, in large. Depending on the
-              indicator, it is a probability (82 %), a likely amount (18 cm, 9 h),
-              a verdict (Yes, Possible, No) or a level of an official scale.
-            es: >-
-              4. El valor de la estación en cabeza, en grande. Según el indicador,
-              es una probabilidad (82 %), una cantidad probable (18 cm, 9 h), un
-              veredicto (Sí, Posible, No) o un nivel de una escala oficial.
-          - fr: >-
-              5. Son nom et la fiabilité, en trois points : plus il y a de points
-              pleins, plus les scénarios de prévision sont d'accord entre eux.
-            en: >-
-              5. Its name and the reliability, in three dots: the more filled
-              dots, the more the forecast scenarios agree with each other.
-            es: >-
-              5. Su nombre y la fiabilidad, en tres puntos: cuantos más puntos
-              llenos, más coinciden entre sí los escenarios de previsión.
-          - fr: "6. La deuxième et la troisième station, avec leur valeur."
-            en: "6. The second and the third resort, with their value."
-            es: "6. La segunda y la tercera estación, con su valor."
-          - fr: >-
-              7. Les flèches, ou un glissement du doigt, passent aux autres moments
-              du jour et du lendemain. Quand un jour en a plusieurs, la moitié
-              haute de la tuile saute d'un jour à l'autre (double flèche) et la
-              moitié basse passe chaque moment (flèche simple).
-            en: >-
-              7. The arrows, or a swipe, go to the other moments of today and
-              tomorrow. When a day has several, the top half of the tile jumps
-              from day to day (double arrow) and the bottom half goes through
-              each moment (single arrow).
-            es: >-
-              7. Las flechas, o un deslizamiento del dedo, pasan a los otros
-              momentos de hoy y de mañana. Cuando un día tiene varios, la mitad
-              superior de la tarjeta salta de un día a otro (flecha doble) y la
-              mitad inferior pasa por cada momento (flecha simple).
-          - fr: >-
-              8. Touchez la tuile pour l'agrandir : le classement complet du lieu
-              choisi, chaque station menant à sa page, et « ? » en haut à droite
-              pour l'explication du calcul.
-            en: >-
-              8. Tap the tile to enlarge it: the full ranking of the chosen place,
-              each resort leading to its page, and "?" in the top right corner for
-              the explanation of the computation.
-            es: >-
-              8. Toca la tarjeta para ampliarla: la clasificación completa del
-              lugar elegido, cada estación lleva a su página, y «?» arriba a la
-              derecha para la explicación del cálculo.
-      - id: time-badge
-        title:
-          fr: La pastille temporelle
-          en: The time badge
-          es: La etiqueta de tiempo
-        paragraphs:
-          - fr: >-
-              La case de gauche donne le jour, dans sa couleur sombre ; celle de
-              droite le moment de la journée, dans une couleur claire, avec une
-              icône. Une tuile qui couvre toute la journée n'affiche que le jour,
-              et celles de la nuit qui vient affichent « Cette nuit ». La tuile
-              agrandie redonne la date exacte et les heures.
-            en: >-
-              The left box gives the day, in its dark colour; the right box the
-              moment of the day, in a light colour, with an icon. A tile for the
-              whole day only shows the day, and tiles for the coming night show
-              "Tonight". The enlarged tile gives the exact date and hours.
-            es: >-
-              La casilla de la izquierda indica el día, en su color oscuro; la de
-              la derecha, el momento del día, en un color claro y con un icono.
-              Una tarjeta de todo el día solo muestra el día, y las de la noche
-              que llega muestran «Esta noche». La tarjeta
-              ampliada indica la fecha y las horas exactas.
-        block: time_badges
-      - id: formats
-        title:
-          fr: Trois tailles
-          en: Three sizes
-          es: Tres tamaños
-        paragraphs:
-          - fr: >-
-              Les grandes tuiles montrent une photo de la station en tête (ou un
-              dessin), sur toute la carte ou en bandeau. Les tuiles compactes,
-              sans image, servent aux indicateurs plus bas dans la page. Toutes se
-              lisent de la même façon.
-            en: >-
-              Large tiles show a photo of the leading resort (or a drawing),
-              across the whole card or as a band. Compact tiles, without a
-              picture, are used for the indicators lower on the page. All of them
-              read the same way.
-            es: >-
-              Las tarjetas grandes muestran una foto de la estación en cabeza (o
-              un dibujo), en toda la tarjeta o en una franja. Las tarjetas
-              compactas, sin imagen, sirven para los indicadores más abajo en la
-              página. Todas se leen de la misma manera.
-      - id: back
-        title:
-          fr: L'explication (« ? »)
-          en: The explanation ("?")
-          es: La explicación («?»)
-        paragraphs:
-          - fr: Les numéros renvoient à la liste ci-dessous.
-            en: The numbers refer to the list below.
-            es: Los números remiten a la lista de abajo.
-        block: tile_back
-      - id: back-marks
-        title:
-          fr: Ce que dit l'explication
-          en: What the explanation says
-          es: Lo que dice la explicación
-        paragraphs:
-          - fr: "1. Ce que ça mesure : la question à laquelle répond l'indicateur."
-            en: "1. What it measures: the question the indicator answers."
-            es: "1. Qué mide: la pregunta a la que responde el indicador."
-          - fr: >-
-              2. Quand ? : la pastille temporelle, la période en toutes lettres et
-              sa date exacte, avec les heures.
-            en: >-
-              2. When?: the time badge, the period in words and its exact date,
-              with the hours.
-            es: >-
-              2. ¿Cuándo?: la etiqueta de tiempo, el periodo en palabras y su
-              fecha exacta, con las horas.
-          - fr: >-
-              3. Période étudiée : les heures prises en compte par le calcul (par
-              exemple 08:00 → 17:00 pour la neige de la journée).
-            en: >-
-              3. Time window: the hours the computation looks at (for example
-              08:00 → 17:00 for the snow of the day).
-            es: >-
-              3. Franja horaria: las horas que tiene en cuenta el cálculo (por
-              ejemplo 08:00 → 17:00 para la nieve del día).
-          - fr: >-
-              4. Comment c'est calculé : la règle appliquée à chaque scénario de
-              prévision, avec ses seuils.
-            en: >-
-              4. How it is computed: the rule applied to every forecast scenario,
-              with its thresholds.
-            es: >-
-              4. Cómo se calcula: la regla aplicada a cada escenario de previsión,
-              con sus umbrales.
-          - fr: >-
-              5. Fiabilité sur ce créneau : l'accord entre les scénarios, pour
-              l'ensemble des stations.
-            en: >-
-              5. Reliability for this time slot: how much the scenarios agree,
-              over all the resorts.
-            es: >-
-              5. Fiabilidad para esta franja: cuánto coinciden los escenarios, en
-              el conjunto de las estaciones.
-          - fr: "6. Mise à jour : le jour et l'heure du calcul."
-            en: "6. Last update: the day and time of the computation."
-            es: "6. Última actualización: el día y la hora del cálculo."
-          - fr: "7. Sources : d'où viennent les données."
-            en: "7. Sources: where the data comes from."
-            es: "7. Fuentes: de dónde vienen los datos."
-          - fr: "8. Crédit photo : l'auteur et la licence de la photo de la tuile."
-            en: "8. Photo credit: the author and licence of the tile's photo."
-            es: "8. Crédito de la foto: el autor y la licencia de la foto de la tarjeta."
-          - fr: "9. « ? » ou la flèche de retour reviennent au classement ; « × » referme la tuile."
-            en: "9. \"?\" or the back arrow return to the ranking; \"×\" closes the tile."
-            es: "9. «?» o la flecha de vuelta regresan a la clasificación; «×» cierra la tarjeta."
-      # The Rewind filter is hidden for now (config/filters.yaml `enabled: false`):
-      # uncomment this section when it comes back.
-      # - id: rewind
-      #   title:
-      #     fr: Les tuiles Rewind
-      #     en: Rewind tiles
-      #     es: Las tarjetas Rewind
-      #   paragraphs:
-      #     - fr: >-
-      #         Sous le filtre rouge Rewind, les tuiles font le bilan d'une saison
-      #         terminée : des valeurs mesurées (4,43 m de neige, 46 h de chute), en
-      #         rouge, sans pastille temporelle ni points de fiabilité.
-      #       en: >-
-      #         Under the red Rewind filter, tiles review a closed season: measured
-      #         values (4.43 m of snow, 46 h of snowfall), in red, without a time
-      #         badge or reliability dots.
-      #       es: >-
-      #         Con el filtro rojo Rewind, las tarjetas hacen balance de una
-      #         temporada terminada: valores medidos (4,43 m de nieve, 46 h de
-      #         nevada), en rojo, sin etiqueta de tiempo ni puntos de fiabilidad.
-      - id: certified
-        title:
-          fr: Les tuiles certifiées
-          en: Certified tiles
-          es: Las tarjetas certificadas
-        paragraphs:
-          - fr: >-
-              La rosette bleue, à côté de la pastille temporelle, signale une donnée
-              officielle : Bluebird ne la calcule pas, il la reprend telle quelle
-              d'une source officielle, comme le risque d'avalanche du bulletin de
-              Météo-France.
-            en: >-
-              The blue rosette, next to the time badge, marks official data:
-              Bluebird does not compute it, it relays it as is from an official
-              source, like the avalanche danger of the Météo-France bulletin.
-            es: >-
-              La roseta azul, junto a la etiqueta de tiempo, señala un dato oficial:
-              Bluebird no lo calcula, lo reproduce tal cual de una fuente oficial,
-              como el riesgo de aludes del boletín de Météo-France.
-          - fr: >-
-              Le chiffre de chaque station est un niveau de l'échelle officielle,
-              dans sa couleur. Dans l'explication (« ? »), l'encadré « Donnée officielle » mène au
-              bulletin complet, et chaque niveau est expliqué avec un conseil.
-            en: >-
-              Each resort's number is a level of the official scale, in its
-              colour. In the explanation ("?"), the "Official data" box leads to the full
-              bulletin, and each level is explained with a piece of advice.
-            es: >-
-              La cifra de cada estación es un nivel de la escala oficial, en su
-              color. En la explicación («?»), el recuadro «Dato oficial» lleva al boletín
-              completo, y cada nivel se explica con un consejo.
-        block: certified
 
   - id: legal
     title:
@@ -627,41 +1174,41 @@ pages:
         paragraphs:
           - fr: >-
               Pour retrouver vos choix à la prochaine visite, le site enregistre
-              dix réglages dans le stockage local de votre navigateur (ce ne sont
+              douze réglages dans le stockage local de votre navigateur (ce ne sont
               pas des cookies) : la langue, l'apparence (Système, Clair ou Sombre),
-              le massif choisi, le filtre choisi (jusqu'à son
-              quatrième niveau, par exemple Neige, Aujourd'hui, Matin), vos dix
-              dernières recherches, les massifs repliés de la liste des stations, la
+              le massif choisi, le filtre choisi (avec ses
+              niveaux, par exemple Glisse, Poudreuse, Matin), vos dix
+              dernières recherches, les massifs dépliés de la liste des stations, la
               dernière page vue (hors recherche et pages d'information), la page de
               démarrage choisie (Spot, KPI ou dernière vue), le point de départ de
               la page Spot (une ville, ou seulement le mot « Autour de moi », jamais
               votre position, qui reste en mémoire le temps de la visite) et son
-              temps de route maximal. Ils ne
+              temps de route maximal, vos stations favorites, et votre réponse à la présentation proposée à la première visite. Ils ne
               quittent jamais votre appareil et ne sont envoyés à personne.
             en: >-
-              To remember your choices for your next visit, the site saves ten
+              To remember your choices for your next visit, the site saves twelve
               settings in your browser's local storage (these are not cookies): the
               language, the appearance (System, Light or Dark), the chosen mountain
-              range, the chosen filter (down to its fourth
-              level, for example Snow, Today, Morning), your last ten searches, the
-              mountain ranges folded in the list of resorts, the last page viewed
+              range, the chosen filter (with its
+              levels, for example Snow quality, Powder, Morning), your last ten searches, the
+              mountain ranges unfolded in the list of resorts, the last page viewed
               (except the search and the information pages), the chosen start page
               (Spot, KPI or last view), the starting point of the Spot page (a
               city, or only the words "Around me", never your position, which stays
-              in memory for the visit) and its longest drive. They never leave your device and are sent to
+              in memory for the visit), its longest drive, your favourite resorts, and your answer to the tour offered on the first visit. They never leave your device and are sent to
               no one.
             es: >-
               Para recordar tus elecciones en la próxima visita, el sitio guarda
-              diez ajustes en el almacenamiento local de tu navegador (no son
+              doce ajustes en el almacenamiento local de tu navegador (no son
               cookies): el idioma, la apariencia (Sistema, Claro u Oscuro), el macizo
-              elegido, el filtro elegido (hasta su cuarto
-              nivel, por ejemplo Nieve, Hoy, Por la mañana), tus diez últimas
-              búsquedas, los macizos plegados de la lista de estaciones, la última
+              elegido, el filtro elegido (con sus
+              niveles, por ejemplo Calidad de nieve, Nieve polvo, Por la mañana), tus diez últimas
+              búsquedas, los macizos desplegados de la lista de estaciones, la última
               página vista (salvo la búsqueda y las páginas de información), la
               página de inicio elegida (Spot, KPI o última vista), el punto de
               partida de la página Spot (una ciudad, o solo las palabras «Cerca de
               mí», nunca tu posición, que se queda en memoria durante la visita) y
-              su tiempo máximo de viaje.
+              su tiempo máximo de viaje, tus estaciones favoritas, y tu respuesta al recorrido propuesto en la primera visita.
               Nunca salen de tu dispositivo y no se envían a nadie.
           - fr: >-
               Ces réglages n'ont pas de date d'expiration : ils restent jusqu'à ce que

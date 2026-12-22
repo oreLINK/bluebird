@@ -9,7 +9,9 @@
     - on the KPI view, a row of floating Liquid Glass pills, fixed under the
       logo (it follows the island up when the page scrolls down): the place
       pill (PickerPlace.svelte: pin, the massif shown, chevron; a tap opens
-      the place menu under it), then the filter chips
+      the place menu under it), the day toggle (PickerDay.svelte, Auj. /
+      Dem., lib/dayChoice.svelte.ts: the day of every tile, in place of a
+      day filter level), then the filter chips
       (ChipBar.svelte; a chosen chip fills, with a ×, and hides the others,
       then its next levels follow in the same row). The page starts below it.
   Only transforms and opacity move (smooth on phones); all still with reduced
@@ -36,7 +38,9 @@
   import ChipBar from './ChipBar.svelte';
   import FlagCountry from './FlagCountry.svelte';
   import Icon from './Icon.svelte';
+  import PickerDay from './PickerDay.svelte';
   import PickerPlace from './PickerPlace.svelte';
+  import { dayChoice } from '../lib/dayChoice.svelte';
 
   let {
     filters,
@@ -83,6 +87,7 @@
 
 {#snippet placePill()}
   <PickerPlace {massifId} onchoose={onplace} />
+  <PickerDay value={dayChoice.value} floating onchange={(day) => (dayChoice.value = day)} />
   <span class="divider" aria-hidden="true"></span>
 {/snippet}
 

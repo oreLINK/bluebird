@@ -47,9 +47,10 @@ Aspect = Literal["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 KpiKind = Literal["live", "season"]
 """live: a probability for today (daily run); season: a value over a past season (Rewind)."""
 
-FilterLevel = Literal["subcategory", "day", "slot", "mood_group", "mood"]
-"""Built-in kinds of the filter levels after level 1: sub-category, ski day, time slot,
-and the two levels of the Mood filter (sub-mood such as Sur place, then the mood)."""
+FilterLevel = Literal["subcategory", "slot", "mood_group", "mood"]
+"""Built-in kinds of the filter levels after level 1: sub-category, time slot, and the
+two levels of the Mood filter (sub-mood such as Sur place, then the mood). The day is
+not a level: the day toggle of the floating row chooses it (README.md "Day toggle")."""
 
 MOOD_LEVELS: tuple[FilterLevel, ...] = ("mood_group", "mood")
 """The levels of a filter with `moods`, always both, in this order."""
@@ -1198,7 +1199,8 @@ class Filter(StrictModel):
         max_length=MAX_FILTER_LEVELS - 1,
         description=(
             "Levels offered once this filter is chosen, in order: `subcategory` (its "
-            "`subcategories`), `day` (today, tomorrow), `slot` (morning, evening…). Live KPIs only."
+            "`subcategories`), `slot` (morning, evening… of the day chosen by the toggle). "
+            "Live KPIs only."
         ),
     )
 
@@ -1388,13 +1390,6 @@ class SpotHero(StrictModel):
     )
 
 
-class SpotAlert(StrictModel):
-    """A warning band when a resort within reach reaches `min` on a `scale` KPI."""
-
-    kpi: Slug
-    min: int = Field(ge=1)
-
-
 class SpotSection(StrictModel):
     """A row of the Spot page: resorts within reach, by a KPI's value or by driving time."""
 
@@ -1424,7 +1419,6 @@ class SpotPage(StrictModel):
     per_section: int = Field(ge=1, le=12, description="Cards of a row before 'See all'.")
     drive: SpotDrive
     hero: SpotHero
-    alert: SpotAlert | None = None
     origins: list[SpotOrigin] = Field(min_length=1)
     sections: list[SpotSection] = Field(min_length=1)
 
@@ -1438,6 +1432,62 @@ class SpotPage(StrictModel):
         if self.radius_min not in options:
             raise ValueError("`radius_min` must be one of `radius_options`")
         return self
+
+
+ALERT_SHORT_MAX_CHARS = 6
+"""Longest short name of an alert family: it sits under the icon of a square."""
+
+
+class AlertTexts(StrictModel):
+    """The sentence of an alert family at each level, in every language."""
+
+    none: Localized
+    warning: Localized
+    danger: Localized
+
+
+class AlertFamily(StrictModel):
+    """A family of alerts: one live KPI compared with two thresholds on the chosen day.
+
+    The quantity compared is the one the tile shows: the level of a `scale`, the
+    median of a `value` display (rounded as shown), the probability (0..1) of a
+    `percent` or `levels` display. `danger` above `warning` = the higher the
+    worse; below it = the lower the worse (a cold).
+    """
+
+    id: Slug
+    kpi: Slug
+    icon: str = Field(min_length=1, description="Icon name (web/src/components/Icon.svelte).")
+    name: Localized = Field(description="Full name: the alerts window and the accessible labels.")
+    short: Localized = Field(
+        description=f"Name under the icon of a square, {ALERT_SHORT_MAX_CHARS} characters at most."
+    )
+    warning: float = Field(description="Yellow from this quantity (included).")
+    danger: float = Field(description="Red from this quantity (included).")
+    say: AlertTexts
+
+    @field_validator("short")
+    @classmethod
+    def _short(cls, value: Localized) -> Localized:
+        for lang, text in value.model_dump().items():
+            if len(text) > ALERT_SHORT_MAX_CHARS:
+                raise ValueError(
+                    f"short name '{text}' ({lang}) is longer than "
+                    f"{ALERT_SHORT_MAX_CHARS} characters"
+                )
+        return value
+
+    @model_validator(mode="after")
+    def _thresholds(self) -> AlertFamily:
+        if self.warning == self.danger:
+            raise ValueError("`warning` and `danger` must differ")
+        return self
+
+
+class Alerts(StrictModel):
+    """The alert squares of the Spot and station pages (README.md "Alerts")."""
+
+    families: list[AlertFamily] = Field(min_length=1, max_length=6)
 
 
 class LayoutFile(StrictModel):
@@ -1455,6 +1505,9 @@ class LayoutFile(StrictModel):
     )
     spot: SpotPage | None = Field(
         default=None, description="The Spot page, the site's home (resorts within reach)."
+    )
+    alerts: Alerts | None = Field(
+        default=None, description="Alert squares of the Spot and station pages, by family."
     )
 
 
@@ -1553,10 +1606,6 @@ class PageSection(StrictModel):
             "data_sources",
             "photo_credits",
             "local_data",
-            "tile_front",
-            "tile_back",
-            "time_badges",
-            "certified",
             "service_summary",
             "service_sources",
             "service_transforms",
@@ -1571,10 +1620,6 @@ class PageSection(StrictModel):
             "attribution of every enabled source (config/sources.yaml); photo_credits "
             "lists every banner photo credit (web/src/assets/photos/credits.yaml); "
             "local_data lists the settings stored on the device and a button to delete them; "
-            "tile_front and tile_back draw an example tile (front, back) with numbered marks "
-            "that the paragraphs of the next section explain; time_badges lists every time "
-            "badge (days and moments, from config/periods.yaml); certified shows the rosette "
-            "of certified tiles and the official scale of the first certified KPI; "
             "service_* show the status of the last refresh (diamond/status.json): "
             "summary, data sources, transformations, KPIs, tiles of the current massif."
         ),
@@ -1588,7 +1633,7 @@ class PageSection(StrictModel):
 
 
 # First path segments of the site (web/src/lib/routes.ts `RESERVED_SEGMENTS`): never a page id.
-RESERVED_PATHS = ("stations", "search", "menu", "kpi", "data", "assets")
+RESERVED_PATHS = ("stations", "favorites", "search", "menu", "kpi", "data", "assets")
 
 
 class Page(StrictModel):
@@ -1605,17 +1650,216 @@ class Page(StrictModel):
     sections: list[PageSection] = Field(min_length=1)
 
 
+DocVisual = Literal[
+    "logo",
+    "kpi_questions",
+    "ranking_tile",
+    "spot_hero",
+    "alert_squares",
+    "station_tiles",
+    "millesime",
+    "tile_swipe",
+    "favorites",
+    "privacy",
+    "tile_kinds",
+    "tile_front",
+    "tile_formats",
+    "time_badges",
+    "ranking_list",
+    "tile_back",
+    "solo_facts",
+    "certified",
+    "tile_signs",
+    "install",
+]
+
+# A browser control or menu item drawn by the `install` visual; `addr` is the address field.
+InstallIcon = Literal[
+    "addr",
+    "back",
+    "more",
+    "kebab",
+    "menu",
+    "share",
+    "tabs",
+    "home",
+    "add",
+    "star",
+    "copy",
+    "book",
+    "install",
+]
+
+
+class InstallRow(StrictModel):
+    """One item of a browser menu drawn by the `install` visual."""
+
+    icon: InstallIcon
+    label: Localized = Field(description="As the browser writes it in each language.")
+    target: bool = Field(default=False, description="The item to tap, ringed. One per menu.")
+
+
+class InstallScreen(StrictModel):
+    """The phone screen of one step of the `install` visual (web/src/docs/DocInstall.svelte)."""
+
+    kind: Literal["bar", "sheet", "popup", "ios_add", "android_add", "home"] = Field(
+        description=(
+            "bar: the browser's toolbar (`edge`, `items`, `target`); sheet: a menu rising from "
+            "the bottom; popup: a menu under the top right corner (`rows`); ios_add: the iOS "
+            "'Add to Home Screen' sheet; android_add: an Android dialog (`title`, `button`); "
+            "home: the home screen with the Bluebird icon."
+        )
+    )
+    edge: Literal["top", "bottom"] = "bottom"
+    items: list[InstallIcon] = Field(default_factory=list)
+    target: InstallIcon | None = None
+    rows: list[InstallRow] = Field(default_factory=list)
+    title: Localized | None = None
+    button: Localized | None = None
+
+    @model_validator(mode="after")
+    def _fields_of_kind(self) -> InstallScreen:
+        kind = self.kind
+        if kind == "bar" and (not self.items or self.target not in self.items):
+            raise ValueError("an install `bar` needs `items` and a `target` among them")
+        if kind in ("sheet", "popup") and sum(r.target for r in self.rows) != 1:
+            raise ValueError(f"an install `{kind}` needs `rows` with exactly one `target`")
+        if kind == "android_add" and (self.title is None or self.button is None):
+            raise ValueError("an install `android_add` needs `title` and `button`")
+        if kind != "bar" and (self.items or self.target):
+            raise ValueError(f"an install `{kind}` takes no `items` nor `target`")
+        if kind not in ("sheet", "popup") and self.rows:
+            raise ValueError(f"an install `{kind}` takes no `rows`")
+        if kind != "android_add" and (self.title or self.button):
+            raise ValueError(f"an install `{kind}` takes no `title` nor `button`")
+        return self
+
+
+# What each doc visual draws from the configuration: (field, minimum count, tile scope).
+DOC_VISUAL_NEEDS: dict[str, tuple[str, int, str | None]] = {
+    "kpi_questions": ("kpis", 2, None),
+    "ranking_tile": ("tiles", 1, "ranking"),
+    "tile_formats": ("tiles", 2, "ranking"),
+    "ranking_list": ("tiles", 1, "ranking"),
+    "tile_swipe": ("tiles", 1, "ranking"),
+    "tile_kinds": ("tiles", 2, None),
+    "station_tiles": ("tiles", 1, "station"),
+    "millesime": ("tiles", 1, "station"),
+    "solo_facts": ("tiles", 1, "station"),
+}
+
+
+class DocPage(StrictModel):
+    """One page of a doc: a visual, a title, then a short text or a numbered list."""
+
+    id: Slug
+    visual: DocVisual = Field(
+        description=(
+            "What the site draws above the title, from the real tile parts and today's data "
+            "where it can (web/src/docs/DocVisual.svelte)."
+        )
+    )
+    tiles: list[Slug] = Field(
+        default_factory=list,
+        description="Tiles (config/tiles.yaml) a visual draws: ranking or station tiles.",
+    )
+    kpis: list[Slug] = Field(
+        default_factory=list, description="Live KPIs a visual draws (kpi_questions)."
+    )
+    title: Localized
+    text: Localized | None = None
+    steps: list[Localized] = Field(
+        default_factory=list,
+        description="A numbered list instead of the text; the numbers answer the visual's marks.",
+    )
+    screen: InstallScreen | None = Field(
+        default=None, description="The phone screen drawn by the `install` visual (only)."
+    )
+
+    @model_validator(mode="after")
+    def _one_body(self) -> DocPage:
+        if (self.text is None) == (not self.steps):
+            raise ValueError(f"doc page '{self.id}' needs either `text` or `steps`")
+        if (self.visual == "install") != (self.screen is not None):
+            raise ValueError(f"doc page '{self.id}': `screen` goes with the `install` visual")
+        return self
+
+
+class DocBrowser(StrictModel):
+    """The pages of a doc for one browser of a platform."""
+
+    id: Literal["safari", "chrome", "firefox", "edge", "samsung"] = Field(
+        description="Detected from the visitor's browser (web/src/lib/docs.ts `detectDevice`)."
+    )
+    name: str = Field(description="Its brand name, the same in every language.")
+    pages: list[DocPage] = Field(min_length=1, max_length=12)
+
+
+class DocPlatform(StrictModel):
+    """A platform of a doc that depends on the visitor's phone (`platforms`)."""
+
+    id: Literal["ios", "android"]
+    name: Localized
+    browsers: list[DocBrowser] = Field(min_length=1)
+
+
+class Doc(StrictModel):
+    """A doc of the Menu view: pages swiped one by one, all drawn on the same model."""
+
+    id: Slug = Field(description="Also its address (/<id>/), like a page.")
+    title: Localized
+    first_visit: bool = Field(
+        default=False,
+        description=(
+            "Offered once on the first visit (a discreet prompt at the bottom), with "
+            "Skip and a last button that closes it. At most one doc."
+        ),
+    )
+    numbered: bool = Field(
+        default=False,
+        description="The title of every page but the last starts with its step number (1., 2.…).",
+    )
+    pages: list[DocPage] = Field(default_factory=list, max_length=12)
+    platforms: list[DocPlatform] = Field(
+        default_factory=list,
+        description=(
+            "Instead of `pages`: pages per platform and browser, with a toggle for each; the "
+            "doc opens on the visitor's own phone and browser."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def _pages_or_platforms(self) -> Doc:
+        if bool(self.pages) == bool(self.platforms):
+            raise ValueError(f"doc '{self.id}' needs either `pages` or `platforms`")
+        return self
+
+    def page_runs(self) -> list[tuple[str, list[DocPage]]]:
+        """Every run of pages of the doc, with where it is (for messages)."""
+        if self.pages:
+            return [("", self.pages)]
+        return [
+            (f" ({platform.id}/{browser.id})", browser.pages)
+            for platform in self.platforms
+            for browser in platform.browsers
+        ]
+
+
 class MenuLinks(StrictModel):
-    """The Menu view of the site: the pages it lists, then the source repository."""
+    """The Menu view of the site: its docs, the pages it lists, then the source repository."""
 
     repository: HttpUrl
+    docs: list[Slug] = Field(
+        default_factory=list, description="Ids of the docs of the Docs section, in order."
+    )
     pages: list[Slug] = Field(description="Ids of the pages listed in the Menu view, in order.")
 
 
 class PagesFile(StrictModel):
-    """Schema of ``config/pages.yaml``: the Menu view's links and the full-window pages."""
+    """Schema of ``config/pages.yaml``: the Menu view's links, the docs and the pages."""
 
     menu: MenuLinks
+    docs: list[Doc] = Field(default_factory=list)
     pages: list[Page]
 
 
@@ -1918,6 +2162,7 @@ class Config:
         tiles_by_id = {t.id: t for t in self.tiles}
         errors.extend(self._home_errors(tiles_by_id, filter_ids))
         errors.extend(self._spot_errors())
+        errors.extend(self._alert_errors())
 
         kpis_by_id = {k.id: k for k in self.kpis}
         filters_by_id = {f.id: f for f in self.filters}
@@ -1951,7 +2196,69 @@ class Config:
         for page_id in self.pages.menu.pages:
             if page_id not in page_ids:
                 errors.append(f"menu references unknown page '{page_id}'")
+        errors.extend(self._doc_errors(page_ids))
 
+        return errors
+
+    def _doc_errors(self, page_ids: set[str]) -> list[str]:
+        """Docs: ids unlike pages and reserved paths, one first-visit doc, their visuals' data."""
+        errors: list[str] = []
+        docs = self.pages.docs
+        seen: set[str] = set()
+        for doc_id in [d.id for d in docs]:
+            if doc_id in seen:
+                errors.append(f"duplicate doc id '{doc_id}'")
+            seen.add(doc_id)
+        tiles = {t.id: t for t in self.tiles}
+        kpis = {k.id: k for k in self.kpis}
+        for doc in docs:
+            if doc.id in page_ids:
+                errors.append(f"doc id '{doc.id}' is also a page id")
+            if doc.id in RESERVED_PATHS:
+                errors.append(f"doc id '{doc.id}' is a path the site keeps for itself")
+            platforms = [p.id for p in doc.platforms]
+            if len(platforms) != len(set(platforms)):
+                errors.append(f"doc '{doc.id}': duplicate platforms")
+            for platform in doc.platforms:
+                browsers = [b.id for b in platform.browsers]
+                if len(browsers) != len(set(browsers)):
+                    errors.append(f"doc '{doc.id}': duplicate browsers on '{platform.id}'")
+            for run, run_pages in doc.page_runs():
+                ids = [p.id for p in run_pages]
+                if len(ids) != len(set(ids)):
+                    errors.append(f"doc '{doc.id}'{run}: duplicate page ids")
+            for run, page in [(r, p) for r, ps in doc.page_runs() for p in ps]:
+                where = f"doc '{doc.id}'{run} page '{page.id}'"
+                for tile_id in page.tiles:
+                    if tile_id not in tiles:
+                        errors.append(f"{where} references unknown tile '{tile_id}'")
+                for kpi_id in page.kpis:
+                    kpi = kpis.get(kpi_id)
+                    if kpi is None or not kpi.enabled or kpi.kind != "live":
+                        errors.append(f"{where}: '{kpi_id}' is not an enabled live KPI")
+                need = DOC_VISUAL_NEEDS.get(page.visual)
+                if need is None:
+                    if page.tiles or page.kpis:
+                        errors.append(f"{where}: visual `{page.visual}` takes no tiles nor KPIs")
+                    continue
+                field_name, least, scope = need
+                given = getattr(page, field_name)
+                if len(given) < least:
+                    errors.append(
+                        f"{where}: visual `{page.visual}` needs at least {least} {field_name}"
+                    )
+                if scope:
+                    errors += [
+                        f"{where}: visual `{page.visual}` needs {scope} tiles ('{t}')"
+                        for t in page.tiles
+                        if t in tiles and tiles[t].scope != scope
+                    ]
+        if sum(d.first_visit for d in docs) > 1:
+            errors.append("only one doc can be `first_visit`")
+        doc_ids = {d.id for d in docs}
+        for doc_id in self.pages.menu.docs:
+            if doc_id not in doc_ids:
+                errors.append(f"menu references unknown doc '{doc_id}'")
         return errors
 
     @staticmethod
@@ -1998,37 +2305,74 @@ class Config:
             errors.append(f"{where}: floor '{breakdown.floor}' is not in KPI '{kpi.id}' `params`")
         return errors
 
+    def _live_day_kpi(self, where: str, kpi_id: str, errors: list[str]) -> Kpi | None:
+        """The enabled live KPI with a whole-day period `day`, else None (errors added)."""
+        kpi = next((k for k in self.kpis if k.id == kpi_id), None)
+        if kpi is None:
+            errors.append(f"layout '{where}' references unknown KPI '{kpi_id}'")
+        elif not kpi.enabled:
+            pass  # the site leaves out what a disabled KPI would show
+        elif kpi.kind != "live":
+            errors.append(f"layout '{where}': KPI '{kpi_id}' is not a live KPI")
+        elif "day" not in (kpi.periods or []):
+            errors.append(f"layout '{where}': KPI '{kpi_id}' has no period 'day'")
+        else:
+            return kpi
+        return None
+
+    def _alert_errors(self) -> list[str]:
+        """Inconsistencies of the alert families (layout.yaml `alerts`) with the KPIs."""
+        alerts = self.layout.alerts
+        if alerts is None:
+            return []
+        errors: list[str] = []
+        for kind, ids in (
+            ("id", [f.id for f in alerts.families]),
+            ("KPI", [f.kpi for f in alerts.families]),
+        ):
+            for value, count in Counter(ids).items():
+                if count > 1:
+                    errors.append(f"duplicate layout 'alerts' family {kind} '{value}'")
+        for family in alerts.families:
+            where = f"alerts.{family.id}"
+            self._live_day_kpi(where, family.kpi, errors)
+            kpi = next((k for k in self.kpis if k.id == family.kpi), None)
+            if kpi is None or kpi.kind != "live":
+                continue  # reported above; a disabled KPI is still checked
+            display = kpi.display
+            thresholds = (family.warning, family.danger)
+            if display.kind == "scale":
+                steps = {s.value for s in display.steps or []}
+                wrong = [t for t in thresholds if t not in steps]
+                if wrong:
+                    errors.append(
+                        f"layout '{where}': thresholds {wrong} are not steps of KPI '{kpi.id}'"
+                    )
+            elif display.kind in ("percent", "levels"):
+                if not all(0 < t <= 1 for t in thresholds):
+                    errors.append(
+                        f"layout '{where}': KPI '{kpi.id}' shows a probability, "
+                        "thresholds must be in (0, 1]"
+                    )
+            elif display.kind != "value":
+                errors.append(f"layout '{where}': KPI '{kpi.id}' cannot raise alerts")
+        return errors
+
     def _spot_errors(self) -> list[str]:
         """Inconsistencies of the Spot page (layout.yaml `spot`) with the KPIs and periods."""
         spot = self.layout.spot
         if spot is None:
             return []
         errors: list[str] = []
-        kpis_by_id = {k.id: k for k in self.kpis}
 
         def live_day(where: str, kpi_id: str) -> Kpi | None:
-            kpi = kpis_by_id.get(kpi_id)
-            if kpi is None:
-                errors.append(f"layout '{where}' references unknown KPI '{kpi_id}'")
-            elif not kpi.enabled:
-                pass  # the site leaves out what a disabled KPI would show
-            elif kpi.kind != "live":
-                errors.append(f"layout '{where}': KPI '{kpi_id}' is not a live KPI")
-            elif "day" not in (kpi.periods or []):
-                errors.append(f"layout '{where}': KPI '{kpi_id}' has no period 'day'")
-            else:
-                return kpi
-            return None
+            return self._live_day_kpi(where, kpi_id, errors)
 
         hero = live_day("spot.hero", spot.hero.kpi)
         if hero is not None and hero.display.kind != "value":
             errors.append(f"layout 'spot.hero': KPI '{hero.id}' needs a `value` display")
         for kpi_id in spot.hero.reasons:
             live_day("spot.hero.reasons", kpi_id)
-        if spot.alert is not None:
-            alert = live_day("spot.alert", spot.alert.kpi)
-            if alert is not None and alert.display.kind != "scale":
-                errors.append(f"layout 'spot.alert': KPI '{alert.id}' needs a `scale` display")
         for kind, ids in (
             ("origin", [o.id for o in spot.origins]),
             ("section", [s.id for s in spot.sections]),

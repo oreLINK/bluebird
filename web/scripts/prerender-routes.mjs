@@ -11,6 +11,7 @@
 //   dist/stations/<massif>/<area>/index.html      every ski area (ski_areas), its
 //   dist/stations/<massif>/<area>/<station>/…     stations under it
 //   dist/<page>/index.html                        every page of config/pages.yaml
+//   dist/<doc>/index.html                         every doc of config/pages.yaml (`docs`)
 //   dist/404.html                                 any other path: the app sends it home
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -39,7 +40,7 @@ async function write(path, html) {
 
 const index = await readFile(distDir + 'index.html', 'utf8');
 const { massifs } = await readYaml('massifs.yaml');
-const { pages } = await readYaml('pages.yaml');
+const { pages, docs = [] } = await readYaml('pages.yaml');
 let count = 0;
 
 for (const massif of massifs.filter((m) => m.enabled !== false)) {
@@ -76,6 +77,7 @@ for (const massif of massifs.filter((m) => m.enabled !== false)) {
 const VIEWS = [
   ['kpi', 'KPI', 'Le classement des stations, indicateur par indicateur, aujourd\'hui et demain.'],
   ['stations', 'Stations', 'Toutes les stations de ski, massif par massif.'],
+  ['favorites', 'Favoris', 'Vos stations favorites.'],
   ['search', 'Rechercher', 'Rechercher une station, un KPI, une page ou un réglage.'],
   ['menu', 'Menu', 'Réglages et pages de Bluebird.'],
 ];
@@ -84,7 +86,7 @@ for (const [path, title, description] of VIEWS) {
   count++;
 }
 
-for (const page of pages) {
+for (const page of [...pages, ...docs]) {
   await write(page.id, withHead(index, `${page.title.fr} · Bluebird`, page.title.fr));
   count++;
 }

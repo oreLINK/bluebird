@@ -29,6 +29,8 @@
   import type { Localized } from '../../lib/generated/massifs';
   import { sameInAll } from '../../lib/i18n/core';
   import { i18n } from '../../lib/i18n/i18n.svelte';
+  import BadgeFavorite from '../parts/BadgeFavorite.svelte';
+  import { favorites } from '../../lib/favorites.svelte';
   import { type RankItem, displayOf, itemLabel, itemNote, scaleMax, shortName, stationCount } from '../../lib/kpiView';
   import { slotWhen } from '../../lib/periods';
   import { splitValue } from '../../lib/shareImage';
@@ -154,6 +156,7 @@
                 {/if}
                 <span class="who">
                   <span class="station">{shortName(p.view, leader.stationId)}</span>
+                  {#if favorites.has(p.view.massifId, leader.stationId)}<BadgeFavorite size={15} />{/if}
                   {#if leader.reliability}<ReliabilityDots level={leader.reliability} size={7} />{/if}
                 </span>
               </span>

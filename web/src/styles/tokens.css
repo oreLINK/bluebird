@@ -128,6 +128,15 @@
      (like the flags). -bg fills the odds button and the pill, -ink is its text
      (>= 4.5:1). Level 5 is a red and black checkerboard: white number outlined
      in --danger-5-alt, station name and dots on a --danger-5-plate. */
+  /* Alerts (lib/alerts.ts): the same in both modes, like the scale levels.
+     -bg fills a square, a dot or a gauge segment, -ink is the text on it
+     (>= 4.5:1). Our colours, not the official ones of a bulletin. */
+  --alert-none-bg: #3fa34d;
+  --alert-none-ink: #06200c;
+  --alert-warning-bg: #ffe11a;
+  --alert-warning-ink: #3a2f00;
+  --alert-danger-bg: #dc0712;
+  --alert-danger-ink: #ffffff;
   --danger-1-bg: #3fa34d;
   --danger-1-ink: #06200c;
   --danger-2-bg: #ffe11a;
@@ -423,6 +432,39 @@
   --sheet-blur: 42px;
 
   --focus: #1d4ed8;
+  /* Favourite resorts (BadgeFavorite, FavoriteToggle): a gold star, ≥ 3:1 on the plain cards; on a photo the bright gold. */
+  --favorite: #b07800;
+  --favorite-on-image: #f6c343;
+
+  /* The phone drawn by the install doc (docs/DocInstall.svelte): a browser in its light look, in both
+     modes, so it reads like the visitor's own screen; the ring marks the control to tap. */
+  --install-frame: #1c2a4d;
+  --install-screen: #eef2fa;
+  --install-block: #cfd9ee;
+  --install-block-soft: #dde5f4;
+  --install-ink: #1a2342;
+  --install-ink-soft: #4a5578;
+  --install-bar: #f8f9fc;
+  --install-bar-line: #d5dbe8;
+  --install-field: #e2e7f1;
+  --install-sheet: #ffffff;
+  --install-sheet-ios: #f2f3f7;
+  --install-dim: rgba(10, 18, 40, 0.38);
+  --install-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  --install-row-on: #e6eeff;
+  --install-ring: #2e6be6;
+  --install-ring-glow: rgba(46, 107, 230, 0.28);
+  --install-link: #1f5bd6;
+  --install-switch: #34c759;
+  --install-icon: #0b2a5b;
+  --install-wall-1: #3a5ba8;
+  --install-wall-2: #14244f;
+  --install-app-1: #f5b642;
+  --install-app-2: #5ac8fa;
+  --install-app-3: #34c759;
+  --install-app-4: #ff6b6b;
+  --install-app-5: #a78bfa;
+  --install-app-6: #94a3b8;
 
   /* Service states (footer status, stale badges): text ≥ 4.5:1 on its background */
   --state-ok-bg: #dcf3e5;
@@ -612,6 +654,7 @@
     --scrim: rgba(1, 6, 16, 0.5);
     --scrim-solid: rgba(1, 6, 16, 0.85);
     --focus: #8db4ff;
+  --favorite: #f6c343;
     --state-ok-bg: #133f2a;
     --state-ok-ink: #b8f0cf;
     --state-partial-bg: #43330b;

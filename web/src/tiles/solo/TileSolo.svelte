@@ -60,11 +60,14 @@
   let {
     solo,
     station,
+    day,
     onopen,
   }: {
     solo: SoloTile;
     /** The resort: its name and massif go on the share image. */
     station: SiteStation;
+    /** The ski day of the day toggle: the tile shows its first panel (the whole day). */
+    day?: string;
     /** Open the expanded tile on a panel, growing from this tile's box. */
     onopen: (panel: number, from: DOMRect) => void;
   } = $props();
@@ -117,6 +120,26 @@
   });
 
   $effect(() => track.observe());
+
+  // The day toggle of the station page: every tile moves to that day's first
+  // panel (its whole day), with a day jump; a day the tile no longer has is
+  // left as it is.
+  let shownDay: string | undefined;
+  $effect(() => {
+    const wanted = day;
+    const panels = solo.panels;
+    if (!wanted || !track.el) return;
+    const target = panels.findIndex((p) => p.slot.skiDay === wanted);
+    untrack(() => {
+      if (target < 0 || wanted === shownDay) return;
+      const first = shownDay === undefined;
+      shownDay = wanted;
+      const current = panels[track.index]?.slot.skiDay;
+      if (first && current === wanted) return;
+      if (first) track.show(target);
+      else track.jumpDay(target);
+    });
+  });
 
   /*
    * The ink of each text over a painted scene, read from the pixels under it
@@ -171,6 +194,7 @@
 <!-- data-band here too: the share image reads the bubble colours on the card. -->
 <section
   class="card solo"
+  id={solo.tile.id}
   bind:this={card}
   aria-labelledby="{solo.tile.id}-title"
   data-band={band}

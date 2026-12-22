@@ -1,12 +1,12 @@
 <!--
   A glass pill and the menu it opens, shared by the place of the KPI view
-  (PickerPlace.svelte) and the controls of the Spot page (PickerOrigin.svelte,
-  the drive time). The menu is a native popover (top layer, a tap outside or
+  (PickerPlace.svelte) and the reach of the Spot page (PickerReach.svelte:
+  the starting point and the longest drive). The menu is a native popover (top layer, a tap outside or
   Escape closes it, focus back to the pill) in Liquid Glass (--menu-* tokens),
   grown out of the pill just under it, left edges aligned (menuPosition of
   lib/shareImage.ts); scrolling or resizing the window closes it. The pill
   holds `pill` and a chevron turning up while open; the menu a heading, then
-  `children` (AppMenuOption rows, given `close`), then `foot`.
+  `children` (AppMenuOption rows, given `close`), then `foot` (also given `close`).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -32,7 +32,7 @@
     size?: 'small' | 'medium';
     pill: Snippet;
     children: Snippet<[() => void]>;
-    foot?: Snippet;
+    foot?: Snippet<[() => void]>;
   } = $props();
 
   const uid = $props.id();
@@ -103,7 +103,7 @@
 <div class="menu" id={menuId} popover="auto" bind:this={menu} style:width="{width}px" aria-labelledby="{menuId}-heading">
   <p class="heading" id="{menuId}-heading">{heading}</p>
   {@render children(close)}
-  {@render foot?.()}
+  {@render foot?.(close)}
 </div>
 
 <style>

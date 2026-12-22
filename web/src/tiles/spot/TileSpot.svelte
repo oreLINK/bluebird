@@ -4,7 +4,8 @@
   driving time on top, then its name, the row's KPI, the value (in the metal
   of its band and with its medal for a toned band, the Millésime), the
   sentence of the value (`verdicts`, two lines at most) and the reliability
-  dots. The whole card is a link to the resort's page (lib/spot.ts
+  dots. The families of its alerts at a danger (`dangers`) are red rounds
+  under the driving time. The whole card is a link to the resort's page (lib/spot.ts
   `SpotCard`, TILES.md "Spot cards").
 -->
 <script lang="ts">
@@ -13,9 +14,13 @@
   import type { Kpi } from '../../lib/generated/kpis';
   import { i18n } from '../../lib/i18n/i18n.svelte';
   import { itemLabel, itemNote, shortName } from '../../lib/kpiView';
+  import { favorites } from '../../lib/favorites.svelte';
+  import BadgeFavorite from '../parts/BadgeFavorite.svelte';
   import { tilePhoto } from '../../lib/photos';
   import { router } from '../../lib/router.svelte';
+  import type { AlertFamily } from '../../lib/generated/layout';
   import type { SpotCard } from '../../lib/spot';
+  import AlertIcons from '../alerts/AlertIcons.svelte';
   import ReliabilityDots from '../parts/ReliabilityDots.svelte';
   import TileMedia from '../parts/TileMedia.svelte';
   import TileValue from '../parts/TileValue.svelte';
@@ -25,6 +30,8 @@
     kpi,
     icon,
     drive,
+    dangers = [],
+    beyond = false,
   }: {
     card: SpotCard;
     kpi: Kpi;
@@ -32,7 +39,13 @@
     icon: string;
     /** The driving time, written out ("2 h 20"). */
     drive: string;
+    /** The alert families of the resort at a danger (lib/alerts.ts `dangersOf`). */
+    dangers?: readonly AlertFamily[];
+    /** Further than the longest drive chosen (a favourite): the drive chip in orange. */
+    beyond?: boolean;
   } = $props();
+
+  const favorite = $derived(favorites.has(card.massifId, card.stationId));
 
   const route = $derived(placeRoute(card.massifId, card.stationId));
   const photo = $derived(tilePhoto('leader', card.massifId, card.stationId));
@@ -47,8 +60,16 @@
       kpi: i18n.pick(kpi.name),
       value: medal ? `${value} (${medal})` : value,
       drive: i18n.t('spot.drive', { time: drive }),
-    }),
+    }) +
+      (beyond ? `, ${i18n.t('spot.beyond')}` : '') +
+      (favorite ? `, ${i18n.t('favorites.mark')}` : '') +
+      dangerText(dangers),
   );
+
+  function dangerText(families: readonly AlertFamily[]): string {
+    if (families.length === 0) return '';
+    return ` ${i18n.t('alerts.dangers', { names: families.map((f) => i18n.pick(f.name)).join(', ') })}`;
+  }
 </script>
 
 <a class="spot" href={router.href(route)} onclick={(event) => router.follow(event, route)} aria-label={label}>
@@ -59,10 +80,13 @@
   <div class="body" aria-hidden="true">
     <div class="top">
       <span class="rank">{card.rank}</span>
-      <span class="chip"><Icon name="car" size={14} />{drive}</span>
+      <span class="side">
+        <span class="chip" class:beyond><Icon name="car" size={14} />{drive}</span>
+        <AlertIcons families={dangers} />
+      </span>
     </div>
     <div class="bottom">
-      <span class="name">{name}</span>
+      <span class="name-line"><span class="name">{name}</span>{#if favorite}<BadgeFavorite size={15} silent />{/if}</span>
       <span class="kpi"><Icon name={icon} size={14} />{i18n.pick(kpi.name)}</span>
       <span class="score" data-band={card.item.tone}>
         <span class="value"><TileValue label={value} /></span>
@@ -124,9 +148,17 @@
 
   .top {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 8px;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    min-width: 0;
   }
 
   .rank,
@@ -163,6 +195,18 @@
     flex-direction: column;
     gap: 4px;
     min-width: 0;
+  }
+
+  .name-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    --favorite-mark: var(--favorite-on-image);
+  }
+
+  .chip.beyond {
+    color: var(--favorite-on-image);
   }
 
   .name {

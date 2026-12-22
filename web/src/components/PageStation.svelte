@@ -10,7 +10,12 @@
   lib/photos.ts; the mountain illustration when it has none) fading into
   the page, its short name large and centred, its flag(s) (its country,
   then `countries` of a cross-border area) and one line with its massif
-  (first, on the left) and its base and summit elevations as two arrows. Then its `solo` tiles (TileSolo.svelte, order in
+  (first, on the left) and its base and summit elevations as two arrows.
+  Under the photo, the alerts (lib/alerts.ts): a heading, the day toggle
+  (PickerDay.svelte: it moves the squares and every tile to that day) and
+  the five squares (AlertSquares.svelte; a ski area takes the worst of its
+  stations); a tap opens the alerts window (`onalerts`, drawn by App).
+  Then its `solo` tiles (TileSolo.svelte, order in
   `station` of config/layout.yaml), each swiped through its own periods; a
   tap opens the expanded tile, drawn by App.svelte above the inert page.
   Once the resort's name has gone up under the logo, `onheading(false)`
@@ -18,12 +23,17 @@
   a Liquid Glass island (AppHeader.svelte `station`).
 -->
 <script lang="ts">
+  import FavoriteToggle from './FavoriteToggle.svelte';
   import { type SiteSkiArea, type SiteStation, massifs, placeRoute, stationFlags } from '../lib/config';
   import { formatNumber } from '../lib/format';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import { tilePhoto } from '../lib/photos';
   import { router } from '../lib/router.svelte';
+  import type { FamilyAlert } from '../lib/alerts';
+  import type { SpotDay } from '../lib/spot';
   import type { SoloTile } from '../lib/stationPage';
+  import AlertSquares from '../tiles/alerts/AlertSquares.svelte';
+  import PickerDay from './PickerDay.svelte';
   import TileSkeleton from '../tiles/parts/TileSkeleton.svelte';
   import TileSolo from '../tiles/solo/TileSolo.svelte';
   import TileArt from '../tiles/parts/TileArt.svelte';
@@ -38,6 +48,12 @@
     members = [],
     solos,
     status,
+    alerts = [],
+    day = 'today',
+    days = ['today', 'tomorrow'],
+    skiDay,
+    ondaychange,
+    onalerts,
     onretry,
     onopen,
     onheading,
@@ -49,6 +65,16 @@
     members?: SiteStation[];
     solos: SoloTile[];
     status: 'loading' | 'ready' | 'empty' | 'error';
+    /** One per alert family, for the day shown (none while loading). */
+    alerts?: FamilyAlert[];
+    /** The day of the toggle, and the days that can be chosen. */
+    day?: SpotDay;
+    days?: readonly SpotDay[];
+    /** Its ski day: every tile shows it. */
+    skiDay?: string;
+    ondaychange?: (day: SpotDay) => void;
+    /** A square tapped: the alerts window on that family, grown from the square. */
+    onalerts?: (familyId: string, from: DOMRect) => void;
     onretry: () => void;
     onopen: (tile: number, panel: number, from: DOMRect) => void;
     /** Whether the resort's name is still in view, below the logo. */
@@ -102,7 +128,10 @@
     <p class="flags">
       {#each flags as country (country)}<FlagCountry {country} width={24} />{/each}
     </p>
-    <h2 class="name" bind:this={heading}>{station.shortName}</h2>
+    <div class="name-row">
+      <h2 class="name" bind:this={heading}>{station.shortName}</h2>
+      <FavoriteToggle massifId={station.massifId} id={station.id} name={station.shortName ?? station.name ?? station.id} />
+    </div>
     {#if massif || station.elevation}
       <ul class="facts" aria-label={i18n.t('station.facts')}>
         {#if massif && !area}
@@ -141,6 +170,20 @@
   {/if}
 </header>
 
+{#if alerts.length > 0 && status === 'ready'}
+  <section class="container alerts" aria-labelledby="{uid}-alerts">
+    <div class="alerts-head">
+      <h2 class="alerts-title" id="{uid}-alerts">{i18n.t('alerts.title')}</h2>
+      {#if ondaychange}<PickerDay value={day} available={days} onchange={ondaychange} />{/if}
+    </div>
+    <AlertSquares
+      items={alerts.map((a) => ({ family: a.family, level: a.level }))}
+      label={i18n.t('alerts.title')}
+      onopen={(familyId, from) => onalerts?.(familyId, from)}
+    />
+  </section>
+{/if}
+
 {#if members.length > 0}
   <nav class="members" aria-labelledby="{uid}-members">
     <h2 class="visually-hidden" id="{uid}-members">
@@ -176,13 +219,34 @@
   {:else}
     <div class="solos">
       {#each solos as solo, index (solo.tile.id)}
-        <TileSolo {solo} {station} onopen={(panel, from) => onopen(index, panel, from)} />
+        <TileSolo {solo} {station} day={skiDay} onopen={(panel, from) => onopen(index, panel, from)} />
       {/each}
     </div>
   {/if}
 </main>
 
 <style>
+  .alerts {
+    display: grid;
+    gap: 10px;
+    margin: 6px auto 14px;
+  }
+
+  .alerts-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .alerts-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+  }
+
   .hero {
     position: relative;
     display: grid;
@@ -250,7 +314,18 @@
     gap: 6px;
   }
 
+  /* The name and its favourite star (FavoriteToggle), the star kept beside the last word. */
+  .name-row {
+    --favorite-mark: var(--favorite-on-image);
+    --favorite-shadow: drop-shadow(0 1px 6px rgba(3, 12, 30, 0.45));
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+  }
+
   .name {
+    min-width: 0;
     max-width: 100%;
     margin: 0;
     font-family: var(--font-display);

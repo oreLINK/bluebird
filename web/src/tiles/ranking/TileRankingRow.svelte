@@ -18,6 +18,8 @@
   import type { Route } from '../../lib/routes';
   import { i18n } from '../../lib/i18n/i18n.svelte';
   import { placeRoute } from '../../lib/config';
+  import BadgeFavorite from '../parts/BadgeFavorite.svelte';
+  import { favorites } from '../../lib/favorites.svelte';
   import { type KpiView, type RankItem, fullName, itemLabel, itemNote, shortName } from '../../lib/kpiView';
   import { itemSummary } from '../summary';
   import TileRankingRow from './TileRankingRow.svelte';
@@ -46,6 +48,7 @@
   <span class="who" aria-hidden="true">
     <span class="name-line">
       <span class="name">{shortName(view, item.stationId)}</span>
+      {#if favorites.has(view.massifId, item.stationId)}<BadgeFavorite size={13} silent />{/if}
       {#if item.reliability}<ReliabilityDots level={item.reliability} size={5} />{/if}
     </span>
     {#if via}<span class="via">{i18n.t('ranking.via', { station: via })}</span>{/if}

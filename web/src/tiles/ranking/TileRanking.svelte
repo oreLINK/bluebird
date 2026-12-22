@@ -42,6 +42,8 @@
   import { TileTrack } from '../parts/tileTrack.svelte';
   import { sameInAll } from '../../lib/i18n/core';
   import { i18n } from '../../lib/i18n/i18n.svelte';
+  import BadgeFavorite from '../parts/BadgeFavorite.svelte';
+  import { favorites } from '../../lib/favorites.svelte';
   import { type RankItem, displayOf, fullName, itemLabel, itemNote, scaleMax, shortName } from '../../lib/kpiView';
   import { splitValue } from '../../lib/shareImage';
   import { motion } from '../../lib/transitions';
@@ -128,7 +130,10 @@
       >
     {/if}
     <span class="who">
-      <span class="name">{shortName(p.view, item.stationId)}</span>
+      <span class="who-name"
+        ><span class="name">{shortName(p.view, item.stationId)}</span
+        >{#if favorites.has(p.view.massifId, item.stationId)}<BadgeFavorite size={15} />{/if}</span
+      >
       {#if item.reliability}<ReliabilityDots level={item.reliability} size={7} />{/if}
     </span>
   </span>
@@ -141,6 +146,7 @@
         <span class="rank tabular">{i + 2}</span>
         {#if item.step}<span class="chip tabular" data-scale={item.step.tone}>{parts(p, item).number}</span>{/if}
         <span class="name">{shortName(p.view, item.stationId)}</span>
+        {#if favorites.has(p.view.massifId, item.stationId)}<BadgeFavorite size={13} />{/if}
         {#if item.reliability && format !== 'compact'}<ReliabilityDots level={item.reliability} size={6} />{/if}
         <span class="row-value tabular" class:level-name={!!item.step}>{#if item.step}{i18n.pick(item.step.label)}{:else if item.tone}<TileValue label={itemLabel(p.view, item, i18n.locale)} />{:else}{itemLabel(p.view, item, i18n.locale)}{/if}</span>
       </span>
@@ -496,6 +502,14 @@
 
   .compact .who {
     padding-bottom: 0;
+  }
+
+  .who-name {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .who .name {

@@ -20,6 +20,8 @@
     start: 'localData.start',
     spot: 'localData.spot',
     drive: 'localData.drive',
+    favorites: 'localData.favorites',
+    intro: 'localData.intro',
   } as const;
   /** Delay before the reload, so the confirmation can be read. */
   const RELOAD_MS = 1800;

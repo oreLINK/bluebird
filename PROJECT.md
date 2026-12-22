@@ -54,12 +54,18 @@ tomorrow, from where I am?
   it stays in your phone's memory for the visit and is never sent nor
   saved (only the words "Autour de moi" are remembered, so it is asked
   again next time). If it is refused, the page goes back to a city and says
-  so. Beside it, the **longest drive**: 3 hours by default, from 1 to 8
-  hours in its menu, remembered on your device. Under them, **Aujourd'hui**
-  or **Demain**, drawn like the time badges of the tiles (today leaves once
-  the ski day is over).
-- **Avalanche warning**: when a resort within reach is at danger 4 or 5 on
-  the Météo-France scale, a band in the scale's colour names it.
+  so. The same button and menu hold the **longest drive**: 3 hours by
+  default, from 1 to 8 hours, remembered on your device. Beside it, the
+  **Auj. / Dem.** toggle chooses today or tomorrow, drawn like the time
+  badges of the tiles (today leaves once the ski day is over); the choice
+  follows you to the resort pages and the indicators page during the visit.
+- **Alerts**: five squares, one per danger (avalanche, wind, access,
+  visibility, cold), green when there is nothing to report, yellow for a
+  warning, red for a danger, with the number of resorts within reach
+  concerned. A tap opens the detail: the level, the thresholds, the resorts
+  named; a resort leads to its page, on the tile of that danger. Resort
+  cards show a red icon for each of their dangers. See
+  [Alerts](#alerts).
 - **Your spot of the day**: the resort with the best Millésime once the
   drive is counted. The first hour of driving costs nothing, then every
   quarter of an hour costs one point, only to choose (the rating shown is
@@ -85,14 +91,13 @@ tomorrow, from where I am?
 
 A floating glass bar at the bottom of the screen goes from one view to
 another: **Spot** (the home page), **KPI** (the rankings above),
-**Stations** (the list of resorts),
-**Menu**, and, just beside it, a round **search** button, the two centred
+**Menu** (all the resorts, settings and pages), and, just beside it, a round **search** button, the two centred
 on the screen. A glass lens sits under the current view; when you pick
 another one, the lens flows there like a drop of liquid glass (it
 stretches on the way and settles with a small bounce), as on the latest
 iPhones. Tapping a tab always brings you back to its own page: Spot or
-KPI from a resort page opened there, the list of resorts from a resort page,
-the Menu from one of its pages (the bar stays at the bottom of those pages
+KPI from a resort page opened there, the Menu from the list of resorts, a
+resort page opened from it or one of its pages (the bar stays at the bottom of those pages
 too); tapping it again on that page brings you back to the top. The
 bar shrinks while you scroll down (the current view and the search only)
 and grows back as soon as you scroll up. On a computer it becomes a glass column on the left of the screen,
@@ -100,9 +105,11 @@ which can be narrowed to its icons; Ctrl K (⌘K on a Mac) opens the search.
 The end of every page keeps room under the last tile so the bar never
 hides it.
 
-- **Stations**: every resort, under its mountain range (the Pyrenees for
-  now; tap the range's name to fold or unfold it, remembered on your
-  device), each with its country's flag. A **ski area** (*domaine*: several
+- **Toutes les stations** ("All resorts"), the first section of the
+  **Menu**: one row, **Stations par massif**, with the number of resorts; a
+  tap opens the list of every resort, under its mountain range (the Pyrenees for
+  now; every range starts folded: tap its name to unfold or fold it,
+  remembered on your device), each with its country's flag. A **ski area** (*domaine*: several
   resorts sharing a lift pass, like the Grand Tourmalet, La Mongie and
   Barèges) is one entry, "Domaine · 2 stations", with its resorts listed
   under it. Tap one to open its page.
@@ -125,7 +132,7 @@ hides it.
 ### A page per resort
 
 Every resort has its own page (for example `…/bluebird/stations/pyrenees/cauterets/`),
-reached by tapping a resort in any ranking, in the **Stations** list or
+reached by tapping a resort in any ranking, in the **Toutes les stations** list of the Menu or
 in the search: type a few letters of its name (accents and hyphens don't
 matter) and pick it from the list, with its flag and its ski area if it
 has one. Ski areas are found the same way.
@@ -348,6 +355,49 @@ window stays open while a finer level remains and shrinks back into the
 place button otherwise (or with its **×**); the whole place you chose is
 remembered on your device.
 
+### Favourite resorts
+
+On every resort or ski area page, a star right of its name: tap it to add
+the resort to your favourites (the star fills in gold), tap it again to
+remove it. Your favourites are remembered on your phone only, never sent.
+A ski area (the Grand Tourmalet) is a favourite of its own; its resorts do
+not become favourites with it.
+
+- **On the Spot page**, a row **Tes stations favorites** comes right after
+  your spot of the day: your favourites ranked by their Millésime of the
+  day shown, whatever their mountain range and however far they are (a
+  resort beyond your longest drive shows its driving time in gold). With
+  no favourite, the row is not shown.
+- **Everywhere else**, a small gold star after the name marks them: on the
+  podium and the full ranking of every tile, on the Spot cards and in the
+  list of all resorts.
+- **In the Menu**, a section **Favoris** (between "Toutes les stations"
+  and the settings) opens the list of your favourites, each with its
+  mountain range: tap a resort to open its page, or its gold star to remove
+  it (it stays on screen, star empty, until you come back; tap the star
+  again to keep it). With no favourite, the page says so and explains how
+  to add one from a resort's page.
+
+### Alerts
+
+Five dangers are watched for each resort, on the whole day chosen with the
+**Auj. / Dem.** toggle:
+
+| Alert | Indicator | Warning (yellow) | Danger (red) |
+|---|---|---|---|
+| Avalanche | Avalanche danger (Météo-France) | level 3 | level 4 or 5 |
+| Wind | Summit wind | 45 km/h | 70 km/h |
+| Access | Chains on the road | 25 % chance | 60 % chance |
+| Visibility | White day | 50 % chance | 75 % chance |
+| Cold | Wind chill | −15 °C | −28 °C |
+
+When a forecast is not reliable, a danger is shown as a warning. They
+appear on the Spot page (the resorts within reach) and on each resort page
+(under the photo, with the toggle, which also moves every tile of the page
+to that day; a ski area shows the worst of its resorts). A tap on a square
+opens the detail and leads to the tile concerned. There are no alerts on
+the indicators page: each tile already shows its own values.
+
 ### Filters
 
 The filters work like those of a music app on the phone, one level at a time:
@@ -365,10 +415,9 @@ The filters work like those of a music app on the phone, one level at a time:
    categories disappear, and the page shows one tile per indicator **for the
    whole day**, today and tomorrow. Next to it appear its **sub-categories**:
    **Powder**, **Snow condition**, **Beginners**.
-3. Tap a sub-category: it joins the row the same way, and **Today** and
-   **Tomorrow** appear.
-4. Tap **Today**: only today's whole-day tiles remain, and the time slots
-   still to come appear: **Morning**, **Lunchtime**, **Afternoon**,
+3. Tap a sub-category: it joins the row the same way. The **Auj. / Dem.**
+   toggle after the place button chooses the day (today, or tomorrow).
+4. The time slots of that day still to come appear: **Morning**, **Lunchtime**, **Afternoon**,
    **Evening**, **Night** (only those the indicators have).
 5. Tap a slot: the page shows the tiles of that slot only ("powder on piste
    this morning").
@@ -989,20 +1038,40 @@ the mean of the three best resorts of your place.
 - A page per resort (see [A page per resort](#a-page-per-resort)): eight
   indicator tiles for the resort alone, swiped through the time slots,
   each with a button to share it as a picture.
+- **Docs**: short illustrated guides, read one screen at a time, swiped
+  sideways in both directions or turned with the buttons at the bottom
+  (dots show where you are). Each screen shows the real tiles of the site
+  with today's forecast, a title and a short text or numbered points.
+  **First steps in the app** (ten screens: what Bluebird is for, the
+  indicators, a ranking, the Spot page, the alerts, the resort pages, the
+  Millésime, swiping a tile to change the time, favourites, and what
+  happens to your data) is offered once, on the first visit, by a small
+  card above the bottom bar ("Non merci" or "Oui, montre-moi"; without an
+  answer it closes by itself after 10 seconds, the outline of "Non merci"
+  filling up meanwhile; the tour can be skipped at any time with
+  "Passer"). **Reading a tile** (eleven screens:
+  the question a tile answers, its parts numbered, its three sizes, the
+  time badge, swiping, the full ranking, the explanation, resort tiles,
+  an opened resort tile, certified tiles and the small signs) replaces
+  the former long page. **Install the app** shows how to put Bluebird on
+  your phone's home screen, where it opens full screen like an app: it
+  opens on your own phone (iPhone or Android) and browser (Safari,
+  Chrome, Firefox, Edge, Samsung Internet), with buttons to pick another,
+  and shows each step numbered with a drawing of the screen and the
+  button to tap. On Android, where the browser says "Install", it adds
+  that nothing is downloaded: it is the site itself, full screen. All
+  three are in Menu › Docs, and the search finds them.
 - A navigation bar at the bottom (see [The navigation bar](#the-navigation-bar)):
-  KPI, Stations, Menu and a search that finds everything. No footer: the
-  Menu lists the pages **About**, **Reading a tile** (an example tile and its
-  explanation, with numbered marks explaining every part: the time badge and
-  its colours, the LIVE badge, the podium and reliability dots, the arrows,
-  the enlarged tile, and each section of the explanation; then what the blue rosette of certified tiles
-  means, with the five colours of the avalanche danger scale), **Service status**, **Legal notice** and
+  Spot, KPI, Menu and a search that finds everything. No footer: the
+  Menu has a section **Docs** (see below), then lists the pages **About**,
+  **Service status**, **Legal notice** and
   **Privacy** (which lists the settings kept on your device and can delete
   them). Each opens as
   a full-screen page over a blurred background, sliding up from the bottom;
   go back to the Menu with the round **‹** button on the left of its title,
   the Escape key or your phone's back gesture (a page opened from a link
   also goes back to the Menu).
-  Each page has its own web address (for example `…/bluebird/guide/`), so it
+  Each page has its own web address (for example `…/bluebird/legal/`), so it
   can be shared or bookmarked; the Bluebird logo always leads back to the
   indicators.
 - Works on any modern phone browser; add it to your home screen for an
@@ -1012,13 +1081,8 @@ the mean of the three best resorts of your place.
 ### Coming next
 
 - New indicators: see [Future indicators](#future-indicators).
-- **Vigilance board on the Spot page**: five squares at the top, one per
-  major danger (avalanche, wind, road, visibility, cold), each in the colour
-  of the day's worst level among the resorts within reach (red, orange,
-  yellow, green when all is well) with the number of resorts concerned; a
-  tap shows which resorts and why, a second tap hides it. Each resort card
-  also shows the icons of its own alerts. It will replace today's single
-  avalanche warning band.
+- **More alerts**: the official Météo-France weather vigilance, rain on
+  snow, UV, the Spanish avalanche bulletin for resorts in Spain.
 - A Rewind for each new season, from the 2026/27 season on.
 - **More moods**: **Village side** (On site, for those who stay in the
   village: spa, shops, terraces; it needs the weather down in the village)
@@ -1058,12 +1122,11 @@ the mean of the three best resorts of your place.
 - **Calendar alerts**: subscribe in your calendar app to a resort or an
   indicator, and get an event such as "Journée bluebird probable demain à
   Cauterets (78 %)".
-- **My resorts**: a star on your favourite resorts, remembered on your
-  device, and a "Mes stations" button next to the place.
 - **Share a tile**: send a tile as an image, or a link that reopens the
   same place and filters.
-- **Offline mode**: install the site on your phone; it keeps the last update
-  for when there is no network in the mountains.
+- **Offline mode**: the site can already be installed on your phone (see
+  "Install the app" in Menu › Docs); next, it will keep the last update for
+  when there is no network in the mountains.
 - **Yesterday's verdict**: what we forecast against what really happened
   ("we said 12 cm, 9 cm fell"), resort by resort, kept day after day to
   make the percentages better over time.
@@ -1071,10 +1134,9 @@ the mean of the three best resorts of your place.
   the distance as the crow flies for now; they will come from road times
   computed in advance from each city and from where you are, passes closed
   in winter excluded.
-- **Spot page, favourites and alerts** (v3): a star on your favourite
-  resorts, shown first on the Spot page, and an alert when one of them (or
-  your spot of the day) has a great day ahead: a grand cru, a powder day,
-  or a high avalanche danger.
+- **Alerts on your favourites** (Spot page v3): an alert when one of your
+  favourite resorts (or your spot of the day) has a great day ahead: a
+  grand cru, a powder day, or a high avalanche danger.
 - **Around me on the KPI page**: a first button "Autour de moi" at the far left of the place
   line. It keeps the resorts less than one hour away **by road** from where
   you are, the nearest first, and every ranking then covers only them. Road
