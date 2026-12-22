@@ -464,8 +464,7 @@ the back). No photo: the illustration.
 <td valign="top">
 
 **`webcam`** *(planned)* — the live image of the leading station's webcam,
-today only. Needs the written agreement of the webcam's owner (README.md
-"Roadmap"); until then the tile only links it ([LIVE badge](#5-corner-badges)).
+today only. Needs the written agreement of the webcam's owner ([Webcam background](docs/features/future/webcam-background/webcam-background.md)); until then the tile only links it ([LIVE badge](#5-corner-badges)).
 
 </td>
 </tr>
@@ -550,7 +549,7 @@ the KPI unit (4,43 m), no reliability dots, a single panel.
 Also set by the KPI, not by the tile (`display` and `certified` in
 `config/kpis.yaml`), and drawn by every format: today the **avalanche
 danger** (`avalanche_risk`, a `full` tile; its page:
-[docs/kpi/avalanche_risk/](docs/kpi/avalanche_risk/avalanche_risk.md)).
+[docs/kpi/avalanche_risk/](docs/kpi/current/avalanche_risk/avalanche_risk.md)).
 
 <table>
 <tr>
@@ -1066,8 +1065,7 @@ turns navy over the snow; the light ink stays over the night skies.
   effects (`TileSoloEffect.svelte`): an animated background between the
   background and the text, its level set by the value, inside the tile,
   paused off screen, a still frame with reduced motion. Planned: effects
-  on ranking tiles, permanent or flash (a sun glint, once per view; README.md
-  "Roadmap").
+  on ranking tiles, permanent or flash (a sun glint, once per view; [Tile effects on ranking tiles](docs/features/future/ranking-tile-effects/ranking-tile-effects.md)).
 - Focus: 3px `--focus` ring, 2px offset.
 
 ### Checklist for a new axis, value or format
