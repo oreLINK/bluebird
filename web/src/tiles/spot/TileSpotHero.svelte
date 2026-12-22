@@ -137,7 +137,6 @@
     justify-content: space-between;
     gap: 16px;
     min-height: var(--tile-spot-hero-h);
-    max-width: 40rem;
     padding: 16px 18px 18px;
     text-shadow: var(--image-text-shadow);
   }
@@ -172,10 +171,12 @@
     text-transform: uppercase;
   }
 
+  /* Only the text keeps a reading width: the head and the foot reach the card's right edge. */
   .main {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    max-width: 40rem;
   }
 
   .main p {
