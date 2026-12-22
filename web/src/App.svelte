@@ -47,7 +47,8 @@
   import PageDoc from './docs/PageDoc.svelte';
   import DocPrompt from './docs/DocPrompt.svelte';
   import { router, sheets } from './lib/router.svelte';
-  import { HOME, type NavTab, TAB_ROUTES, sameRoute, tabOf } from './lib/routes';
+  import { HOME, type NavTab, TAB_ROUTES, pathOf, sameRoute, tabOf } from './lib/routes';
+  import { goatCounter, viewCounter } from './lib/analytics';
   import { SCROLL_OPTIONS, type ScrollState, nextScrollState } from './lib/compactHeader';
   import type { SearchTarget } from './lib/search';
   import { theme } from './lib/theme.svelte';
@@ -420,6 +421,12 @@
 
   $effect(() => {
     if (view !== 'station' && view !== 'area') lastTab = tab;
+  });
+
+  // Audience measurement: every address shown, once settled (lib/analytics.ts).
+  const audience = viewCounter(goatCounter, () => document.title);
+  $effect(() => {
+    audience.view(pathOf(router.route, '/'));
   });
 
   // The last view seen, for the next visit (not the search nor a page sheet).

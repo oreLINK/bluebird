@@ -193,14 +193,14 @@ docs:
         title: { fr: "Tes données restent chez toi", en: "Your data stays with you", es: "Tus datos se quedan contigo" }
         steps:
           - fr: >-
-              Rien n'est collecté : pas de compte, pas de cookie, pas de
-              pub, pas de mesure d'audience.
+              Pas de compte, pas de cookie, pas de pub. Seul un compteur de
+              visites anonyme (GoatCounter) dit quelles pages servent.
             en: >-
-              Nothing is collected: no account, no cookie, no ads, no
-              analytics.
+              No account, no cookie, no ads. Only an anonymous visit counter
+              (GoatCounter) tells which pages are used.
             es: >-
-              No se recoge nada: ni cuenta, ni cookies, ni publicidad, ni
-              medición de audiencia.
+              Ni cuenta, ni cookies, ni publicidad. Solo un contador de visitas
+              anónimo (GoatCounter) dice qué páginas se usan.
           - fr: >-
               Tes réglages (langue, favoris, ville de départ…) restent dans
               ton navigateur et ne sont jamais envoyés.
@@ -1133,25 +1133,26 @@ pages:
     sections:
       - id: no-data
         title:
-          fr: Aucune donnée collectée
-          en: No data collected
-          es: Ningún dato recogido
+          fr: Aucune donnée personnelle
+          en: No personal data
+          es: Ningún dato personal
         paragraphs:
           - fr: >-
-              Bluebird ne collecte aucune donnée personnelle : pas de compte, pas de
-              formulaire, pas de mesure d'audience, pas de publicité et pas de
-              cookie. Les polices, les images et les prévisions sont servies par le
-              site lui-même, sans appel à un service tiers.
+              Bluebird ne collecte aucune donnée personnelle : pas de compte, pas de
+              formulaire, pas de publicité et pas de cookie. Les polices, les images
+              et les prévisions sont servies par le site lui-même. Le seul service
+              tiers est le compteur de visites anonyme GoatCounter, expliqué
+              ci-dessous.
             en: >-
               Bluebird collects no personal data: no account, no form, no
-              analytics, no advertising and no cookies. Fonts, images and forecasts
-              are served by the site itself, without calling any third-party
-              service.
+              advertising and no cookies. Fonts, images and forecasts are served by
+              the site itself. The only third-party service is the anonymous visit
+              counter GoatCounter, explained below.
             es: >-
               Bluebird no recoge ningún dato personal: ni cuenta, ni formulario, ni
-              medición de audiencia, ni publicidad, ni cookies. Las fuentes
-              tipográficas, las imágenes y las previsiones las sirve el propio sitio,
-              sin llamar a ningún servicio externo.
+              publicidad, ni cookies. Las fuentes tipográficas, las imágenes y las
+              previsiones las sirve el propio sitio. El único servicio externo es el
+              contador de visitas anónimo GoatCounter, explicado más abajo.
           - fr: >-
               Le badge LIVE d'une tuile est un simple lien : il ouvre la webcam de la
               station sur le site de son diffuseur (Skaping), dans un nouvel onglet,
@@ -1166,6 +1167,90 @@ pages:
               webcam de la estación en la web de su proveedor (Skaping), en una nueva
               pestaña, solo si la tocas. Esa web aplica su propia política de
               privacidad.
+      - id: audience
+        title:
+          fr: Mesure d'audience (GoatCounter)
+          en: Audience measurement (GoatCounter)
+          es: Medición de audiencia (GoatCounter)
+        paragraphs:
+          - fr: >-
+              Pourquoi : savoir combien de personnes utilisent Bluebird, quelles
+              pages et quelles stations servent vraiment, et sur quels écrans, pour
+              savoir quoi améliorer et quoi abandonner. Sans ce compteur, le site
+              ne saurait pas s'il est utile.
+            en: >-
+              Why: to know how many people use Bluebird, which pages and resorts
+              are really used, and on which screens, so as to know what to improve
+              and what to drop. Without this counter, the site could not tell
+              whether it is useful.
+            es: >-
+              Por qué: saber cuántas personas usan Bluebird, qué páginas y qué
+              estaciones se usan de verdad y en qué pantallas, para saber qué
+              mejorar y qué abandonar. Sin este contador, el sitio no sabría si es
+              útil.
+          - fr: >-
+              Comment : à chaque page affichée, le navigateur envoie à GoatCounter
+              son adresse (par exemple /stations/pyrenees/cauterets/), son titre, le
+              site d'où vous venez, la largeur de l'écran, le navigateur et le
+              système. GoatCounter n'en garde que des totaux par heure et par jour
+              (pages, sites d'origine, navigateurs, tailles d'écran, pays déduit de
+              l'adresse IP).
+            en: >-
+              How: for each page shown, the browser sends GoatCounter its address
+              (for example /stations/pyrenees/cauterets/), its title, the site you
+              came from, the screen width, the browser and the system. GoatCounter
+              only keeps totals per hour and per day (pages, referring sites,
+              browsers, screen sizes, country derived from the IP address).
+            es: >-
+              Cómo: con cada página mostrada, el navegador envía a GoatCounter su
+              dirección (por ejemplo /stations/pyrenees/cauterets/), su título, el
+              sitio del que vienes, el ancho de la pantalla, el navegador y el
+              sistema. GoatCounter solo guarda totales por hora y por día (páginas,
+              sitios de origen, navegadores, tamaños de pantalla, país deducido de
+              la dirección IP).
+          - fr: >-
+              Ce qu'il ne fait pas : pas de cookie, rien d'enregistré sur votre
+              appareil, aucun identifiant qui vous suive d'un site à l'autre ou d'un
+              jour à l'autre. Votre adresse IP et votre navigateur ne sont jamais
+              écrits sur disque : ils servent seulement, en mémoire et pendant 8
+              heures au plus, à ne pas compter deux fois la même visite. Personne,
+              pas même l'éditeur, ne peut savoir que vous avez consulté telle
+              station. Le compteur ne voit rien de vos réglages, de vos favoris ni
+              de votre position.
+            en: >-
+              What it does not do: no cookie, nothing saved on your device, no
+              identifier following you from one site or one day to another. Your
+              IP address and browser are never written to disk: they are only used,
+              in memory and for 8 hours at most, so the same visit is not counted
+              twice. Nobody, not even the publisher, can tell that you looked at a
+              given resort. The counter sees nothing of your settings, your
+              favourites or your position.
+            es: >-
+              Lo que no hace: ni cookies, nada guardado en tu dispositivo, ningún
+              identificador que te siga de un sitio a otro o de un día a otro. Tu
+              dirección IP y tu navegador nunca se escriben en disco: solo sirven,
+              en memoria y durante 8 horas como mucho, para no contar dos veces la
+              misma visita. Nadie, ni siquiera el editor, puede saber que has
+              consultado tal estación. El contador no ve nada de tus ajustes, tus
+              favoritas ni tu posición.
+          - fr: >-
+              GoatCounter est un outil libre et indépendant, sans publicité, qui ne
+              revend rien. Pour ne pas être compté, il suffit d'un bloqueur de
+              contenu : le site marche exactement pareil.
+            en: >-
+              GoatCounter is free, independent software, with no advertising, that
+              sells nothing. To not be counted, a content blocker is enough: the
+              site works exactly the same.
+            es: >-
+              GoatCounter es una herramienta libre e independiente, sin publicidad,
+              que no vende nada. Para no ser contado basta con un bloqueador de
+              contenido: el sitio funciona exactamente igual.
+        links:
+          - label:
+              fr: Politique de confidentialité de GoatCounter
+              en: GoatCounter privacy policy
+              es: Política de privacidad de GoatCounter
+            url: https://www.goatcounter.com/help/privacy
       - id: device
         title:
           fr: Données enregistrées sur votre appareil

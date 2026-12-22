@@ -1065,8 +1065,8 @@ the mean of the three best resorts of your place.
   Spot, KPI, Menu and a search that finds everything. No footer: the
   Menu has a section **Docs** (see below), then lists the pages **About**,
   **Service status**, **Legal notice** and
-  **Privacy** (which lists the settings kept on your device and can delete
-  them). Each opens as
+  **Privacy** (which explains the anonymous visit counter, lists the
+  settings kept on your device and can delete them). Each opens as
   a full-screen page over a blurred background, sliding up from the bottom;
   go back to the Menu with the round **‹** button on the left of its title,
   the Escape key or your phone's back gesture (a page opened from a link
@@ -1255,8 +1255,12 @@ Yes. It uses free, openly licensed data (Open-Meteo, CC BY 4.0;
 OpenStreetMap, ODbL) for non-commercial use.
 
 **Does it track me?**
-No account, no analytics, no cookies. Your language, appearance, place and
-filter are stored only in your browser, never sent anywhere. They have no
-expiry date, but Safari clears them after 7 days without a visit (unless the
-site is on your home screen). The **Privacy** page (link at the bottom of the
-site) explains it and has a button to delete them at once.
+No account, no ads, no cookies. An anonymous visit counter (GoatCounter)
+counts the pages shown, to know what is used and what to improve: it keeps
+only totals (pages, referring sites, browsers, screen sizes, countries),
+never your IP address, and cannot tell who looked at what. Your settings
+(language, appearance, place, filter, favourites…) are stored only in your
+browser, never sent anywhere. They have no expiry date, but Safari clears
+them after 7 days without a visit (unless the site is on your home screen).
+The **Privacy** page (in the Menu) explains both and has a button to delete
+the settings at once.
