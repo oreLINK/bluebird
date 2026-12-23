@@ -8,9 +8,9 @@
     logo             the goggle mark and the wordmark, large
     kpi_questions    one row per KPI of `kpis`: icon, name, the leader's value
     ranking_tile     the ranking tile of `tiles[0]`
-    spot_hero        the alert squares and the spot of the day, from the
+    spot_hero        the alert capsule and the spot of the day, from the
                      first starting city of the Spot page
-    alert_squares    the alert squares of that same Spot page
+    alert_squares    the alert capsule of that same Spot page
     station_tiles    the station tiles of `tiles`, of the resort leading each
     millesime        the station tile of `tiles[0]`, then its toned bands
     tile_swipe       the ranking tile of `tiles[0]`, swiped by itself (still
@@ -49,7 +49,7 @@
   import TileSolo from '../tiles/solo/TileSolo.svelte';
   import TileSpotHero from '../tiles/spot/TileSpotHero.svelte';
   import TileRankingRow from '../tiles/ranking/TileRankingRow.svelte';
-  import AlertSquares from '../tiles/alerts/AlertSquares.svelte';
+  import AlertCapsule from '../tiles/alerts/AlertCapsule.svelte';
   import ReliabilityDots from '../tiles/parts/ReliabilityDots.svelte';
   import BadgeFavorite from '../tiles/parts/BadgeFavorite.svelte';
   import BadgeMedal from '../tiles/parts/BadgeMedal.svelte';
@@ -187,7 +187,7 @@
     {#if spot?.hero}
       <div class="stack">
         {#if spot.alerts.length}
-          <AlertSquares
+          <AlertCapsule
             items={spot.alerts.map((a) => ({ family: a.family, level: a.level, count: a.rows.length }))}
             label={i18n.t('alerts.title')}
             onopen={noop}
@@ -208,7 +208,7 @@
   {:else if page.visual === 'alert_squares'}
     {#if spot?.alerts.length}
       <div class="alerts">
-        <AlertSquares
+        <AlertCapsule
           items={spot.alerts.map((a) => ({ family: a.family, level: a.level, count: a.rows.length }))}
           label={i18n.t('alerts.title')}
           onopen={noop}
@@ -458,15 +458,18 @@
     gap: 10px;
   }
 
+  /* Rounds, like the capsule's; no alert: the faint icon colour, as a ring. */
   .swatch {
     width: 14px;
     height: 14px;
-    border-radius: 4px;
+    box-sizing: border-box;
+    border-radius: 999px;
     background: var(--alert-bg);
   }
 
   .swatch[data-alert='none'] {
-    --alert-bg: var(--alert-none-bg);
+    border: 2px solid var(--ink-faint);
+    background: none;
   }
 
   .swatch[data-alert='warning'] {

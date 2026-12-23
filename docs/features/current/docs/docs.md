@@ -49,7 +49,7 @@ flowchart LR
 1. Each doc page names a `visual` and what it draws (`tiles`, `kpis`), then
    a `title` and a `text` or numbered `steps`.
 2. `DocVisual` draws the real components with today's payload (ranking
-   tiles scaled by `fitted`, solo tiles, the Spot hero, alert squares,
+   tiles scaled by `fitted`, solo tiles, the Spot hero, the alert capsule,
    rows, time badges, the crus); `DocTileParts` draws the example front and
    back with numbered marks.
 3. A doc with `platforms` (install) holds `browsers`, each with its pages;

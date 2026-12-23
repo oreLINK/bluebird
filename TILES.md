@@ -778,12 +778,13 @@ Totals: 52 tiles — 5 `full`, 7 `banner`, 17 `compact`, 23 `solo`; 46 live, 6 s
 `config/layout.yaml`, so the station page does not show it (the snow alert,
 `station_powder_alert`, takes its place).
 
-### Alert squares and alerts window (not configured tiles)
+### Alert capsule, alert squares and alerts window (not configured tiles)
 
 | Part | File | Content |
 |---|---|---|
-| Squares | `web/src/tiles/alerts/AlertSquares.svelte` | five squares (avalanche, wind, access, visibility, cold; square on every screen, `--alert-square` 4.25rem at most, smaller on a narrow phone, aligned left) on the Spot page and under the station page hero: icon, short name (6 characters at most), level colour `data-alert` (`--alert-none-*` green, `--alert-warning-*` yellow, `--alert-danger-*` red, `tokens.css`), a count badge of resorts concerned on the Spot page. A `<button>` each, opening the window. |
-| Window | `web/src/tiles/alerts/AlertsExpanded.svelte` | in `TileExpanded`: summary chips, one card per family (level, gauge with the warning and danger marks, low-reliability note), the resorts concerned as rows (Spot: links to the station page, outlining that tile) or "Aller à la tuile" (station page), then the calm families. |
+| Capsule | `web/src/tiles/alerts/AlertCapsule.svelte` | the Spot page, no heading: one Liquid Glass capsule (`--nav-glass`, `--glass-edge`, `--float-shadow`; `--surface` with reduced transparency) aligned left, a 2.25rem round per family in config order: `data-alert` colour for a warning or a danger with a count badge (`--ink` on `--bg`) in its corner, the icon alone in `--ink-faint` with no alert. The raised families come in front in turn, 5 s each (`ALERT_FRONT_MS`): the round widens in 0.9 s (`cubic-bezier(0.25, 0.8, 0.25, 1)`) to the full name and count, 0.8125rem 700 ("Avalanche · 12"), a 2 px line in `currentColor` at 55 % fills under them, the badge fades out. On screen only, still with reduced motion. A `<button>` each (44 px touch target), opening the window on that family. |
+| Squares | `web/src/tiles/alerts/AlertSquares.svelte` | under the station page hero: five squares (avalanche, wind, access, visibility, cold; square on every screen, `--alert-square` 4.25rem at most, smaller on a narrow phone, aligned left): icon, short name (6 characters at most), level colour `data-alert` (`--alert-none-*` green, `--alert-warning-*` yellow, `--alert-danger-*` red, `tokens.css`). A `<button>` each, opening the window. |
+| Window | `web/src/tiles/alerts/AlertsExpanded.svelte` | in `TileExpanded`. Spot page: the tapped family alone (its name as the heading, one card at any level: count of resorts, level chip, sentence, the resorts as links to the station page, outlining that tile). Station page: summary chips, one card per raised family (level, gauge with the warning and danger marks, low-reliability note, "Aller à la tuile"), then the calm families. |
 
 ### Favourite mark
 
@@ -1088,8 +1089,12 @@ Resorts show their full official name (`name`; no station sets a
   0.35, 1)` (slow, fast, slow) by the name's width plus a 2.5em gap, until
   its copy (out of the flow, `aria-hidden`) is where the name was; about
   60 px/s on average, the slide between 2 and 8 s (`marqueeDuration`);
-- edges: a 0.75em fade on the right, on the left only while it moves
-  (`--marquee-fade-start`, registered in `styles/base.css`); a mask, so it
+- edges: a 0.75em fade on the right of the box while the name scrolls;
+  on the left, the name leaving fades once it moves, but never the copy
+  arriving: the left fade is a mask on the name itself (`.leaving`),
+  moved the other way at the same pace as the slide (`shift`, in step with
+  `slide`, both by `--marquee-distance`) so it stays on the box's edge;
+  `--marquee-fade-start` is registered in `styles/base.css`; masks, so it
   works on photos, glass and plain cards in both modes;
 - plays only on screen (60 % visible), from the start each time it comes
   into view; still, with an ellipsis, with reduced motion;

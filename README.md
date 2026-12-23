@@ -1276,8 +1276,8 @@ by `components/PageSpot.svelte`:
   the radius is a plain label.
 - **Day**: today or tomorrow (the day toggle), the whole-day period (`day`)
   of each KPI; today leaves once the hero KPI's day is over.
-- **Alerts**: the five alert squares of the resorts within reach (see
-  "Alerts").
+- **Alerts**: the alert capsule of the resorts within reach, no heading
+  (see "Alerts").
 - **"Ton spot du jour"** (`spot.hero`, `tiles/spot/TileSpotHero.svelte`):
   the best value of `hero.kpi` (the Millésime) once the drive is counted:
   value − max(0, minutes − `free_min`) / `minutes_per_point` (only to
@@ -1316,20 +1316,30 @@ most), computed by `src/lib/alerts.ts` (pure, tested in `alerts.test.ts`):
 - Each family compares the quantity its tile shows (`alertQuantity`: the
   level, the median value, the probability), on the whole-day period of the
   chosen day. Low reliability turns a danger into a warning (`lowered`).
-  Wind slab does not count; the avalanche squares use the alert colours,
+  Wind slab does not count; the avalanche alerts use the alert colours,
   not the bulletin's.
-- **Spot page**: five squares (`tiles/alerts/AlertSquares.svelte`, green
-  "Aucune alerte", yellow, red, a count of resorts concerned) over the
-  candidates within reach (`spotAlerts`); danger icons on the cards
-  (`AlertIcons.svelte`, `dangersOf`).
-- **Station page**: an "Alertes" heading with the day toggle, then the
-  squares of the resort (`stationAlerts`; a ski area takes its worst
+- **Spot page**: no heading; one Liquid Glass capsule aligned left
+  (`tiles/alerts/AlertCapsule.svelte`) over the candidates within reach
+  (`spotAlerts`): a round per family, in yellow or red with a count of
+  resorts concerned, the icon alone in `--ink-faint` with no alert. The
+  raised families come in front in turn (`frontAlert`, `ALERT_FRONT_MS` =
+  5 s each, in a loop): the round widens over 0.9 s (a grid column from
+  `0fr` to `1fr`) to show the full name and the count, a 2 px line fills
+  under it for the 5 s, the count badge hides meanwhile. The loop runs only
+  on screen (`IntersectionObserver`) and with two raised families or more;
+  with reduced motion the first one stays in front, still. Danger icons on
+  the cards (`AlertIcons.svelte`, `dangersOf`).
+- **Station page**: an "Alertes" heading with the day toggle, then five
+  squares (`tiles/alerts/AlertSquares.svelte`, green "Aucune alerte",
+  yellow, red) of the resort (`stationAlerts`; a ski area takes its worst
   station, "par La Mongie").
-- A tap on a square opens `tiles/alerts/AlertsExpanded.svelte` (in
-  `TileExpanded`): a summary, one card per family (gauge `alertGauge`,
-  thresholds, low-reliability note), the resorts concerned (Spot: a row
-  opens the station page and outlines that family's tile) or "Aller à la
-  tuile" (station page: App's `spotlight` with `{solo: kpi}`).
+- A tap opens `tiles/alerts/AlertsExpanded.svelte` (in `TileExpanded`).
+  Spot page: the tapped family alone, its name as the heading, no summary;
+  its card at any level with its sentence and the resorts concerned (a row
+  opens the station page and outlines that family's tile), "Aucune station
+  concernée" with no alert. Station page: a summary, one card per raised
+  family (gauge `alertGauge`, thresholds, low-reliability note, "Aller à
+  la tuile": App's `spotlight` with `{solo: kpi}`), then the calm ones.
 - No alerts on the KPI view.
 - Tokens `--alert-{none,warning,danger}-{bg,ink}` (`tokens.css`), set by
   `[data-alert]` (`base.css`).
@@ -2020,7 +2030,7 @@ Edge; Android with Chrome, Samsung Internet, Firefox, Edge).
 - **Visuals** (`web/src/docs/DocVisual.svelte`): the real parts of the
   site drawn with today's payload, so a doc follows the visitor's theme,
   language and data: ranking tiles (`TILE_COMPONENTS`, scaled to fit),
-  solo tiles, the Spot hero and the alert squares, ranking rows, the time
+  solo tiles, the Spot hero and the alert capsule, ranking rows, the time
   badges, the explanation (`DocTileParts.svelte`, the former guide page's
   example front and back), the Millésime's crus. `lib/docs.ts` (pure,
   tested) builds them: `rankingDeck`, `soloTileOf`, `kpiLeader`,

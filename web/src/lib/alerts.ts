@@ -170,6 +170,21 @@ export function levelCounts(levels: readonly { level: AlertLevel }[]): [number, 
   return counts;
 }
 
+/** How long each raised family stays in front in the Spot page's capsule. */
+export const ALERT_FRONT_MS = 5000;
+
+/**
+ * The family in front of the Spot page's capsule at cycle `step`: the
+ * raised ones (warning or danger) in turn, in config order; its index in
+ * `levels`, or -1 when none is raised.
+ */
+export function frontAlert(levels: readonly { level: AlertLevel }[], step: number): number {
+  const raised = levels.flatMap((entry, i) => (entry.level > 0 ? [i] : []));
+  if (raised.length === 0) return -1;
+  const n = raised.length;
+  return raised[((Math.trunc(step) % n) + n) % n] ?? -1;
+}
+
 /** A part of the gauge bar, in its alert colour. */
 export interface GaugeSegment {
   level: AlertLevel;

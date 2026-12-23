@@ -115,17 +115,20 @@ docs:
         title: { fr: "Les alertes d'un coup d'œil", en: "Alerts at a glance", es: "Las alertas de un vistazo" }
         text:
           fr: >-
-            Avalanche, vent, accès, visibilité, froid : vert sans alerte,
-            jaune pour un avertissement, rouge pour un danger, avec le nombre
-            de stations concernées. Touche un carré pour les voir.
+            Avalanche, vent, accès, visibilité, froid : en rouge un danger,
+            en jaune un avertissement, avec le nombre de stations concernées,
+            en gris sans alerte. Chaque alerte affiche son nom à tour de rôle.
+            Touche-la pour voir les stations.
           en: >-
-            Avalanche, wind, access, visibility, cold: green with no alert,
-            yellow for a warning, red for a danger, with the number of resorts
-            concerned. Tap a square to see them.
+            Avalanche, wind, access, visibility, cold: red for a danger,
+            yellow for a warning, with the number of resorts concerned, grey
+            with no alert. Each alert shows its name in turn. Tap it to see
+            the resorts.
           es: >-
-            Aludes, viento, acceso, visibilidad, frío: verde sin alerta,
-            amarillo para un aviso, rojo para un peligro, con el número de
-            estaciones afectadas. Toca un cuadrado para verlas.
+            Aludes, viento, acceso, visibilidad, frío: en rojo un peligro, en
+            amarillo un aviso, con el número de estaciones afectadas, en gris
+            sin alerta. Cada alerta muestra su nombre por turnos. Tócala para
+            ver las estaciones.
       - id: stations
         visual: station_tiles
         tiles: [station_sunset, station_snow_depth_summit]

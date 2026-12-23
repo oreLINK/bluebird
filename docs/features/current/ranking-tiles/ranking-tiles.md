@@ -60,6 +60,8 @@ flowchart LR
   (invariant 18).
 - Colours, fonts, sizes and glass follow TILES.md §9.
 - Check `.ranking` heights (362 / 172 px at 390 px) after changing a part.
+- The leader's value block never shrinks (`flex: none` on `.score`); the
+  name beside it scrolls instead.
 
 ## History
 
@@ -69,6 +71,7 @@ flowchart LR
 | 2026-11-06 | Formats instead of types; time badge (PR #10) |
 | 2026-12-19 | Rework: one component, podium, swiped periods (PR #27); plain titles (PR #28) |
 | 2026-12-23 | Full resort names; a name too long scrolls in a loop (`TileMarquee`), still with reduced motion |
+| 2026-12-23 | The Millésime's value and medal no longer shrink beside a long name; the left fade of a scrolling name only on the name leaving, never on its copy arriving |
 
 ## Limits and next
 

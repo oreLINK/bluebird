@@ -19,7 +19,7 @@ screen. The rules that apply everywhere are in
 | Where | `/` (tab **Spot**), the start page by default |
 | Configuration | `spot` of `config/layout.yaml` (`SpotPage` in `config.py`, checked by `_spot_errors`) |
 | Logic | `web/src/lib/spot.ts` (pure, tested) |
-| Components | `PageSpot.svelte`, `PickerReach.svelte`, `PickerDay.svelte`, `tiles/spot/TileSpotHero.svelte`, `tiles/spot/TileSpot.svelte` |
+| Components | `PageSpot.svelte`, `PickerReach.svelte`, `PickerDay.svelte`, `tiles/alerts/AlertCapsule.svelte`, `tiles/spot/TileSpotHero.svelte`, `tiles/spot/TileSpot.svelte` |
 | Data | the massif payload of the resort nearest the starting point (`latest.json`) |
 | Stored on the device | `spot` (city id or `here`), `drive` (longest drive, minutes) |
 | Sent anywhere | nothing: the position stays in memory for the visit |
@@ -29,13 +29,14 @@ screen. The rules that apply everywhere are in
 
 | Top of the page (fr, light) | Rows of cards (en, dark) | Starting point menu (fr, light) |
 |---|---|---|
-| <img src="screenshots/spot-light-fr.jpg" width="240" alt="Spot page: the logo, the pill Toulouse ≤ 3 h and the day toggle, five alert squares, then the spot of the day Porté 89/100 premier cru with its chips and Voir la station"> | <img src="screenshots/spot-rows-dark-en.jpg" width="240" alt="Rows Best resorts and Closest with photo cards: rank, drive time, name, rating, medal and sentence"> | <img src="screenshots/spot-reach-light-fr.jpg" width="240" alt="Glass menu under the pill: Autour de moi, then the cities, Toulouse checked"> |
+| <img src="screenshots/spot-light-fr.jpg" width="240" alt="Spot page: the logo, the pill Toulouse ≤ 3 h and the day toggle, the alert capsule (Avalanche widened with its name and 12), then the spot of the day Porté 89/100 premier cru with its chips and Voir la station"> | <img src="screenshots/spot-rows-dark-en.jpg" width="240" alt="Rows Best resorts and Closest with photo cards: rank, drive time, name, rating, medal and sentence"> | <img src="screenshots/spot-reach-light-fr.jpg" width="240" alt="Glass menu under the pill: Autour de moi, then the cities, Toulouse checked"> |
 
 1. **Controls**: one glass pill "Toulouse · ≤ 3 h" opens a menu with the
    starting point ("Autour de moi" first, then the cities), a grid of
    longest drives (1 h to 8 h) and "Voir N stations"; beside it, the
    [day toggle](../day-toggle/day-toggle.md).
-2. **Alerts**: five squares for the resorts within reach
+2. **Alerts**: no heading, a capsule of icons for the resorts within
+   reach, the raised alerts taking turns to show their name and count
    ([Alerts](../alerts/alerts.md)).
 3. **Ton spot du jour**: the best Millésime once the drive is counted, its
    value and medal, its sentence, chips (fresh snow, sunshine, drive time),
@@ -124,6 +125,7 @@ npm run dev        # then open http://localhost:5173/
 | 2026-12-20 | Wider cards so names and sentences are no longer cut (PR #33) |
 | 2026-12-21 | One glass pill with the starting point and the longest drive (PR #36) |
 | 2026-12-22 | Alert squares, favourites row, day toggle (PR #39) |
+| 2026-12-23 | Alerts as a capsule of icons taking turns, no heading; a tap shows that alert alone |
 
 ## Limits and next
 

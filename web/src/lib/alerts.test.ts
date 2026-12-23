@@ -4,6 +4,7 @@ import {
   alertQuantity,
   dangersOf,
   familyKpi,
+  frontAlert,
   levelCounts,
   levelOf,
   spotAlerts,
@@ -203,5 +204,22 @@ describe('the configured families', () => {
     const families = layout.alerts?.families ?? [];
     expect(families.map((f) => f.id)).toEqual(['avalanche', 'wind', 'access', 'visibility', 'cold']);
     for (const f of families) expect(familyKpi(f, siteKpis)?.id).toBe(f.kpi);
+  });
+});
+
+describe('the capsule of the Spot page', () => {
+  const at = (...levels: (0 | 1 | 2)[]) => levels.map((level) => ({ level }));
+
+  it('puts the raised families in front in turn, in config order', () => {
+    const levels = at(2, 0, 1, 0, 2);
+    expect([0, 1, 2, 3, 4].map((step) => frontAlert(levels, step))).toEqual([0, 2, 4, 0, 2]);
+  });
+
+  it('keeps a single raised family in front', () => {
+    expect(frontAlert(at(0, 0, 2, 0, 0), 7)).toBe(2);
+  });
+
+  it('has nothing in front when no family is raised', () => {
+    expect(frontAlert(at(0, 0, 0, 0, 0), 3)).toBe(-1);
   });
 });
