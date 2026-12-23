@@ -79,9 +79,13 @@ export type RadiusMin = number;
  */
 export type RadiusOptions = number[];
 /**
- * Cards of a row before 'See all'.
+ * Cards of a row (its top), before 'See all' when it is on.
  */
 export type PerSection = number;
+/**
+ * Show 'See all' (every resort of a row) when it has more cards; off: hidden.
+ */
+export type SeeAll = boolean;
 /**
  * Road length over the distance as the crow flies.
  */
@@ -132,6 +136,10 @@ export type Kpi1 = string;
  */
 export type Sort = 'value' | 'drive';
 export type Icon = string;
+/**
+ * Colour of the row's title: a gradient from this tone into the text colour (tokens `--section-<tone>`, TILES.md §9 'Section titles').
+ */
+export type Tone = 'wine' | 'blue' | 'ice' | 'violet' | 'pine' | 'sun' | 'gold';
 /**
  * @minItems 1
  * @maxItems 6
@@ -281,6 +289,7 @@ export interface SpotPage {
   radius_min: RadiusMin;
   radius_options?: RadiusOptions;
   per_section: PerSection;
+  see_all?: SeeAll;
   drive: SpotDrive;
   hero: SpotHero;
   origins: Origins;
@@ -329,6 +338,7 @@ export interface SpotSection {
   kpi: Kpi1;
   sort: Sort;
   icon: Icon;
+  tone?: Tone;
   title: Localized;
   subtitle: Localized;
 }

@@ -14,8 +14,11 @@
   (TileSpotHero.svelte), the row of the visitor's favourites (any massif,
   any drive: lib/spot.ts `spotFavorites`, `payloads` of their massifs
   loaded by App; none: no row) and one row per section, each a sideways list of
-  TileSpot.svelte cards ("Tout voir" shows every resort of the row), their
-  dangers as red rounds. Driving times are estimates, said once at the
+  its top 10 (`spot.per_section`), every TileSpot.svelte card with its big
+  rank number over its top left corner (TileSpotRank.svelte), their
+  dangers as red rounds. "Tout
+  voir" (every resort of a row, `rowCards`) is turned off for now
+  (`spot.see_all: false`): the code stays, the button is not drawn. Driving times are estimates, said once at the
   bottom.
 -->
 <script lang="ts">
@@ -35,11 +38,13 @@
     spotDays,
     spotFavorites,
     spotHero,
+    rowCards,
     spotRows,
   } from '../lib/spot';
   import AlertCapsule from '../tiles/alerts/AlertCapsule.svelte';
   import TileSpot from '../tiles/spot/TileSpot.svelte';
   import TileSpotHero from '../tiles/spot/TileSpotHero.svelte';
+  import TileSpotRank from '../tiles/spot/TileSpotRank.svelte';
   import type { Attachment } from 'svelte/attachments';
   import { prefersReducedMotion } from 'svelte/motion';
   import { readPref, writePref } from '../lib/prefs';
@@ -138,6 +143,8 @@
   );
   const favoriteKpi = $derived(favoriteCards[0]?.view.kpi);
   const FAVORITES_ROW = 'favorites';
+  /** The colour a row's title fades from (`tone` of its section; the favourites in gold). */
+  const toneOf = (tone: string | undefined) => `var(--section-${tone ?? 'blue'})`;
   const iconOf = (kpiId: string) => spot.sections.find((s) => s.kpi === kpiId)?.icon ?? 'sparkle';
   /** What the alerts cover: the resorts within reach, or the whole massif. */
   const scope = $derived(
@@ -181,8 +188,9 @@
     const list = document.getElementById(`${uid}-${id}-list`);
     const card = list?.querySelector('li');
     if (!list || !card) return;
-    const step = card.getBoundingClientRect().width + 12;
-    const cards = Math.max(1, Math.floor((list.clientWidth + 12) / step) - 1);
+    const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+    const step = card.getBoundingClientRect().width + gap;
+    const cards = Math.max(1, Math.floor((list.clientWidth + gap) / step) - 1);
     list.scrollBy({ left: direction * cards * step, behavior: prefersReducedMotion.current ? 'auto' : 'smooth' });
   }
 </script>
@@ -230,7 +238,9 @@
     <div class="skeleton hero-skeleton" aria-hidden="true"></div>
     {#each spot.sections as section (section.id)}
       <div class="section" aria-hidden="true">
-        <div class="section-head"><h2 class="section-title">{i18n.pick(section.title)}</h2></div>
+        <div class="section-head">
+          <h2 class="section-title" style:--section-from={toneOf(section.tone)}>{i18n.pick(section.title)}</h2>
+        </div>
         <ul class="row">
           {#each { length: spot.per_section } as _, i (i)}<li class="skeleton card-skeleton"></li>{/each}
         </ul>
@@ -264,13 +274,14 @@
 
     {#if favoriteCards.length && favoriteKpi}
       {@const all = opened.includes(FAVORITES_ROW)}
-      {@const shown = all ? favoriteCards : favoriteCards.slice(0, spot.per_section)}
+      {@const { shown, seeAll } = rowCards(favoriteCards, spot, all)}
       {@const edge = edges[FAVORITES_ROW]}
-      <section class="section favorites" aria-labelledby="{uid}-{FAVORITES_ROW}">
+      <section class="section favorites lead" aria-labelledby="{uid}-{FAVORITES_ROW}">
         <div class="section-head">
-          <span class="section-icon star" aria-hidden="true"><Icon name="star" size={18} /></span>
           <div class="section-text">
-            <h2 class="section-title" id="{uid}-{FAVORITES_ROW}">{i18n.t('spot.favoritesTitle')}</h2>
+            <h2 class="section-title" id="{uid}-{FAVORITES_ROW}" style:--section-from={toneOf('gold')}>
+              {i18n.t('spot.favoritesTitle')}
+            </h2>
             <p class="section-sub">{i18n.t('spot.favoritesSub', { kpi: i18n.pick(favoriteKpi.name) })}</p>
           </div>
           {#if !all && edge && !(edge.start && edge.end)}
@@ -297,7 +308,7 @@
               </button>
             </div>
           {/if}
-          {#if favoriteCards.length > spot.per_section}
+          {#if seeAll}
             <button
               type="button"
               class="see-all"
@@ -327,15 +338,20 @@
       </section>
     {/if}
 
-    {#each rows as row (row.section.id)}
+    {#each rows as row, index (row.section.id)}
       {@const all = opened.includes(row.section.id)}
-      {@const shown = all ? row.cards : row.cards.slice(0, spot.per_section)}
+      {@const { shown, seeAll } = rowCards(row.cards, spot, all)}
       {@const edge = edges[row.section.id]}
-      <section class="section" aria-labelledby="{uid}-{row.section.id}">
+      <section
+        class="section"
+        class:lead={index === 0 && !(favoriteCards.length && favoriteKpi)}
+        aria-labelledby="{uid}-{row.section.id}"
+      >
         <div class="section-head">
-          <span class="section-icon" aria-hidden="true"><Icon name={row.section.icon} size={18} /></span>
           <div class="section-text">
-            <h2 class="section-title" id="{uid}-{row.section.id}">{i18n.pick(row.section.title)}</h2>
+            <h2 class="section-title" id="{uid}-{row.section.id}" style:--section-from={toneOf(row.section.tone)}>
+              {i18n.pick(row.section.title)}
+            </h2>
             <p class="section-sub">{i18n.pick(row.section.subtitle)}</p>
           </div>
           {#if !all && edge && !(edge.start && edge.end)}
@@ -362,7 +378,7 @@
               </button>
             </div>
           {/if}
-          {#if row.cards.length > spot.per_section}
+          {#if seeAll}
             <button
               type="button"
               class="see-all"
@@ -375,16 +391,18 @@
             </button>
           {/if}
         </div>
-        <ul class="row" class:all id="{uid}-{row.section.id}-list" {@attach tracked(row.section.id)}>
+        <ul class="row" class:all class:ranked={!all} id="{uid}-{row.section.id}-list" {@attach tracked(row.section.id)}>
           {#each shown as card (card.stationId)}
-            <li>
+            <li class:ranked={!all}>
               <TileSpot
                 {card}
                 kpi={row.kpi}
                 icon={row.section.icon}
                 drive={driveText(card.minutes)}
                 dangers={dangersOf(alerts, card.stationId)}
+                ranked={!all}
               />
+              {#if !all}<TileSpotRank rank={card.rank} />{/if}
             </li>
           {/each}
         </ul>
@@ -410,10 +428,6 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-  }
-
-  .section-icon.star {
-    color: var(--favorite);
   }
 
   .see-all:focus-visible {
@@ -444,8 +458,13 @@
   .section {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 18px;
     min-width: 0;
+  }
+
+  /* The first row stands further from the spot of the day above it. */
+  .section.lead {
+    margin-top: 14px;
   }
 
   .section-head {
@@ -454,29 +473,33 @@
     gap: 10px;
   }
 
-  .section-icon {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--brand) 14%, transparent);
-    color: var(--brand);
-  }
-
   .section-text {
     flex: 1;
     min-width: 0;
   }
 
+  /* The title of a row: its tone fading into the text colour over its own
+     width (TILES.md §9 "Section titles"); no shadow on gradient text. */
   .section-title {
+    width: fit-content;
+    max-width: 100%;
     margin: 0;
+    background: linear-gradient(90deg, var(--section-from, var(--section-blue)), var(--ink) 115%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
     font-family: var(--font-display);
-    font-size: 1.1875rem;
+    font-size: 1.375rem;
     font-weight: var(--display-weight);
     letter-spacing: var(--display-tracking);
     line-height: 1.25;
+  }
+
+  @media (forced-colors: active) {
+    .section-title {
+      background: none;
+      color: CanvasText;
+    }
   }
 
   .section-sub {
@@ -523,6 +546,19 @@
     flex: 0 0 var(--tile-spot-w);
     min-width: 0;
     scroll-snap-align: start;
+  }
+
+  /* A top row: the big rank number over the card's top left corner. The
+     row scrolls sideways, so it clips both ways: the item keeps room above
+     the card for the number (a negative top would be cut). */
+  .row > li.ranked {
+    position: relative;
+    padding-top: var(--spot-rank-rise);
+  }
+
+  /* The number leans out of its card: wider gaps keep air before it. */
+  .row.ranked {
+    gap: var(--spot-rank-gap);
   }
 
   /* Every card of the row: as many columns of full cards as fit (one on a

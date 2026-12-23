@@ -544,11 +544,17 @@
           "type": "array"
         },
         "per_section": {
-          "description": "Cards of a row before 'See all'.",
+          "description": "Cards of a row (its top), before 'See all' when it is on.",
           "maximum": 12,
           "minimum": 1,
           "title": "Per Section",
           "type": "integer"
+        },
+        "see_all": {
+          "default": true,
+          "description": "Show 'See all' (every resort of a row) when it has more cards; off: hidden.",
+          "title": "See All",
+          "type": "boolean"
         },
         "drive": {
           "$ref": "#/$defs/SpotDrive"
@@ -609,6 +615,21 @@
         },
         "icon": {
           "title": "Icon",
+          "type": "string"
+        },
+        "tone": {
+          "default": "blue",
+          "description": "Colour of the row's title: a gradient from this tone into the text colour (tokens `--section-<tone>`, TILES.md §9 'Section titles').",
+          "enum": [
+            "wine",
+            "blue",
+            "ice",
+            "violet",
+            "pine",
+            "sun",
+            "gold"
+          ],
+          "title": "Tone",
           "type": "string"
         },
         "title": {

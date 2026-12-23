@@ -76,14 +76,17 @@ tomorrow, from where I am?
   the real one): a resort rated 90 two and a half hours away loses to one
   rated 88 an hour away. Its photo, its rating and cru, its sentence, then
   why: powder on the pistes, hours of sun, driving time.
-- **Rows of resorts**, five cards each to swipe sideways (on a computer,
-  arrows scroll them too), "Tout voir" for all of them: **Best resorts** (the
+- **Rows of resorts**, the top 10 of each to swipe sideways (on a
+  computer, arrows scroll them too), every card with a big rank number
+  in its top corner, like a top 10 of films: **Best resorts** (the
   Millésime), **Closest** (driving time, every resort of the range), **Most
   snow** (snow on the ground at the top of the slopes), **Fresh powder**
-  (snow fallen on the pistes since grooming) and **Blue skies** (hours of
-  full sun). Each card shows the resort's photo, its rank, the driving
-  time, the value of the day with its sentence and reliability; a tap
-  opens the resort's page.
+  (snow fallen on the pistes since grooming), **Off-piste** (the chance
+  of fresh powder off the pistes) and **Blue skies** (hours of
+  full sun). Each card shows the resort's photo, the driving time, the
+  value of the day with its sentence and reliability; a tap opens the
+  resort's page. The button that showed every resort of a row is turned
+  off for now.
 - **Driving times** are estimates for now: the distance as the crow flies
   × 1.3 at 75 km/h, plus 10 minutes, rounded to 5 minutes. The page says so
   at the bottom. Real road times are planned (see [Coming next](#coming-next)).

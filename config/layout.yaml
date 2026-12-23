@@ -164,7 +164,8 @@ station:
 spot:
   radius_min: 180           # resorts within 3 h of driving, by default…
   radius_options: [60, 120, 180, 240, 300, 360, 420, 480]   # …or 1 h to 8 h, chosen in a menu
-  per_section: 5            # cards of a row before "See all"
+  per_section: 10           # cards of a row: the top 10
+  see_all: false            # "See all" (every resort of a row): turned off for now, the code stays
   drive: { road_factor: 1.3, speed_kmh: 75, fixed_min: 10, round_min: 5 }
   hero:                     # "Ton spot du jour": the best rating, the drive counted
     kpi: millesime
@@ -187,30 +188,42 @@ spot:
       kpi: millesime
       sort: value
       icon: glass
+      tone: wine
       title: { fr: Meilleures stations, en: Best resorts, es: Mejores estaciones }
       subtitle: { fr: La note Millésime du jour, en: The day's Millésime rating, es: La nota Millésime del día }
     - id: nearest
       kpi: millesime
       sort: drive
       icon: car
+      tone: blue
       title: { fr: Les plus proches, en: Closest, es: Las más cercanas }
       subtitle: { fr: Temps de route estimé, en: Estimated driving time, es: Tiempo de trayecto estimado }
     - id: snowiest
       kpi: snow_depth_summit
       sort: value
       icon: mountain
+      tone: ice
       title: { fr: Les plus enneigées, en: Most snow, es: Las más nevadas }
       subtitle: { fr: Neige au sol en haut des pistes, en: Snow on the ground at the top, es: Nieve en el suelo arriba de las pistas }
     - id: powder
       kpi: onpiste_powder_chance
       sort: value
       icon: snowflake
+      tone: violet
       title: { fr: Poudreuse fraîche, en: Fresh powder, es: Nieve polvo fresca }
       subtitle: { fr: Neige tombée depuis le damage, en: Snow fallen since grooming, es: Nieve caída desde el pisado }
+    - id: offpiste
+      kpi: offpiste_powder_chance
+      sort: value
+      icon: mountain
+      tone: pine
+      title: { fr: Hors-piste, en: Off-piste, es: Fuera de pista }
+      subtitle: { fr: Poudreuse fraîche hors des pistes, en: Fresh powder off the pistes, es: Nieve polvo fresca fuera de pista }
     - id: sunny
       kpi: sunny_slot_chance
       sort: value
       icon: sun
+      tone: sun
       title: { fr: Grand beau, en: Blue skies, es: Cielo despejado }
       subtitle: { fr: Heures de grand soleil, en: Hours of full sun, es: Horas de pleno sol }
 

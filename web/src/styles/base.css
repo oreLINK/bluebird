@@ -100,6 +100,12 @@ a {
   --tile-spot-w: 16.75rem;
   --tile-spot-h: 16.5rem;
   --tile-spot-hero-h: 26rem;
+  /* The big rank number of a row (TileSpotRank.svelte): its size, and how far it
+     rises above the card and leans out on its left. */
+  --spot-rank-size: 9.375rem;
+  --spot-rank-rise: 1rem;
+  --spot-rank-lean: 0.75rem;
+  --spot-rank-gap: 1.75rem; /* between the cards of a top row (12px before the number's lean) */
   /* Station cards (tiles/station/TileStation.svelte): the resorts of a ski
      area in a row at the top of its page, thin and short, scrolled sideways. */
   --tile-station-w: 11rem;
