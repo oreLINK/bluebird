@@ -20,7 +20,7 @@ Spot page, the station page and the KPI view.
 
 | Tomorrow chosen on the Spot page (fr, dark) |
 |---|
-| <img src="screenshots/day-tomorrow-dark-fr.jpg" width="260" alt="Spot page with DEM. selected: the alert squares and Ton spot de demain, Saint-Lary 92/100"> |
+| <img src="screenshots/day-tomorrow-dark-fr.jpg" width="260" alt="Spot page with DEM. selected: the alert capsule and Ton spot de demain, Saint-Lary 92/100"> |
 
 - A radiogroup of two options (arrow keys move between them).
 - **Spot page**: the hero ("Ton spot de demain"), the rows and the alerts

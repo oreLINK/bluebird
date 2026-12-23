@@ -7,9 +7,11 @@
   the families with no alert in a compact list. The tapped family is outlined
   and scrolled into view.
 
-  Spot page (`spot`): a card lists the resorts concerned, worst first, each
-  a button opening that resort's station page on the family's tile
-  (`ongo(stationId, familyId)`). Station page (`station`): a card shows the
+  Spot page (`spot`): the tapped family alone (its name as the heading, no
+  summary chips): its card, at any level, lists the resorts concerned,
+  worst first, each a button opening that resort's station page on the
+  family's tile (`ongo(stationId, familyId)`); none: "Aucune station
+  concernée". Station page (`station`): a card shows the
   value on a gauge between the thresholds ("par La Mongie" for a ski area),
   says when a danger was lowered for a low reliability, and "Aller à la
   tuile" closes the window and scrolls to the tile (`ontile(familyId)`);
@@ -70,14 +72,19 @@
       ? props.spot.map((f) => ({ family: f.family, level: f.level, rows: f.rows, alert: null }))
       : props.station.alerts.map((f) => ({ family: f.family, level: f.level, rows: [], alert: f.alert })),
   );
+  /** Spot page: the tapped family alone, as one card whatever its level. */
+  const single = $derived(!!props.spot);
+  const chosen = $derived(cards.filter((c) => c.family.id === props.focus));
   const raised = $derived(
-    cards.filter((c) => c.level > 0).sort((a, b) => b.level - a.level),
+    single ? chosen : cards.filter((c) => c.level > 0).sort((a, b) => b.level - a.level),
   );
-  const calm = $derived(cards.filter((c) => c.level === 0));
+  const calm = $derived(single ? [] : cards.filter((c) => c.level === 0));
   const counts = $derived(levelCounts(cards));
   const dayLabel = $derived(i18n.pick(periodsFile.badge_days?.[props.day === 'today' ? 0 : 1]?.label) || '');
   const title = $derived(
-    props.station ? i18n.t('alerts.titleOf', { place: props.station.name }) : i18n.t('alerts.title'),
+    props.station
+      ? i18n.t('alerts.titleOf', { place: props.station.name })
+      : i18n.pick(chosen[0]?.family.name) || i18n.t('alerts.title'),
   );
 
   /** "4/5", "48 km/h", "Oui", "62 %", "−22 °C". */
@@ -108,6 +115,7 @@
   // The tapped family in view once the window has grown.
   let list = $state<HTMLElement>();
   $effect(() => {
+    if (single) return;
     const el = list?.querySelector<HTMLElement>(`[data-family="${props.focus}"]`);
     if (!el) return;
     const timer = setTimeout(() => el.scrollIntoView({ block: 'nearest' }), 480);
@@ -142,6 +150,7 @@
       <span>{props.scope}</span>
     </p>
 
+    {#if !single}
     <ul class="summary" data-fade aria-label={i18n.t('alerts.summary')}>
       {#each [2, 1, 0] as const as level (level)}
         {#if counts[level]}
@@ -154,26 +163,29 @@
         {/if}
       {/each}
     </ul>
+    {/if}
 
     {#each raised as card (card.family.id)}
       <section
         class="card"
-        class:focus={card.family.id === props.focus}
+        class:single
+        class:focus={!single && card.family.id === props.focus}
         data-family={card.family.id}
-        aria-labelledby="{uid}-{card.family.id}"
+        aria-labelledby={single ? `${uid}-title` : `${uid}-${card.family.id}`}
       >
         <div class="head">
           <span class="badge" data-alert={ALERT_LEVEL_IDS[card.level]} aria-hidden="true">
             <Icon name={card.family.icon} size={20} />
           </span>
           <span class="names">
-            <h3 id="{uid}-{card.family.id}">{i18n.pick(card.family.name)}</h3>
+            <!-- Spot page: the family's name is the window's heading. -->
+            {#if !single}<h3 id="{uid}-{card.family.id}">{i18n.pick(card.family.name)}</h3>{/if}
             {#if card.alert}
               <small>
                 {valueOf(card.alert)}{#if card.alert.via}{` · ${i18n.t('alerts.via', { name: props.nameOf(card.alert.via) })}`}{/if}
               </small>
             {:else}
-              <small>{concerned(card.rows.length)}</small>
+              <small>{card.rows.length ? concerned(card.rows.length) : i18n.t('alerts.noneConcerned')}</small>
             {/if}
           </span>
           <span class="chip" data-alert={ALERT_LEVEL_IDS[card.level]}>{levelText(card.level)}</span>
@@ -212,7 +224,7 @@
               <Icon name="chevron-right" size={16} />
             </button>
           {/if}
-        {:else}
+        {:else if card.rows.length}
           <ul class="rows">
             {#each card.rows as row (row.item.stationId)}
               <li>
@@ -346,6 +358,18 @@
     border-radius: 20px;
     background: var(--surface-2);
     scroll-margin: 12px;
+  }
+
+  /* The only card (Spot page): under the heading, no summary between. */
+  .card.single {
+    margin-top: 14px;
+  }
+
+  /* Its count of resorts in place of the family's name. */
+  .single .names small {
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 700;
   }
 
   .focus {

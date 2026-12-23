@@ -2,8 +2,10 @@
   A resort's name on one line (TILES.md §9 "Long names"). When it fits its
   box it is plain text; when it does not, it scrolls in a continuous loop:
   still for a moment, then sliding left with a slow start, a faster middle
-  and a slow end until its copy, a gap behind, takes its place. The edges
-  fade (the left one only while it moves). It only plays on screen (from
+  and a slow end until its copy, a gap behind, takes its place. The right
+  edge fades while it scrolls; the left one only fades the name leaving,
+  never the copy arriving (its mask stays on the box's edge as the name
+  slides, `shift` in step with `slide`). It only plays on screen (from
   the start each time it comes into view, so a swiped panel shows the
   beginning of the name) and never with reduced motion, where the name
   ends in an ellipsis as before. The copy is hidden from screen readers.
@@ -104,9 +106,11 @@
   class:run
   bind:this={box}
   style:--marquee-gap="{MARQUEE_GAP_EM}em"
+  style:--marquee-distance={moving ? `${distance}px` : undefined}
   style:--marquee-duration={moving ? `${marqueeDuration(distance)}ms` : undefined}
   ><span class="track" bind:this={track}
-    >{text}{#if moving}<span class="echo" aria-hidden="true">{text}</span>{/if}</span
+    >{#if moving}<span class="leaving">{text}</span><span class="echo" aria-hidden="true">{text}</span
+      >{:else}{text}{/if}</span
   ></span
 >
 
@@ -124,19 +128,16 @@
     position: relative;
   }
 
+  /* The right edge fades while the name scrolls. */
   .moving {
     --marquee-fade: 0.75em;
     -webkit-mask-image: linear-gradient(
       90deg,
-      transparent 0,
-      #000 var(--marquee-fade-start),
       #000 calc(100% - var(--marquee-fade)),
       transparent 100%
     );
     mask-image: linear-gradient(
       90deg,
-      transparent 0,
-      #000 var(--marquee-fade-start),
       #000 calc(100% - var(--marquee-fade)),
       transparent 100%
     );
@@ -147,6 +148,29 @@
     display: inline-block;
   }
 
+  /* The left fade belongs to the name only: its mask starts at the box's
+     left edge and moves with it (`shift`), so the copy arriving behind it
+     is never faded. What lies left of the mask is outside the box anyway. */
+  .leaving {
+    display: inline-block;
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--marquee-fade-start),
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 var(--marquee-fade-start),
+      #000 100%
+    );
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+  }
+
   .echo {
     position: absolute;
     top: 0;
@@ -154,16 +178,19 @@
     padding-left: var(--marquee-gap);
   }
 
-  .run {
-    animation: fade var(--marquee-duration) linear infinite;
-  }
-
   .run .track {
     animation: slide var(--marquee-duration) linear infinite;
   }
 
+  .run .leaving {
+    animation:
+      shift var(--marquee-duration) linear infinite,
+      fade var(--marquee-duration) linear infinite;
+  }
+
   /* Still for 35 % of the cycle, then one eased slide (slow, fast, slow)
-     by the name's width and the gap: the copy lands where the name was. */
+     by the name's width and the gap: the copy lands where the name was.
+     `--marquee-distance` is that width and gap in px (measured). */
   @keyframes slide {
     0%,
     35% {
@@ -171,29 +198,43 @@
       animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
     }
     100% {
-      transform: translateX(calc(-100% - var(--marquee-gap)));
+      transform: translateX(calc(-1 * var(--marquee-distance)));
     }
   }
 
-  /* The left edge fades only while the name moves (`--marquee-fade-start`
-     is registered in base.css so it can be animated). */
+  /* The name's mask, the other way at the same pace: it stays on the box's
+     left edge while the name slides under it. */
+  @keyframes shift {
+    0%,
+    35% {
+      -webkit-mask-position: 0 0;
+      mask-position: 0 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      -webkit-mask-position: var(--marquee-distance) 0;
+      mask-position: var(--marquee-distance) 0;
+    }
+  }
+
+  /* The left edge fades once the name starts to move, until it has left
+     (`--marquee-fade-start` is registered in base.css so it can be
+     animated); back to none as the loop starts again, where the copy, never
+     faded, gives way to the name. */
   @keyframes fade {
     0%,
     35% {
       --marquee-fade-start: 0px;
     }
     42%,
-    93% {
-      --marquee-fade-start: var(--marquee-fade);
-    }
     100% {
-      --marquee-fade-start: 0px;
+      --marquee-fade-start: var(--marquee-fade);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .run,
-    .run .track {
+    .run .track,
+    .run .leaving {
       animation: none;
     }
   }

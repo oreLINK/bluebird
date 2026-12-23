@@ -519,12 +519,14 @@
     font-weight: 700;
   }
 
-  /* A value with its named band under it (7,7 /10, then PREMIER CRU). */
+  /* A value with its named band under it (7,7 /10, then PREMIER CRU). It
+     never shrinks, like a plain value: a long name beside it scrolls
+     instead of squeezing the value against the dots and cutting the band. */
   .score {
     display: grid;
+    flex: none;
     justify-items: start;
     gap: 2px;
-    min-width: 0;
   }
 
   /* The resort stays level with the value, not with the band under it. */

@@ -6,9 +6,11 @@
   pill "Toulouse · ≤ 3 h" and one menu, the starting point then the longest
   drive, `spot.radius_options`, 3 h by default, preference `drive`) and the
   day toggle (PickerDay.svelte, shared with the station and KPI pages; today
-  leaves once its whole day is over). Then the five alert squares of the
-  resorts within reach (AlertSquares.svelte, lib/alerts.ts; a tap opens the
-  alerts window, `onalerts`, drawn by App), "Ton spot du jour"
+  leaves once its whole day is over). Then the alert capsule (no heading;
+  AlertCapsule.svelte, lib/alerts.ts: the raised families in front in
+  turn) of the resorts within reach (a tap opens the alerts window on that
+  family alone,
+  `onalerts`, drawn by App), "Ton spot du jour"
   (TileSpotHero.svelte), the row of the visitor's favourites (any massif,
   any drive: lib/spot.ts `spotFavorites`, `payloads` of their massifs
   loaded by App; none: no row) and one row per section, each a sideways list of
@@ -35,7 +37,7 @@
     spotHero,
     spotRows,
   } from '../lib/spot';
-  import AlertSquares from '../tiles/alerts/AlertSquares.svelte';
+  import AlertCapsule from '../tiles/alerts/AlertCapsule.svelte';
   import TileSpot from '../tiles/spot/TileSpot.svelte';
   import TileSpotHero from '../tiles/spot/TileSpotHero.svelte';
   import type { Attachment } from 'svelte/attachments';
@@ -240,9 +242,8 @@
     {/if}
 
     {#if alerts.length}
-      <section class="alerts" aria-labelledby="{uid}-alerts">
-        <h2 class="alerts-title" id="{uid}-alerts">{i18n.t('alerts.title')}</h2>
-        <AlertSquares
+      <section class="alerts" aria-label={i18n.t('alerts.title')}>
+        <AlertCapsule
           items={alerts.map((a) => ({ family: a.family, level: a.level, count: a.rows.length }))}
           label={i18n.t('alerts.title')}
           onopen={(focus, from) => onalerts({ focus, from, summary: alerts, day, scope })}
@@ -436,13 +437,6 @@
   .alerts {
     display: grid;
     gap: 8px;
-  }
-
-  .alerts-title {
-    margin: 0;
-    color: var(--ink-soft);
-    font-size: 0.8125rem;
-    font-weight: 600;
   }
 
   .section {
