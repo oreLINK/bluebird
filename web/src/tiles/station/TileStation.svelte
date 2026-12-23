@@ -14,6 +14,7 @@
   import { tilePhoto } from '../../lib/photos';
   import { router } from '../../lib/router.svelte';
   import TileMedia from '../parts/TileMedia.svelte';
+  import TileMarquee from '../parts/TileMarquee.svelte';
 
   let { station }: { station: SiteStation } = $props();
 
@@ -34,7 +35,7 @@
     <div class="shade"></div>
   </div>
   <div class="body" aria-hidden="true">
-    <span class="name">{name}</span>
+    <span class="name"><TileMarquee text={name} /></span>
     <span class="flags">
       {#each stationFlags(station) as country (country)}<FlagCountry {country} width={18} />{/each}
     </span>

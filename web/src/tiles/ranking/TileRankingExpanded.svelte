@@ -40,6 +40,7 @@
   import type { RankingPanel } from '../registry';
   import { tileModel } from '../tileModel';
   import TileRankingRow from './TileRankingRow.svelte';
+  import TileMarquee from '../parts/TileMarquee.svelte';
   import type { Kpi, Tile } from '../../lib/config';
 
   let {
@@ -157,7 +158,7 @@
                   <span class="value tabular">{value.number}{#if value.unit}<small>{` ${value.unit}`}</small>{/if}</span>
                 {/if}
                 <span class="who">
-                  <span class="station">{shortName(p.view, leader.stationId)}</span>
+                  <span class="station"><TileMarquee text={shortName(p.view, leader.stationId)} /></span>
                   {#if favorites.has(p.view.massifId, leader.stationId)}<BadgeFavorite size={15} />{/if}
                   {#if leader.reliability}<ReliabilityDots level={leader.reliability} size={7} />{/if}
                 </span>

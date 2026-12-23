@@ -344,10 +344,10 @@ def test_method_placeholders_must_be_kpi_params(tmp_path: Path) -> None:
         load_config(config_dir)
 
 
-def test_short_name_is_published_with_a_fallback(repo_config: Config) -> None:
+def test_stations_show_their_full_name(repo_config: Config) -> None:
     refs = {ref.id: ref.station for ref in repo_config.station_refs()}
-    assert refs["cauterets"].short_name == "Cauterets"
-    assert all(len(s.short_name or s.name) <= 20 or s.short_name is None for s in refs.values())
+    assert refs["piau-engaly"].name == "Piau-Engaly"
+    assert all(s.short_name is None for s in refs.values())
 
 
 def _edit(config_dir: Path, name: str, old: str, new: str) -> None:

@@ -808,7 +808,7 @@ tones, sentences (`verdicts`) and reliability match the tiles.
 
 | Part | Component | Content |
 |---|---|---|
-| Card | `web/src/tiles/spot/TileSpot.svelte` | the resort's photo (`tilePhoto('leader')`, the mountain scene without one) under `--spot-shade`; top: rank and driving time chips, a red round per danger alert of the resort (`tiles/alerts/AlertIcons.svelte`); bottom: short name, the row's icon and KPI name, value (in its band metal with the band's medal for a toned band), sentence on two lines at most, reliability dots in the text colour. An `<a>` to the station page. |
+| Card | `web/src/tiles/spot/TileSpot.svelte` | the resort's photo (`tilePhoto('leader')`, the mountain scene without one) under `--spot-shade`; top: rank and driving time chips, a red round per danger alert of the resort (`tiles/alerts/AlertIcons.svelte`); bottom: name (one line, scrolling when too long), the row's icon and KPI name, value (in its band metal with the band's medal for a toned band), sentence on two lines at most, reliability dots in the text colour. An `<a>` to the station page. |
 | Spot of the day | `web/src/tiles/spot/TileSpotHero.svelte` | the same on a large card (`--tile-spot-hero-h`): eyebrow "Ton spot du jour", name, value 3.25rem with its medal, sentence, chips of the `hero.reasons` values and the drive, how it was chosen, "Voir la station". |
 
 ### Station cards (not configured tiles)
@@ -820,7 +820,7 @@ counted above.
 
 | Part | Component | Content |
 |---|---|---|
-| Card | `web/src/tiles/station/TileStation.svelte` | the resort's photo (`tilePhoto('leader')`, the mountain scene without one) under `--spot-shade-side`; at the bottom left its short name (0.9375rem 700, one line, ellipsis) and its flag(s), a chevron on the right. An `<a>` to the station page (`placeRoute`), named "Voir la page de …". |
+| Card | `web/src/tiles/station/TileStation.svelte` | the resort's photo (`tilePhoto('leader')`, the mountain scene without one) under `--spot-shade-side`; at the bottom left its name (0.9375rem 700, one line, scrolling when too long: "Long names" in §9) and its flag(s), a chevron on the right. An `<a>` to the station page (`placeRoute`), named "Voir la page de …". |
 
 ## 8. Changing tiles
 
@@ -1074,6 +1074,29 @@ turns navy over the snow; the light ink stays over the night skies.
   paused off screen, a still frame with reduced motion. Planned: effects
   on ranking tiles, permanent or flash (a sun glint, once per view; [Tile effects on ranking tiles](docs/features/future/ranking-tile-effects/ranking-tile-effects.md)).
 - Focus: 3px `--focus` ring, 2px offset.
+
+### Long names
+
+Resorts show their full official name (`name`; no station sets a
+`short_name`). A name wider than its box scrolls in a loop
+(`tiles/parts/TileMarquee.svelte`, `tileMarquee.ts`):
+
+- triggered by the measured width (`offsetWidth` of the name against the
+  box's `clientWidth`, 1 px tolerance), never by a count of characters:
+  the room changes with the value beside the name and the letters;
+- one cycle: still for 35 %, then one slide with `cubic-bezier(0.65, 0,
+  0.35, 1)` (slow, fast, slow) by the name's width plus a 2.5em gap, until
+  its copy (out of the flow, `aria-hidden`) is where the name was; about
+  60 px/s on average, the slide between 2 and 8 s (`marqueeDuration`);
+- edges: a 0.75em fade on the right, on the left only while it moves
+  (`--marquee-fade-start`, registered in `styles/base.css`); a mask, so it
+  works on photos, glass and plain cards in both modes;
+- plays only on screen (60 % visible), from the start each time it comes
+  into view; still, with an ellipsis, with reduced motion;
+- used by the names of the ranking tiles (leader and rows), the header of
+  the expanded ranking, the Spot and station cards and the header's station
+  island; the expanded ranking rows wrap on two lines; titles keep their
+  ellipsis.
 
 ### Checklist for a new axis, value or format
 

@@ -1,4 +1,12 @@
 /* Reset, typography, page background and the shared card frame. */
+
+/* The left fade of a scrolling name (tiles/parts/TileMarquee.svelte):
+   registered so its keyframes can animate it. */
+@property --marquee-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
 *,
 *::before,
 *::after {

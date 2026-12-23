@@ -46,10 +46,10 @@ flowchart LR
 
 | Feed | Access | Coverage | Notes |
 |---|---|---|---|
-| open-piste (`open-piste.raed.dev/resorts`) | JSON, no key; daily Parquet history Dec–Apr | 13 of 18 (none for Cauterets, Piau, Val Louron, Font-Romeu, Ascou missing) | CC BY 4.0, data from Lumiplan read at 05, 08, 14, 21 UTC |
+| open-piste (`open-piste.raed.dev/resorts`) | JSON, no key; daily Parquet history Dec–Apr | 13 of 18 (none for Cauterets, Piau-Engaly, Val Louron, Font-Romeu, Ascou-Pailhères missing) | CC BY 4.0, data from Lumiplan read at 05, 08, 14, 21 UTC |
 | SkiRadar (`api.skiradar.fr/api/v1/geo-feed?niche=montagne&massif=pyrenees`) | one request for the massif, 30 req/min | 10 of 18, Font-Romeu included | attribution "skiradar.fr" |
 
-Cauterets, Piau, Val Louron and Ascou would need the N'PY site (scraper,
+Cauterets, Piau-Engaly, Val Louron and Ascou-Pailhères would need the N'PY site (scraper,
 terms to check) or a paid feed (OnTheSnow partner API, Lumiplan contract).
 
 **In the code:** bronze sources `open_piste` and `skiradar` (grouped
@@ -67,7 +67,7 @@ reading wins; not `certified` (relayed by a third party).
    (e.g. a reading of the day before 10:00 nine days in ten).
 2. **Official source first**: ask Lumiplan for data access (most French
    resorts' bulletins, likely paid) and N'PY for its 7 resorts (Cauterets,
-   Gourette, Grand Tourmalet, Luz Ardiden, Peyragudes, Piau, La Pierre
+   Gourette, Grand Tourmalet, Luz Ardiden, Peyragudes, Piau-Engaly, La Pierre
    Saint-Martin); the free feeds only to cross-check or as a fallback;
    never read Lumiplan's undocumented endpoints without an agreement.
 3. **Trust rules in silver**: same-day readings only, open ≤ total, totals

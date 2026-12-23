@@ -669,7 +669,7 @@ User-facing labels are `{fr, en, es}` objects; every language is required.
 | File | Purpose | Key fields |
 |---|---|---|
 | `massifs.yaml` | Continents and mountain ranges of the place levels (place pill of the header) | `continents[]` (`id`, `name {fr,en,es}`; a level of its own once there are two), `massifs[]`: `id`, `name {fr,en,es}`, `continent`, `timezone`, `enabled`, `order`, `bbox`, `skyline` |
-| `stations/<massif>.yaml` | Resorts of one massif | `defaults {grooming_end, lifts_open}`, `stations[]`: `id`, `name`, `short_name?` (≤ 20 chars, shown in tiles), `lat`, `lon`, `elevation {base, summit, mid?}`, `aspects`, `grooming_end?`, `lifts_open?`, `website?`, `enabled`, `country` (ISO alpha-2, default FR: the flag of a resort abroad), `ski_area?` (its ski area), `webcams?[]` (`id`, `name`, `position` `summit` / `slopes` / `village` / `nordic`, `elevation?`, `provider` `skaping`, `url` of the official page), `countries?[]` (other countries of a cross-border area, ISO alpha-2: extra flags on the station page and in the search); `ski_areas[]` (ski areas, *domaines*: `id`, `name`, `short_name?`; two enabled stations or more, an id that no station of the massif has, since both share `stations/<massif>/<id>/`) |
+| `stations/<massif>.yaml` | Resorts of one massif | `defaults {grooming_end, lifts_open}`, `stations[]`: `id`, `name`, `short_name?` (≤ 20 chars, would replace `name` in tiles; none set: full names, scrolling when too long), `lat`, `lon`, `elevation {base, summit, mid?}`, `aspects`, `grooming_end?`, `lifts_open?`, `website?`, `enabled`, `country` (ISO alpha-2, default FR: the flag of a resort abroad), `ski_area?` (its ski area), `webcams?[]` (`id`, `name`, `position` `summit` / `slopes` / `village` / `nordic`, `elevation?`, `provider` `skaping`, `url` of the official page), `countries?[]` (other countries of a cross-border area, ISO alpha-2: extra flags on the station page and in the search); `ski_areas[]` (ski areas, *domaines*: `id`, `name`, `short_name?`; two enabled stations or more, an id that no station of the massif has, since both share `stations/<massif>/<id>/`) |
 | `kpis.yaml` | KPI registry | `id`, `aggregator`, `kind` (`live` / `season`), `display` (live: `percent` default, optional `note` driver (any display: fills `{note}` of the verdicts, a time as is, a number rounded with its unit, "−3 °C", "45 km/h"); `value` with `driver`, `range` [p10, p90], `tolerance`, `bands`; `levels` by probability; `scale` with `driver` and `steps {value, tone, label, advice?, verdict?}`; `verdict` is the advice condensed to two lines for the station page, needed on every step of a KPI with a station tile), `certified` (official value relayed as is: rosette), `certified_source {url, label}` (certified only: link on the back, new tab), `domain` (`max` default / `min`: the value of a ski area is that of its best station for an asset or the worst danger, `min` the lowest value for a nuisance such as whiteout, wind or chains), `order` (`desc` / `asc`: lowest value first, e.g. fewest white days, coldest felt temperature), `value {unit, unit_label, unit_label_one, decimals, scale, max}` (season; `unit_label` when the unit depends on the language, e.g. jours / days / días, `unit_label_one` its singular, chosen with the language's plural rules; `scale` converts the aggregator's unit, e.g. `0.01` for cm → m; `max` is the value of a full bar, e.g. `100` for a percentage, default the best value), `name`, `description`, `method?` (`{param}` placeholders, shown on the tile back), `params`, `drivers {key: {label, unit, decimals}}`, `filters[]`, `periods[]` (live KPIs; default `[day]`), `visibility` (live, required by the scored home page: `priority`, `measure?`, `floor`, `strong`, `alert?`, `slots? {floor, strong}`; see [Home page visibility score](#home-page-visibility-score)), `verdicts?[] {max?, text}` (live KPIs of the station page: one sentence per band of the value shown, increasing `max`, the last without; not needed with a `scale` display, whose steps carry their `verdict`), `verdict_driver?` (a driver of the KPI, rounded, that picks the verdict band instead of the value shown), `enabled` |
 | `periods.yaml` | Time slots of the ski day | `day_start`, `horizon_days`, `days[]` (chips of the `day` filter level: today, tomorrow), `badge_days[]` (day cell of the tile time badge, one per day: `tone` today / tomorrow and a short `label`, "Auj."), `badge_tonight` (replaces today + a night moment: "Cette nuit"), `periods[]` (time slots, and day-grain periods with `native_window`: `day`, `sunset`, `overnight`): `id`, `start`, `end`, `native_window?`, `labels[]` (one per day: today, tomorrow; the period written out on the tile back, for screen readers and on the status page), `chip` (chip of the `slot` filter level, required for time slots), `badge?` (short moment cell of the tile time badge, "Matin" / "AM" / "Mañ."; none for the whole day), `tone?` (`morning`, `midday`, `afternoon`, `evening`, `night`: colour of the moment cell, required with `badge`) |
 | `filters.yaml` | Level-1 chips of the filter bar, in order | `id`, `name`, `icon?`, `enabled?` (`false` hides the chip and everything under it; Rewind 25/26 and Mood are hidden for now), `theme?` (`default` / `rewind` / `mood`: moving multicolour chip), `levels?[]` (next levels, at most 3: `subcategory`, `day`, `slot`, or exactly `[mood_group, mood]`; live KPIs only), `subcategories?[]` (`id`, `name`, `kpis[]`), `moods?[]` (sub-moods: `id`, `name`, `icon?`, `tomorrow_only?`, `moods[] {id, name, icon?, kpis[]}`; see [Moods](#moods)) |
@@ -711,7 +711,8 @@ of the class (`ExtractorOpenMeteoEnsemble` →
 
 1. Add a block to `config/stations/<massif>.yaml` (coordinates at the middle
    of the ski area: they select the weather model grid cell).
-2. Give it a `short_name` (≤ 20 characters) for the tiles, its `country`
+2. Give it its full official `name` (the tiles show it; a name too long
+   for its box scrolls, `TileMarquee`), its `country`
    when it is not in France and, if it belongs to a ski area, its `ski_area`
    (see [Add a ski area](#add-a-ski-area-domaine)).
 3. Create its photo folder `web/src/assets/photos/<massif>/<station_id>/`
@@ -1903,8 +1904,20 @@ resorts or the search.
   heights including the card's border; the banner image band is
   `--tile-banner-h`, the card less `--tile-banner-rows-h` (7rem, the second
   and the third). Titles stay on one line (a smaller font when
-  long, then an ellipsis). Stations show their `short_name`; full names
-  stay in accessible labels.
+  long, then an ellipsis). Stations show their full name (no station sets a
+  `short_name`): a name wider than its box scrolls in a continuous loop
+  (`tiles/parts/TileMarquee.svelte`, timing in `tileMarquee.ts`): still
+  for 35 % of the cycle, then one eased slide (slow, fast, slow) by its
+  width and a 2.5em gap until its copy takes its place, at about 60 px/s,
+  the slide 2–8 s; the edges fade (the left one while it moves). It plays
+  only on screen (from the start each time it comes into view), measures
+  layout sizes (`offsetWidth`, never a transformed box), shares one
+  `ResizeObserver` and one `IntersectionObserver` per page, hides the
+  copy from screen readers and stays still with an ellipsis with reduced
+  motion. Used by the names of the ranking tiles (leader and rows), the
+  header of the expanded ranking, the Spot and station cards and the
+  header's station island; the expanded ranking rows wrap on two lines
+  instead.
 - **Photos**: `lib/photos.ts` bundles `src/assets/photos/**` at build time.
   Tile option `photo`: `none` (default), `leader` (a random photo of the ski
   area ranked first, among `<massif>/<station_id>/<station_id>_<n>.*`, drawn

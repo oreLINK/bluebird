@@ -319,6 +319,7 @@ mapped by `DisplayerMassifDaily`; filters have
 | `web/src/lib/webcams.ts`, `web/src/tiles/parts/BadgeLive.svelte` | Pure, tested: `liveWebcam(tile, view, now, stationWebcams)` (tile `webcam` rule: period in progress, leading station's webcam at one of `positions`, probability ≥ `min_probability`); the LIVE badge, a real `<a>` (new tab) in the top left corner of `full`/`banner` tiles, `--live-bg`/`--on-live` tokens. `stationWebcams` comes from `lib/config.ts` (`webcams` of the stations files). |
 | `web/src/lib/kpiView.ts` | **One view of a KPI for every tile**: `liveView` (after the KPI `display`: percent, median value with band note and medal `tone` (`bandAt`), or levels; `reliability`, drivers) / `seasonView` (Rewind values, bars vs best), `viewFor()` (App), `itemLabel`, `rewindOfKpi`, `bandRanges` (the toned bands of a `value` display, best first, with bounds and sentence, for "?"), `groupSkiAreas(view)` (a live view with each ski area of 2+ ranked stations as one `RankItem` at the place of the station picked by the KPI `domain` (`max` / `min`), `stationId` = area id, `area {via, members}`, the area's name injected into `stations`; used by App's decks and by `soloPanels` for an area id), `stationCount` (an area counts its stations). Tiles never read payloads directly. |
 | `web/src/tiles/tileModel.ts`, `summary.ts` | Shared by every ranking format and both kinds: `tileModel` (podium `top` of `PODIUM` = 3, photo (`visual: photo`), scene, skyline, theme (`TILE_THEMES`, from the Rewind's filter), Rewind badge, stale time, empty message); `itemSummary` (spoken summary of a station). |
+| `web/src/tiles/parts/TileMarquee.svelte`, `tileMarquee.ts` | A resort's full name on one line, scrolling in a continuous loop when wider than its box (TILES.md §9 "Long names"): measured with `offsetWidth` / `clientWidth` (`overflows`, pure), cycle `marqueeDuration` (35 % still, one eased slide by width + `MARQUEE_GAP_EM`, ~60 px/s), a copy out of the flow (`aria-hidden`), edge fades (`--marquee-fade-start` registered in `base.css`), one shared `ResizeObserver` and `IntersectionObserver` (module script), restarts when it comes into view, still with reduced motion. Used by `TileRanking`, `TileRankingExpanded`, `TileSpot`, `TileStation`, `AppHeader`'s island. Tested in `tileMarquee.test.ts`. |
 | `web/src/tiles/parts/TileValue.svelte`, `BadgeMedal.svelte` | `TileValue`: a value label in three sizes: whole part, decimals at half size, unit far smaller (`--value-unit-size`, 0.3em; 0.45em in the value pills of `BadgeValue`, which uses it for a band with a `tone`) (`splitDecimals` + `splitValue` of `lib/shareImage.ts`); the values of a band with a `tone` (Millésime: solo tile and its hero, leader of the ranking tile and of the expanded ranking), coloured by the parent (`--band-metal` on images, `--band-ink-metal` on plain cards). `BadgeMedal`: the band's name on a medal beside the value of the solo tile and its expanded header (`--band-ink-medal*` first, then `--band-medal*`) and, with `onImage` (photo colours only), of the header of the expanded ranking. |
 | `web/src/tiles/parts/BadgeRewind.svelte`, `web/src/tiles/parts/BadgeValue.svelte` | Corner badge ("REWIND 25/26") and the value pill of ranking rows ("82 %", "4,43 m"). |
 | `web/src/lib/official.ts`, `web/src/tiles/parts/TileOfficialNote.svelte` | The official note of a `certified` KPI in both expanded tiles (under the date, outside the panel buttons) and the issue stamp of the share image: `officialIssue(kpi, entries)` (latest valid ISO of the driver `certified_source.issued_driver`, `null` when not certified or no driver), `issueParts` (`formatShortDateInline` + `formatTime` in the massif's timezone, local day), `withIssue(lines, stamp)` (every source line stamped, so the drawn or shrunk one keeps the date). Strings `official.issued`, `official.undated`, `official.prevails`, `share.issued`. Generic: no KPI-specific code (invariant 18). Tested in `official.test.ts`. |
@@ -965,7 +966,7 @@ npm run dev
   side of a resort is unknown, so the higher level is kept. `EVOLURISQUE1/2`
   is the level later in the day (kept when higher).
 - **Avalanche massif of a station.** The numbers were first guessed and five
-  were wrong (Font-Romeu, Ascou, Le Mourtis, Piau-Engaly, La Pierre
+  were wrong (Font-Romeu, Ascou-Pailhères, Le Mourtis, Piau-Engaly, La Pierre
   Saint-Martin). Check a new station against the official outlines
   (`metadata_massifs.geojson`, Météo-France on data.gouv.fr) with a
   point-in-polygon test, not by the département or the valley name.
@@ -1318,6 +1319,16 @@ npm run dev
   which is what the privacy page says. The site self-hosts the latter
   rather than loading the former with `integrity`. Read what a new copy
   sends before updating it (`update-goatcounter.sh`).
+
+- **Short names cut in half.** Piau-Engaly, Porté-Puymorens and
+  Ascou-Pailhères were shown "Piau", "Porté", "Ascou"; since 2026-12-23 no
+  station sets a `short_name` (the owner wants full names) and a name too
+  wide scrolls (`TileMarquee`). Decide by measured width, never by a count
+  of characters: the leader's name beside a value has about 162 px at
+  390 px, less beside a long value. A marquee's copy stays out of the flow
+  (`position: absolute`): in the flow it doubles the name's width and a box
+  that hugs its content (the header island) grows; and avoid
+  `container-type` on such a box, which gives it no width of its own.
 
 - **A new advisory fails CI on any pull request.** The `audit` job of
   `ci.yml` checks the locked dependencies, not the change: when a package
