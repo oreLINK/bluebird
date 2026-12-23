@@ -92,7 +92,7 @@ The solo tile (values forced band by band over the demo payload, Cauterets, 390 
 
 ## Alerts
 
-Family **Wind** of `alerts` in `config/layout.yaml` (README.md "Alerts"): warning (yellow) from 45 km/h, danger (red) from 70 km/h, on the whole-day period of the day chosen; low reliability lowers a danger to a warning. Shown as squares on the Spot page and the station page (`lib/alerts.ts`); "Aller à la tuile" leads to this KPI's solo tile.
+Family **Wind** of `alerts` in `config/layout.yaml` (README.md "Alerts"): warning (yellow) from 45 km/h, danger (red) from 70 km/h, on the whole-day period of the day chosen; low reliability lowers a danger to a warning. Shown in the alert capsule of the Spot page and the station page (`lib/alerts.ts`); "Aller à la tuile" leads to this KPI's solo tile.
 
 ## Limits
 

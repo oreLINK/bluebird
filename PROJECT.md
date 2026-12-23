@@ -62,9 +62,10 @@ tomorrow, from where I am?
 - **Alerts**: a capsule of five icons, one per danger (avalanche, wind,
   access, visibility, cold), grey when there is nothing to report, a round
   in yellow for a warning or red for a danger, with the number of resorts
-  within reach concerned. The alerts take turns every 5 seconds: each
-  widens to show its full name and its number ("Avalanche · 12"), a thin
-  line filling under it until the next one opens. A tap opens that danger
+  within reach concerned, as a small badge in the corner. The alerts take
+  turns every 5 seconds: each widens to show its full name, its number
+  staying in the corner, a thin line filling under it until the next one
+  opens. The capsule always fits the screen, even on a narrow phone. A tap opens that danger
   alone: its level, its advice and the resorts concerned; a resort leads
   to its page, on the tile of that danger. Resort
   cards show a red icon for each of their dangers. See
@@ -407,10 +408,13 @@ Five dangers are watched for each resort, on the whole day chosen with the
 When a forecast is not reliable, a danger is shown as a warning. They
 appear on the Spot page (the resorts within reach: a capsule of icons
 whose alerts take turns showing their name; a tap shows that danger alone)
-and on each resort page (five squares under the photo, with the toggle,
-which also moves every tile of the page to that day; a ski area shows the
-worst of its resorts). A tap opens the detail and leads to the tile
-concerned. There are no alerts on
+and on each resort page (the same capsule under the photo, after the
+day toggle, which also moves every tile of the page to that day; each
+alert shows its name in turn; a ski area shows the worst of its resorts,
+with the number of its resorts concerned in the corner, as on the Spot
+page). A tap opens the detail of that danger alone: for a resort its
+value on a gauge, for a ski area each of its resorts concerned with its
+value, as on the Spot page; it leads to the tile concerned. There are no alerts on
 the indicators page: each tile already shows its own values.
 
 ### Filters
@@ -986,8 +990,8 @@ page explaining how it works, with screenshots.
   of where you are, today or tomorrow, with your spot of the day and rows
   of photo cards (see [The Spot page](#the-spot-page)).
 - **Alerts**: five families (avalanche, wind, access, visibility, cold)
-  as a capsule of icons on the Spot page and coloured squares on each
-  resort's page (see
+  as a capsule of icons on the Spot page and on each resort's page,
+  taking turns to show their name (see
   [Alerts](#alerts)).
 - **Favourite resorts**: a star on each resort's page, a row of your
   favourites on the Spot page and a Favourites page in the Menu (see

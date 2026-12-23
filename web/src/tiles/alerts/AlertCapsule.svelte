@@ -1,14 +1,17 @@
 <!--
-  The alerts of the Spot page (config/layout.yaml `alerts`, lib/alerts.ts):
-  one Liquid Glass capsule, aligned left, with a round per family in config
-  order. A family at a warning or a danger is a round in its colour, the
-  number of resorts concerned in its corner; one with no alert is its icon
-  alone, in a faint ink. The raised families come in front in turn
-  (`frontAlert`, `ALERT_FRONT_MS` each, in a loop): the round slowly widens
-  to show the family's full name and its number ("Avalanche · 12"), a thin
-  line fills under it for the time it stays, then it folds back as the next
-  one opens. The loop only runs on screen and never with reduced motion
-  (the first raised family stays in front, still). A tap opens the alerts
+  The alerts of the Spot page and of a station or ski area page
+  (config/layout.yaml `alerts`, lib/alerts.ts): one Liquid Glass capsule,
+  aligned left, with a round per family in config order. A family at a
+  warning or a danger is a round in its colour (over several resorts, the
+  Spot page and a ski area, the number concerned in its corner, `count`,
+  shown in front too); one with no alert is its icon alone, in a faint
+  ink. The raised families come in front in turn (`frontAlert`,
+  `ALERT_FRONT_MS` each, in a loop): the round slowly widens to show the
+  family's full name, a thin line fills under it for the time it stays,
+  then it folds back as the next one opens. The loop only runs on screen and never with
+  reduced motion (the first raised family stays in front, still). The
+  capsule never leaves its box: tighter below 390 px, and a name that still
+  has no room ends with an ellipsis. A tap opens the alerts
   window (AlertsExpanded.svelte) on that family: `onopen(familyId, box)`,
   `box` the round's rectangle (the window grows out of it).
 -->
@@ -25,7 +28,8 @@
     label,
     onopen,
   }: {
-    items: { family: AlertFamily; level: AlertLevel; count: number }[];
+    /** One per family; `count` (several resorts) goes in the corner. */
+    items: { family: AlertFamily; level: AlertLevel; count?: number }[];
     /** Accessible name of the group ("Alertes"). */
     label: string;
     onopen: (familyId: string, box: DOMRect) => void;
@@ -61,13 +65,13 @@
   function spoken(item: (typeof items)[number]): string {
     const level = i18n.t(`alerts.level.${ALERT_LEVEL_IDS[item.level]}`);
     const name = i18n.pick(item.family.name);
-    return item.level > 0
-      ? i18n.t(item.count === 1 ? 'alerts.squareOne' : 'alerts.squareMany', {
-          name,
-          level,
-          n: String(item.count),
-        })
-      : `${name} : ${level}`;
+    if (item.level === 0) return `${name} : ${level}`;
+    if (item.count === undefined) return `${name} : ${level}`;
+    return i18n.t(item.count === 1 ? 'alerts.squareOne' : 'alerts.squareMany', {
+      name,
+      level,
+      n: String(item.count),
+    });
   }
 </script>
 
@@ -85,7 +89,7 @@
         <span class="icon"><Icon name={item.family.icon} size={18} /></span>
         {#if item.level > 0}
           <span class="reveal" aria-hidden="true"
-            ><span class="label"><span class="text">{`${i18n.pick(item.family.name)} · ${item.count}`}</span></span
+            ><span class="label"><span class="text">{i18n.pick(item.family.name)}</span></span
             ></span
           >
         {/if}
@@ -93,7 +97,9 @@
           {#key `${step}-${round}`}<span class="timer" aria-hidden="true"></span>{/key}
         {/if}
       </button>
-      {#if item.level > 0}<span class="count" class:hidden={i === front} aria-hidden="true">{item.count}</span>{/if}
+      {#if item.level > 0 && item.count !== undefined}<span class="count" aria-hidden="true"
+          >{item.count}</span
+        >{/if}
     </li>
   {/each}
 </ul>
@@ -121,10 +127,16 @@
     list-style: none;
   }
 
+  /* Only the family in front gives way when the capsule meets its box. */
   .slot {
     position: relative;
     display: flex;
     flex: none;
+    min-width: 0;
+  }
+
+  .slot:has(.front) {
+    flex: 0 1 auto;
   }
 
   .alert {
@@ -133,6 +145,7 @@
     align-items: center;
     height: 2.25rem;
     min-width: 2.25rem;
+    max-width: 100%;
     padding: 0;
     border: 0;
     border-radius: 999px;
@@ -168,13 +181,14 @@
     flex: none;
     place-items: center;
     width: 2.25rem;
-    height: 2.25rem;
+    height: 2.25rem;    transition: width var(--capsule-move) var(--capsule-ease);
   }
 
-  /* The name and number: the column grows from nothing to the text's width,
+  /* The name: the column grows from nothing to the text's width,
      so the round widens smoothly whatever the length of the name. */
   .reveal {
     display: grid;
+    min-width: 0;
     grid-template-columns: 0fr;
     transition: grid-template-columns var(--capsule-move) var(--capsule-ease);
   }
@@ -196,9 +210,19 @@
     transition-delay: 0.2s;
   }
 
+  /* The ellipsis only once the round has widened (a name with no room left
+     on a narrow screen), never while it grows. */
   .text {
-    display: inline-block;
+    display: block;
+    overflow: hidden;
     padding-right: 12px;
+    text-overflow: clip;
+  }
+
+  .front .text {
+    text-overflow: ellipsis;
+    transition: text-overflow 0s linear var(--capsule-move);
+    transition-behavior: allow-discrete;
   }
 
   /* The time the family stays in front. */
@@ -224,7 +248,7 @@
     }
   }
 
-  /* The resorts concerned, in the corner; hidden while the name shows it. */
+  /* The resorts concerned, in the corner, in front too. */
   .count {
     position: absolute;
     top: -6px;
@@ -241,20 +265,38 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     pointer-events: none;
-    transition:
-      opacity 0.4s ease,
-      transform 0.4s var(--capsule-ease);
   }
 
-  .count.hidden {
-    opacity: 0;
-    transform: scale(0.6);
+  /* Narrow phones: tighter rounds, so the longest name ("Visibilidad")
+     fits down to 320 px. */
+  @media (max-width: 389px) {
+    .capsule {
+      gap: 3px;
+      padding: 4px 5px;
+    }
+
+    .alert:not(.front) {
+      min-width: 2rem;
+    }
+
+    .alert:not(.front) .icon {
+      width: 2rem;
+    }
+
+    .alert {
+      font-size: 0.75rem;
+    }
+
+    .text {
+      padding-right: 10px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .icon,
     .reveal,
     .label,
-    .count {
+    .front .text {
       transition: none;
     }
   }

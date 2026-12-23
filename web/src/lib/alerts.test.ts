@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   alertGauge,
+  alertValue,
   alertQuantity,
   dangersOf,
   familyKpi,
   frontAlert,
-  levelCounts,
   levelOf,
   spotAlerts,
   stationAlerts,
@@ -21,7 +21,6 @@ const family = (id: string, kpi: string, warning: number, danger: number): Alert
   kpi,
   icon: id,
   name: text(id),
-  short: text(id.slice(0, 5)),
   warning,
   danger,
   say,
@@ -146,7 +145,6 @@ describe('the Spot page', () => {
   it('gives each card its dangers only', () => {
     expect(dangersOf(summary, 'a').map((f) => f.id)).toEqual(['avalanche', 'wind']);
     expect(dangersOf(summary, 'b').map((f) => f.id)).toEqual(['cold']);
-    expect(levelCounts(summary)).toEqual([0, 0, 4]);
   });
 });
 
@@ -155,6 +153,7 @@ describe('a station page', () => {
     const alerts = stationAlerts(FAMILIES, KPIS, payload, D, MORNING, ['c']);
     expect(alerts.map((a) => a.level)).toEqual([0, 0, 0, 2]);
     expect(alerts[0]?.alert?.quantity).toBe(2);
+    expect(alertValue(alerts[0]!.alert!, 'fr')).toBe('2/5');
     expect(alerts[0]?.alert?.via).toBeUndefined();
   });
 
@@ -163,6 +162,21 @@ describe('a station page', () => {
     const avalanche = alerts[0]?.alert;
     expect([avalanche?.level, avalanche?.via]).toEqual([1, 'b']);
     expect(alerts[3]?.alert?.via).toBe('c');
+  });
+
+  it('counts the stations of a ski area concerned, none for one resort', () => {
+    const area = stationAlerts(FAMILIES, KPIS, payload, D, MORNING, ['b', 'c']);
+    expect(area.map((a) => a.rows?.map((r) => [r.item.stationId, r.level]))).toEqual([
+      [['b', 1]],
+      [['b', 1]],
+      [['b', 2]],
+      [
+        ['c', 2],
+        ['b', 1],
+      ],
+    ]);
+    const one = stationAlerts(FAMILIES, KPIS, payload, D, MORNING, ['c']);
+    expect(one.map((a) => a.rows)).toEqual([undefined, undefined, undefined, undefined]);
   });
 
   it('has no alert without data', () => {

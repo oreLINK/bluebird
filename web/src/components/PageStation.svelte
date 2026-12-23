@@ -11,10 +11,11 @@
   the page, its short name large and centred, its flag(s) (its country,
   then `countries` of a cross-border area) and one line with its massif
   (first, on the left) and its base and summit elevations as two arrows.
-  Under the photo, the alerts (lib/alerts.ts): a heading, the day toggle
-  (PickerDay.svelte: it moves the squares and every tile to that day) and
-  the five squares (AlertSquares.svelte; a ski area takes the worst of its
-  stations); a tap opens the alerts window (`onalerts`, drawn by App).
+  Under the photo, the alerts (lib/alerts.ts), with no heading: the day
+  toggle (PickerDay.svelte: it moves the capsule and every tile to that
+  day), then the alert capsule (AlertCapsule.svelte: the raised families in front in
+  turn with their name; a ski area takes the worst of its stations, the
+  number of its stations concerned in the corner, as on the Spot page); a tap opens the alerts window (`onalerts`, drawn by App).
   Then its `solo` tiles (TileSolo.svelte, order in
   `station` of config/layout.yaml), each swiped through its own periods; a
   tap opens the expanded tile, drawn by App.svelte above the inert page.
@@ -32,7 +33,7 @@
   import type { FamilyAlert } from '../lib/alerts';
   import type { SpotDay } from '../lib/spot';
   import type { SoloTile } from '../lib/stationPage';
-  import AlertSquares from '../tiles/alerts/AlertSquares.svelte';
+  import AlertCapsule from '../tiles/alerts/AlertCapsule.svelte';
   import PickerDay from './PickerDay.svelte';
   import TileSkeleton from '../tiles/parts/TileSkeleton.svelte';
   import TileSolo from '../tiles/solo/TileSolo.svelte';
@@ -73,7 +74,7 @@
     /** Its ski day: every tile shows it. */
     skiDay?: string;
     ondaychange?: (day: SpotDay) => void;
-    /** A square tapped: the alerts window on that family, grown from the square. */
+    /** A round of the capsule tapped: the alerts window on that family, grown from it. */
     onalerts?: (familyId: string, from: DOMRect) => void;
     onretry: () => void;
     onopen: (tile: number, panel: number, from: DOMRect) => void;
@@ -171,13 +172,12 @@
 </header>
 
 {#if alerts.length > 0 && status === 'ready'}
-  <section class="container alerts" aria-labelledby="{uid}-alerts">
-    <div class="alerts-head">
-      <h2 class="alerts-title" id="{uid}-alerts">{i18n.t('alerts.title')}</h2>
-      {#if ondaychange}<PickerDay value={day} available={days} onchange={ondaychange} />{/if}
-    </div>
-    <AlertSquares
-      items={alerts.map((a) => ({ family: a.family, level: a.level }))}
+  <section class="container alerts" aria-label={i18n.t('alerts.title')}>
+    {#if ondaychange}
+      <div class="alerts-day"><PickerDay value={day} available={days} onchange={ondaychange} /></div>
+    {/if}
+    <AlertCapsule
+      items={alerts.map((a) => ({ family: a.family, level: a.level, count: a.rows?.length }))}
       label={i18n.t('alerts.title')}
       onopen={(familyId, from) => onalerts?.(familyId, from)}
     />
@@ -228,23 +228,14 @@
 <style>
   .alerts {
     display: grid;
+    /* The capsule never widens the column past the screen. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     margin: 6px auto 14px;
   }
 
-  .alerts-head {
+  .alerts-day {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .alerts-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 1.0625rem;
-    font-weight: var(--display-weight);
-    letter-spacing: var(--display-tracking);
   }
 
   .hero {

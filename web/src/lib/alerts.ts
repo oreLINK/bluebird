@@ -1,5 +1,5 @@
 /**
- * Alerts (pure, tested): the five squares of the Spot and station pages
+ * Alerts (pure, tested): the alert capsule of the Spot and station pages
  * (config/layout.yaml `alerts`, README.md "Alerts").
  *
  * A family reads the whole-day period (`day`) of one live KPI on the chosen
@@ -11,12 +11,13 @@
  *
  * The Spot page lists the resorts within reach (one row per station, like
  * its cards); a station page takes its resort, a ski area the worst of its
- * stations (`via`, "par La Mongie").
+ * stations (`via`, "par La Mongie") and lists its stations concerned (`rows`).
  */
 import type { MassifDaily } from './data';
 import type { Kpi } from './generated/kpis';
 import type { AlertFamily } from './generated/layout';
-import { type LiveView, type RankItem, displayOf, liveView, scaleMax } from './kpiView';
+import type { Locale } from './i18n/core';
+import { type LiveView, type RankItem, displayOf, itemLabel, liveView, scaleMax } from './kpiView';
 import { daySlot } from './spot';
 
 /** 0 no alert (green), 1 warning (yellow), 2 danger (red). */
@@ -56,6 +57,8 @@ export interface FamilyAlert {
   kpi?: Kpi;
   level: AlertLevel;
   alert: StationAlert | null;
+  /** A ski area: its stations at a warning or a danger, worst first. */
+  rows?: StationAlert[];
 }
 
 const round = (value: number, decimals: number) => Number(value.toFixed(decimals));
@@ -135,7 +138,8 @@ export function spotAlerts(
 
 /**
  * Every family for one resort, or a ski area (`stationIds` = its stations:
- * the worst one stands for it, `via`).
+ * the worst one stands for it, `via`; `rows` are those at a warning or a
+ * danger, the badge of its capsule and the rows of its alerts window).
  */
 export function stationAlerts(
   families: readonly AlertFamily[],
@@ -150,9 +154,11 @@ export function stationAlerts(
     const view = kpi ? familyView(kpi, payload, skiDay, now, stationIds) : null;
     const known = view?.items.filter((i) => Number.isFinite(i.value)) ?? [];
     if (!kpi || !view || known.length === 0) return { family, kpi, level: 0, alert: null };
-    const alert = known.map((item) => alertOf(family, kpi, view, item)).sort(worse)[0]!;
-    const withVia = stationIds.length > 1 ? { ...alert, via: alert.item.stationId } : alert;
-    return { family, kpi, level: alert.level, alert: withVia };
+    const all = known.map((item) => alertOf(family, kpi, view, item)).sort(worse);
+    const alert = all[0]!;
+    if (stationIds.length < 2) return { family, kpi, level: alert.level, alert };
+    const rows = all.filter((a) => a.level > 0);
+    return { family, kpi, level: alert.level, alert: { ...alert, via: alert.item.stationId }, rows };
   });
 }
 
@@ -161,13 +167,6 @@ export function dangersOf(summary: readonly FamilyAlerts[], stationId: string): 
   return summary
     .filter((f) => f.rows.some((r) => r.level === 2 && r.item.stationId === stationId))
     .map((f) => f.family);
-}
-
-/** How many families are at each level: [none, warning, danger]. */
-export function levelCounts(levels: readonly { level: AlertLevel }[]): [number, number, number] {
-  const counts: [number, number, number] = [0, 0, 0];
-  for (const { level } of levels) counts[level] += 1;
-  return counts;
 }
 
 /** How long each raised family stays in front in the Spot page's capsule. */
@@ -273,3 +272,10 @@ export function alertGauge(alert: Pick<StationAlert, 'family' | 'kpi' | 'quantit
 /** The top of a scale ("/ 5"), for its values. */
 export const alertScaleMax = (kpi: Kpi): number | undefined =>
   displayOf(kpi).kind === 'scale' ? scaleMax(displayOf(kpi)) : undefined;
+
+/** The value of a resort's alert as its tile writes it: "4/5", "48 km/h", "Oui", "62 %", "−22 °C". */
+export function alertValue(alert: Pick<StationAlert, 'kpi' | 'view' | 'item'>, locale: Locale): string {
+  const label = itemLabel(alert.view, alert.item, locale);
+  const max = alertScaleMax(alert.kpi);
+  return max ? `${label}/${max}` : label;
+}

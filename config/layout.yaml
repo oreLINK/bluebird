@@ -214,7 +214,7 @@ spot:
       title: { fr: Grand beau, en: Blue skies, es: Cielo despejado }
       subtitle: { fr: Heures de grand soleil, en: Hours of full sun, es: Horas de pleno sol }
 
-# Alerts (README.md "Alerts"): five squares on the Spot page (the resorts
+# Alerts (README.md "Alerts"): a capsule of five icons on the Spot page (the resorts
 # within reach) and on every station page (that resort, or the worst station
 # of a ski area), for the day chosen (today or tomorrow). Each family reads
 # the whole-day period (`day`) of one live KPI and compares what its tile
@@ -222,15 +222,14 @@ spot:
 # shown), the probability (0..1) of a `percent` or `levels` display.
 #   warning   yellow from this quantity; danger: red from this one. `danger`
 #             below `warning` means the lower the worse (the cold).
-#   A danger of low reliability is shown as a warning. No alert: green.
-#   short     under the icon, 6 characters at most (Sora 700, 11 px).
+#   A danger of low reliability is shown as a warning. No alert: the icon
+#             alone, grey. `name` follows the icon of a raised family in front.
 alerts:
   families:
     - id: avalanche
       kpi: avalanche_risk
       icon: avalanche
       name: { fr: Avalanche, en: Avalanche, es: Avalancha }
-      short: { fr: Aval., en: Aval., es: Aludes }
       warning: 3                # marqué
       danger: 4                 # fort, très fort
       say:
@@ -241,7 +240,6 @@ alerts:
       kpi: lift_wind_chance
       icon: wind
       name: { fr: Vent, en: Wind, es: Viento }
-      short: { fr: Vent, en: Wind, es: Viento }
       warning: 45               # km/h at the top, median of the day's strongest hour
       danger: 70
       say:
@@ -252,7 +250,6 @@ alerts:
       kpi: chains_chance
       icon: car
       name: { fr: Accès, en: Access, es: Acceso }
-      short: { fr: Accès, en: Access, es: Acceso }
       warning: 0.25             # chains "Possible"
       danger: 0.6               # chains "Oui"
       say:
@@ -263,7 +260,6 @@ alerts:
       kpi: whiteout_chance
       icon: fog
       name: { fr: Visibilité, en: Visibility, es: Visibilidad }
-      short: { fr: Visib., en: Visib., es: Visib. }
       warning: 0.5
       danger: 0.75
       say:
@@ -274,7 +270,6 @@ alerts:
       kpi: wind_chill_chance
       icon: thermometer
       name: { fr: Froid, en: Cold, es: Frío }
-      short: { fr: Froid, en: Cold, es: Frío }
       warning: -15              # °C felt, the lower the worse
       danger: -28
       say:

@@ -1302,8 +1302,7 @@ by `components/PageSpot.svelte`:
 Five alert families, configured in `config/layout.yaml` `alerts` (`Alerts`,
 `AlertFamily` in `config.py`, checked by `_alert_errors`: one live KPI with
 a `day` period per family, thresholds that are steps of a `scale`, in
-(0, 1] for a `percent` or `levels` display; `short` names of 6 characters at
-most), computed by `src/lib/alerts.ts` (pure, tested in `alerts.test.ts`):
+(0, 1] for a `percent` or `levels` display), computed by `src/lib/alerts.ts` (pure, tested in `alerts.test.ts`):
 
 | Family | KPI | Warning (yellow) | Danger (red) |
 |---|---|---|---|
@@ -1318,28 +1317,41 @@ most), computed by `src/lib/alerts.ts` (pure, tested in `alerts.test.ts`):
   chosen day. Low reliability turns a danger into a warning (`lowered`).
   Wind slab does not count; the avalanche alerts use the alert colours,
   not the bulletin's.
-- **Spot page**: no heading; one Liquid Glass capsule aligned left
-  (`tiles/alerts/AlertCapsule.svelte`) over the candidates within reach
-  (`spotAlerts`): a round per family, in yellow or red with a count of
-  resorts concerned, the icon alone in `--ink-faint` with no alert. The
-  raised families come in front in turn (`frontAlert`, `ALERT_FRONT_MS` =
-  5 s each, in a loop): the round widens over 0.9 s (a grid column from
-  `0fr` to `1fr`) to show the full name and the count, a 2 px line fills
-  under it for the 5 s, the count badge hides meanwhile. The loop runs only
-  on screen (`IntersectionObserver`) and with two raised families or more;
-  with reduced motion the first one stays in front, still. Danger icons on
+- **The capsule** (`tiles/alerts/AlertCapsule.svelte`), on the Spot page
+  and the station page, no heading on either: one Liquid Glass capsule
+  aligned left, a round per family, in yellow or red, the icon alone in
+  `--ink-faint` with no alert. The raised families come in front in turn
+  (`frontAlert`, `ALERT_FRONT_MS` = 5 s each, in a loop): the round widens
+  over 0.9 s (a grid column from `0fr` to `1fr`) to show the full name
+  alone, a 2 px line fills under it for the 5 s. Over several resorts (the
+  Spot page, a ski area) each raised round has the count of resorts
+  concerned as a badge in its corner, kept while in front. The loop runs
+  only on screen (`IntersectionObserver`) and with two raised families or
+  more; with reduced motion the first one stays in front, still. Items are
+  `{family, level, count?}`. It never leaves its box: below 390 px the
+  rounds, gaps and text tighten (the longest name, "Visibilidad", fits at
+  320 px), and the family in front is the only item that shrinks, its text ending with an ellipsis once it has widened
+  (`text-overflow` switched after `--capsule-move`, `allow-discrete`); its
+  parent grid has a `minmax(0, 1fr)` column.
+- **Spot page**: over the candidates within reach (`spotAlerts`), the
+  badge = the number of resorts concerned (`rows.length`). Danger icons on
   the cards (`AlertIcons.svelte`, `dangersOf`).
-- **Station page**: an "Alertes" heading with the day toggle, then five
-  squares (`tiles/alerts/AlertSquares.svelte`, green "Aucune alerte",
-  yellow, red) of the resort (`stationAlerts`; a ski area takes its worst
-  station, "par La Mongie").
-- A tap opens `tiles/alerts/AlertsExpanded.svelte` (in `TileExpanded`).
-  Spot page: the tapped family alone, its name as the heading, no summary;
-  its card at any level with its sentence and the resorts concerned (a row
-  opens the station page and outlines that family's tile), "Aucune station
-  concernée" with no alert. Station page: a summary, one card per raised
-  family (gauge `alertGauge`, thresholds, low-reliability note, "Aller à
-  la tuile": App's `spotlight` with `{solo: kpi}`), then the calm ones.
+- **Station page**: under the hero, the day toggle, then the capsule of
+  the resort (`stationAlerts`), no badge. A ski area takes its worst
+  station for the level, and its badge is the number of its stations at
+  a warning or a danger (`rows` of its `FamilyAlert`), as on the Spot page.
+- A tap opens `tiles/alerts/AlertsExpanded.svelte` (in `TileExpanded`)
+  on the tapped family alone, its name as the heading, the time badge and
+  the place under it. Spot page: one card at any level with its sentence
+  and the resorts concerned (a row opens the station page and outlines
+  that family's tile), "Aucune station concernée" with no alert. Station
+  page: one card with the value, the level, the sentence, then when the
+  KPI has a value the gauge (`alertGauge`), thresholds, low-reliability
+  note and "Aller à la tuile" (App's `spotlight` with `{solo: kpi}`). A
+  ski area page reads like the Spot page: the number of its stations
+  concerned and their rows (each with its value, opening that station's
+  page on the family's tile, `goToAlert`), then "Aller à la tuile" for the
+  area's tile; never the worst station alone.
 - No alerts on the KPI view.
 - Tokens `--alert-{none,warning,danger}-{bg,ink}` (`tokens.css`), set by
   `[data-alert]` (`base.css`).

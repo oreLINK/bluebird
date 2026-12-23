@@ -1452,10 +1452,6 @@ class SpotPage(StrictModel):
         return self
 
 
-ALERT_SHORT_MAX_CHARS = 6
-"""Longest short name of an alert family: it sits under the icon of a square."""
-
-
 class AlertTexts(StrictModel):
     """The sentence of an alert family at each level, in every language."""
 
@@ -1476,24 +1472,12 @@ class AlertFamily(StrictModel):
     id: Slug
     kpi: Slug
     icon: str = Field(min_length=1, description="Icon name (web/src/components/Icon.svelte).")
-    name: Localized = Field(description="Full name: the alerts window and the accessible labels.")
-    short: Localized = Field(
-        description=f"Name under the icon of a square, {ALERT_SHORT_MAX_CHARS} characters at most."
+    name: Localized = Field(
+        description="Full name: the alert capsule, the alerts window and the accessible labels."
     )
     warning: float = Field(description="Yellow from this quantity (included).")
     danger: float = Field(description="Red from this quantity (included).")
     say: AlertTexts
-
-    @field_validator("short")
-    @classmethod
-    def _short(cls, value: Localized) -> Localized:
-        for lang, text in value.model_dump().items():
-            if len(text) > ALERT_SHORT_MAX_CHARS:
-                raise ValueError(
-                    f"short name '{text}' ({lang}) is longer than "
-                    f"{ALERT_SHORT_MAX_CHARS} characters"
-                )
-        return value
 
     @model_validator(mode="after")
     def _thresholds(self) -> AlertFamily:
@@ -1503,7 +1487,7 @@ class AlertFamily(StrictModel):
 
 
 class Alerts(StrictModel):
-    """The alert squares of the Spot and station pages (README.md "Alerts")."""
+    """The alert capsule of the Spot and station pages (README.md "Alerts")."""
 
     families: list[AlertFamily] = Field(min_length=1, max_length=6)
 

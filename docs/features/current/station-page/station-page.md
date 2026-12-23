@@ -22,7 +22,7 @@ value band and an animated scene.
 
 | Top of the page (fr, light) | Solo tiles (en, dark) |
 |---|---|
-| <img src="screenshots/station-top-light-fr.jpg" width="260" alt="Cauterets page: photo under the logo, the name with a star, Pyrénées 1850 m to 2415 m, the photo credit, the alert squares and the Millésime solo tile"> | <img src="screenshots/station-tiles-dark-en.jpg" width="260" alt="Solo tiles in English: Avalanche danger 4/5 high in red, Snow at the base 70 cm with a snow stake, Snow at the top 140 cm"> |
+| <img src="screenshots/station-top-light-fr.jpg" width="260" alt="Cauterets page: photo under the logo, the name with a star, Pyrénées 1850 m to 2415 m, the photo credit, the day toggle, the alert capsule with Avalanche in front and the Millésime solo tile"> | <img src="screenshots/station-tiles-dark-en.jpg" width="260" alt="Solo tiles in English: Avalanche danger 4/5 high in red, Snow at the base 70 cm with a snow stake, Snow at the top 140 cm"> |
 
 1. **Hero**: a photo of the resort running up under the logo and fading
    into the page, the short name, flags, the favourite star, one line with
@@ -82,6 +82,7 @@ cd ../pipeline && uv run bluebird validate     # verdict lengths, tile scopes
 | 2026-12-20 | The Millésime solo tile first (PR #32) |
 | 2026-12-21 | Ski area pages (PR #35) |
 | 2026-12-22 | Alerts, favourite star, thirteen painted scenes |
+| 2026-12-23 | Alerts as the animated capsule of the Spot page, no heading |
 
 ## Limits and next
 

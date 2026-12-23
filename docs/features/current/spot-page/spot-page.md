@@ -29,14 +29,15 @@ screen. The rules that apply everywhere are in
 
 | Top of the page (fr, light) | Rows of cards (en, dark) | Starting point menu (fr, light) |
 |---|---|---|
-| <img src="screenshots/spot-light-fr.jpg" width="240" alt="Spot page: the logo, the pill Toulouse ≤ 3 h and the day toggle, the alert capsule (Avalanche widened with its name and 12), then the spot of the day Porté 89/100 premier cru with its chips and Voir la station"> | <img src="screenshots/spot-rows-dark-en.jpg" width="240" alt="Rows Best resorts and Closest with photo cards: rank, drive time, name, rating, medal and sentence"> | <img src="screenshots/spot-reach-light-fr.jpg" width="240" alt="Glass menu under the pill: Autour de moi, then the cities, Toulouse checked"> |
+| <img src="screenshots/spot-light-fr.jpg" width="240" alt="Spot page: the logo, the pill Toulouse ≤ 3 h and the day toggle, the alert capsule (Avalanche widened with its name, 12 in its corner), then the spot of the day Porté 89/100 premier cru with its chips and Voir la station"> | <img src="screenshots/spot-rows-dark-en.jpg" width="240" alt="Rows Best resorts and Closest with photo cards: rank, drive time, name, rating, medal and sentence"> | <img src="screenshots/spot-reach-light-fr.jpg" width="240" alt="Glass menu under the pill: Autour de moi, then the cities, Toulouse checked"> |
 
 1. **Controls**: one glass pill "Toulouse · ≤ 3 h" opens a menu with the
    starting point ("Autour de moi" first, then the cities), a grid of
    longest drives (1 h to 8 h) and "Voir N stations"; beside it, the
    [day toggle](../day-toggle/day-toggle.md).
 2. **Alerts**: no heading, a capsule of icons for the resorts within
-   reach, the raised alerts taking turns to show their name and count
+   reach, the raised alerts taking turns to show their name, the count in
+   a badge in the corner
    ([Alerts](../alerts/alerts.md)).
 3. **Ton spot du jour**: the best Millésime once the drive is counted, its
    value and medal, its sentence, chips (fresh snow, sunshine, drive time),
@@ -126,6 +127,7 @@ npm run dev        # then open http://localhost:5173/
 | 2026-12-21 | One glass pill with the starting point and the longest drive (PR #36) |
 | 2026-12-22 | Alert squares, favourites row, day toggle (PR #39) |
 | 2026-12-23 | Alerts as a capsule of icons taking turns, no heading; a tap shows that alert alone |
+| 2026-12-23 | The count stays in the corner of the alert in front; the capsule fits narrow phones |
 
 ## Limits and next
 

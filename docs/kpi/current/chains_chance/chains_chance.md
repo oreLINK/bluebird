@@ -89,7 +89,7 @@ The solo tile (values forced band by band over the demo payload, Cauterets, 390 
 
 ## Alerts
 
-Family **Access** of `alerts` in `config/layout.yaml` (README.md "Alerts"): warning (yellow) from 25 %, danger (red) from 60 %, on the whole-day period of the day chosen; low reliability lowers a danger to a warning. Shown as squares on the Spot page and the station page (`lib/alerts.ts`); "Aller à la tuile" leads to this KPI's solo tile.
+Family **Access** of `alerts` in `config/layout.yaml` (README.md "Alerts"): warning (yellow) from 25 %, danger (red) from 60 %, on the whole-day period of the day chosen; low reliability lowers a danger to a warning. Shown in the alert capsule of the Spot page and the station page (`lib/alerts.ts`); "Aller à la tuile" leads to this KPI's solo tile.
 
 ## Limits
 

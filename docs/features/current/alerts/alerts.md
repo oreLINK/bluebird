@@ -5,8 +5,9 @@
 Five alert families (avalanche, wind, access, visibility, cold), each read
 from one live indicator with a warning and a danger threshold. They show as
 a capsule of icons on the Spot page (for the resorts within reach; the
-alerts take turns showing their name and count) and as coloured squares on
-the station page (for the resort), and open an expanded view on tap.
+alerts take turns showing their name, the count in a badge) and on the station page
+(the same capsule; a ski area also counts its stations concerned), and
+open an expanded view of the tapped family on tap.
 
 ## At a glance
 
@@ -15,30 +16,40 @@ the station page (for the resort), and open an expanded view on tap.
 | Where | Spot page (resorts within reach), station page (one resort or ski area) |
 | Configuration | `alerts` of `config/layout.yaml` (`Alerts`, `AlertFamily`, `_alert_errors` in `config.py`) |
 | Logic | `web/src/lib/alerts.ts` (pure, tested) |
-| Components | `tiles/alerts/AlertCapsule.svelte` (Spot), `AlertSquares.svelte` (station), `AlertIcons.svelte`, `AlertsExpanded.svelte` |
+| Components | `tiles/alerts/AlertCapsule.svelte` (Spot and station), `AlertIcons.svelte`, `AlertsExpanded.svelte` |
 | Data | the live KPIs of the payload, whole-day period of the chosen day |
 | Stored / sent | nothing |
 | Tests | `web/src/lib/alerts.test.ts` |
 
 ## What the visitor sees
 
-| Spot page capsule (fr, light) | Expanded alert, Spot page (fr, light) | Station page squares (fr, dark) |
+| Spot page capsule (fr, light) | Expanded alert, Spot page (fr, light) | Station page capsule (fr, dark) |
 |---|---|---|
-| <img src="screenshots/alerts-capsule-light-fr.jpg" width="260" alt="Top of the Spot page: the capsule of five icons aligned left, Avalanche widened in red with its name and 12, a thin line under it, access red with 19 in its corner, wind, visibility and cold grey"> | <img src="screenshots/alerts-expanded-light-fr.jpg" width="260" alt="Expanded view Avalanche: today, resorts within 3 h of Toulouse, one card 12 stations concernées with Danger, the advice and the list of resorts at level 4 or 3"> | <img src="screenshots/alerts-station-dark-fr.jpg" width="260" alt="Station page of Cauterets: the Alertes heading with the day toggle, five squares, avalanche and access in red"> |
+| <img src="screenshots/alerts-capsule-light-fr.jpg" width="260" alt="Top of the Spot page: the capsule of five icons aligned left, Avalanche widened in red with its name and 12 in its corner, a thin line under it, access red with 19 in its corner, wind, visibility and cold grey"> | <img src="screenshots/alerts-expanded-light-fr.jpg" width="260" alt="Expanded view Avalanche: today, resorts within 3 h of Toulouse, one card 12 stations concernées with Danger, the advice and the list of resorts at level 4 or 3"> | <img src="screenshots/alerts-station-dark-fr.jpg" width="260" alt="Station page of Cauterets: under the photo the day toggle, then the capsule, Avalanche widened in red with its name and a thin line under it, access red, wind, visibility and cold grey"> |
+
+| Expanded alert, station page (fr, light) | Expanded alert, ski area page (fr, light) |
+|---|---|
+| <img src="screenshots/alerts-station-expanded-light-fr.jpg" width="260" alt="Expanded view Avalanche of Cauterets: today, one card 4/5 with Danger, the advice, the gauge 1 to 5 marked at 4 and Aller à la tuile Risque d'avalanche"> | <img src="screenshots/alerts-area-expanded-light-fr.jpg" width="260" alt="Expanded view Avalanche of Grand Tourmalet: today, one card 2 stations concernées with Danger, the advice, the rows Barèges 4/5 and La Mongie 4/5, then Aller à la tuile Risque d'avalanche"> |
 
 - Spot page, no heading: a glass capsule aligned left, one icon per
   family, a round in yellow (warning) or red (danger) with the number of
   resorts concerned, grey with no alert. The raised families take turns
-  every 5 s: the round slowly widens to the full name and count
-  ("Avalanche · 12"), a thin line fills under it, then it folds back as the
+  every 5 s: the round slowly widens to the full name ("Avalanche"), the
+  count staying in its corner, a thin line fills under it, then it folds back as the
   next opens; still with reduced motion.
-- Station page: five squares, green "no alert", yellow or red.
+- Station page, no heading: the day toggle, then the same capsule for the
+  resort, names only, no count. A ski area page has the capsule of the
+  Spot page: its worst station sets the level, the number of its stations
+  concerned is in the corner.
 - Danger icons on the Spot cards.
-- A tap opens the expanded view. Spot page: that family alone (its name as
-  the heading, its advice, the resorts concerned; a row opens the station
-  page and outlines that family's tile). Station page: a summary, one card
-  per family (gauge, thresholds, low-reliability note, "Aller à la
-  tuile").
+- A tap opens the expanded view of that family alone (its name as the
+  heading, the day and the place under it). Spot page: its advice and the
+  resorts concerned; a row opens the station page and outlines that
+  family's tile. Station page: the value, the level, the advice, then the
+  gauge with its thresholds, the low-reliability note and "Aller à la
+  tuile". Ski area page: as on the Spot page, the number of its stations
+  concerned and each of them with its value (a row opens that station's
+  page on the family's tile), then "Aller à la tuile".
 
 ## How it works
 
@@ -50,7 +61,7 @@ flowchart LR
   L --> S["spotAlerts<br>candidates, worst first"]
   L --> T["stationAlerts<br>a ski area = worst station"]
   S --> V["AlertCapsule<br>frontAlert, 5 s each"] --> X["AlertsExpanded"]
-  T --> W["AlertSquares"] --> X
+  T --> W["AlertCapsule<br>a ski area: its stations concerned"] --> X
 ```
 
 | Family | KPI | Warning | Danger |
@@ -66,22 +77,26 @@ flowchart LR
 2. `levelOf` compares it with the family's thresholds; **low reliability
    lowers a danger to a warning**.
 3. Spot page: `spotAlerts` over the candidates within reach, worst first,
-   with counts (`levelCounts`); station page: `stationAlerts` (a ski area
-   takes its worst station, "par La Mongie").
-4. Spot page: `AlertCapsule` puts the raised families in front in turn
+   the count of resorts in a badge; station page: `stationAlerts` (a ski
+   area takes its worst station for the level and lists its stations
+   concerned, `rows`); the window writes the values as the tile does
+   (`alertValue`).
+4. `AlertCapsule` puts the raised families in front in turn
    (`frontAlert`, `ALERT_FRONT_MS`), only on screen and with two raised
    families or more.
-5. `AlertsExpanded` opens in `TileExpanded`; from the Spot page on the
-   tapped family alone, a row leading to the station page (`ongo`); from
-   the station page with every family, "Aller à la tuile" outlining the
-   solo tile (App `goToAlert`, spotlight `{solo}`).
+5. `AlertsExpanded` opens in `TileExpanded` on the tapped family alone;
+   from the Spot page or a ski area page a row leads to the station page
+   (`ongo`, App `goToAlert`); from a station or ski area page "Aller à la
+   tuile" outlines the solo tile (spotlight `{solo}`).
 
 ## Rules to keep
 
 - Thresholds live in `config/layout.yaml`, never as constants in code.
+- The capsule never leaves the screen: tighter below 390 px, the family in
+  front shrinks last with an ellipsis; check the longest name in
+  the three languages at 360 px after any change to its text.
 - One live KPI with a `day` period per family; thresholds are steps of a
   `scale`, or in (0, 1] for `percent` / `levels` (validated).
-- `short` names of 6 characters at most (validated).
 - No alerts on the KPI view.
 - The capsule's loop never runs off screen or with reduced motion; its
   timing is `ALERT_FRONT_MS`, never a second constant in CSS (`--front-ms`).
@@ -93,7 +108,7 @@ flowchart LR
 |---|---|
 | KPI without value (out of season, source down) | the family shows no alert for that resort |
 | Danger with low reliability | shown as a warning |
-| Ski area | its worst station, named |
+| Ski area | its worst station sets the level; the badge and the window count and list its stations concerned |
 
 ## Run and test
 
@@ -114,8 +129,8 @@ cd web && npx vitest run src/lib/alerts.test.ts
 | Part | File |
 |---|---|
 | Config model | `config.py` (`Alerts`, `AlertFamily`, `_alert_errors`) |
-| Logic | `web/src/lib/alerts.ts` (`alertQuantity`, `levelOf`, `spotAlerts`, `stationAlerts`, `dangersOf`, `levelCounts`, `frontAlert`, `ALERT_FRONT_MS`, `alertGauge`) |
-| Components | `web/src/tiles/alerts/AlertCapsule.svelte`, `AlertSquares.svelte`, `AlertIcons.svelte`, `AlertsExpanded.svelte` |
+| Logic | `web/src/lib/alerts.ts` (`alertQuantity`, `levelOf`, `spotAlerts`, `stationAlerts`, `dangersOf`, `alertValue`, `frontAlert`, `ALERT_FRONT_MS`, `alertGauge`) |
+| Components | `web/src/tiles/alerts/AlertCapsule.svelte`, `AlertIcons.svelte`, `AlertsExpanded.svelte` |
 | Hosts | `PageSpot.svelte`, `PageStation.svelte`, `App.svelte` (`goToAlert`) |
 | Tokens | `--alert-*` (`tokens.css`, `base.css`) |
 | Docs | README.md "Alerts", PROJECT.md "Alerts" |

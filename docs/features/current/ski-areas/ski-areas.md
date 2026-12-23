@@ -21,15 +21,18 @@ its own page, its resorts under it.
 
 | The Grand Tourmalet page (fr, light) |
 |---|
-| <img src="screenshots/area-page-light-fr.jpg" width="260" alt="Grand Tourmalet page: photo, name, Pyrénées 1400 m to 2500 m, the alert squares, two station cards La Mongie and Barèges, then the Millésime solo tile"> |
+| <img src="screenshots/area-page-light-fr.jpg" width="260" alt="Grand Tourmalet page: photo, name, Pyrénées 1400 m to 2500 m, the day toggle and the alert capsule (Avalanche in front, 2 in its corner and in the access round), two station cards La Mongie and Barèges, then the Millésime solo tile"> |
 
 - **Rankings**: one row for the area at the place of the station picked by
   the KPI's `domain`, "par La Mongie" under its name, a round button that
   unfolds its stations as rows without rank.
 - **Area page**: the station page of the area as one place (its name, the
   lowest base and the highest summit of its resorts, a photo of one of
-  them), a row of station cards, then the solo tiles with the deduced
-  values (rank and count among the places of the massif).
+  them), the alert capsule of the Spot page (its worst station sets each
+  level, the number of its stations concerned in the corner:
+  `rows` of `stationAlerts`; a tap lists them with their values), a row of station cards, then the solo
+  tiles with the deduced values (rank and count among the places of the
+  massif).
 - **Station of an area**: its canonical address is under the area; the
   hero's massif line links to the area's page.
 

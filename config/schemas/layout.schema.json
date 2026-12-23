@@ -24,11 +24,7 @@
         },
         "name": {
           "$ref": "#/$defs/Localized",
-          "description": "Full name: the alerts window and the accessible labels."
-        },
-        "short": {
-          "$ref": "#/$defs/Localized",
-          "description": "Name under the icon of a square, 6 characters at most."
+          "description": "Full name: the alert capsule, the alerts window and the accessible labels."
         },
         "warning": {
           "description": "Yellow from this quantity (included).",
@@ -49,7 +45,6 @@
         "kpi",
         "icon",
         "name",
-        "short",
         "warning",
         "danger",
         "say"
@@ -81,7 +76,7 @@
     },
     "Alerts": {
       "additionalProperties": false,
-      "description": "The alert squares of the Spot and station pages (README.md \"Alerts\").",
+      "description": "The alert capsule of the Spot and station pages (README.md \"Alerts\").",
       "properties": {
         "families": {
           "items": {
