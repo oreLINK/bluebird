@@ -26,10 +26,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: main
-      - uses: astral-sh/setup-uv@v6
+          # No token on disk while the pipeline runs: the last step gives
+          # git the token (gh auth setup-git) just to push its branch.
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           enable-cache: true
       - name: Use a storage folder outside the checkout
@@ -45,7 +48,7 @@ jobs:
           uv run bluebird reference "${args[@]}"
       - name: Keep the raw responses for 7 days
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: reference-bronze-${{ github.run_id }}
           path: ${{ env.BLUEBIRD_DATA_DIR }}/bronze
@@ -62,6 +65,7 @@ jobs:
           fi
           branch="reference/refresh-$(date -u +%Y%m%d-%H%M%S)"
           git switch -c "$branch"
+          gh auth setup-git
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit --quiet -m "Refresh reference data"

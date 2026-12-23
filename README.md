@@ -183,7 +183,7 @@ flowchart LR
 | Pipeline | Python 3.12, uv, pydantic, polars, httpx, Parquet (zstd) |
 | Website | Svelte 5 (runes), TypeScript 6, Vite, `@rollup/plugin-yaml`; no UI framework (≈ 32 KB of gzipped JavaScript) |
 | Fonts | Sora (text, titles, values), Barlow Semi Condensed ExtraBold Italic (logo only), OFL, self-hosted with `@fontsource` |
-| Quality | ruff, pytest, svelte-check, Vitest, actionlint |
+| Quality | ruff, pytest, svelte-check, Vitest, actionlint; pip-audit, npm audit and Dependabot for the dependencies |
 | CI/CD | GitHub Actions; site and data published on GitHub Pages (`gh-pages`) |
 
 ## Repository layout
@@ -198,6 +198,7 @@ bluebird/
 ├── CONTEXT.md                 # AI agents: architecture, invariants, recipes, pitfalls
 ├── AGENTS.md                  # AI agents: mandatory rules for every prompt
 ├── TILES.md                   # tile axes with pictures + inventory of every tile
+├── SECURITY.md                # how to report a vulnerability privately, scope, rules
 ├── CLAUDE.md                  # imports AGENTS.md + CONTEXT.md for Claude Code
 ├── docs/tiles/                # render.mjs → mockups of TILES.md (generated SVGs)
 ├── docs/kpi/                  # one page per KPI: current/<id>/ (source to screen, screenshots), future/<id>/ (to come)
@@ -255,14 +256,15 @@ bluebird/
 │   │   ├── components/        # the app around the tiles: App*, Page*, Picker*, ChipBar, AppSeason, Flag, FlagCountry, Icon
 │   │   ├── assets/photos/     # banner photos + credits.yaml (see its README)
 │   │   └── styles/            # tokens.css, base.css
-│   ├── public/                # favicon.svg, apple-touch-icon.png, manifest.webmanifest + icon-*.png; data/diamond/ = demo data for local development only
-│   └── scripts/               # gen-types.mjs, make-apple-icon.sh (+ apple-touch-icon.svg, icon-maskable.svg sources)
+│   ├── public/                # vendor/goatcounter/count.js (self-hosted copy), favicon.svg, apple-touch-icon.png, manifest.webmanifest + icon-*.png; data/diamond/ = demo data for local development only
+│   └── scripts/               # gen-types.mjs, update-goatcounter.sh, make-apple-icon.sh (+ apple-touch-icon.svg, icon-maskable.svg sources)
 ├── scripts/
 │   ├── setup-github.sh        # one-time GitHub setup (run manually)
 │   ├── ci/publish-gh-pages.sh # used by workflows to write gh-pages
 │   └── ci/fetch-gh-pages-data.sh # restores published gold/diamond (read-only)
 └── .github/
     ├── actions/setup-pipeline/ # composite action: uv + pipeline install
+    ├── dependabot.yml         # weekly grouped dependency updates (npm, uv, GitHub Actions)
     └── workflows/             # ci.yml, deploy.yml, refresh.yml, reference.yml, rewind.yml, guard-gh-pages.yml
 ```
 
@@ -1190,6 +1192,39 @@ Every view has a real path, so it can be shared, bookmarked and refreshed:
   keep their own view. The place (`geo`,
   every level) and the filter path (`filter`) have their own preferences.
 
+### Content-Security-Policy
+
+GitHub Pages cannot send HTTP headers, so the built `index.html` (and every
+prerendered copy) carries the policy as a `<meta http-equiv>`, right after
+`<meta charset>`. It is written by the `bluebird-csp` plugin of
+`web/vite.config.ts` with `withCsp` of `web/src/lib/csp.ts` (pure, tested),
+**at build only**: `npm run dev` needs inline scripts and a websocket, so
+`web/index.html` itself has no policy (tested).
+
+| Directive | Value | Why |
+|---|---|---|
+| `default-src` | `'self'` | anything not listed: the site's own files only |
+| `script-src` | `'self'` + the SHA-256 of each inline script | the bundle, `vendor/goatcounter/count.js`, the theme script of `index.html`; no `unsafe-inline`, no `eval` |
+| `style-src` | `'self' 'unsafe-inline'` | Svelte writes `style` attributes in its templates |
+| `img-src` | `'self' data: blob:` + the GoatCounter endpoint | photos; the share image (SVG data URLs, canvas); the counter's image fallback |
+| `font-src` | `'self' data:` | self-hosted fonts |
+| `connect-src` | `'self'` + the GoatCounter endpoint | payloads (`data/diamond/`), `sendBeacon` of the counter |
+| `manifest-src` | `'self'` | the web app manifest |
+| `frame-src`, `object-src` | `'none'` | no iframe, no plugin |
+| `base-uri`, `form-action` | `'self'` | no `<base>` or form sent elsewhere |
+| `upgrade-insecure-requests` | | every request over HTTPS |
+
+The hashes and the endpoint are read from `index.html` itself: editing the
+theme script or the GoatCounter endpoint needs no change here. Adding an
+origin (a script, an API called from the site, an image elsewhere) means a
+new entry in `contentSecurityPolicy` (and the owner's approval for any
+external service, AGENTS.md §4). A `<meta>` policy cannot set
+`frame-ancestors` (other sites may frame the page; the site has no action
+worth hijacking) nor report violations. To check a build:
+`BASE_PATH=/bluebird/ npm run build`, `BASE_PATH=/bluebird/ npx vite
+preview`, then look for `securitypolicyviolation` events in the console
+while using the pages.
+
 ### Spot page
 
 The site's home (`<base>`, tab Spot): the best resorts within reach of a
@@ -1558,9 +1593,18 @@ the data is unavailable.
 - **Audience measurement**: GoatCounter (hosted, free; no cookie, no
   personal data, IP and user agent kept in memory 8 h at most to count a
   visit once; only hourly and daily totals stored), approved by the owner
-  on 2026-12-22. `index.html` loads `https://gc.zgo.at/count.js` with the
-  site's endpoint (`data-goatcounter`) and `no_onload`: the site counts
-  its own views, since the address changes without a reload.
+  on 2026-12-22. `index.html` loads a **self-hosted copy** of GoatCounter's
+  `count.js` (`public/vendor/goatcounter/count.js`, ISC licence, kept byte
+  for byte: `analytics.test.ts` checks its SHA-384, its licence header and
+  that it sends the screen width only) with the site's endpoint
+  (`data-goatcounter`) and `no_onload`: the site counts its own views,
+  since the address changes without a reload. No script from another
+  origin runs on the site (also tested); only the counting request goes to
+  goatcounter.com. To update the copy: `web/scripts/update-goatcounter.sh`,
+  read the diff (what does it send now? the privacy page must still say
+  it), then paste the printed hash and date into `analytics.test.ts`.
+  The versioned `count.v5.js` was not used: it also sends the screen
+  height and pixel ratio.
   `src/lib/analytics.ts` (`viewCounter`, tested) counts the path of
   `router.route` without the Pages base (`/stations/pyrenees/cauterets/`,
   a page sheet `/privacy/`) once it has stayed `SETTLE_MS` (600 ms; an
@@ -2282,6 +2326,7 @@ step, and that every day-grain period of a KPI has steps in
 | Types | svelte-check (TypeScript 6) | `npm run check` (0 errors, 0 warnings) |
 | Frontend tests | Vitest | `npm test` |
 | Workflows | actionlint | runs in CI |
+| Dependency audit | pip-audit (PyPI advisories, from `uv.lock`), npm audit | runs in CI (job `audit`); locally `cd web && npm audit` |
 
 The full definition of done, as one command block:
 
@@ -2320,14 +2365,15 @@ short-lived branches created from `main` and merged back through a pull request.
 | `feat/…`, `fix/…`, `docs/…` | developers and agents | one branch per change, deleted after merge | none |
 | `reference/refresh-…` | the *Refresh reference data* workflow | one branch per refresh, then a pull request | none |
 | `rewind/<id>-…` | the *Build a Rewind* workflow | one branch per build, then a pull request | none |
+| `dependabot/…` | Dependabot | one grouped pull request per ecosystem and week, or a security update | none |
 | `gh-pages` | GitHub Actions only | built site + refreshed data | no push, no PR merge, no deletion; only the deploy key bypasses |
 
 ### Workflows
 
 | Workflow | Trigger | Job |
 |---|---|---|
-| `ci.yml` | PR to `main`, push to `main` (after merge), manual | Python + web checks, actionlint; `CI result` is the required check |
-| `deploy.yml` | push to `main` (= merged PR), manual | build `web/` with `BASE_PATH=/<repository>/`, publish to `gh-pages`, keep `data/` |
+| `ci.yml` | PR to `main`, push to `main` (after merge), manual | Python + web checks, dependency audit, actionlint; `CI result` is the required check |
+| `deploy.yml` | push to `main` (= merged PR), manual | job `build`: build `web/` with `BASE_PATH=/<repository>/`, no credential; job `publish`: the built files only, pushed to `gh-pages` with the deploy key, `data/` kept |
 | `refresh.yml` | 00:07, 06:07, 12:07 and 18:07 Paris time, 1 November – 31 May, manual | one pipeline per layer from `main` (below), publish gold + diamond + status to `gh-pages/data/` |
 | `reference.yml` | manual, once a season | refresh `config/reference/` from reference sources, open a PR to `main` |
 | `rewind.yml` | manual, the day after a season ends | build `config/rewind/<id>/` (input `rewind`, optional `no_fetch`), open a PR to `main` |
@@ -2336,6 +2382,49 @@ short-lived branches created from `main` and merged back through a pull request.
 `deploy.yml` and `refresh.yml` share a concurrency group, so they never push to
 `gh-pages` at the same time. Both push with the `GH_PAGES_DEPLOY_KEY` deploy
 key and fail early with a clear message if it is missing.
+
+### Reporting a vulnerability
+
+[SECURITY.md](SECURITY.md) asks for private reports through GitHub's
+private vulnerability reporting (on, Security tab → *Report a
+vulnerability*), never a public issue, and sets the scope (site, pipeline,
+workflows; not the third-party services), the testing rules and the aimed
+delays (acknowledgement in 7 days, assessment in 14). Reports arrive as
+draft security advisories; fix them on a `fix/…` branch, then publish the
+advisory once the fix is deployed.
+
+### Dependency updates and audits
+
+- **Dependabot alerts** are on (Settings → Code security): GitHub warns the
+  owner when a locked dependency gets a known vulnerability.
+- **Version updates** (`.github/dependabot.yml`): every Monday at 06:00
+  Paris, one grouped pull request per ecosystem (npm in `web/`, uv in
+  `pipeline/`, GitHub Actions of the workflows and of
+  `.github/actions/setup-pipeline/`), prefix `chore(deps)`. A release must
+  be 7 days old before it is proposed (`cooldown`), so a hijacked package is
+  usually withdrawn before it reaches the site. These pull requests go
+  through `CI result` like any other; nothing is merged automatically.
+- **Audit job** (`audit` in `ci.yml`, part of `CI result`): `uv export
+  --frozen` of `pipeline/uv.lock` checked by `pip-audit` (pinned version,
+  hashes required), and `npm audit --audit-level=moderate` on
+  `web/package-lock.json`. A new advisory fails CI even on an unrelated
+  pull request: update the package first (`uv lock --upgrade-package <name>`,
+  `npm audit fix`), in its own `fix/…` branch.
+- **Self-hosted script.** GoatCounter's `count.js` is a copy in
+  `web/public/vendor/goatcounter/` that Dependabot does not see: refresh it
+  by hand with `web/scripts/update-goatcounter.sh` (see "Audience
+  measurement").
+- **Actions pinned by commit.** Every third-party action is written
+  `owner/action@<40-character SHA> # vX.Y.Z`: a moved or hijacked tag
+  cannot change what runs. Dependabot updates the SHA and the comment
+  together. The actionlint download script and binary are pinned to a
+  release too (`ci.yml`, bump both numbers together).
+- **No credential next to third-party code.** Checkouts that never push set
+  `persist-credentials: false`. The write deploy key only exists in jobs
+  that push to `gh-pages` without installing anything (`publish` of
+  `deploy.yml` and of `refresh.yml`); `reference.yml` and `rewind.yml`
+  hand git the token (`gh auth setup-git`) only in their last step, after
+  the pipeline has run.
 
 ### The refresh workflow
 

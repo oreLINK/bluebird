@@ -1,0 +1,67 @@
+# Dependabot version updates: one grouped pull request per ecosystem and
+# week, opened against `main` like any other change (the "CI result" check
+# must pass before merging; nothing is merged automatically).
+#
+# Security alerts are turned on in the repository settings (Settings → Code
+# security); they do not depend on this file. A release must be a week old
+# before Dependabot proposes it (`cooldown`), so a hijacked package is
+# usually caught and pulled before it reaches the site. Security updates are
+# not delayed.
+version: 2
+
+updates:
+  # Site: Svelte, Vite, Vitest, fonts (web/package.json, web/package-lock.json).
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    cooldown:
+      default-days: 7
+    groups:
+      web:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
+    open-pull-requests-limit: 5
+
+  # Pipeline: polars, pydantic, httpx… (pipeline/pyproject.toml, pipeline/uv.lock).
+  - package-ecosystem: uv
+    directory: /pipeline
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    cooldown:
+      default-days: 7
+    groups:
+      pipeline:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
+    open-pull-requests-limit: 5
+
+  # GitHub Actions of the workflows and of the composite action.
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/setup-pipeline
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
+    open-pull-requests-limit: 5

@@ -229,8 +229,9 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
 - UI languages: French (default), English and Spanish (`LOCALES` in
   `web/src/lib/i18n/core.ts`). **All code, comments, docs and commit
   messages are in English.** User-facing strings exist in all three.
-- Audience measurement: **GoatCounter** (`index.html` loads `count.js`
-  with `no_onload`; `lib/analytics.ts` counts each address once settled;
+- Audience measurement: **GoatCounter** (`index.html` loads a
+  self-hosted copy of `count.js`, `web/public/vendor/goatcounter/`, with
+  `no_onload`; `lib/analytics.ts` counts each address once settled;
   no cookie; explained in the `audience` section of the privacy page),
   the only third-party call of the site, approved by the owner on
   2026-12-22. README.md "Audience measurement".
@@ -251,6 +252,7 @@ mapped by `DisplayerMassifDaily`; filters have
 | Path | Role |
 |---|---|
 | `AGENTS.md` | Mandatory rules for AI agents, applied on every prompt. |
+| `SECURITY.md` | Security policy for outside reporters: private vulnerability reporting (on in the repository settings), aimed delays, scope, testing rules, supported versions, the measures in place (dependency audit, SHA-pinned actions, CSP, self-hosted GoatCounter script). Kept true when those change (AGENTS.md §1). |
 | `TILES.md`, `docs/tiles/render.mjs`, `docs/tiles/*.svg` | The tile axes (scope, format, visual, kind), corner badges, fields and the inventory of every tile, with one mockup per value. Kept up to date with every tile change (AGENTS.md §1); the inventory and totals are checked by `web/src/lib/tilesDoc.test.ts`. The SVGs are **generated** by `node docs/tiles/render.mjs` (same mockup and example data for all; edit the script, never the SVGs). |
 | `docs/kpi/README.md`, `current.md`, `future.md`, `current/<kpi_id>/<kpi_id>.md` (+ `screenshots/`), `future/<kpi_id>/<kpi_id>.md` | Laid out like `docs/features/` (its state pills in `docs/features/badges/`). `current/`: one folder per KPI of `kpis.yaml`, its page with the data from source to screen (config, request, parsing, maths, display, back, home page, failures, code map) and its screenshots; under the title a quote with the state pill (published; in test while its tiles are hidden: the Rewind KPIs), the date added and the pull request. `future/`: one folder per indicator of PROJECT.md "Future indicators" (73), a proposed snake-case id, its pill (specification, framing, idea), feasibility, question, data, and for framing ones why, approach, open questions, next step; it moves to `current/` when built. `current.md` / `future.md` are the indexes (four columns: name, pill, summary with the category emoji, date added; by state, then newest first). Templates in `docs/kpi/README.md`. Every KPI has a page (the sunset's with its v2 ideas); `pipeline/tests/test_kpi_docs.py` checks each KPI of `kpis.yaml` has its page and row in `current/` and nothing else is there, its pill follows the config (published when enabled in a shown filter or pinned), future pages have their row and an unused id, the pills match the rows, and the pictures a page shows exist. Season KPIs have no screenshot while the Rewind filter is hidden. Kept up to date with the KPI (AGENTS.md §1). |
 | `docs/features/README.md`, `current.md`, `future.md`, `current/<id>/<id>.md`, `future/<id>/<id>.md`, `badges/` | The reference for the state and the working of every feature (KPIs excluded: `docs/kpi/`), one folder per feature like the KPIs. `current/<id>/<id>.md` (in the code: published, in test (on `main` but hidden or turned off: Rewind, Moods, the scored home mode, the forecast chart, styled titles), in development): pill, date added and pull request, At a glance, What the visitor sees (screenshots in `screenshots/`, 390 px, or KPI screenshots linked from `docs/kpi/`), How it works (mermaid and steps), Rules to keep, Run and test, History, Limits and next (links to `future/`), Code map. `future/<id>/<id>.md` (specification, framing, idea): pill, date added, feasibility (🟢 🟡 🔴), At a glance, Why, How it would work, Open questions, Next step (ideas the short form; a long plan in a folded `<details>`). The templates are in `docs/features/README.md`. `current.md` and `future.md` are the indexes: a legend, the counts, one table (four columns: name linking to the page, state pill, summary, date added; by state, then newest first; a non-breaking hyphen in the dates keeps them on one line on a phone). The pills are hand-drawn SVGs in `badges/` (one per state, no external service). A feature that changes state moves in the same task (AGENTS.md §1), its folder from `future/` to `current/` when its branch starts. `pipeline/tests/test_feature_docs.py` checks every folder has its page titled `# Feature \`<id>\``, each index lists every folder once sorted by state, the page's pill matches its row, and the pictures exist. PROJECT.md "Available now" / "Coming next" and README.md "Roadmap" summarise and link them. |
@@ -330,7 +332,8 @@ mapped by `DisplayerMassifDaily`; filters have
 | `web/src/components/ChipBar.svelte`, `AppLogo.svelte` | Scrollable chip bar, the filter chips of the header (glass pills 2.5rem, 0.9375rem 600, icon 18 px; options with `pressed`/`removable` (×), `resetScroll`, `floating` (Liquid Glass chips of the floating row, 2.25rem), `lead` snippet drawn first, chips grow in and slide with `animate:flip`), logo (goggle mark + wordmark; phase of the day of the first massif's timezone, checked every minute). |
 | `web/src/components/AppLogoMark.svelte`, `web/src/lib/timeOfDay.ts` | Ski goggle mark (three-quarter view): only the lens gradient changes, tokens `--logo-lens-<phase>-<1..3>` (`--logo-frame`, `--logo-glare`); pure `dayPhase(now, timezone)` (dawn 06, day 09, dusk 17, night 20), tested. |
 | `web/public/favicon.svg`, `web/public/apple-touch-icon.png`, `web/public/manifest.webmanifest`, `web/public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `web/scripts/apple-touch-icon.svg`, `icon-maskable.svg`, `web/scripts/make-apple-icon.sh` | Static copies of the `day` mark: favicon, and the home-screen icons rendered from their SVG sources (headless Chrome + `sips`, macOS; the maskable one with a smaller mark inside Android's safe circle). The web app manifest (installable: `start_url`/`scope` `./`, standalone, those icons; linked from `index.html`, base added at build; no service worker yet). `src/lib/brandIcons.test.ts` checks shapes, day colours, links, the manifest and its icons stay in sync with `AppLogoMark.svelte`. |
-| `web/src/lib/analytics.ts` | Pure, tested: GoatCounter views (`viewCounter(api, title, clock)`: a path counted once it has stayed `SETTLE_MS`, never twice in a row, the referrer only on the first view, retries while `count.js` loads; `goatCounter()` reads `window.goatcounter`). App feeds it `pathOf(router.route, '/')`. The script tag is in `index.html` (`no_onload`), checked by `analytics.test.ts`. A change to what is sent goes with the `audience` section of the privacy page (`config/pages.yaml`). |
+| `web/src/lib/csp.ts`, `web/vite.config.ts` (`bluebird-csp`) | Content-Security-Policy of the built site (README.md "Content-Security-Policy"), invariant 28: `inlineScripts`, `scriptHash` (SHA-256), `goatCounterOrigin` (from `data-goatcounter`), `contentSecurityPolicy(html)`, `withCsp(html)` (a `<meta http-equiv>` right after `<meta charset>`, refused twice or without charset); the plugin applies it at build only (`apply: 'build'`, `transformIndexHtml` `order: 'post'`), the prerendered pages copy it. Node only (`node:crypto`), never imported by the site. Tested in `csp.test.ts` against the real `index.html`. |
+| `web/src/lib/analytics.ts` | Pure, tested: GoatCounter views (`viewCounter(api, title, clock)`: a path counted once it has stayed `SETTLE_MS`, never twice in a row, the referrer only on the first view, retries while `count.js` loads; `goatCounter()` reads `window.goatcounter`). App feeds it `pathOf(router.route, '/')`. The script tag is in `index.html` (`no_onload`, `src="/vendor/goatcounter/count.js"`, no script from another origin), checked by `analytics.test.ts`, which also checks the copy `web/public/vendor/goatcounter/count.js` byte for byte (`COUNT_JS_SHA384`, `COUNT_JS_FETCHED`), its ISC header and that it sends the screen width only; refreshed by `web/scripts/update-goatcounter.sh` (never edited by hand). A change to what is sent goes with the `audience` section of the privacy page (`config/pages.yaml`). |
 | `web/src/lib/homeFeed.ts` | Pure, tested: the "home page" of the KPI view (`/kpi/` with no filter; the site's home is the Spot page). `homeFeed(resolved, payload, now, { config: layout.home, only, rankAt })` → pinned instances, then (`mode: layout`) every other live tile of `resolved` in its order on its first day-grain instance (placeholders while loading: pinned then the layout's live tiles), or (`mode: scored`) alerts, then the others by visibility score (`visibilityOf`: priority × `impactOf` (top-`top` mean of the place vs `floor`/`strong`, both directions) × `relevanceOf` (ski day clock `skiClock`/`clockOf`, `stepFactor`; slots current/next/later, today steps per day-grain period, tomorrow steps, `early_alerts`) × `reliabilityOf`), one per KPI, diversity among the first ones, `limit`; fallback when nothing is significant; `mode: fixed` = pinned + fallback. `moodFeed(…, { kpis, tomorrowOnly })`: a mood page, every KPI once (best period), alerts, significant by score, then the others by priority; no pin, no diversity, nothing hidden; `tomorrowOnly` keeps tomorrow at any hour. Defaults mirror `HomePage` in `config.py` (`DEFAULTS`). Never displayed. |
 | `web/src/lib/filterLevels.ts` | Pure, tested: `filterState(path, …)` → chips, tiles, tile instances of the filter path and `decks` (one per configured tile, `stackTiles`: `byClock` unless the day toggle says tomorrow or a `tomorrow_only` sub-mood is pressed, `exact` when a slot chip is) (home = `homeFeed` of `lib/homeFeed.ts`), `LEVEL_KINDS` (`subcategory`, `day`, `slot`: options + match; a single sub-category is skipped), `isDayGrain` (grain rule: day-grain tiles until a slot is chosen), `nextPath` (tap = choose, tap a chosen chip = remove it and the levels after), `moodState` (the Mood filter: sub-mood and mood chips with icons, then `moodFeed`), `readFilterPath` / `writeFilterPath` (the whole path in `localStorage` `filter`, joined with `/`, up to 4 levels; an old level-1 value reads the same). |
 | `web/src/lib/geoLevels.ts` | Pure, tested: the place of the KPI view, one massif. `placeGroups(massifs, siteStations, continents, chosen)` → the massifs of the place menu (`PickerPlace`) grouped by continent (a group without heading below two continents with massifs), each with its station count, the chosen one marked; `readGeoMassif(stored, legacy, massifs)` (preference `geo`: the massif of a former path such as `pyrenees/grand-tourmalet` is kept; else the former `massif` pref, else the first massif); `flagOf` (ISO code → flag emoji). `stationCountries` (`lib/config.ts`) feeds the flag of `shortName` in `lib/kpiView.ts`. |
@@ -349,7 +352,8 @@ mapped by `DisplayerMassifDaily`; filters have
 | `scripts/ci/fetch-gh-pages-data.sh` | Read-only: restores published `data/` (gold, diamond) into a storage folder for the fallback and the status. |
 | `.github/actions/setup-pipeline/` | Composite action: setup-uv, `uv sync --locked --no-dev`, `BLUEBIRD_DATA_DIR`, `UV_NO_SYNC=1`. |
 | `scripts/setup-github.sh` | One-time GitHub setup, run by the human owner. |
-| `.github/workflows/` | `ci.yml`, `deploy.yml`, `refresh.yml` (plan → bronze[source] → silver[source] → gold[KPI] → diamond[massif] → status → publish), `reference.yml`, `guard-gh-pages.yml`. |
+| `.github/dependabot.yml` | Dependabot version updates: npm (`web/`), uv (`pipeline/`), GitHub Actions (workflows and the composite action), weekly, one grouped PR per ecosystem, `cooldown` 7 days, prefix `chore(deps)`. Alerts are a repository setting (on). README.md "Dependency updates and audits". |
+| `.github/workflows/` | `ci.yml` (jobs `pipeline`, `web`, `audit`: pip-audit on `uv export --frozen` of `uv.lock` and `npm audit --audit-level=moderate`, `workflows`: actionlint; `CI result` needs them all), `deploy.yml` (`build` without credentials, then `publish` with the deploy key and the built files only), `refresh.yml` (plan → bronze[source] → silver[source] → gold[KPI] → diamond[massif] → status → publish), `reference.yml`, `guard-gh-pages.yml`. |
 
 ## 3. Data flow and layers
 
@@ -565,6 +569,16 @@ with `scripts/ci/fetch-gh-pages-data.sh` before computing (fallback).
     KPI's `display.bands` only, and marks the chosen period with a tinted
     band, never by fading the others (scale colours are official).
 
+28. **A strict Content-Security-Policy.** The built pages carry the policy
+    of `contentSecurityPolicy` (`web/src/lib/csp.ts`): scripts from the
+    site and the hashed inline scripts of `index.html` only (never
+    `unsafe-inline` or `unsafe-eval` for scripts), network to the site and
+    the GoatCounter endpoint only. Never write a policy in `index.html`
+    (it would break `npm run dev`). A new origin the site talks to goes
+    into `contentSecurityPolicy` with its reason (README.md
+    "Content-Security-Policy"), after the owner's approval; code must not
+    need `eval`, `new Function` or a `fetch` of `blob:` / `data:` URLs.
+
 ## 5. Git rules for agents
 
 Summary of AGENTS.md §3, which is authoritative.
@@ -573,7 +587,9 @@ Summary of AGENTS.md §3, which is authoritative.
   no `dev` branch.
 - Work on a **short-lived branch** created from `main` (`feat/<topic>`,
   `fix/<topic>`, `docs/<topic>`). **Never push to `main` or `gh-pages`**; never
-  force-push. Rulesets block it anyway.
+  force-push. Rulesets block it anyway. Dependabot opens its own
+  `dependabot/…` branches (`.github/dependabot.yml`); they are reviewed and
+  merged by the owner like any pull request.
 - Changes reach `main` only through a pull request with the `CI result` check
   green. Merging triggers the deploy. Delete the branch after merge.
 - `gh-pages` is written exclusively by `deploy.yml` / `refresh.yml` (its `publish` job) through
@@ -1269,6 +1285,42 @@ npm run dev
   `theme`, `intro=done`, `spot`, `favorites`) in `localStorage`, and stub
   `navigator.canShare` (see the share sheet above).
 
+- **`upload-artifact` drops hidden files.** Since v4.4 it skips dotfiles
+  unless `include-hidden-files: true`. The built site has none (the
+  `.nojekyll` of `gh-pages` is written by `publish-gh-pages.sh`); a dotfile
+  added to `web/public/` would silently vanish between the `build` and
+  `publish` jobs of `deploy.yml`.
+
+- **`fetch` of a `blob:` URL is blocked.** The policy's `connect-src` has
+  no `blob:` or `data:`: a check script that read the downloaded share
+  image with `fetch(blobUrl)` got a `securitypolicyviolation` that looked
+  like a bug of the site. Read such an image with `new Image()` and
+  `img.decode()` (`img-src` allows `blob:`), and keep site code free of
+  `fetch` on `blob:` / `data:` URLs.
+- **CSP checks need the build.** The policy only exists in `dist/` (the
+  dev server has none): check with `BASE_PATH=/bluebird/ npm run build`
+  and `BASE_PATH=/bluebird/ npx vite preview`, listening for
+  `securitypolicyviolation` (`Page.addScriptToEvaluateOnNewDocument`) and
+  `Log.entryAdded` over the DevTools protocol.
+
+- **GoatCounter's versioned script sends more.** `count.v5.js` (fixed,
+  with a published SRI hash) sends the screen width, height and pixel
+  ratio; the unversioned `count.js` of 2026-12-23 sends the width only,
+  which is what the privacy page says. The site self-hosts the latter
+  rather than loading the former with `integrity`. Read what a new copy
+  sends before updating it (`update-goatcounter.sh`).
+
+- **A new advisory fails CI on any pull request.** The `audit` job of
+  `ci.yml` checks the locked dependencies, not the change: when a package
+  gets an advisory, every open pull request goes red until it is updated
+  (`uv lock --upgrade-package <name>`, `npm audit fix`; certifi 2026.7.22,
+  PYSEC-2026-4320, on 2026-12-23). Without `uv` on the Mac, run the audit
+  from a scratch venv: `python3 -m venv <scratch>/audit &&
+  <scratch>/audit/bin/pip install uv pip-audit`, then from `pipeline/`
+  `uv export --frozen --format requirements-txt --no-emit-project -o req.txt`
+  and `pip-audit --strict --disable-pip --require-hashes -r req.txt`
+  (`--disable-pip` needs the hashes `uv export` writes).
+
 ## 9. Definition of done
 
 A change is done when all of these pass locally:
@@ -1279,6 +1331,9 @@ cd pipeline && uv run ruff format --check . && uv run ruff check . \
 cd ../web && npm run gen:types && git diff --exit-code -- src/lib/generated \
   && npm run check && npm test && npm run build
 ```
+
+CI also runs the dependency audit (`audit` job; locally `cd web && npm
+audit`, and the pip-audit recipe of §8).
 
 …and, for UI changes, the page was looked at on a 390 px wide viewport in
 light and dark mode, in French, English and Spanish. Update README.md, PROJECT.md and
