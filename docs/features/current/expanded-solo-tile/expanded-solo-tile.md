@@ -26,7 +26,9 @@ the detail of the rating.
 - **Header**: the effect in large, the place pill ("Pyrénées ›
   Cauterets"), "?" and ×, title, value and sentence; swiped through the
   periods (days in the top half, slots in the bottom half).
-- **Below**: time badge and exact date, the KPI description, a grid of
+- **Below**: time badge and exact date, for a `certified` KPI the official
+  note (`TileOfficialNote`: the issue time of the source, "Seule la source
+  officielle fait foi", a link to it), the KPI description, a grid of
   facts (value or the scale's gauge, likely range or favourable scenarios,
   reliability, rank in the massif), a scale's advice.
 - **"Le détail de la note"** (option `breakdown`): the five pillars of the
@@ -51,6 +53,8 @@ the detail of the rating.
   canvas would resize every frame).
 - Overlays whose data App drops on close use `in:` transitions only.
 - A fade with reduced motion; focus back to the opener; Escape closes.
+- The official note sits outside the panel buttons (it holds a link) and
+  is generic: driven by `certified_source.issued_driver`, never by a KPI id.
 
 ## Code map
 
@@ -59,5 +63,6 @@ the detail of the rating.
 | Content | `web/src/tiles/solo/TileSoloExpanded.svelte` |
 | Window | `web/src/tiles/parts/TileExpanded.svelte` (shared with the expanded ranking) |
 | Explanation | `web/src/tiles/parts/TileBack.svelte` |
+| Official note | `web/src/tiles/parts/TileOfficialNote.svelte`, `web/src/lib/official.ts` |
 | Facts | `web/src/lib/stationPage.ts`, `web/src/lib/periods.ts` (`slotWhen`) |
 | Docs | README.md "Station page" (expanded tile) |

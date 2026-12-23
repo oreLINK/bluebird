@@ -223,7 +223,12 @@ has one. Ski areas are found the same way.
   raised), the likely range of the value (8 chances in 10) or how many
   weather scenarios out of all give the condition, the reliability, and
   where the resort ranks among those of its massif ("1 / 18"); for
-  avalanche danger, the whole official advice. Its **?** explains how the
+  avalanche danger, the whole official advice, and a box reminding that
+  only the official bulletin is authoritative, with the time Météo-France
+  issued it ("publiée le jeu. 14 janv. à 16:00") and a button to read it
+  in full; the ranking of all resorts opened from the home page shows the
+  same box, and an image shared from the avalanche tile carries the
+  bulletin's date. Its **?** explains how the
   indicator is computed. The detailed forecast chart is set aside for now,
   while we choose the data truly useful for each indicator.
 - The sentences are written in advance by the Bluebird team, in French,
@@ -1080,9 +1085,16 @@ page explaining how it works, with screenshots.
 - A navigation bar at the bottom (see [The navigation bar](#the-navigation-bar)):
   Spot, KPI, Menu and a search that finds everything. No footer: the
   Menu has a section **Docs** (see below), then lists the pages **About**,
-  **Service status**, **Legal notice** and
-  **Privacy** (which explains the anonymous visit counter, lists the
-  settings kept on your device and can delete them). Each opens as
+  **Service status**, **Legal notice** (the site is published by a private
+  individual who stays anonymous, as French law allows; contact by email
+  at bluebird.deferral125@passmail.com or on GitHub; Bluebird's code,
+  texts, logo and design are all rights reserved: the source is public to
+  be read, not reused without permission, while photos, fonts and data
+  keep their own licences) and
+  **Privacy** (who is responsible for the data, what the anonymous visit
+  counter sends and where it keeps its totals, what the host GitHub
+  records, your rights; it lists the settings kept on your device and can
+  delete them, and a box stops the visit counter on your device). Each opens as
   a full-screen page over a blurred background, sliding up from the bottom;
   go back to the Menu with the round **‹** button on the left of its title,
   the Escape key or your phone's back gesture (a page opened from a link
@@ -1185,5 +1197,8 @@ never your IP address, and cannot tell who looked at what. Your settings
 (language, appearance, place, filter, favourites…) are stored only in your
 browser, never sent anywhere. They have no expiry date, but Safari clears
 them after 7 days without a visit (unless the site is on your home screen).
-The **Privacy** page (in the Menu) explains both and has a button to delete
-the settings at once.
+The **Privacy** page (in the Menu) explains both, has a box to stop the
+visit counter on your device ("Ne pas compter mes visites sur cet
+appareil") and a button to delete the settings at once. Like any website,
+the host (GitHub) records your IP address for its own security; the page
+says so too.

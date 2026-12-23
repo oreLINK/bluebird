@@ -3,6 +3,9 @@ name = "bluebird-pipeline"
 version = "0.1.0"
 description = "Bluebird data pipeline: weather sources -> bronze -> silver -> gold -> diamond."
 requires-python = ">=3.12"
+# All rights reserved: see LICENSE at the repository root.
+license = "LicenseRef-Proprietary"
+classifiers = ["Private :: Do Not Upload"]
 dependencies = [
   "httpx>=0.28",
   "polars>=1.30",

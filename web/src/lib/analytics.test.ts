@@ -1,7 +1,16 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { type Clock, type CountVars, RETRIES, RETRY_MS, SETTLE_MS, viewCounter } from './analytics';
+import {
+  type Clock,
+  COUNT_OFF,
+  type CountVars,
+  countAllowed,
+  RETRIES,
+  RETRY_MS,
+  SETTLE_MS,
+  viewCounter,
+} from './analytics';
 
 /** A clock moved by hand. */
 function fakeClock() {
@@ -34,12 +43,13 @@ function fakeClock() {
 function setup(loaded = true) {
   const sent: CountVars[] = [];
   const api = { count: (vars: CountVars) => sent.push(vars) };
-  const state = { loaded };
+  const state = { loaded, allowed: true };
   const { clock, advance } = fakeClock();
   const counter = viewCounter(
     () => (state.loaded ? api : undefined),
     () => 'Bluebird',
     clock,
+    () => state.allowed,
   );
   return { sent, state, counter, advance };
 }
@@ -66,6 +76,32 @@ describe('viewCounter', () => {
     counter.view('/kpi/');
     advance(SETTLE_MS);
     expect(sent.map((v) => v.path)).toEqual(['/kpi/']);
+  });
+
+  it('counts nothing once refused, and again once allowed', () => {
+    const { sent, state, counter, advance } = setup();
+    state.allowed = false;
+    counter.view('/');
+    advance(SETTLE_MS);
+    expect(sent).toEqual([]);
+
+    // Refused while a view was settling: it is dropped too.
+    state.allowed = true;
+    counter.view('/menu/');
+    state.allowed = false;
+    advance(SETTLE_MS);
+    expect(sent).toEqual([]);
+
+    state.allowed = true;
+    counter.view('/privacy/');
+    advance(SETTLE_MS);
+    expect(sent.map((v) => v.path)).toEqual(['/privacy/']);
+  });
+
+  it('reads the refusal from the stored preference', () => {
+    expect(countAllowed(null)).toBe(true);
+    expect(countAllowed(COUNT_OFF)).toBe(false);
+    expect(countAllowed('anything else')).toBe(true);
   });
 
   it('waits for count.js, then gives up', () => {

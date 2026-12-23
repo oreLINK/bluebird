@@ -1,6 +1,7 @@
 {
   "name": "bluebird-web",
   "private": true,
+  "license": "UNLICENSED",
   "version": "0.1.0",
   "description": "Bluebird static site: morning ski weather probabilities.",
   "type": "module",

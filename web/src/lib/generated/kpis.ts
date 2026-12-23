@@ -76,6 +76,10 @@ export type Certified = boolean;
  * Official page (e.g. the avalanche bulletins), new tab.
  */
 export type Url = string;
+/**
+ * Driver of the KPI holding when the source was issued (an ISO datetime, e.g. `issued_at` of the avalanche bulletin): the expanded tiles and the share image show that date, as the source's licence asks.
+ */
+export type IssuedDriver = string | null;
 export type Unit1 = string | null;
 export type Decimals1 = number;
 /**
@@ -253,6 +257,7 @@ export interface Localized1 {
 export interface CertifiedSource {
   url: Url;
   label: Localized2;
+  issued_driver?: IssuedDriver;
 }
 /**
  * Text of the link (e.g. Lire le bulletin officiel).

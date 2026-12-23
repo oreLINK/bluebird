@@ -26,6 +26,8 @@ with the real parameters, how reliable it is, and the sources.
   leader's value (in its metal with its medal for a toned band), name, dots
   and the KPI's sentence; swiped through the periods.
 - **Below**: the time badge and exact date, the stale or Rewind badge,
+  for a `certified` KPI the official note (`TileOfficialNote`: issue time,
+  "Seule la source officielle fait foi", the link),
   "Classement complet" with the count, every row (rank, name, dots, bar,
   value pill, a round arrow to the station page); a ski area folds its
   stations under "par La Mongie".
@@ -56,6 +58,7 @@ with the real parameters, how reliable it is, and the sources.
 |---|---|
 | 2026-10-04 | The ranking and explanation on the back of a tile that turned over |
 | 2026-12-19 | Expanded window instead of turning (PR #27) |
+| 2026-12-23 | Official note of a certified KPI under the date |
 
 ## Limits and next
 
@@ -69,5 +72,6 @@ with the real parameters, how reliable it is, and the sources.
 | Window content | `web/src/tiles/ranking/TileRankingExpanded.svelte`, `TileRankingRow.svelte` |
 | Window | `web/src/tiles/parts/TileExpanded.svelte` |
 | Explanation | `web/src/tiles/parts/TileBack.svelte`, `web/src/lib/kpiView.ts` (`kpiSources`, `bandRanges`) |
+| Official note | `web/src/tiles/parts/TileOfficialNote.svelte`, `web/src/lib/official.ts` |
 | Sources | `pipeline/src/bluebird_pipeline/diamond/_payload.py` (`kpi_source_ids`) |
 | Docs | TILES.md, README.md "Tiles" |

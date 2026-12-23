@@ -19,6 +19,8 @@
   import BadgeRewind from '../parts/BadgeRewind.svelte';
   import BadgeStale from '../parts/BadgeStale.svelte';
   import BadgeTime from '../parts/BadgeTime.svelte';
+  import TileOfficialNote from '../parts/TileOfficialNote.svelte';
+  import { officialIssue } from '../../lib/official';
   import ReliabilityDots from '../parts/ReliabilityDots.svelte';
   import TileArrows from '../parts/TileArrows.svelte';
   import TileBack from '../parts/TileBack.svelte';
@@ -182,6 +184,13 @@
               <BadgeStale since={model.staleSince} timezone={view.timezone} />
             {/if}
           </p>
+        {/if}
+        {#if view.kind === 'live' && view.kpi.certified}
+          <TileOfficialNote
+            kpi={view.kpi}
+            issued={officialIssue(view.kpi, view.ranking)}
+            timezone={view.timezone}
+          />
         {/if}
         <h3 class="list-title">
           {i18n.t('ranking.all')}

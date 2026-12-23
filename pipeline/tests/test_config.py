@@ -5,9 +5,10 @@ from pathlib import Path
 
 import pytest
 from _factories import TWO_STATIONS, tiny_config_dir
+from pydantic import ValidationError
 
 from bluebird_pipeline.checks import plugin_errors
-from bluebird_pipeline.config import Config, ConfigError, Elevation, load_config
+from bluebird_pipeline.config import Config, ConfigError, Elevation, PageLink, load_config
 
 
 def test_repository_config_is_valid(repo_config: Config) -> None:
@@ -410,6 +411,19 @@ def test_invalid_pages_are_rejected(tmp_path: Path, old: str, new: str, message:
         load_config(config_dir)
 
 
+def test_certified_issue_date_must_be_a_driver(tmp_path: Path) -> None:
+    config_dir = tiny_config_dir(tmp_path)
+    _edit(config_dir, "kpis.yaml", "issued_driver: issued_at", "issued_driver: published")
+    with pytest.raises(ConfigError, match="issued_driver` 'published' is not one of its drivers"):
+        load_config(config_dir)
+
+
+def test_the_avalanche_bulletin_date_is_shown(repo_config: Config) -> None:
+    kpi = next(k for k in repo_config.kpis if k.id == "avalanche_risk")
+    assert kpi.certified_source is not None
+    assert kpi.certified_source.issued_driver == "issued_at"
+
+
 def test_kpi_and_tile_periods_must_exist(tmp_path: Path) -> None:
     config_dir = tiny_config_dir(tmp_path)
     _edit(
@@ -516,6 +530,74 @@ def test_kpi_descriptions_have_no_placeholders(tmp_path: Path) -> None:
     (config_dir / "kpis.yaml").write_text(kpis, encoding="utf-8")
     with pytest.raises(ConfigError, match=r"description \(fr\) has a placeholder"):
         load_config(config_dir)
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["https://example.org/a", "mailto:someone@example.org"],
+)
+def test_page_links_take_https_or_one_mail_address(url: str) -> None:
+    link = PageLink.model_validate({"label": {"fr": "a", "en": "a", "es": "a"}, "url": url})
+    assert link.url == url
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://example.org/",
+        "mailto:nobody",
+        "mailto:a@example.org?subject=hi",
+        "mailto:a@example.org,b@example.org",
+        "javascript:alert(1)",
+    ],
+)
+def test_page_links_refuse_other_schemes(url: str) -> None:
+    with pytest.raises(ValidationError):
+        PageLink.model_validate({"label": {"fr": "a", "en": "a", "es": "a"}, "url": url})
+
+
+def test_legal_notice_is_anonymous_with_a_contact(repo_config: Config) -> None:
+    """Article 1-1, II LCEN: a non-professional publisher may stay anonymous
+    if the host is named with its address; the page still gives a contact."""
+    legal = next(p for p in repo_config.pages.pages if p.id == "legal")
+    sections = {s.id: s for s in legal.sections}
+    host = " ".join(p.fr for p in sections["host"].paragraphs or [])
+    assert "GitHub, Inc." in host and "San Francisco" in host
+    publisher = sections["publisher"]
+    assert any(link.url.startswith("mailto:") for link in publisher.links or [])
+    text = " ".join(p.fr + p.en + p.es for p in publisher.paragraphs or [])
+    assert "1-1, II" in text
+
+
+def test_licence_is_all_rights_reserved_and_linked(repo_config: Config) -> None:
+    """The repository is all rights reserved by oreLINK (no civil name, like the
+    legal notice); third-party parts keep their licences; the legal notice says
+    so and links the LICENSE file."""
+    text = (Path(__file__).resolve().parents[2] / "LICENSE").read_text(encoding="utf-8")
+    assert "Copyright (c) 2026 oreLINK. All rights reserved." in text
+    for kept in ("SIL Open Font License", "ISC", "ODbL", "CC BY 4.0", "Licence Ouverte"):
+        assert kept in text
+    legal = next(p for p in repo_config.pages.pages if p.id == "legal")
+    prop = next(s for s in legal.sections if s.id == "property")
+    assert any(link.url.endswith("/LICENSE") for link in prop.links)
+    assert all("oreLINK" in p.fr and "oreLINK" in p.es for p in prop.paragraphs[:1])
+
+
+def test_privacy_page_names_the_controller_and_the_right_to_object(
+    repo_config: Config,
+) -> None:
+    """GDPR art. 13: the controller and its contact, where the counter keeps
+    its data, the legal basis, the transfers of the host, and the toggle that
+    refuses the audience measurement (block audience_choice)."""
+    privacy = next(p for p in repo_config.pages.pages if p.id == "privacy")
+    sections = {s.id: s for s in privacy.sections}
+    assert any(link.url.startswith("mailto:") for link in sections["controller"].links)
+    audience = sections["audience"]
+    assert audience.block == "audience_choice"
+    text = " ".join(p.fr for p in audience.paragraphs)
+    assert "Hetzner" in text and "6.1.f" in text
+    hosting = " ".join(p.fr + p.en + p.es for p in sections["hosting"].paragraphs)
+    assert "Data Privacy Framework" in hosting
 
 
 def test_service_status_page_is_listed_in_the_menu(repo_config: Config) -> None:

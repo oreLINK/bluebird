@@ -580,7 +580,14 @@ like anywhere else on it. The explanation ("?") shows a "Certifié" box
 ("Donnée officielle"), with a link to the source itself when the KPI has an
 `certified_source` ("Lire le bulletin officiel", new tab, brand colours); the
 reliability text then speaks of the bulletin's freshness and the scenarios
-line is hidden. The doc "Lire une tuile" explains the rosette on its own
+line is hidden. Both expanded tiles (ranking and solo) also show, under the
+date, an **official note** (`TileOfficialNote.svelte`, the look of the
+"Certifié" box: 10 % `--verified-bg` wash, 35 % border, rosette 24px, text
+0.875rem in `--ink-soft` with the date in bold `--ink`, the same brand
+button): "Donnée officielle publiée le jeu. 14 janv. à 16:00. Seule la
+source officielle fait foi : lisez-la en entier avant de décider." The date
+is the driver `certified_source.issued_driver`; without one, "Donnée
+officielle." alone. The share image adds the date to its source line. The doc "Lire une tuile" explains the rosette on its own
 page, "Les tuiles certifiées" (visual `certified` of
 `web/src/docs/DocVisual.svelte`: the rosette and the official scale in its
 colours), rather than on the example tile, which is a snow tile and not
@@ -827,7 +834,7 @@ counted above.
 | Add or reorder a station page tile | a `scope: station`, `format: solo` tile in `config/tiles.yaml` (one live KPI, option `effect`), its id in `station` of `config/layout.yaml`, the KPI `verdicts` in `config/kpis.yaml` (three languages; none for a `scale` display), this file (§7), README.md "Station page" |
 | Link a station webcam | `webcams` in `config/stations/<massif>.yaml`, tile `webcam` rule, this file (§5, §7) |
 | Change what a tile shows (a badge, the podium, a section of the explanation) | the components, then the doc "Lire une tuile" for users: `web/src/docs/DocTileParts.svelte` (example tile and explanation with numbered marks), `DocVisual.svelte` (the other visuals) and the steps of the doc `guide` in `config/pages.yaml` (page `front`: 8 steps, page `signs`: 6, same count as the marks, tested) |
-| Show a KPI on an official scale, or as certified | `display: scale` with its `steps`, `certified`, `certified_source` in `config/kpis.yaml`; colours `--danger-*` / `--verified-*` in `tokens.css`, `[data-scale]` in `base.css`; this file (§4) and `render.mjs` (`display: 'scale'`) |
+| Show a KPI on an official scale, or as certified | `display: scale` with its `steps`, `certified`, `certified_source` (with `issued_driver` for the issue date of the source) in `config/kpis.yaml`; colours `--danger-*` / `--verified-*` in `tokens.css`, `[data-scale]` in `base.css`; this file (§4) and `render.mjs` (`display: 'scale'`) |
 | Add a styled title | `TitleStyle` in `config.py`, its editorial split, emblem and edge in `TileTitleStyled.svelte` / `TileRanking.svelte` (`.edge-line`) with `--title-*` tokens, tile `title_style`; this file (§3, §9) and `render.mjs` (`emblem`, `editorialTitle`) |
 | Change the time badge | labels and `tone` of the periods in `config/periods.yaml`, colours `--when-*` / `--tone-*` / `--ticket-*` in `tokens.css`, `BadgeTime.svelte`, `TONE_ICONS` in `web/src/lib/periods.ts`, this file (§5, §9) |
 | Change the look | `tokens.css` / `base.css` first, then the components, §9 of this file, and `render.mjs` so the pictures stay true |

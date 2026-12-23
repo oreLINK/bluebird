@@ -22,6 +22,7 @@
     drive: 'localData.drive',
     favorites: 'localData.favorites',
     intro: 'localData.intro',
+    count: 'localData.count',
   } as const;
   /** Delay before the reload, so the confirmation can be read. */
   const RELOAD_MS = 1800;
