@@ -43,7 +43,9 @@ flowchart LR
 1. `renderShare` reads the tile's tokens (appearance, `data-scale`), waits
    for the fonts, draws the effect at the tile's proportions, then the
    logo, the resort and massif, the KPI, value, sentence, time badge with
-   the exact date, reliability, site address and sources.
+   the exact date, reliability, site address and sources (a `certified`
+   KPI adds the issue date of its official source to every source line,
+   `withIssue` of `lib/official.ts`, as the Licence Ouverte asks).
 2. Icons, rosette and logo are mounted off screen and drawn as SVG images
    with their computed colours (`svgImage`); CSS gradients and shadows are
    turned into canvas ones (`cssGradient`, `gradientLine`, `cssShadow`).
@@ -54,6 +56,8 @@ flowchart LR
 - The menu positions from `offsetWidth` / `offsetHeight`, never the
   animated box; it sets its own `color`, `font` and `text-shadow`.
 - Never retry `navigator.share` without a new tap (`NotAllowedError`).
+- The issue date is stamped on every source line, so the line drawn or
+  shrunk to fit still carries it (the licence name may drop first).
 - See CONTEXT.md §8 for the headless Chrome share sheet and the menu that
   closes on scroll.
 
@@ -75,4 +79,5 @@ cd web && npx vitest run src/lib/shareImage.test.ts
 | Button and menu | `web/src/tiles/solo/TileSoloShare.svelte` |
 | Drawing | `web/src/tiles/solo/tileSoloShareRender.ts` (`renderShare`, `svgImage`, `drawOvercast`) |
 | Pure helpers | `web/src/lib/shareImage.ts` (`SHARE_LAYOUTS`, `sceneBox`, `splitValue`, `cssGradient`, `cssShadow`, `sourceLines`, `wrapLines`, `fitSize`, `menuPosition`, `shareFileName`), `web/src/lib/format.ts` (`formatShortDate`) |
+| Issue date | `web/src/lib/official.ts` (`officialIssue`, `issueParts`, `withIssue`), string `share.issued` |
 | Docs | README.md "Station page" (share button) |

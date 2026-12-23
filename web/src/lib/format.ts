@@ -56,15 +56,20 @@ export function formatLongDate(isoDate: string, locale: Locale): string {
 
 /** "Sam. 16 janv." / "Sat 16 Jan" / "Sáb, 16 ene" for a YYYY-MM-DD date (the share image). */
 export function formatShortDate(isoDate: string, locale: Locale): string {
+  const text = formatShortDateInline(isoDate, locale);
+  return text.charAt(0).toLocaleUpperCase(INTL_LOCALE[locale]) + text.slice(1);
+}
+
+/** "sam. 16 janv." / "Sat 16 Jan" / "sáb, 16 ene": the same inside a sentence. */
+export function formatShortDateInline(isoDate: string, locale: Locale): string {
   const [year, month, day] = isoDate.split('-').map(Number);
   const date = new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1, 12));
-  const text = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
     timeZone: 'UTC',
   }).format(date);
-  return text.charAt(0).toLocaleUpperCase(INTL_LOCALE[locale]) + text.slice(1);
 }
 
 /** "1 déc. 2025" / "1 Dec 2025" for a YYYY-MM-DD date. */

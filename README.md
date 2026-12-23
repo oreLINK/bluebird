@@ -281,7 +281,7 @@ file lists read as families:
 | `Tile<Part>` | A part of a tile, or a variant of a tile | `TileRanking` (the three ranking formats), `TileExpanded` (the expanded window), `TileArrows`, `TileBack`, `TileRankingRow`, `TileRankingExpanded`, `TileSoloExpanded` |
 | `Badge<Kind>` | A small mark on a tile | `BadgeTime`, `BadgeCertified`, `BadgeLive`, `BadgeRewind`, `BadgeStale`, `BadgeValue` |
 | `Chart<Kind>` | A chart of the expanded solo tile | `ChartForecast` (dispatcher), `ChartValue`, `ChartTimeline`, `ChartRings`, `ChartProfile` |
-| `Page<Name>` | A full page, a view of the navigation or the content of a page block | `PageStation`, `PageStations`, `PageSearch`, `PageMenu`, `PageInfo`, `PageDoc`, `PageStatus`, `PagePrivacyData` |
+| `Page<Name>` | A full page, a view of the navigation or the content of a page block | `PageStation`, `PageStations`, `PageSearch`, `PageMenu`, `PageInfo`, `PageDoc`, `PageStatus`, `PagePrivacyData`, `PagePrivacyCount` |
 | `Picker<Name>` | A view to choose something | `PickerPlace` (the place pill and its menu), `PickerReach` (starting point and longest drive), `PickerDay` (the day toggle) |
 | `App<Name>` | The frame of the site | `AppHeader`, `AppNav` (bottom bar and side rail), `AppLogo`, `AppLogoMark`, `AppSheet`, `AppMessage` |
 
@@ -483,7 +483,15 @@ A KPI with `certified: true` relays an official value as is (the
 Météo-France avalanche bulletin): a blue rosette in the corner badges, right
 under the time badge (`BadgeCertified.svelte`), explained on the back; `certified_source {url,
 label}` adds a link to the source itself there (new tab), allowed only on a
-certified KPI.
+certified KPI. Both expanded tiles of a certified KPI show an official note
+under the date (`tiles/parts/TileOfficialNote.svelte`): when the source was
+issued, that only the official source is authoritative, and the same link.
+The date comes from the driver named by `certified_source.issued_driver`
+(`issued_at` for the avalanche bulletin; validated against the KPI's
+drivers), the latest among the resorts shown (`officialIssue` of
+`lib/official.ts`), in the massif's timezone; the share image appends it to
+its source line ("publié le jeu. 14 janv. à 16:00", `withIssue`). The
+Licence Ouverte of the bulletin asks for the date of the data reused.
 
 The site reads the display in `lib/kpiView.ts` (`displayOf`, `itemLabel`,
 `itemNote`, `stepOf`); decimal odds only exist for `percent`. Values: Snow,
@@ -1613,10 +1621,19 @@ the data is unavailable.
   only the first view keeps the visit's referrer. It waits for `count.js`
   (retry every second, ten times). `count.js` skips localhost, frames and
   prerendering, so development, previews and the screenshot iframes count
-  nothing. A content blocker stops it; the site works the same. The
-  privacy page (`audience` section of `config/pages.yaml`) and the
-  first-steps doc say why and what is sent. Statistics: the GoatCounter
-  dashboard of the site (owner's account).
+  nothing. A content blocker stops it; the site works the same. A visitor
+  can also refuse it on the privacy page (the right to object, GDPR art.
+  21): the block `audience_choice` (`components/PagePrivacyCount.svelte`,
+  a toggle button with `aria-pressed`) writes the preference `count` =
+  `off` (`COUNT_PREF`, `COUNT_OFF`, `countAllowed` of `lib/analytics.ts`),
+  which App's counter reads at every view (`viewCounter`'s `allowed`), so
+  nothing is counted from that tap on; deleting the local data removes it.
+  The privacy page (`audience` section of `config/pages.yaml`) and the
+  first-steps doc say why and what is sent; the page also says where
+  goatcounter.com keeps the totals (Hetzner, Finland and Germany), the
+  legal basis (legitimate interest, GDPR art. 6(1)(f)) and why no consent
+  is asked. Statistics: the GoatCounter dashboard of the site (owner's
+  account).
 - **Language**: UI strings in `src/lib/i18n/{fr,en,es}.json`, content labels
   from the YAML `{fr, en, es}` objects. The language follows the browser
   (`detectLocale` on `navigator.languages`, French when none is supported) and,
@@ -1897,6 +1914,13 @@ resorts or the search.
 
 ### Pages and service status
 
+- **Legal notice** (`legal`): anonymous publisher (a private individual,
+  non-professional, article 1-1, II of the LCEN: identification given to
+  the host), contact by email (`bluebird.deferral125@passmail.com`, also in
+  the privacy page's "Your rights"), GitHub issues and `SECURITY.md`; the
+  host GitHub, Inc. with its address (no phone number published by
+  GitHub). Keep it anonymous: no name, address or phone of the owner on
+  the site (`test_legal_notice_is_anonymous_with_a_contact`).
 - **Links to the pages**: the Menu view (see
   [Navigation bar and views](#navigation-bar-and-views)); there is no
   footer any more.
@@ -1910,16 +1934,27 @@ resorts or the search.
   (`/legal/`), so pages can be linked to and the phone back gesture closes
   them.
   `components/PageInfo.svelte` renders each page of `config/pages.yaml` with
-  the built-in blocks `data_sources`, `photo_credits`, `local_data` and
-  `service_*`. The former page "Lire une tuile" is now a doc (see
+  its section links (`PageLinkUrl`: an `https://` address, opened in a new
+  tab, or a `mailto:` link to one address, opened in the mail app) and
+  the built-in blocks `data_sources`, `photo_credits`, `local_data`,
+  `audience_choice` (the toggle refusing the audience measurement, see
+  "Audience measurement") and `service_*`. The former page "Lire une tuile" is now a doc (see
   [Docs](#docs)). `local_data` (`components/PagePrivacyData.svelte`, on the privacy
   page) lists the settings kept in `localStorage` (`bluebird:locale`,
-  `theme`, `geo`, `filter`, `recent`, `stations`, `view`, `start`, `spot`, `drive`, `favorites`, `intro`; `PREF_KEYS` and `storedPrefs` in `lib/prefs.ts`) and deletes
+  `theme`, `geo`, `filter`, `recent`, `stations`, `view`, `start`, `spot`, `drive`, `favorites`, `intro`, `count`; `PREF_KEYS` and `storedPrefs` in `lib/prefs.ts`) and deletes
   them with `clearPrefs` (only the site's own `bluebird:` keys), then
   reloads the page so every setting goes back to its default. The privacy
   page also says how long browsers keep them (no expiry; Safari clears them
   after 7 days without a visit unless the site is on the home screen;
-  private browsing clears them on close).
+  private browsing clears them on close). Its other sections, written
+  for GDPR art. 13: the data controller (the anonymous publisher, its
+  email; the identity is known to the host), the audience measurement
+  (where, how long, legal basis, the right to object), the host (GitHub
+  logs every visitor's IP address for security; transfers to the United
+  States under the EU–US Data Privacy Framework and the standard
+  contractual clauses), "Around me" (the position stays on the device)
+  and the rights (access, correction, erasure, restriction, objection; the
+  publisher holds nothing that identifies a visitor; the CNIL).
 - **Service status** (`/status/`): `components/PageStatus.svelte` renders
   `status.json` (`lib/status.ts`): overall state with the number of degraded
   items and the refresh time, then one line per data source, transformation,
@@ -2013,7 +2048,15 @@ Edge; Android with Chrome, Samsung Internet, Firefox, Edge).
   (`@fontsource/barlow-semi-condensed`), both OFL and self-hosted: no font
   CDN. Imported in `src/main.ts`; tokens `--font-sans`, `--font-display`,
   `--font-logo`, `--display-weight`, `--display-tracking`. A static
-  `@fontsource` package needs one CSS import per weight.
+  `@fontsource` package needs one CSS import per weight. The OFL lets the
+  site ship the fonts only with their copyright notice and licence: the
+  built site serves each package's `LICENSE` under `licenses/`
+  (`web/public/licenses/sora-OFL.txt`, `barlow-semi-condensed-OFL.txt`),
+  kept byte for byte with the installed package by `fontLicenses.test.ts`,
+  which also fails when `main.ts` imports a font without its licence there.
+  A new font, or a font update that changes its `LICENSE`: copy the
+  package's `LICENSE` there and add it to `FONTS` in the test. The legal
+  notice (`property` section) names the fonts, their authors and the OFL.
 - **Styled titles** (`title_style` on `full` and `banner` tiles, TILES.md §3):
   `TileTitleStyled.svelte` draws a title proper to one KPI, in Sora (no
   extra font). On `full`, the editorial title: `danger_sign` splits the
@@ -2615,8 +2658,10 @@ attribution in `config/sources.yaml` and stays within its rate limits.
 
 ## Contributing
 
-1. Read [CONTEXT.md](CONTEXT.md) (architecture, invariants, pitfalls) before
-   your first change; AI agents also follow [AGENTS.md](AGENTS.md).
+1. Outside contributions are accepted only after agreement: open an issue
+   first. A contribution is licensed to the copyright holder as LICENSE §5
+   says. Read [CONTEXT.md](CONTEXT.md) (architecture, invariants, pitfalls)
+   before your first change; AI agents also follow [AGENTS.md](AGENTS.md).
 2. Branch from `main` (`feat/<topic>`, `fix/<topic>`, `docs/<topic>`); never
    push to `main` or `gh-pages`.
 3. Keep code, comments, docs and commit messages in **English**, and every
@@ -2630,4 +2675,30 @@ attribution in `config/sources.yaml` and stays within its rate limits.
 
 ## License
 
-Not chosen yet. Add a `LICENSE` file before accepting outside contributions.
+**All rights reserved** (owner's choice, 2026-12-23): see [LICENSE](LICENSE).
+The repository is public so that anyone can read how the site works, check
+the maths and report problems, but it is not open source: copying,
+modifying, hosting or republishing the code, the texts, the logo or the
+design needs the written permission of the copyright holder, **oreLINK**
+(the GitHub account; no civil name, like the legal notice). Allowed
+without asking: reading, forking on GitHub (GitHub's Terms of Service),
+running the code on your own computer to evaluate it or to report a
+security issue (SECURITY.md), and quoting short extracts with the source.
+Third-party parts keep their own licences, listed in LICENSE §4: photos
+(`credits.yaml`), fonts (SIL OFL 1.1, their licence served under
+`licenses/`, see "Fonts"), GoatCounter's `count.js` (ISC),
+data and the values computed from them (`config/sources.yaml`), pistes and
+lifts in `config/reference/` (ODbL), the Rewind archives (CC BY 4.0), npm
+and uv packages. The packages say so too: `"license": "UNLICENSED"` in
+`web/package.json`, `license = "LicenseRef-Proprietary"` and the classifier
+`Private :: Do Not Upload` in `pipeline/pyproject.toml`. The legal notice
+(`property` section of `config/pages.yaml`) states it on the site and links
+the LICENSE file (`test_licence_is_all_rights_reserved_and_linked`).
+
+**The name.** "Bluebird" is not a registered trademark of the project. The
+trademark registers (INPI, EUIPO eSearch, TMview, WIPO Global Brand
+Database) only answer in a browser, so no automated check was possible on
+2026-12-23; searching them by hand for "bluebird" in classes 9, 38, 41 and
+42 is left to the owner before any wider launch (other "Bluebird" marks
+exist in skiing for clothing, goggles and a ski area, in classes 25, 9 and
+41).

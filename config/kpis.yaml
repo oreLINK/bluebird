@@ -1270,6 +1270,7 @@ kpis:
     certified_source:
       url: https://meteofrance.com/meteo-montagne
       label: { fr: Lire le bulletin officiel, en: Read the official bulletin, es: Leer el boletín oficial }
+      issued_driver: issued_at
     visibility: { priority: 0.9, floor: 3, strong: 4, alert: 4 }
     name: { fr: Risque d'avalanche, en: Avalanche danger, es: Peligro de aludes }
     description:

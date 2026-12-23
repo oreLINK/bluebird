@@ -222,15 +222,15 @@ docs:
           - fr: >-
               Un compteur anonyme (GoatCounter) compte les pages vues pour
               savoir quoi améliorer, sans savoir qui tu es. Menu ›
-              Confidentialité explique tout.
+              Confidentialité explique tout et permet de le refuser.
             en: >-
               An anonymous counter (GoatCounter) counts the pages viewed, to
               know what to improve, without knowing who you are. Menu ›
-              Privacy explains it all.
+              Privacy explains it all and lets you refuse it.
             es: >-
               Un contador anónimo (GoatCounter) cuenta las páginas vistas para
               saber qué mejorar, sin saber quién eres. Menú › Privacidad lo
-              explica todo.
+              explica todo y permite rechazarlo.
 
   - id: guide
     title: { fr: "Lire une tuile", en: "Reading a tile", es: "Cómo leer una tarjeta" }
@@ -974,26 +974,52 @@ pages:
           es: Editor
         paragraphs:
           - fr: >-
-              Bluebird est un site personnel, gratuit et non commercial, édité par
-              Aurélien Bertrand, qui en est aussi le directeur de la publication.
+              Bluebird est un site personnel, gratuit et non commercial, édité à
+              titre non professionnel par un particulier. Comme le permet
+              l'article 1-1, II de la loi pour la confiance dans l'économie
+              numérique (LCEN), l'éditeur reste anonyme : il a communiqué ses
+              éléments d'identification à l'hébergeur, cité ci-dessous.
             en: >-
-              Bluebird is a personal, free and non-commercial website published by
-              Aurélien Bertrand, who is also its publication director.
+              Bluebird is a personal, free and non-commercial website, published on
+              a non-professional basis by a private individual. As allowed by
+              article 1-1, II of the French law on confidence in the digital
+              economy (LCEN), the publisher remains anonymous: their identification
+              details have been given to the host, named below.
             es: >-
-              Bluebird es un sitio personal, gratuito y sin ánimo de lucro, editado por
-              Aurélien Bertrand, que es también su director de publicación.
+              Bluebird es un sitio personal, gratuito y sin ánimo de lucro, editado a
+              título no profesional por un particular. Como permite el artículo 1-1,
+              II de la ley francesa para la confianza en la economía digital (LCEN),
+              el editor permanece anónimo: ha comunicado sus datos de identificación
+              al proveedor de alojamiento, indicado más abajo.
           - fr: >-
-              Contact : par une « issue » sur le dépôt GitHub du projet.
+              Contact : par e-mail à bluebird.deferral125@passmail.com, ou par une « issue »
+              sur le dépôt GitHub du projet. Une faille de sécurité se signale en
+              privé, comme l'explique la politique de sécurité.
             en: >-
-              Contact: through an issue on the project's GitHub repository.
+              Contact: by email at bluebird.deferral125@passmail.com, or through an issue on
+              the project's GitHub repository. Please report a security flaw
+              privately, as the security policy explains.
             es: >-
-              Contacto: mediante una «issue» en el repositorio GitHub del proyecto.
+              Contacto: por correo electrónico en bluebird.deferral125@passmail.com, o mediante
+              una «issue» en el repositorio GitHub del proyecto. Un fallo de
+              seguridad se comunica en privado, como explica la política de
+              seguridad.
         links:
           - label:
-              fr: Contacter l'éditeur (GitHub)
-              en: Contact the publisher (GitHub)
-              es: Contactar con el editor (GitHub)
+              fr: Écrire à l'éditeur
+              en: Email the publisher
+              es: Escribir al editor
+            url: mailto:bluebird.deferral125@passmail.com
+          - label:
+              fr: Ouvrir une issue (GitHub)
+              en: Open an issue (GitHub)
+              es: Abrir una issue (GitHub)
             url: https://github.com/oreLINK/bluebird/issues
+          - label:
+              fr: Politique de sécurité
+              en: Security policy
+              es: Política de seguridad
+            url: https://github.com/oreLINK/bluebird/security/policy
       - id: host
         title:
           fr: Hébergeur
@@ -1009,18 +1035,47 @@ pages:
             es: >-
               GitHub, Inc. (servicio GitHub Pages), 88 Colin P. Kelly Jr. Street, San
               Francisco, CA 94107, Estados Unidos.
+          - fr: >-
+              GitHub ne publie pas de numéro de téléphone : il se contacte par son
+              assistance en ligne.
+            en: >-
+              GitHub does not publish a phone number: it is reached through its
+              online support.
+            es: >-
+              GitHub no publica ningún número de teléfono: se le contacta a través de
+              su asistencia en línea.
         links:
           - label:
-              fr: github.com
-              en: github.com
-              es: github.com
-            url: https://github.com/
+              fr: Assistance GitHub
+              en: GitHub Support
+              es: Asistencia de GitHub
+            url: https://support.github.com/
       - id: property
         title:
           fr: Propriété intellectuelle
           en: Intellectual property
           es: Propiedad intelectual
         paragraphs:
+          - fr: >-
+              Le code, les textes, le logo et le design de Bluebird sont
+              © 2026 oreLINK, tous droits réservés. Le code source est public
+              pour que chacun puisse lire comment le site fonctionne et
+              signaler un problème, mais il n'est pas libre : le copier, le
+              modifier ou le republier demande une autorisation écrite. La
+              licence ci-dessous dit précisément ce qui est permis.
+            en: >-
+              Bluebird's code, texts, logo and design are © 2026 oreLINK, all
+              rights reserved. The source code is public so that anyone can read
+              how the site works and report a problem, but it is not open
+              source: copying, modifying or republishing it needs written
+              permission. The licence below says exactly what is allowed.
+            es: >-
+              El código, los textos, el logotipo y el diseño de Bluebird son
+              © 2026 oreLINK, todos los derechos reservados. El código fuente es
+              público para que cualquiera pueda leer cómo funciona el sitio y
+              señalar un problema, pero no es libre: copiarlo, modificarlo o
+              volver a publicarlo requiere una autorización por escrito. La
+              licencia de abajo dice exactamente qué está permitido.
           - fr: >-
               Les photos appartiennent à leurs auteurs et sont publiées selon leur
               licence, indiquée ci-dessous. Les données météo et les tracés des
@@ -1033,6 +1088,35 @@ pages:
               Las fotos pertenecen a sus autores y se publican según su licencia,
               indicada a continuación. Los datos meteorológicos y los trazados de los
               dominios esquiables proceden de las fuentes citadas en «Acerca de».
+          - fr: >-
+              Les polices sont publiées sous SIL Open Font License 1.1 : Sora,
+              © 2019 The Sora Project Authors, et Barlow Semi Condensed,
+              © 2017 The Barlow Project Authors. Le texte de leur licence est
+              servi avec le site, dans le dossier licenses/. Le compteur
+              GoatCounter est publié sous licence ISC.
+            en: >-
+              The fonts are published under the SIL Open Font License 1.1:
+              Sora, © 2019 The Sora Project Authors, and Barlow Semi Condensed,
+              © 2017 The Barlow Project Authors. Their licence text is served
+              with the site, in the licenses/ folder. The GoatCounter counter
+              is published under the ISC licence.
+            es: >-
+              Las fuentes se publican bajo la SIL Open Font License 1.1: Sora,
+              © 2019 The Sora Project Authors, y Barlow Semi Condensed,
+              © 2017 The Barlow Project Authors. El texto de su licencia se
+              sirve con el sitio, en la carpeta licenses/. El contador
+              GoatCounter se publica bajo la licencia ISC.
+        links:
+          - label:
+              fr: Licence de Bluebird
+              en: Bluebird licence
+              es: Licencia de Bluebird
+            url: https://github.com/oreLINK/bluebird/blob/main/LICENSE
+          - label:
+              fr: SIL Open Font License 1.1
+              en: SIL Open Font License 1.1
+              es: SIL Open Font License 1.1
+            url: https://openfontlicense.org/open-font-license-official-text/
       - id: photos
         title:
           fr: Crédits photo
@@ -1137,26 +1221,43 @@ pages:
     sections:
       - id: no-data
         title:
-          fr: Aucune donnée personnelle
-          en: No personal data
-          es: Ningún dato personal
+          fr: Le moins de données possible
+          en: As little data as possible
+          es: Los menos datos posibles
         paragraphs:
           - fr: >-
-              Bluebird ne collecte aucune donnée personnelle : pas de compte, pas de
-              formulaire, pas de publicité et pas de cookie. Les polices, les images
-              et les prévisions sont servies par le site lui-même. Le seul service
-              tiers est le compteur de visites anonyme GoatCounter, expliqué
-              ci-dessous.
+              Bluebird ne vous demande rien et ne garde rien sur vous : pas de
+              compte, pas de formulaire, pas de publicité et pas de cookie. Les
+              polices, les images et les prévisions sont servies par le site
+              lui-même. Comme pour tout site, deux services voient tout de même
+              passer votre adresse IP : l'hébergeur GitHub et le compteur de
+              visites anonyme GoatCounter, expliqués ci-dessous.
             en: >-
-              Bluebird collects no personal data: no account, no form, no
-              advertising and no cookies. Fonts, images and forecasts are served by
-              the site itself. The only third-party service is the anonymous visit
-              counter GoatCounter, explained below.
+              Bluebird asks you for nothing and keeps nothing about you: no
+              account, no form, no advertising and no cookies. Fonts, images and
+              forecasts are served by the site itself. As with any website, two
+              services still see your IP address go by: the host GitHub and the
+              anonymous visit counter GoatCounter, explained below.
             es: >-
-              Bluebird no recoge ningún dato personal: ni cuenta, ni formulario, ni
-              publicidad, ni cookies. Las fuentes tipográficas, las imágenes y las
-              previsiones las sirve el propio sitio. El único servicio externo es el
-              contador de visitas anónimo GoatCounter, explicado más abajo.
+              Bluebird no te pide nada y no guarda nada sobre ti: ni cuenta, ni
+              formulario, ni publicidad, ni cookies. Las fuentes tipográficas, las
+              imágenes y las previsiones las sirve el propio sitio. Como en
+              cualquier sitio web, dos servicios ven pasar aun así tu dirección IP:
+              el alojamiento GitHub y el contador de visitas anónimo GoatCounter,
+              explicados más abajo.
+          - fr: >-
+              « Autour de moi » demande votre position au navigateur, seulement
+              quand vous le choisissez. Elle sert sur votre appareil à estimer les
+              temps de route, n'est jamais envoyée à personne et s'oublie à la
+              fermeture de la page.
+            en: >-
+              "Around me" asks your browser for your position, only when you
+              choose it. It is used on your device to estimate drive times, is
+              never sent to anyone and is forgotten when the page closes.
+            es: >-
+              «Cerca de mí» pide tu posición al navegador, solo cuando lo eliges.
+              Sirve en tu dispositivo para estimar los tiempos de viaje, nunca se
+              envía a nadie y se olvida al cerrar la página.
           - fr: >-
               Le badge LIVE d'une tuile est un simple lien : il ouvre la webcam de la
               station sur le site de son diffuseur (Skaping), dans un nouvel onglet,
@@ -1171,6 +1272,39 @@ pages:
               webcam de la estación en la web de su proveedor (Skaping), en una nueva
               pestaña, solo si la tocas. Esa web aplica su propia política de
               privacidad.
+      - id: controller
+        title:
+          fr: Qui est responsable
+          en: Who is responsible
+          es: Quién es responsable
+        paragraphs:
+          - fr: >-
+              Le responsable du traitement est l'éditeur de Bluebird, un
+              particulier qui publie le site à titre non professionnel. Il a
+              choisi de rester anonyme, comme la loi le permet dans ce cas (voir
+              les mentions légales) : son identité est connue de l'hébergeur, qui
+              la transmet aux autorités sur demande. Vous pouvez lui écrire à
+              bluebird.deferral125@passmail.com.
+            en: >-
+              The data controller is the publisher of Bluebird, a private
+              individual who publishes the site on a non-professional basis. They
+              chose to stay anonymous, as French law allows in that case (see the
+              legal notice): their identity is known to the host, which gives it
+              to the authorities on request. You can write to them at
+              bluebird.deferral125@passmail.com.
+            es: >-
+              El responsable del tratamiento es el editor de Bluebird, un
+              particular que publica el sitio sin fines profesionales. Ha elegido
+              permanecer en el anonimato, como lo permite la ley francesa en ese
+              caso (ver el aviso legal): su identidad la conoce el alojamiento,
+              que la comunica a las autoridades si se la piden. Puedes escribirle
+              a bluebird.deferral125@passmail.com.
+        links:
+          - label:
+              fr: Écrire à l'éditeur
+              en: Email the publisher
+              es: Escribir al editor
+            url: mailto:bluebird.deferral125@passmail.com
       - id: audience
         title:
           fr: Mesure d'audience (GoatCounter)
@@ -1178,7 +1312,7 @@ pages:
           es: Medición de audiencia (GoatCounter)
         paragraphs:
           - fr: >-
-              Pourquoi : savoir combien de personnes utilisent Bluebird, quelles
+              Pourquoi : savoir combien de personnes utilisent Bluebird, quelles
               pages et quelles stations servent vraiment, et sur quels écrans, pour
               savoir quoi améliorer et quoi abandonner. Sans ce compteur, le site
               ne saurait pas s'il est utile.
@@ -1193,7 +1327,7 @@ pages:
               mejorar y qué abandonar. Sin este contador, el sitio no sabría si es
               útil.
           - fr: >-
-              Comment : à chaque page affichée, le navigateur envoie à GoatCounter
+              Comment : à chaque page affichée, le navigateur envoie à GoatCounter
               son adresse (par exemple /stations/pyrenees/cauterets/), son titre, le
               site d'où vous venez, la largeur de l'écran, le navigateur et le
               système. GoatCounter n'en garde que des totaux par heure et par jour
@@ -1213,10 +1347,10 @@ pages:
               sitios de origen, navegadores, tamaños de pantalla, país deducido de
               la dirección IP).
           - fr: >-
-              Ce qu'il ne fait pas : pas de cookie, rien d'enregistré sur votre
+              Ce qu'il ne fait pas : pas de cookie, rien d'enregistré sur votre
               appareil, aucun identifiant qui vous suive d'un site à l'autre ou d'un
               jour à l'autre. Votre adresse IP et votre navigateur ne sont jamais
-              écrits sur disque : ils servent seulement, en mémoire et pendant 8
+              écrits sur disque : ils servent seulement, en mémoire et pendant 8
               heures au plus, à ne pas compter deux fois la même visite. Personne,
               pas même l'éditeur, ne peut savoir que vous avez consulté telle
               station. Le compteur ne voit rien de vos réglages, de vos favoris ni
@@ -1238,17 +1372,50 @@ pages:
               consultado tal estación. El contador no ve nada de tus ajustes, tus
               favoritas ni tu posición.
           - fr: >-
-              GoatCounter est un outil libre et indépendant, sans publicité, qui ne
-              revend rien. Pour ne pas être compté, il suffit d'un bloqueur de
-              contenu : le site marche exactement pareil.
+              Où et combien de temps : le service goatcounter.com, exploité depuis
+              l'Irlande, garde ces totaux sur des serveurs de Hetzner en Finlande
+              et en Allemagne, dans l'Union européenne, tant que le site utilise le
+              compteur. Il ne partage rien avec des tiers. GoatCounter est un
+              outil libre et indépendant, sans publicité, qui ne revend rien.
             en: >-
-              GoatCounter is free, independent software, with no advertising, that
-              sells nothing. To not be counted, a content blocker is enough: the
-              site works exactly the same.
+              Where and for how long: the goatcounter.com service, run from
+              Ireland, keeps these totals on Hetzner servers in Finland and
+              Germany, in the European Union, for as long as the site uses the
+              counter. It shares nothing with third parties. GoatCounter is free,
+              independent software, with no advertising, that sells nothing.
             es: >-
-              GoatCounter es una herramienta libre e independiente, sin publicidad,
-              que no vende nada. Para no ser contado basta con un bloqueador de
-              contenido: el sitio funciona exactamente igual.
+              Dónde y durante cuánto tiempo: el servicio goatcounter.com, operado
+              desde Irlanda, guarda estos totales en servidores de Hetzner en
+              Finlandia y Alemania, en la Unión Europea, mientras el sitio use el
+              contador. No comparte nada con terceros. GoatCounter es una
+              herramienta libre e independiente, sin publicidad, que no vende nada.
+          - fr: >-
+              Pourquoi sans vous demander : le compteur ne dépose rien sur votre
+              appareil, ne vous suit pas d'un site à l'autre et ne produit que des
+              statistiques anonymes. Il repose sur l'intérêt légitime de l'éditeur
+              à connaître la fréquentation de son site (article 6.1.f du RGPD), et
+              vous pouvez vous y opposer à tout moment : cochez la case
+              ci-dessous. Ce choix est gardé sur cet appareil et disparaît si vous
+              supprimez vos données locales. Un bloqueur de contenu marche aussi.
+              Le site fonctionne exactement pareil.
+            en: >-
+              Why without asking you: the counter stores nothing on your device,
+              does not follow you from one site to another and only produces
+              anonymous statistics. It rests on the publisher's legitimate
+              interest in knowing how the site is used (article 6(1)(f) of the
+              GDPR), and you can object at any time: tick the box below. This
+              choice is kept on this device and goes away if you delete your local
+              data. A content blocker works too. The site works exactly the same.
+            es: >-
+              Por qué sin preguntarte: el contador no guarda nada en tu
+              dispositivo, no te sigue de un sitio a otro y solo produce
+              estadísticas anónimas. Se basa en el interés legítimo del editor en
+              conocer el uso de su sitio (artículo 6.1.f del RGPD), y puedes
+              oponerte en cualquier momento: marca la casilla de abajo. Esta
+              elección se guarda en este dispositivo y desaparece si borras tus
+              datos locales. Un bloqueador de contenido también sirve. El sitio
+              funciona exactamente igual.
+        block: audience_choice
         links:
           - label:
               fr: Politique de confidentialité de GoatCounter
@@ -1263,7 +1430,7 @@ pages:
         paragraphs:
           - fr: >-
               Pour retrouver vos choix à la prochaine visite, le site enregistre
-              douze réglages dans le stockage local de votre navigateur (ce ne sont
+              jusqu'à treize réglages dans le stockage local de votre navigateur (ce ne sont
               pas des cookies) : la langue, l'apparence (Système, Clair ou Sombre),
               le massif choisi, le filtre choisi (avec ses
               niveaux, par exemple Glisse, Poudreuse, Matin), vos dix
@@ -1272,11 +1439,11 @@ pages:
               démarrage choisie (Spot, KPI ou dernière vue), le point de départ de
               la page Spot (une ville, ou seulement le mot « Autour de moi », jamais
               votre position, qui reste en mémoire le temps de la visite) et son
-              temps de route maximal, vos stations favorites, et votre réponse à la présentation proposée à la première visite. Ils ne
+              temps de route maximal, vos stations favorites, votre réponse à la présentation proposée à la première visite, et votre refus de la mesure d'audience si vous l'avez choisi. Ils ne
               quittent jamais votre appareil et ne sont envoyés à personne.
             en: >-
-              To remember your choices for your next visit, the site saves twelve
-              settings in your browser's local storage (these are not cookies): the
+              To remember your choices for your next visit, the site saves up to
+              thirteen settings in your browser's local storage (these are not cookies): the
               language, the appearance (System, Light or Dark), the chosen mountain
               range, the chosen filter (with its
               levels, for example Snow quality, Powder, Morning), your last ten searches, the
@@ -1284,11 +1451,11 @@ pages:
               (except the search and the information pages), the chosen start page
               (Spot, KPI or last view), the starting point of the Spot page (a
               city, or only the words "Around me", never your position, which stays
-              in memory for the visit), its longest drive, your favourite resorts, and your answer to the tour offered on the first visit. They never leave your device and are sent to
+              in memory for the visit), its longest drive, your favourite resorts, your answer to the tour offered on the first visit, and your refusal of the audience measurement if you chose it. They never leave your device and are sent to
               no one.
             es: >-
               Para recordar tus elecciones en la próxima visita, el sitio guarda
-              doce ajustes en el almacenamiento local de tu navegador (no son
+              hasta trece ajustes en el almacenamiento local de tu navegador (no son
               cookies): el idioma, la apariencia (Sistema, Claro u Oscuro), el macizo
               elegido, el filtro elegido (con sus
               niveles, por ejemplo Calidad de nieve, Nieve polvo, Por la mañana), tus diez últimas
@@ -1297,7 +1464,7 @@ pages:
               página de inicio elegida (Spot, KPI o última vista), el punto de
               partida de la página Spot (una ciudad, o solo las palabras «Cerca de
               mí», nunca tu posición, que se queda en memoria durante la visita) y
-              su tiempo máximo de viaje, tus estaciones favoritas, y tu respuesta al recorrido propuesto en la primera visita.
+              su tiempo máximo de viaje, tus estaciones favoritas, tu respuesta al recorrido propuesto en la primera visita, y tu rechazo de la medición de audiencia si lo has elegido.
               Nunca salen de tu dispositivo y no se envían a nadie.
           - fr: >-
               Ces réglages n'ont pas de date d'expiration : ils restent jusqu'à ce que
@@ -1334,17 +1501,36 @@ pages:
           es: Alojamiento
         paragraphs:
           - fr: >-
-              Le site est servi par GitHub Pages. Comme tout hébergeur, GitHub peut
-              enregistrer l'adresse IP des visiteurs pour la sécurité et le
-              fonctionnement du service, sous sa propre responsabilité.
+              Le site est servi par GitHub Pages (GitHub, Inc., États-Unis), qui
+              enregistre l'adresse IP de chaque visiteur pour la sécurité de son
+              service, avec ou sans compte GitHub, sous sa propre responsabilité.
+              L'éditeur n'a pas accès à ces journaux.
             en: >-
-              The site is served by GitHub Pages. Like any host, GitHub may log
-              visitors' IP addresses for the security and operation of its service,
-              under its own responsibility.
+              The site is served by GitHub Pages (GitHub, Inc., United States),
+              which logs the IP address of every visitor for the security of its
+              service, with or without a GitHub account, under its own
+              responsibility. The publisher has no access to these logs.
             es: >-
-              El sitio lo sirve GitHub Pages. Como cualquier proveedor de alojamiento,
-              GitHub puede registrar la dirección IP de los visitantes para la seguridad
-              y el funcionamiento de su servicio, bajo su propia responsabilidad.
+              El sitio lo sirve GitHub Pages (GitHub, Inc., Estados Unidos), que
+              registra la dirección IP de cada visitante para la seguridad de su
+              servicio, con o sin cuenta de GitHub, bajo su propia
+              responsabilidad. El editor no tiene acceso a esos registros.
+          - fr: >-
+              Ces données peuvent être traitées hors de l'Union européenne,
+              notamment aux États-Unis. GitHub adhère pour cela au cadre de
+              protection des données UE–États-Unis (Data Privacy Framework) et
+              s'appuie sur les clauses contractuelles types de la Commission
+              européenne.
+            en: >-
+              These data may be processed outside the European Union, in the
+              United States among others. For this GitHub adheres to the EU–US
+              Data Privacy Framework and relies on the standard contractual
+              clauses of the European Commission.
+            es: >-
+              Estos datos pueden tratarse fuera de la Unión Europea, entre otros
+              en Estados Unidos. Para ello GitHub se adhiere al Marco de
+              Privacidad de Datos UE-EE. UU. (Data Privacy Framework) y se apoya
+              en las cláusulas contractuales tipo de la Comisión Europea.
         links:
           - label:
               fr: Déclaration de confidentialité de GitHub
@@ -1358,17 +1544,42 @@ pages:
           es: Tus derechos
         paragraphs:
           - fr: >-
-              Pour toute question, contactez l'éditeur sur le dépôt GitHub. Vous
-              pouvez aussi adresser une réclamation à la CNIL.
+              Le RGPD vous donne le droit d'accéder à vos données, de les faire
+              rectifier ou effacer, d'en limiter l'usage et de vous opposer à
+              leur traitement. L'éditeur ne garde aucune donnée qui permette de
+              vous reconnaître : il ne peut donc retrouver aucune donnée à votre
+              sujet. Pour l'adresse IP enregistrée par GitHub, adressez-vous à
+              GitHub (lien plus haut).
             en: >-
-              For any question, contact the publisher on the GitHub repository. You
-              may also lodge a complaint with the CNIL, the French data protection
-              authority.
+              The GDPR gives you the right to access your data, to have it
+              corrected or erased, to restrict its use and to object to its
+              processing. The publisher keeps no data that could identify you, so
+              it cannot find any data about you. For the IP address logged by
+              GitHub, contact GitHub (link above).
             es: >-
-              Para cualquier pregunta, contacta con el editor en el repositorio GitHub.
-              También puedes presentar una reclamación ante la CNIL, la autoridad
-              francesa de protección de datos.
+              El RGPD te da derecho a acceder a tus datos, a rectificarlos o
+              borrarlos, a limitar su uso y a oponerte a su tratamiento. El
+              editor no guarda ningún dato que permita reconocerte, así que no
+              puede encontrar ningún dato sobre ti. Para la dirección IP
+              registrada por GitHub, dirígete a GitHub (enlace más arriba).
+          - fr: >-
+              Pour toute question, écrivez à l'éditeur à bluebird.deferral125@passmail.com
+              ou sur le dépôt GitHub. Vous pouvez aussi adresser une réclamation à
+              la CNIL.
+            en: >-
+              For any question, email the publisher at bluebird.deferral125@passmail.com or
+              write on the GitHub repository. You may also lodge a complaint with
+              the CNIL, the French data protection authority.
+            es: >-
+              Para cualquier pregunta, escribe al editor a bluebird.deferral125@passmail.com o
+              en el repositorio GitHub. También puedes presentar una reclamación ante
+              la CNIL, la autoridad francesa de protección de datos.
         links:
+          - label:
+              fr: Écrire à l'éditeur
+              en: Email the publisher
+              es: Escribir al editor
+            url: mailto:bluebird.deferral125@passmail.com
           - label:
               fr: cnil.fr
               en: cnil.fr

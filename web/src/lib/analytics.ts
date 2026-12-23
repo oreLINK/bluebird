@@ -10,6 +10,11 @@
  * referrer (later views come from the site itself). While `count.js` has not
  * loaded yet it tries again every `RETRY_MS`, at most `RETRIES` times.
  * `count.js` itself skips localhost, frames and prerendering.
+ *
+ * A visitor can refuse the measurement on the Privacy page (block
+ * `audience_choice`): the preference `count` = `off` (`COUNT_PREF`) stops
+ * every count on this device until it is removed (`allowed` of
+ * `viewCounter`, read at each view so the choice applies at once).
  */
 
 /** What `count.js` reads (window.goatcounter.count). */
@@ -31,6 +36,14 @@ declare global {
 }
 
 export const SETTLE_MS = 600;
+/** Preference key (lib/prefs.ts) of the refusal; its only value is `COUNT_OFF`. */
+export const COUNT_PREF = 'count';
+export const COUNT_OFF = 'off';
+
+/** Whether visits may be counted, from the stored `count` preference. */
+export function countAllowed(stored: string | null): boolean {
+  return stored !== COUNT_OFF;
+}
 export const RETRY_MS = 1000;
 export const RETRIES = 10;
 
@@ -50,13 +63,18 @@ export function goatCounter(): GoatCounterApi | undefined {
   return typeof gc?.count === 'function' ? (gc as GoatCounterApi) : undefined;
 }
 
-export function viewCounter(api: () => GoatCounterApi | undefined, title: () => string, clock: Clock = realClock) {
+export function viewCounter(
+  api: () => GoatCounterApi | undefined,
+  title: () => string,
+  clock: Clock = realClock,
+  allowed: () => boolean = () => true,
+) {
   let timer: unknown = null;
   let last: string | null = null;
 
   function attempt(path: string, left: number) {
     timer = null;
-    if (path === last) return;
+    if (path === last || !allowed()) return;
     const gc = api();
     if (!gc) {
       if (left > 0) timer = clock.set(() => attempt(path, left - 1), RETRY_MS);
@@ -70,6 +88,8 @@ export function viewCounter(api: () => GoatCounterApi | undefined, title: () => 
     /** The view on screen now has this path (without the site's base). */
     view(path: string) {
       if (timer !== null) clock.clear(timer);
+      timer = null;
+      if (!allowed()) return;
       timer = clock.set(() => attempt(path, RETRIES), SETTLE_MS);
     },
   };

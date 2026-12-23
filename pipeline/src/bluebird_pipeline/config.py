@@ -59,6 +59,10 @@ MAX_FILTER_LEVELS = 4
 """Depth of the filter bar: the topic chip (level 1) plus at most three levels."""
 
 HttpUrl = Annotated[str, StringConstraints(pattern=r"^https://\S+$")]
+PageLinkUrl = Annotated[
+    str, StringConstraints(pattern=r"^(https://\S+|mailto:[^\s@/?]+@[^\s@/?]+\.[^\s@/?]+)$")
+]
+"""A page link: an https:// address, or a mailto: link to one address (the publisher's contact)."""
 
 WebcamPosition = Literal["summit", "slopes", "village", "nordic"]
 """Where a webcam looks: top of the ski area, the slopes, the resort village, a nordic site."""
@@ -466,6 +470,14 @@ class CertifiedSource(StrictModel):
 
     url: HttpUrl = Field(description="Official page (e.g. the avalanche bulletins), new tab.")
     label: Localized = Field(description="Text of the link (e.g. Lire le bulletin officiel).")
+    issued_driver: str | None = Field(
+        default=None,
+        description=(
+            "Driver of the KPI holding when the source was issued (an ISO datetime, e.g. "
+            "`issued_at` of the avalanche bulletin): the expanded tiles and the share image "
+            "show that date, as the source's licence asks."
+        ),
+    )
 
 
 class ScaleStep(StrictModel):
@@ -780,6 +792,12 @@ class Kpi(StrictModel):
     def _certified_source(self) -> Kpi:
         if self.certified_source is not None and not self.certified:
             raise ValueError(f"KPI '{self.id}': `certified_source` needs `certified: true`")
+        issued = self.certified_source.issued_driver if self.certified_source else None
+        if issued is not None and issued not in self.drivers:
+            raise ValueError(
+                f"KPI '{self.id}': `certified_source.issued_driver` '{issued}' is not one of "
+                "its drivers"
+            )
         return self
 
     @model_validator(mode="after")
@@ -1591,7 +1609,9 @@ class PageLink(StrictModel):
     """An external link listed in a page section."""
 
     label: Localized
-    url: HttpUrl
+    url: PageLinkUrl = Field(
+        description="https:// address (opened in a new tab) or mailto: link (the mail app)."
+    )
 
 
 class PageSection(StrictModel):
@@ -1606,6 +1626,7 @@ class PageSection(StrictModel):
             "data_sources",
             "photo_credits",
             "local_data",
+            "audience_choice",
             "service_summary",
             "service_sources",
             "service_transforms",
@@ -1620,6 +1641,7 @@ class PageSection(StrictModel):
             "attribution of every enabled source (config/sources.yaml); photo_credits "
             "lists every banner photo credit (web/src/assets/photos/credits.yaml); "
             "local_data lists the settings stored on the device and a button to delete them; "
+            "audience_choice is the toggle that stops the audience measurement on the device; "
             "service_* show the status of the last refresh (diamond/status.json): "
             "summary, data sources, transformations, KPIs, tiles of the current massif."
         ),

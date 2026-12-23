@@ -57,6 +57,10 @@
   "back.certifiedTitle": "Official data",
   "back.certifiedText": "This value comes as is from an official source, named below. Bluebird neither computes nor changes it. The blue badge marks every tile whose value comes from an official source in this way.",
   "back.newTab": "(opens in a new tab)",
+  "official.issued": "Official data issued on {date} at {time}.",
+  "official.undated": "Official data.",
+  "official.prevails": "Only the official source is authoritative: read it in full before you decide.",
+  "share.issued": "issued {date} at {time}",
   "back.scale": "What to do at each level?",
   "back.bands": "What does the rating mean?",
   "back.whenDay": "{date}, all day.",
@@ -315,5 +319,9 @@
   "intro.no": "No thanks",
   "intro.yes": "Yes, show me",
   "localData.intro": "the answer to the first-visit tour",
+  "localData.count": "refusal of the audience measurement",
+  "audience.refuse": "Do not count my visits on this device",
+  "audience.counted": "Your visits are counted, anonymously.",
+  "audience.refused": "Your visits are no longer counted on this device.",
   "guide.backAltPlain": "Example of a tile's explanation."
 }

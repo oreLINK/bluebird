@@ -18,6 +18,7 @@
   import { i18n } from '../../lib/i18n/i18n.svelte';
   import type { MessageKey } from '../../lib/i18n/core';
   import { itemLabel, itemNote } from '../../lib/kpiView';
+  import { issueParts, officialIssue, withIssue } from '../../lib/official';
   import { TONE_ICONS, slotDates } from '../../lib/periods';
   import {
     SHARE_FORMATS,
@@ -106,11 +107,20 @@
         ? { dots: DOTS[level], text: reliability.charAt(0).toLocaleUpperCase(i18n.locale) + reliability.slice(1) }
         : null,
       address: siteAddress(location.origin, import.meta.env.BASE_URL),
-      sources: sourceLines(panel.view.sources).map((names) => i18n.t('share.sources', { names })),
+      sources: withIssue(
+        sourceLines(panel.view.sources).map((names) => i18n.t('share.sources', { names })),
+        issueStamp(),
+      ),
       effect: { kind: effectKind, strength },
       scale: Boolean(step),
       phase: dayPhase(new Date(), panel.view.timezone),
     };
+  }
+
+  /** "publié le Jeu. 14 janv. à 16:00" for a certified KPI with an issue driver (lib/official.ts). */
+  function issueStamp(): string | null {
+    const issued = officialIssue(solo.kpi, [panel.item?.entry]);
+    return issued ? i18n.t('share.issued', issueParts(issued, i18n.locale, panel.view.timezone)) : null;
   }
 
   function shareText(): string {

@@ -1,0 +1,75 @@
+Bluebird
+Copyright (c) 2026 oreLINK. All rights reserved.
+
+This repository and the website built from it (https://orelink.github.io/bluebird/)
+are published so that anyone can read how the site works, check how its
+numbers are computed and report problems. Publishing them does not grant a
+licence to reuse them.
+
+1. What these terms cover
+
+   Everything in this repository written for Bluebird: the source code (the
+   Python pipeline, the Svelte site, the scripts and workflows), the
+   configuration (config/), the texts shown on the site (labels, sentences,
+   explanations, pages), the documentation, the drawings, icons and logo,
+   and the screenshots. Section 4 lists what these terms do not cover.
+
+2. What you may do
+
+   - Read the source and the documentation, on GitHub or in a copy made by
+     GitHub's own features. Under the GitHub Terms of Service, every GitHub
+     user may view this public repository and fork it on GitHub; nothing
+     here restricts that.
+   - Download the code and run it on your own computer to evaluate it for
+     yourself or to report a security issue as described in SECURITY.md.
+   - Quote short extracts with the source named ("Bluebird", with a link),
+     for review, criticism, teaching or news, as the law allows.
+   - Use the website itself, as a visitor, and share links to it and the
+     images made by its share button.
+
+3. What you may not do without written permission
+
+   Copy, modify, translate, adapt, distribute, sell, sublicense, host or
+   publish this work or any work derived from it, in whole or in
+   substantial part, including running another public copy of the site or
+   reusing its texts, design or logo elsewhere. To ask for permission,
+   write to bluebird.deferral125@passmail.com.
+
+4. Third-party content keeps its own licence
+
+   These terms only cover Bluebird's own work. The following parts belong to
+   others and stay under their own licences, which apply to them instead:
+
+   - Photos (web/src/assets/photos/): their authors, under the licence of
+     each one listed in web/src/assets/photos/credits.yaml (CC0, public
+     domain, CC BY or CC BY-SA).
+   - Fonts (Sora, © 2019 The Sora Project Authors; Barlow Semi Condensed,
+     © 2017 The Barlow Project Authors; installed from @fontsource):
+     SIL Open Font License 1.1, their licence texts in web/public/licenses/.
+   - GoatCounter's count.js (web/public/vendor/goatcounter/): ISC licence,
+     its header kept in the file.
+   - Weather data and the values computed from them, avalanche bulletins
+     and snow depths: the licences and attributions of their sources, listed
+     in config/sources.yaml (for example Open-Meteo, CC BY 4.0; Météo-France,
+     Licence Ouverte Etalab 2.0).
+   - Pistes and lifts (config/reference/): © OpenStreetMap contributors,
+     Open Database License (ODbL) 1.0.
+   - Season archives (config/rewind/): derived from Open-Meteo data,
+     CC BY 4.0.
+   - Packages installed by npm and uv (web/package-lock.json,
+     pipeline/uv.lock): their own licences.
+
+5. Contributions
+
+   Outside contributions are accepted only after agreement (open an issue
+   first). By submitting a contribution you confirm that you wrote it or
+   have the right to submit it, and you grant oreLINK a perpetual,
+   worldwide, royalty-free, irrevocable licence to use, modify, publish and
+   relicense it as part of Bluebird.
+
+6. No warranty
+
+   This work is provided "as is", without warranty of any kind. Forecasts
+   and probabilities shown by Bluebird are estimates: they never replace
+   the official bulletins, and the authors are not liable for any decision
+   taken on their basis, to the extent permitted by law.

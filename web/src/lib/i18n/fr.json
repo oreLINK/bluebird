@@ -57,6 +57,10 @@
   "back.certifiedTitle": "Donnée officielle",
   "back.certifiedText": "Cette valeur vient telle quelle d'une source officielle, citée plus bas. Bluebird ne la calcule pas et ne la modifie pas. Le badge bleu signale chaque tuile dont la valeur vient ainsi d'une source officielle.",
   "back.newTab": "(s'ouvre dans un nouvel onglet)",
+  "official.issued": "Donnée officielle publiée le {date} à {time}.",
+  "official.undated": "Donnée officielle.",
+  "official.prevails": "Seule la source officielle fait foi : lisez-la en entier avant de décider.",
+  "share.issued": "publié le {date} à {time}",
   "back.scale": "Que faire selon le niveau ?",
   "back.bands": "Que veut dire la note ?",
   "back.whenDay": "{date}, toute la journée.",
@@ -315,5 +319,9 @@
   "intro.no": "Non merci",
   "intro.yes": "Oui, montre-moi",
   "localData.intro": "la réponse à la présentation du premier lancement",
+  "localData.count": "refus de la mesure d'audience",
+  "audience.refuse": "Ne pas compter mes visites sur cet appareil",
+  "audience.counted": "Vos visites sont comptées, de façon anonyme.",
+  "audience.refused": "Vos visites ne sont plus comptées sur cet appareil.",
   "guide.backAltPlain": "Exemple d'explication d'une tuile."
 }

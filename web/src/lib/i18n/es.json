@@ -57,6 +57,10 @@
   "back.certifiedTitle": "Dato oficial",
   "back.certifiedText": "Este valor procede tal cual de una fuente oficial, citada más abajo. Bluebird no lo calcula ni lo modifica. La insignia azul señala cada tarjeta cuyo valor procede así de una fuente oficial.",
   "back.newTab": "(se abre en una pestaña nueva)",
+  "official.issued": "Dato oficial publicado el {date} a las {time}.",
+  "official.undated": "Dato oficial.",
+  "official.prevails": "Solo la fuente oficial da fe: léela entera antes de decidir.",
+  "share.issued": "publicado el {date} a las {time}",
   "back.scale": "¿Qué hacer según el nivel?",
   "back.bands": "¿Qué significa la nota?",
   "back.whenDay": "{date}, todo el día.",
@@ -315,5 +319,9 @@
   "intro.no": "No, gracias",
   "intro.yes": "Sí, enséñamelo",
   "localData.intro": "la respuesta al recorrido de la primera visita",
+  "localData.count": "rechazo de la medición de audiencia",
+  "audience.refuse": "No contar mis visitas en este dispositivo",
+  "audience.counted": "Tus visitas se cuentan, de forma anónima.",
+  "audience.refused": "Tus visitas ya no se cuentan en este dispositivo.",
   "guide.backAltPlain": "Ejemplo de explicación de una tarjeta."
 }

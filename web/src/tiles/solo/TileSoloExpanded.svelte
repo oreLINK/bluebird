@@ -22,6 +22,8 @@
   import BadgeCertified from '../parts/BadgeCertified.svelte';
   import BadgeStale from '../parts/BadgeStale.svelte';
   import BadgeTime from '../parts/BadgeTime.svelte';
+  import TileOfficialNote from '../parts/TileOfficialNote.svelte';
+  import { officialIssue } from '../../lib/official';
   import ReliabilityDots from '../parts/ReliabilityDots.svelte';
   import TileBack from '../parts/TileBack.svelte';
   import TileExpanded from '../parts/TileExpanded.svelte';
@@ -213,6 +215,13 @@
             <span>{when}</span>
             {#if panel.view.stale}<BadgeStale since={panel.view.generatedAt} timezone={panel.view.timezone} />{/if}
           </p>
+          {#if solo.kpi.certified}
+            <TileOfficialNote
+              kpi={solo.kpi}
+              issued={officialIssue(solo.kpi, [item?.entry])}
+              timezone={panel.view.timezone}
+            />
+          {/if}
           <p class="description">{i18n.pick(solo.kpi.description)}</p>
 
           <!-- Facts of the period shown. -->

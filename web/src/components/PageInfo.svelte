@@ -4,6 +4,7 @@
     data_sources   attribution of every enabled source (config/sources.yaml)
     photo_credits  credit of every banner photo (assets/photos/credits.yaml)
     local_data     settings stored on the device, with a button to delete them
+    audience_choice  the toggle refusing the audience measurement on this device
     service_*      status of the last refresh (PageStatus.svelte)
   Open while the address names the page (`/<page id>/`, lib/router.svelte.ts).
 -->
@@ -13,6 +14,7 @@
   import { photoCredits } from '../lib/photos';
   import { sheets } from '../lib/router.svelte';
   import PagePrivacyData from './PagePrivacyData.svelte';
+  import PagePrivacyCount from './PagePrivacyCount.svelte';
   import PageStatus, { type ServiceBlock, type ServiceContext } from './PageStatus.svelte';
   import AppSheet from './AppSheet.svelte';
 
@@ -65,6 +67,8 @@
         {/if}
       {:else if section.block === 'local_data'}
         <PagePrivacyData />
+      {:else if section.block === 'audience_choice'}
+        <PagePrivacyCount />
       {:else if section.block?.startsWith('service_')}
         <PageStatus block={section.block as ServiceBlock} context={service} />
       {/if}
@@ -73,7 +77,12 @@
         <ul class="links">
           {#each section.links as link (link.url)}
             <li>
-              <a href={link.url} target="_blank" rel="noopener noreferrer">{i18n.pick(link.label)}</a>
+              {#if link.url.startsWith('mailto:')}
+                <!-- The mail app, not a new tab. -->
+                <a href={link.url}>{i18n.pick(link.label)}</a>
+              {:else}
+                <a href={link.url} target="_blank" rel="noopener noreferrer">{i18n.pick(link.label)}</a>
+              {/if}
             </li>
           {/each}
         </ul>

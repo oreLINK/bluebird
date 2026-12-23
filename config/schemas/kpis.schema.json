@@ -15,6 +15,19 @@
         "label": {
           "$ref": "#/$defs/Localized",
           "description": "Text of the link (e.g. Lire le bulletin officiel)."
+        },
+        "issued_driver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Driver of the KPI holding when the source was issued (an ISO datetime, e.g. `issued_at` of the avalanche bulletin): the expanded tiles and the share image show that date, as the source's licence asks.",
+          "title": "Issued Driver"
         }
       },
       "required": [

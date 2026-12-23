@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { PREF_KEYS, clearPrefs, readPref, storedPrefs, writePref } from './prefs';
+import { PREF_KEYS, clearPrefs, readPref, removePref, storedPrefs, writePref } from './prefs';
 
 /** A minimal in-memory localStorage. */
 function fakeStorage(): Storage {
@@ -40,6 +40,13 @@ describe('prefs', () => {
     expect(window.localStorage.getItem('other-site')).toBe('x');
   });
 
+  it('deletes one preference', () => {
+    writePref('count', 'off');
+    writePref('locale', 'en');
+    removePref('count');
+    expect(storedPrefs()).toEqual(['locale']);
+  });
+
   it('works without storage', () => {
     (globalThis as { window?: unknown }).window = {
       get localStorage(): Storage {
@@ -49,5 +56,6 @@ describe('prefs', () => {
     expect(storedPrefs()).toEqual([]);
     expect(clearPrefs()).toBe(0);
     expect(readPref('locale')).toBeNull();
+    removePref('count');
   });
 });

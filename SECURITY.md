@@ -58,7 +58,9 @@ Out of scope:
 
 ## Testing guidelines
 
-Good-faith research within these rules is welcome:
+Good-faith research within these rules is welcome. The code is all
+rights reserved, but [LICENSE](LICENSE) allows downloading and running it on
+your own computer for this purpose:
 
 - test against your own copy of the site (`npm run build` and
   `npx vite preview`, see README.md) whenever you can;

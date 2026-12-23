@@ -48,7 +48,7 @@
   import DocPrompt from './docs/DocPrompt.svelte';
   import { router, sheets } from './lib/router.svelte';
   import { HOME, type NavTab, TAB_ROUTES, pathOf, sameRoute, tabOf } from './lib/routes';
-  import { goatCounter, viewCounter } from './lib/analytics';
+  import { COUNT_PREF, countAllowed, goatCounter, viewCounter } from './lib/analytics';
   import { SCROLL_OPTIONS, type ScrollState, nextScrollState } from './lib/compactHeader';
   import type { SearchTarget } from './lib/search';
   import { theme } from './lib/theme.svelte';
@@ -423,8 +423,11 @@
     if (view !== 'station' && view !== 'area') lastTab = tab;
   });
 
-  // Audience measurement: every address shown, once settled (lib/analytics.ts).
-  const audience = viewCounter(goatCounter, () => document.title);
+  // Audience measurement: every address shown, once settled, unless refused
+  // on the Privacy page (lib/analytics.ts).
+  const audience = viewCounter(goatCounter, () => document.title, undefined, () =>
+    countAllowed(readPref(COUNT_PREF)),
+  );
   $effect(() => {
     audience.view(pathOf(router.route, '/'));
   });
