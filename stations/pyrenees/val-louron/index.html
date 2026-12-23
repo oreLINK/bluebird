@@ -2,6 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GLN3jHubTZ4relJVaWhMx+g5NiHfRUJRm/LtDdCTCP4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bluebirdfdtua1uqaxu9bztzgtnge8hr6kv3et67paa6wrk6xt.goatcounter.com; font-src 'self' data:; connect-src 'self' https://bluebirdfdtua1uqaxu9bztzgtnge8hr6kv3et67paa6wrk6xt.goatcounter.com; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       name="description"
@@ -25,14 +26,16 @@
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
-    <!-- Audience measurement (GoatCounter, no cookie): views counted by lib/analytics.ts. -->
+    <!-- Audience measurement (GoatCounter, no cookie): views counted by lib/analytics.ts.
+         count.js is a self-hosted copy (public/vendor/goatcounter/, scripts/update-goatcounter.sh):
+         no third-party script runs on the site, only the counting request leaves it. -->
     <script
       data-goatcounter="https://bluebirdfdtua1uqaxu9bztzgtnge8hr6kv3et67paa6wrk6xt.goatcounter.com/count"
       data-goatcounter-settings='{"no_onload": true}'
       async
-      src="https://gc.zgo.at/count.js"
+      src="/bluebird/vendor/goatcounter/count.js"
     ></script>
-    <script type="module" crossorigin src="/bluebird/assets/index-B_3l5Avn.js"></script>
+    <script type="module" crossorigin src="/bluebird/assets/index-DvvbpmM1.js"></script>
     <link rel="stylesheet" crossorigin href="/bluebird/assets/index-DL8RUxKb.css">
   </head>
   <body>
