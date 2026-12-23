@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GLN3jHubTZ4relJVaWhMx+g5NiHfRUJRm/LtDdCTCP4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bluebirdfdtua1uqaxu9bztzgtnge8hr6kv3et67paa6wrk6xt.goatcounter.com; font-src 'self' data:; connect-src 'self' https://bluebirdfdtua1uqaxu9bztzgtnge8hr6kv3et67paa6wrk6xt.goatcounter.com; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Artouste : neige, soleil, vent et risque d'avalanche, aujourd'hui et demain."
+    />
+    <meta name="theme-color" content="#0a4aa6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#020817" media="(prefers-color-scheme: dark)" />
+    <!-- Installed from the home screen (public/manifest.webmanifest; the doc "Installer l'app"). -->
+    <link rel="manifest" href="/bluebird/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Bluebird" />
+    <link rel="icon" href="/bluebird/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/bluebird/apple-touch-icon.png" />
+    <title>Artouste · Bluebird</title>
+    <!-- Remembered appearance (lib/theme.ts), applied before the first paint. -->
+    <script>
+      try {
+        var t = localStorage.getItem('bluebird:theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <!-- Audience measurement (GoatCounter, no cookie): views counted by lib/analytics.ts.
+         count.js is a self-hosted copy (public/vendor/goatcounter/, scripts/update-goatcounter.sh):
+         no third-party script runs on the site, only the counting request leaves it. -->
+    <script
+      data-goatcounter="https://bluebirdfdtua1uqaxu9bztzgtnge8hr6kv3et67paa6wrk6xt.goatcounter.com/count"
+      data-goatcounter-settings='{"no_onload": true}'
+      async
+      src="/bluebird/vendor/goatcounter/count.js"
+    ></script>
+    <script type="module" crossorigin src="/bluebird/assets/index-ZHPRFUQ7.js"></script>
+    <link rel="stylesheet" crossorigin href="/bluebird/assets/index-g8hh0tHC.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>
