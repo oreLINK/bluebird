@@ -1305,5 +1305,12 @@ def test_the_spot_page_ranks_resorts_within_three_hours(repo_config: Config) -> 
     assert spot.radius_min == 180
     assert spot.radius_options == [60, 120, 180, 240, 300, 360, 420, 480]
     assert spot.hero.kpi == "millesime"
-    assert [s.id for s in spot.sections] == ["best", "nearest", "snowiest", "powder", "sunny"]
+    assert [s.id for s in spot.sections] == [
+        "best",
+        "nearest",
+        "snowiest",
+        "powder",
+        "offpiste",
+        "sunny",
+    ]
     assert [s.sort for s in spot.sections].count("drive") == 1

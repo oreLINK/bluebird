@@ -435,6 +435,17 @@
   /* Favourite resorts (BadgeFavorite, FavoriteToggle): a gold star, ≥ 3:1 on the plain cards; on a photo the bright gold. */
   --favorite: #b07800;
   --favorite-on-image: #f6c343;
+  /* The big rank number over a Spot card's corner (tiles/spot/TileSpotRank.svelte): filled with the page, outlined. */
+  --spot-rank-stroke: #6f81a6;
+  /* The titles of the Spot rows (PageSpot.svelte, `tone` of each section): a gradient from
+     the tone into --ink, each ≥ 4.5:1 on --bg. */
+  --section-wine: #a3174f;
+  --section-blue: #1d4ed8;
+  --section-ice: #0e6f8c;
+  --section-violet: #5b3fd6;
+  --section-pine: #0d6e3c;
+  --section-sun: #a14f00;
+  --section-gold: #8a5d00;
 
   /* The phone drawn by the install doc (docs/DocInstall.svelte): a browser in its light look, in both
      modes, so it reads like the visitor's own screen; the ring marks the control to tap. */
@@ -655,6 +666,14 @@
     --scrim-solid: rgba(1, 6, 16, 0.85);
     --focus: #8db4ff;
   --favorite: #f6c343;
+    --spot-rank-stroke: #9aa7c4;
+    --section-wine: #ff8fb8;
+    --section-blue: #4f8cff;
+    --section-ice: #5fd3f3;
+    --section-violet: #a99bff;
+    --section-pine: #5ee6a0;
+    --section-sun: #ffb547;
+    --section-gold: #f6c343;
     --state-ok-bg: #133f2a;
     --state-ok-ink: #b8f0cf;
     --state-partial-bg: #43330b;
@@ -878,6 +897,14 @@
   --scrim: rgba(1, 6, 16, 0.5);
   --scrim-solid: rgba(1, 6, 16, 0.85);
   --focus: #8db4ff;
+  --spot-rank-stroke: #9aa7c4;
+  --section-wine: #ff8fb8;
+  --section-blue: #4f8cff;
+  --section-ice: #5fd3f3;
+  --section-violet: #a99bff;
+  --section-pine: #5ee6a0;
+  --section-sun: #ffb547;
+  --section-gold: #f6c343;
   --state-ok-bg: #133f2a;
   --state-ok-ink: #b8f0cf;
   --state-partial-bg: #43330b;

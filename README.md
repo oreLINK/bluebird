@@ -44,7 +44,8 @@ read [PROJECT.md](PROJECT.md); AI agents read [AGENTS.md](AGENTS.md) and
 - **Spot**, the home page: the best resorts within reach of a city or of
   the device's position (kept on the device), today or tomorrow: "your spot
   of the day" (the best Millésime once the drive is counted), then rows of
-  photo cards (best resorts, closest, most snow, fresh powder, blue skies).
+  photo cards (best resorts, closest, most snow, fresh powder, off-piste, blue
+  skies).
 - **Millésime**, a rating of the ski day out of 100, from 50 like a wine (grand cru to piquette)
   built from the live indicators below, pinned first on the KPI page.
 - **22 live indicators** in six categories (snow, snow quality, sky, comfort,
@@ -1283,18 +1284,30 @@ by `components/PageSpot.svelte`:
   value − max(0, minutes − `free_min`) / `minutes_per_point` (only to
   choose; the real value is shown), with chips of the resort's values for
   `hero.reasons` (powder on the pistes, sunshine) and its driving time.
-- **Rows** (`spot.sections`): title, subtitle and icon in config; `sort:
+- **Rows** (`spot.sections`): title, subtitle, icon and `tone` in config
+  (the title is drawn in a gradient from its tone, `--section-<tone>`:
+  wine, blue, ice, violet, pine, sun; the favourites row gold; to the text
+  colour, without icon: TILES.md §9 "Section titles"; the icon marks the
+  KPI on the cards); `sort:
   value` ranks the candidates by the KPI (its `liveView`, so values, bands,
   medals, sentences and reliability are the tiles'), `sort: drive` ranks
-  every resort of the massif by driving time. Each row shows `per_section`
-  cards (`tiles/spot/TileSpot.svelte`: photo, rank, drive, name, KPI, value
-  with its medal, sentence, dots; a link to the station page), scrolled
-  sideways on every screen (268 px wide cards, so names, KPI names and
-  sentences hold; from 768 px with a mouse, prev / next arrows in the row
-  head, disabled at the ends); "Tout voir" shows all of them in a grid of
-  as many full-width cards as fit (one column on a phone). Sizes `--tile-spot-w`,
-  `--tile-spot-h`, `--tile-spot-hero-h`, shade `--spot-shade`
-  (`base.css`).
+  every resort of the massif by driving time. Each row shows its top
+  `per_section` (10) cards (`tiles/spot/TileSpot.svelte`: photo, drive,
+  name, KPI, value with its medal, sentence, dots; a link to the station
+  page), scrolled sideways on every screen (268 px wide cards, so names,
+  KPI names and sentences hold; from 768 px with a mouse, prev / next
+  arrows in the row head, disabled at the ends). Each card carries its big
+  rank number (`tiles/spot/TileSpotRank.svelte`, like a streaming
+  service's top 10) over its top left corner, a little above and left of
+  the card (`--spot-rank-rise`, `--spot-rank-lean`), in the logo's Barlow
+  Semi Condensed ExtraBold Italic (`--spot-rank-size` 9.375rem), filled
+  with the page and outlined (`--spot-rank-stroke`), the photo not
+  darkened; the favourites row keeps the small rank chip.
+  "Tout voir" (every card in a grid, one column on a phone) is **turned
+  off**: `see_all: false` hides the button, the code stays (`rowCards` of
+  `lib/spot.ts`; docs/features/current/spot-see-all/). Sizes
+  `--tile-spot-w`, `--tile-spot-h`, `--tile-spot-hero-h`, shade
+  `--spot-shade` (`base.css`).
 
 
 ### Alerts

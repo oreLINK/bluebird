@@ -173,6 +173,21 @@ export function spotRows(
 }
 
 /** A value explaining the hero's choice (a chip): the resort's value of another KPI. */
+/**
+ * The cards a row shows and whether it offers "See all": its top
+ * (`per_section`), every card once opened. `see_all: false` (config) hides
+ * "See all", so a row is its top alone (the site reads the raw YAML: no
+ * `see_all` means on).
+ */
+export function rowCards<T>(
+  cards: readonly T[],
+  spot: Pick<SpotPage, 'per_section' | 'see_all'>,
+  opened: boolean,
+): { shown: readonly T[]; seeAll: boolean } {
+  const seeAll = spot.see_all !== false && cards.length > spot.per_section;
+  return { shown: seeAll && opened ? cards : cards.slice(0, spot.per_section), seeAll };
+}
+
 export interface SpotReason {
   kpi: Kpi;
   view: LiveView;

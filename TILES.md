@@ -804,11 +804,14 @@ that are not tiles of `config/tiles.yaml` and are not counted above: they
 come from `spot` in `config/layout.yaml`, one row per section and one card
 per resort, and read the same `KpiView` as the tiles (`liveView` of the
 section's KPI on the whole day of today or tomorrow), so values, medal
-tones, sentences (`verdicts`) and reliability match the tiles.
+tones, sentences (`verdicts`) and reliability match the tiles. A row shows
+its top 10 (`per_section`, `rowCards` of `lib/spot.ts`); its "Tout voir"
+is turned off (`see_all: false`, docs/features/current/spot-see-all/).
 
 | Part | Component | Content |
 |---|---|---|
-| Card | `web/src/tiles/spot/TileSpot.svelte` | the resort's photo (`tilePhoto('leader')`, the mountain scene without one) under `--spot-shade`; top: rank and driving time chips, a red round per danger alert of the resort (`tiles/alerts/AlertIcons.svelte`); bottom: name (one line, scrolling when too long), the row's icon and KPI name, value (in its band metal with the band's medal for a toned band), sentence on two lines at most, reliability dots in the text colour. An `<a>` to the station page. |
+| Big rank number | `web/src/tiles/spot/TileSpotRank.svelte` | on each card of a section row, like a streaming service's top 10: the rank over the card's top left quarter, rising `--spot-rank-rise` 1rem above it and leaning `--spot-rank-lean` 0.75rem out on its left, `--font-logo` ExtraBold Italic (Barlow Semi Condensed) at `--spot-rank-size` 9.375rem (figures about 105px tall), filled with `--bg` and outlined by `--spot-rank-stroke` (6px stroke under the fill, so 3px shows): a cut out of the photo, which is not darkened. SVG text placed in em. Decorative (`aria-hidden`); the card's name says the rank. Not on the favourites row, nor in the "Tout voir" grid. |
+| Card | `web/src/tiles/spot/TileSpot.svelte` | the resort's photo (`tilePhoto('leader')`, the mountain scene without one) under `--spot-shade`; top: rank chip (none under a big rank number, `ranked`) and driving time chip, a red round per danger alert of the resort (`tiles/alerts/AlertIcons.svelte`); bottom: name (one line, scrolling when too long), the row's icon and KPI name, value (in its band metal with the band's medal for a toned band), sentence on two lines at most, reliability dots in the text colour. An `<a>` to the station page. |
 | Spot of the day | `web/src/tiles/spot/TileSpotHero.svelte` | the same on a large card (`--tile-spot-hero-h`): eyebrow "Ton spot du jour", name, value 3.25rem with its medal, sentence, chips of the `hero.reasons` values and the drive, how it was chosen, "Voir la station". |
 
 ### Station cards (not configured tiles)
@@ -827,7 +830,7 @@ counted above.
 | Task | Where |
 |---|---|
 | Change the station cards of a ski area's page | `TileStation.svelte`, `--tile-station-*` in `base.css`, `PageStation.svelte` (`.members-row`), this file (§7 "Station cards", §9) |
-| Change the Spot page cards | `spot` in `config/layout.yaml` (sections, hero), `TileSpot.svelte` / `TileSpotHero.svelte`, `--tile-spot-*` / `--spot-*` in `base.css`, this file (§7 "Spot cards", §9) |
+| Change the Spot page cards | `spot` in `config/layout.yaml` (sections, hero, `per_section`, `see_all`), `TileSpot.svelte` / `TileSpotHero.svelte` / `TileSpotRank.svelte`, `--tile-spot-*` / `--spot-*` in `base.css`, this file (§7 "Spot cards", §9) |
 | Add or change a tile | `config/tiles.yaml`, `config/layout.yaml`, this file (§7), README.md "Tiles on the site"; a tile of a new live KPI needs the KPI `visibility` block to reach the home page |
 | Add a format | `TileFormat` in `pipeline/src/bluebird_pipeline/config.py`, `web/src/tiles/ranking/Tile<Xyz>.svelte`, `registry.ts`, this file (§2 + a picture in `render.mjs`) |
 | Add a visual or a scope | the `Tile*` literal in `config.py`, the components, this file (§1/§3 + a picture) |
@@ -855,13 +858,16 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
    on a tile, the second and the third next; everything else is quieter.
 2. **One accent.** Midnight blue for chosen states, electric blue for links
    and bars. Semantic colours (Rewind red, LIVE red, stale amber, service
-   states) are separate and never decorative.
+   states) are separate and never decorative. The only other decorative
+   colours are the section tones that start the gradient of each Spot row
+   title ("Section titles" below): one per row, so the rows tell apart.
 3. **Glass only where it adds depth**: cards, podium rows on an image, chips, and
    controls laid on an image. The page background stays plain, never a
    gradient or an animation (CONTEXT.md invariant 14).
 4. **Same face, two weights.** Sora for everything: 700 with tight tracking
    for titles and values, 400–600 for text. The sport italic (Barlow Semi
-   Condensed 800) is kept for the logo only. Styled titles (`title_style`,
+   Condensed 800) is kept for the logo and the big rank numbers of the Spot
+   rows. Styled titles (`title_style`,
    §3) are Sora too (800 for the editorial word).
 5. **Equal sizes.** Every tile of a format has the same collapsed size, so the
    grid stays calm whatever the data.
@@ -876,6 +882,8 @@ fonts, radii) and `web/src/styles/base.css` (tile sizes, glass recipes).
 | Text / soft / faint | `--ink` · `--ink-soft` · `--ink-faint` | `#0a1630` · `#3b4d70` · `#56688a` | `#e8eeff` · `#b7c4e0` · `#8fa0c4` |
 | Chosen state (chips) | `--brand` / `--on-brand` | `#0a1f5c` / white | `#4f8cff` / `#04122a` |
 | Links | `--link` | `#1d4ed8` | `#8db4ff` |
+| Spot row titles (start of the gradient, `tone` of the section, each ≥ 4.5:1 on `--bg`) | `--section-wine` · `-blue` · `-ice` · `-violet` · `-pine` · `-sun` · `-gold` (favourites) | `#a3174f` · `#1d4ed8` · `#0e6f8c` · `#5b3fd6` · `#0d6e3c` · `#a14f00` · `#8a5d00` | `#ff8fb8` · `#4f8cff` · `#5fd3f3` · `#a99bff` · `#5ee6a0` · `#ffb547` · `#f6c343` |
+| Spot rank numbers (outline; the fill is `--bg`) | `--spot-rank-stroke` | `#6f81a6` | `#9aa7c4` |
 | Value pills (expanded ranking) | `--pill-bg` · `--pill-ink` · `--pill-border` | `#e3ebfb` · `#0a1f5c` · `#cfdcf6` | `#13224a` · `#e8eeff` · `#1f3366` |
 | Bars (graphics only) | `--prob-low` → `--prob-high`, `--track` | `#a9bde6` → `#1d4ed8`, `#dce4f2` | `#2a4a92` → `#4f8cff`, `#1a2850` |
 | Glass edge / top highlight | `--glass-edge` · `--glass-hi` | white 75 % · white 90 % | white 14 % · white 16 % |
@@ -980,6 +988,25 @@ Sora Variable, self-hosted (`@fontsource-variable/sora`, `--font-sans`,
 | Chips of the bars | 0.8125rem | 600 | |
 | Tile back: title / text / section labels | 1.625rem / 0.875rem / 0.6875rem | 700 / 400 / 800 | labels uppercase; reliability level 1.375rem |
 
+### Section titles
+
+The titles of the Spot rows ("Meilleures stations", "Tes stations
+favorites"…, `PageSpot.svelte`): Sora 700 at 1.375rem with the display
+tracking, filled with a gradient from the row's tone to `--ink`, spread
+over the title's own width (`width: fit-content`, `--ink` reached at
+115 %) so every title fades the same way; no shadow (gradient text never
+takes a `text-shadow`); plain `CanvasText` in forced colours. No icon
+before it. Each section of `spot.sections` (`config/layout.yaml`) names
+its `tone` (`SectionTone` in `config.py`: `wine` for the Millésime, `blue`
+for the closest, `ice` for the snow, `violet` for the powder, `pine` for the off-piste, `sun` for
+the sunshine; default `blue`), drawn from `--section-<tone>`; the
+favourites row is `gold`, like its star, and no section takes it
+(`spot.test.ts`). Every tone reads at 4.5:1 or more on `--bg` in its
+mode: in light mode deep shades, never `--brand`, whose midnight blue is
+as dark as the text and would not show the fade. The subtitle under it
+stays 0.8125rem 500 in `--ink-soft`, and the row starts 18px below; the
+first row stands 14px further from the spot of the day (`.section.lead`).
+
 ### Shapes and sizes
 
 | What | Token / value |
@@ -999,7 +1026,7 @@ Sora Variable, self-hosted (`@fontsource-variable/sora`, `--font-sans`,
 | Expanded tiles (solo and ranking) | the window inset 16px (+ safe areas) and `--gutter`, at most 560px wide, `--surface`; header `--tile-expanded-hero-h` 19rem: place pill 2rem high at 16px, "?" and "×" 44px round at 10px, value 3.75rem, sentence 1.0625rem 600; below: padding 16px 18px, facts in 2 columns 10px apart, cards 14px padding, radius `--radius-m`, label 0.75rem 600, figure 1.375rem 700 |
 | "?" / "×" buttons (expanded tiles) | 44px round, top and right 10px |
 | Station cards (a ski area's page) | `--tile-station-w` 11rem × `--tile-station-h` 4.5rem (176 × 72px), `--radius-m`, 10px apart, the row padded by `--gutter` (snap at the gutter) and 16px below; padding 10px 10px 10px 12px |
-| Spot cards (Spot page) | `--tile-spot-w` 16.75rem × `--tile-spot-h` 16.5rem (268 × 264px), a row scrolled sideways on every screen (arrows with a mouse from 768px), "Tout voir" an auto-fill grid of columns at least that wide; spot of the day `--tile-spot-hero-h` 26rem; padding 12px 14px 14px; name 1.0625rem 700, value 2.125rem (unit 0.36em), medal 0.625rem, sentence 0.8125rem 600 on two lines; chips on `--podium-glass-solid` |
+| Spot cards (Spot page) | `--tile-spot-w` 16.75rem × `--tile-spot-h` 16.5rem (268 × 264px), a row of ten scrolled sideways on every screen (arrows with a mouse from 768px), each card with its big rank number over its top left corner (`--spot-rank-size` 9.375rem Barlow Semi Condensed ExtraBold Italic, `--bg` fill, `--spot-rank-stroke` outline: `#6f81a6` light, `#9aa7c4` dark; `--spot-rank-rise` 1rem above the card, `--spot-rank-lean` 0.75rem left of it; cards `--spot-rank-gap` 1.75rem apart, so 1rem before the next number; 18px between a row's title and its cards); "Tout voir" (turned off) an auto-fill grid of columns at least that wide; spot of the day `--tile-spot-hero-h` 26rem; padding 12px 14px 14px; name 1.0625rem 700, value 2.125rem (unit 0.36em), medal 0.625rem, sentence 0.8125rem 600 on two lines; chips on `--podium-glass-solid` |
 
 Two `compact` tiles plus one gap equal one `full` / `banner` tile (2 × 172
 + 18 = 362px): on wide screens `full` and `banner` span two grid rows

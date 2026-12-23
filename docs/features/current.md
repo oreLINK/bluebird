@@ -11,7 +11,7 @@ written: [README.md](README.md).
 | ![In test](badges/in-test.svg) | On `main` but hidden or turned off: built, kept working, waiting to come back. |
 | ![In development](badges/in-development.svg) | Being built on a short-lived branch, not merged yet. |
 
-As of 2026-12-22: **32** published · **5** in test · **0** in development.
+As of 2026-12-24: **32** published · **6** in test · **0** in development.
 
 ## Contents
 
@@ -20,13 +20,13 @@ Sorted by state, then by date added, newest first. Each name opens the feature's
 | Feature | State | Summary | Added |
 |---|---|---|---|
 | [Audience measurement](current/audience-measurement/audience-measurement.md) | ![Published](badges/published.svg) | Anonymous page views, no cookie | 2026‑12‑22 |
-| [Alerts](current/alerts/alerts.md) | ![Published](badges/published.svg) | Five alert families as coloured squares | 2026‑12‑22 |
+| [Alerts](current/alerts/alerts.md) | ![Published](badges/published.svg) | Five alert families in a capsule of icons | 2026‑12‑22 |
 | [Favourite resorts](current/favourite-resorts/favourite-resorts.md) | ![Published](badges/published.svg) | A star per resort, a Spot row, a page | 2026‑12‑22 |
 | [Day toggle](current/day-toggle/day-toggle.md) | ![Published](badges/published.svg) | Today / Tomorrow on every page | 2026‑12‑22 |
 | [Docs](current/docs/docs.md) | ![Published](badges/published.svg) | Illustrated guides with the real tiles | 2026‑12‑22 |
 | [Installable web app](current/installable-web-app/installable-web-app.md) | ![Published](badges/published.svg) | Add to the home screen, full screen | 2026‑12‑22 |
 | [Ski areas](current/ski-areas/ski-areas.md) | ![Published](badges/published.svg) | Grand Tourmalet as one row and one page | 2026‑12‑21 |
-| [Spot page](current/spot-page/spot-page.md) | ![Published](badges/published.svg) | Home: the best resorts within reach | 2026‑12‑20 |
+| [Spot page](current/spot-page/spot-page.md) | ![Published](badges/published.svg) | Home: the best resorts within reach, top 10 rows | 2026‑12‑20 |
 | [Millésime](current/millesime/millesime.md) | ![Published](badges/published.svg) | Rating of the ski day out of 100 | 2026‑12‑20 |
 | [Navigation bar](current/navigation-bar/navigation-bar.md) | ![Published](badges/published.svg) | Spot, KPI, Menu and search; a rail on desktop | 2026‑12‑19 |
 | [Global search](current/global-search/global-search.md) | ![Published](badges/published.svg) | Resorts, indicators, settings, pages | 2026‑12‑19 |
@@ -51,6 +51,7 @@ Sorted by state, then by date added, newest first. Each name opens the feature's
 | [Refresh every 6 hours](current/data-refresh/data-refresh.md) | ![Published](badges/published.svg) | The data pipeline, Nov to May | 2026‑10‑03 |
 | [Header](current/header/header.md) | ![Published](badges/published.svg) | Centred logo, page fading under it | 2026‑10‑03 |
 | [Languages and appearance](current/languages-and-appearance/languages-and-appearance.md) | ![Published](badges/published.svg) | French, English, Spanish; light, dark | 2026‑10‑03 |
+| ["Tout voir" on the Spot rows](current/spot-see-all/spot-see-all.md) | ![In test](badges/in-test.svg) | Every resort of a row, turned off | 2026‑12‑20 |
 | [Forecast chart](current/forecast-chart/forecast-chart.md) | ![In test](badges/in-test.svg) | The whole forecast of a KPI, not shown | 2026‑12‑17 |
 | [Styled tile titles](current/styled-tile-titles/styled-tile-titles.md) | ![In test](badges/in-test.svg) | Titles drawn per KPI, turned off | 2026‑11‑09 |
 | [Moods](current/moods/moods.md) | ![In test](badges/in-test.svg) | The wish of the day as a filter, hidden | 2026‑11‑06 |

@@ -1408,6 +1408,9 @@ class SpotHero(StrictModel):
     )
 
 
+SectionTone = Literal["wine", "blue", "ice", "violet", "pine", "sun", "gold"]
+
+
 class SpotSection(StrictModel):
     """A row of the Spot page: resorts within reach, by a KPI's value or by driving time."""
 
@@ -1417,6 +1420,13 @@ class SpotSection(StrictModel):
         description="value: best value first (the KPI's order); drive: nearest first."
     )
     icon: str
+    tone: SectionTone = Field(
+        default="blue",
+        description=(
+            "Colour of the row's title: a gradient from this tone into the text colour "
+            "(tokens `--section-<tone>`, TILES.md §9 'Section titles')."
+        ),
+    )
     title: Localized
     subtitle: Localized
 
@@ -1434,7 +1444,13 @@ class SpotPage(StrictModel):
             "among them); none: `radius_min` only, no menu."
         ),
     )
-    per_section: int = Field(ge=1, le=12, description="Cards of a row before 'See all'.")
+    per_section: int = Field(
+        ge=1, le=12, description="Cards of a row (its top), before 'See all' when it is on."
+    )
+    see_all: bool = Field(
+        default=True,
+        description="Show 'See all' (every resort of a row) when it has more cards; off: hidden.",
+    )
     drive: SpotDrive
     hero: SpotHero
     origins: list[SpotOrigin] = Field(min_length=1)

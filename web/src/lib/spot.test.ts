@@ -11,6 +11,7 @@ import {
   reachOf,
   readSpotOrigin,
   readSpotRadius,
+  rowCards,
   skiDayOf,
   spotDays,
   spotFavorites,
@@ -230,5 +231,37 @@ describe('the starting point', () => {
 
   it('is configured in layout.yaml', () => {
     expect(layout.spot?.origins[0].id).toBe('toulouse');
+  });
+});
+
+describe('rowCards', () => {
+  const cards = Array.from({ length: 12 }, (_, i) => i + 1);
+
+  it('shows the top of a row, and every card once opened', () => {
+    expect(rowCards(cards, { per_section: 10 }, false)).toEqual({ shown: cards.slice(0, 10), seeAll: true });
+    expect(rowCards(cards, { per_section: 10 }, true)).toEqual({ shown: cards, seeAll: true });
+  });
+
+  it('offers "See all" only when the row has more cards than its top', () => {
+    expect(rowCards(cards.slice(0, 10), { per_section: 10 }, false).seeAll).toBe(false);
+  });
+
+  it('keeps a row to its top when "See all" is turned off', () => {
+    const off = { per_section: 10, see_all: false };
+    expect(rowCards(cards, off, false)).toEqual({ shown: cards.slice(0, 10), seeAll: false });
+    expect(rowCards(cards, off, true).shown).toHaveLength(10);
+  });
+
+  it('follows the configuration: a top 10, "See all" off', () => {
+    expect(layout.spot?.per_section).toBe(10);
+    expect(layout.spot?.see_all).toBe(false);
+  });
+});
+
+describe('Spot row titles', () => {
+  it('gives every row its own tone, none of them the favourites gold', () => {
+    const tones = (layout.spot?.sections ?? []).map((s) => s.tone);
+    expect(tones.every((t) => t && t !== 'gold')).toBe(true);
+    expect(new Set(tones).size).toBe(tones.length);
   });
 });

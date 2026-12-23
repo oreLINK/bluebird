@@ -1,11 +1,12 @@
 <!--
   A card of a Spot page row (components/PageSpot.svelte): one resort, its
-  photo behind everything under a shade (`--spot-shade`), its rank and
-  driving time on top, then its name, the row's KPI, the value (in the metal
-  of its band and with its medal for a toned band, the Millésime), the
-  sentence of the value (`verdicts`, two lines at most) and the reliability
-  dots. The families of its alerts at a danger (`dangers`) are red rounds
-  under the driving time. The whole card is a link to the resort's page (lib/spot.ts
+  photo behind everything under a shade (`--spot-shade`), its rank (none
+  when its big rank number covers its corner, `ranked`) and driving time on
+  top, then its name, the row's KPI, the value (in the metal of its band
+  and with its medal for a toned band, the Millésime), the sentence of the
+  value (`verdicts`, two lines at most) and the reliability dots. The
+  families of its alerts at a danger (`dangers`) are red rounds under the
+  driving time. The whole card is a link to the resort's page (lib/spot.ts
   `SpotCard`, TILES.md "Spot cards").
 -->
 <script lang="ts">
@@ -33,6 +34,7 @@
     drive,
     dangers = [],
     beyond = false,
+    ranked = false,
   }: {
     card: SpotCard;
     kpi: Kpi;
@@ -44,6 +46,8 @@
     dangers?: readonly AlertFamily[];
     /** Further than the longest drive chosen (a favourite): the drive chip in orange. */
     beyond?: boolean;
+    /** Under a big rank number (a top row, TileSpotRank.svelte): no rank chip. */
+    ranked?: boolean;
   } = $props();
 
   const favorite = $derived(favorites.has(card.massifId, card.stationId));
@@ -80,7 +84,7 @@
   </div>
   <div class="body" aria-hidden="true">
     <div class="top">
-      <span class="rank">{card.rank}</span>
+      {#if !ranked}<span class="rank">{card.rank}</span>{/if}
       <span class="side">
         <span class="chip" class:beyond><Icon name="car" size={14} />{drive}</span>
         <AlertIcons families={dangers} />
@@ -156,6 +160,7 @@
 
   .side {
     display: flex;
+    margin-left: auto;
     flex-direction: column;
     align-items: flex-end;
     gap: 6px;
