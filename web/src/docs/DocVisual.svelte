@@ -188,7 +188,11 @@
       <div class="stack">
         {#if spot.alerts.length}
           <AlertCapsule
-            items={spot.alerts.map((a) => ({ family: a.family, level: a.level, count: a.rows.length }))}
+            items={spot.alerts.map((a) => ({
+              family: a.family,
+              level: a.level,
+              count: a.rows.length,
+            }))}
             label={i18n.t('alerts.title')}
             onopen={noop}
           />
@@ -209,7 +213,11 @@
     {#if spot?.alerts.length}
       <div class="alerts">
         <AlertCapsule
-          items={spot.alerts.map((a) => ({ family: a.family, level: a.level, count: a.rows.length }))}
+          items={spot.alerts.map((a) => ({
+              family: a.family,
+              level: a.level,
+              count: a.rows.length,
+            }))}
           label={i18n.t('alerts.title')}
           onopen={noop}
         />
@@ -442,6 +450,7 @@
   .alerts {
     width: 100%;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 

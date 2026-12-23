@@ -333,7 +333,7 @@ export interface SpotSection {
   subtitle: Localized;
 }
 /**
- * The alert squares of the Spot and station pages (README.md "Alerts").
+ * The alert capsule of the Spot and station pages (README.md "Alerts").
  */
 export interface Alerts {
   families: Families;
@@ -351,23 +351,14 @@ export interface AlertFamily {
   kpi: Kpi2;
   icon: Icon1;
   name: Localized1;
-  short: Localized2;
   warning: Warning;
   danger: Danger;
   say: AlertTexts;
 }
 /**
- * Full name: the alerts window and the accessible labels.
+ * Full name: the alert capsule, the alerts window and the accessible labels.
  */
 export interface Localized1 {
-  fr: Fr;
-  en: En;
-  es: Es;
-}
-/**
- * Name under the icon of a square, 6 characters at most.
- */
-export interface Localized2 {
   fr: Fr;
   en: En;
   es: Es;

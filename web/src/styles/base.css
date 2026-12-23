@@ -95,8 +95,6 @@ a {
      the image band (its head and leader) takes the rest */
   --tile-banner-rows-h: 7rem;
   --tile-banner-h: calc(var(--tile-front-h) - var(--tile-banner-rows-h));
-  /* The alert squares (AlertSquares.svelte): square, at most this wide. */
-  --alert-square: 4.25rem;
   /* Spot page (PageSpot.svelte): the cards of a row (a photo, scrolled
      sideways) and the "spot of the day" above them. */
   --tile-spot-w: 16.75rem;
@@ -187,7 +185,7 @@ a {
  * `--scale-swatch` is the small sample of a level (gauge of the expanded solo tile): set
  * on every level, so a swatch never inherits the fill of its tile.
  */
-/* Alert levels (lib/alerts.ts, tiles/alerts/): a square, a dot, a chip or a
+/* Alert levels (lib/alerts.ts, tiles/alerts/): a round, a badge, a chip or a
    gauge segment reads --alert-bg and --alert-ink. */
 [data-alert='none'] {
   --alert-bg: var(--alert-none-bg);

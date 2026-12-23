@@ -436,6 +436,8 @@
 
   .alerts {
     display: grid;
+    /* The capsule never widens the column past the screen. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 

@@ -1,21 +1,20 @@
 <!--
-  The alerts window (lib/alerts.ts), opened by a tap on an alert square, in
-  the window of the expanded tiles (parts/TileExpanded.svelte, grown out of
-  the square). Its heading, the day (a time badge) and what it covers, then
-  summary chips ("2 dangers · 3 avertissements"), one card per family at a
-  warning or a danger (worst first: its sentence, `say` of the family), then
-  the families with no alert in a compact list. The tapped family is outlined
-  and scrolled into view.
+  The alerts window (lib/alerts.ts), opened by a tap on a family of the
+  alert capsule (AlertCapsule.svelte), in the window of the expanded tiles
+  (parts/TileExpanded.svelte, grown out of the round). The tapped family
+  alone: its name as the heading, the day (a time badge) and what it covers
+  (the resorts within reach, or the resort), then one card at any level:
+  its icon, what it concerns, the level, its sentence (`say` of the family).
 
-  Spot page (`spot`): the tapped family alone (its name as the heading, no
-  summary chips): its card, at any level, lists the resorts concerned,
-  worst first, each a button opening that resort's station page on the
-  family's tile (`ongo(stationId, familyId)`); none: "Aucune station
-  concernée". Station page (`station`): a card shows the
-  value on a gauge between the thresholds ("par La Mongie" for a ski area),
-  says when a danger was lowered for a low reliability, and "Aller à la
-  tuile" closes the window and scrolls to the tile (`ontile(familyId)`);
-  a family with no alert does the same.
+  Spot page (`spot`): the number of resorts concerned and their rows, worst
+  first, each a button opening that resort's station page on the family's
+  tile (`ongo(stationId, familyId)`); none: "Aucune station concernée".
+  Station page (`station`): the resort's value on a gauge between the
+  thresholds, a note when a danger was lowered for a low reliability, and
+  "Aller à la tuile", which closes the window and scrolls to the tile
+  (`ontile(familyId)`). A ski area (its `rows`) reads like the Spot page:
+  the number of its stations concerned and their rows (`ongo`), then
+  "Aller à la tuile" for the area's tile.
 -->
 <script lang="ts">
   import Icon from '../../components/Icon.svelte';
@@ -26,13 +25,12 @@
     type FamilyAlerts,
     type StationAlert,
     alertGauge,
-    alertScaleMax,
-    levelCounts,
+    alertValue,
   } from '../../lib/alerts';
   import { formatDriver, formatPercent } from '../../lib/format';
   import type { AlertFamily } from '../../lib/generated/layout';
   import { i18n } from '../../lib/i18n/i18n.svelte';
-  import { displayOf, itemLabel } from '../../lib/kpiView';
+  import { displayOf } from '../../lib/kpiView';
   import { periodsFile } from '../../lib/periods';
   import type { SpotDay } from '../../lib/spot';
   import TileExpanded from '../parts/TileExpanded.svelte';
@@ -40,17 +38,19 @@
   type Props = {
     from: DOMRect | null;
     day: SpotDay;
-    /** The family tapped: outlined and scrolled into view. */
+    /** The family tapped: the only one shown. */
     focus: string;
-    /** What the window covers ("Stations à moins de 3 h de Toulouse", "Aujourd'hui"). */
+    /** What the window covers ("Stations à moins de 3 h de Toulouse", the resort's name). */
     scope: string;
-    /** Short name of a resort (rows, "par …"). */
+    /** Short name of a resort (rows). */
     nameOf: (stationId: string) => string;
+    /** A row tapped: that resort's page, on the family's tile. */
+    ongo: (stationId: string, familyId: string) => void;
     onclose: () => void;
   } & (
-    | { spot: FamilyAlerts[]; ongo: (stationId: string, familyId: string) => void; station?: never }
+    | { spot: FamilyAlerts[]; station?: never }
     | {
-        station: { name: string; alerts: FamilyAlert[]; tileOf: (kpiId: string) => string | undefined };
+        station: { alerts: FamilyAlert[]; tileOf: (kpiId: string) => string | undefined };
         ontile: (familyId: string) => void;
         spot?: never;
       }
@@ -63,36 +63,27 @@
   interface Card {
     family: AlertFamily;
     level: AlertLevel;
-    rows: StationAlert[];
+    /** Several resorts (the Spot page, a ski area): those concerned, worst first. */
+    rows: StationAlert[] | null;
+    /** One resort: its alert, on a gauge. */
     alert: StationAlert | null;
   }
 
-  const cards = $derived<Card[]>(
-    props.spot
-      ? props.spot.map((f) => ({ family: f.family, level: f.level, rows: f.rows, alert: null }))
-      : props.station.alerts.map((f) => ({ family: f.family, level: f.level, rows: [], alert: f.alert })),
-  );
-  /** Spot page: the tapped family alone, as one card whatever its level. */
-  const single = $derived(!!props.spot);
-  const chosen = $derived(cards.filter((c) => c.family.id === props.focus));
-  const raised = $derived(
-    single ? chosen : cards.filter((c) => c.level > 0).sort((a, b) => b.level - a.level),
-  );
-  const calm = $derived(single ? [] : cards.filter((c) => c.level === 0));
-  const counts = $derived(levelCounts(cards));
+  const card = $derived.by<Card | null>(() => {
+    if (props.spot) {
+      const f = props.spot.find((x) => x.family.id === props.focus);
+      return f ? { family: f.family, level: f.level, rows: f.rows, alert: null } : null;
+    }
+    const f = props.station.alerts.find((x) => x.family.id === props.focus);
+    if (!f) return null;
+    return f.rows
+      ? { family: f.family, level: f.level, rows: f.rows, alert: null }
+      : { family: f.family, level: f.level, rows: null, alert: f.alert };
+  });
   const dayLabel = $derived(i18n.pick(periodsFile.badge_days?.[props.day === 'today' ? 0 : 1]?.label) || '');
-  const title = $derived(
-    props.station
-      ? i18n.t('alerts.titleOf', { place: props.station.name })
-      : i18n.pick(chosen[0]?.family.name) || i18n.t('alerts.title'),
-  );
+  const title = $derived(card ? i18n.pick(card.family.name) : i18n.t('alerts.title'));
 
-  /** "4/5", "48 km/h", "Oui", "62 %", "−22 °C". */
-  function valueOf(alert: StationAlert): string {
-    const label = itemLabel(alert.view, alert.item, i18n.locale);
-    const max = alertScaleMax(alert.kpi);
-    return max ? `${label}/${max}` : label;
-  }
+  const valueOf = (alert: StationAlert) => alertValue(alert, i18n.locale);
 
   function tickLabel(alert: StationAlert, value: number, step?: number): string {
     const display = displayOf(alert.kpi);
@@ -109,21 +100,8 @@
   const say = (family: AlertFamily, level: AlertLevel) => i18n.pick(family.say[ALERT_LEVEL_IDS[level]]);
 
   function concerned(n: number): string {
+    if (n === 0) return i18n.t('alerts.noneConcerned');
     return i18n.t(n === 1 ? 'alerts.concernedOne' : 'alerts.concernedMany', { n: String(n) });
-  }
-
-  // The tapped family in view once the window has grown.
-  let list = $state<HTMLElement>();
-  $effect(() => {
-    if (single) return;
-    const el = list?.querySelector<HTMLElement>(`[data-family="${props.focus}"]`);
-    if (!el) return;
-    const timer = setTimeout(() => el.scrollIntoView({ block: 'nearest' }), 480);
-    return () => clearTimeout(timer);
-  });
-
-  function go(stationId: string, familyId: string) {
-    if (props.spot) props.ongo(stationId, familyId);
   }
 
   /** The family whose tile to reach once the window has shrunk back. */
@@ -143,49 +121,24 @@
 </script>
 
 <TileExpanded bind:this={expanded} from={props.from} labelledby="{uid}-title" onclose={closed}>
-  <div class="alerts" bind:this={list}>
+  <div class="alerts">
     <h2 id="{uid}-title" class="title" data-fade>{title}</h2>
     <p class="meta" data-fade>
       <span class="ticket" data-when={props.day}>{dayLabel}</span>
       <span>{props.scope}</span>
     </p>
 
-    {#if !single}
-    <ul class="summary" data-fade aria-label={i18n.t('alerts.summary')}>
-      {#each [2, 1, 0] as const as level (level)}
-        {#if counts[level]}
-          <li>
-            <span class="dot" data-alert={ALERT_LEVEL_IDS[level]} aria-hidden="true"></span>
-            {i18n.t(`alerts.count.${ALERT_LEVEL_IDS[level]}.${counts[level] === 1 ? 'one' : 'many'}`, {
-              n: String(counts[level]),
-            })}
-          </li>
-        {/if}
-      {/each}
-    </ul>
-    {/if}
-
-    {#each raised as card (card.family.id)}
-      <section
-        class="card"
-        class:single
-        class:focus={!single && card.family.id === props.focus}
-        data-family={card.family.id}
-        aria-labelledby={single ? `${uid}-title` : `${uid}-${card.family.id}`}
-      >
+    {#if card}
+      <section class="card" aria-labelledby="{uid}-title">
         <div class="head">
           <span class="badge" data-alert={ALERT_LEVEL_IDS[card.level]} aria-hidden="true">
             <Icon name={card.family.icon} size={20} />
           </span>
           <span class="names">
-            <!-- Spot page: the family's name is the window's heading. -->
-            {#if !single}<h3 id="{uid}-{card.family.id}">{i18n.pick(card.family.name)}</h3>{/if}
-            {#if card.alert}
-              <small>
-                {valueOf(card.alert)}{#if card.alert.via}{` · ${i18n.t('alerts.via', { name: props.nameOf(card.alert.via) })}`}{/if}
-              </small>
+            {#if card.rows}
+              <strong>{concerned(card.rows.length)}</strong>
             {:else}
-              <small>{card.rows.length ? concerned(card.rows.length) : i18n.t('alerts.noneConcerned')}</small>
+              <strong>{card.alert ? valueOf(card.alert) : i18n.t('alerts.noData')}</strong>
             {/if}
           </span>
           <span class="chip" data-alert={ALERT_LEVEL_IDS[card.level]}>{levelText(card.level)}</span>
@@ -218,17 +171,13 @@
           {#if alert.lowered}
             <p class="lowered">{i18n.t('alerts.lowered')}</p>
           {/if}
-          {#if props.station?.tileOf(card.family.kpi)}
-            <button type="button" class="more" onclick={() => toTile(card.family.id)}>
-              {i18n.t('alerts.toTile', { tile: props.station.tileOf(card.family.kpi) ?? '' })}
-              <Icon name="chevron-right" size={16} />
-            </button>
-          {/if}
-        {:else if card.rows.length}
+        {/if}
+
+        {#if card.rows?.length}
           <ul class="rows">
             {#each card.rows as row (row.item.stationId)}
               <li>
-                <button type="button" class="row" onclick={() => go(row.item.stationId, card.family.id)}>
+                <button type="button" class="row" onclick={() => props.ongo(row.item.stationId, card.family.id)}>
                   <span class="dot" data-alert={ALERT_LEVEL_IDS[row.level]} aria-hidden="true"></span>
                   <span class="row-name">
                     {props.nameOf(row.item.stationId)}
@@ -242,37 +191,14 @@
             {/each}
           </ul>
         {/if}
-      </section>
-    {/each}
 
-    {#if calm.length}
-      <h3 class="calm-head">{i18n.t('alerts.level.none')}</h3>
-      <ul class="calm">
-        {#each calm as card (card.family.id)}
-          <li class:focus={card.family.id === props.focus} data-family={card.family.id}>
-            {#if props.station && card.alert && props.station.tileOf(card.family.kpi)}
-              <button type="button" class="calm-row" onclick={() => toTile(card.family.id)}>
-                <span class="badge small" data-alert="none" aria-hidden="true">
-                  <Icon name={card.family.icon} size={16} />
-                </span>
-                <b>{i18n.pick(card.family.name)}</b>
-                <span class="calm-value">{valueOf(card.alert)}</span>
-                <Icon name="chevron-right" size={16} />
-              </button>
-            {:else}
-              <div class="calm-row">
-                <span class="badge small" data-alert="none" aria-hidden="true">
-                  <Icon name={card.family.icon} size={16} />
-                </span>
-                <b>{i18n.pick(card.family.name)}</b>
-                <span class="calm-value">
-                  {props.station ? (card.alert ? valueOf(card.alert) : i18n.t('alerts.noData')) : i18n.t('alerts.noneConcerned')}
-                </span>
-              </div>
-            {/if}
-          </li>
-        {/each}
-      </ul>
+        {#if props.station && (card.alert || card.rows) && props.station.tileOf(card.family.kpi)}
+          <button type="button" class="more" onclick={() => toTile(card.family.id)}>
+            {i18n.t('alerts.toTile', { tile: props.station.tileOf(card.family.kpi) ?? '' })}
+            <Icon name="chevron-right" size={16} />
+          </button>
+        {/if}
+      </section>
     {/if}
   </div>
 </TileExpanded>
@@ -323,27 +249,6 @@
     background: var(--when-tomorrow);
   }
 
-  .summary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 14px 0 14px;
-    padding: 0;
-    list-style: none;
-  }
-
-  .summary li {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 1.75rem;
-    padding: 0 10px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
-
   .dot {
     flex: none;
     width: 10px;
@@ -353,27 +258,10 @@
   }
 
   .card {
-    margin: 0 0 10px;
+    margin: 14px 0 0;
     padding: 14px;
     border-radius: 20px;
     background: var(--surface-2);
-    scroll-margin: 12px;
-  }
-
-  /* The only card (Spot page): under the heading, no summary between. */
-  .card.single {
-    margin-top: 14px;
-  }
-
-  /* Its count of resorts in place of the family's name. */
-  .single .names small {
-    color: var(--ink);
-    font-size: 0.9375rem;
-    font-weight: 700;
-  }
-
-  .focus {
-    box-shadow: 0 0 0 2px var(--focus);
   }
 
   .head {
@@ -393,29 +281,17 @@
     color: var(--alert-ink);
   }
 
-  .badge.small {
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 9px;
-  }
-
   .names {
     flex: 1;
     min-width: 0;
   }
 
-  h3 {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.2;
-  }
-
-  .names small {
+  /* The count of resorts (Spot, a ski area) or the resort's value (station). */
+  .names strong {
     display: block;
-    margin-top: 2px;
-    color: var(--ink-soft);
-    font-size: 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
   }
 
   .chip {
@@ -573,61 +449,13 @@
     font-weight: 700;
   }
 
-  .row > :global(svg),
-  .calm-row > :global(svg) {
+  .row > :global(svg) {
     flex: none;
     color: var(--ink-faint);
   }
 
-  .calm-head {
-    margin: 18px 2px 6px;
-    color: var(--ink-soft);
-    font-size: 0.8125rem;
-    font-weight: 600;
-  }
-
-  .calm {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .calm li {
-    border-top: 1px solid var(--line);
-    border-radius: 10px;
-  }
-
-  .calm-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 2.75rem;
-    padding: 8px 2px;
-    border: 0;
-    background: none;
-    color: var(--ink);
-    font: inherit;
-    text-align: left;
-  }
-
-  button.calm-row {
-    cursor: pointer;
-  }
-
-  .calm-row b {
-    flex: 1;
-    font-size: 0.875rem;
-  }
-
-  .calm-value {
-    color: var(--ink-soft);
-    font-size: 0.8125rem;
-  }
-
   .more:focus-visible,
-  .row:focus-visible,
-  .calm-row:focus-visible {
+  .row:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
   }

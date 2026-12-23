@@ -788,10 +788,10 @@
     from={alertZoom.from}
     day={stationDay}
     focus={alertZoom.focus}
-    scope={i18n.t(stationDay === 'today' ? 'spot.today' : 'spot.tomorrow')}
+    scope={routeStation.shortName ?? routeStation.id}
     nameOf={shortNameOf}
+    ongo={goToAlert}
     station={{
-      name: routeStation.shortName ?? routeStation.id,
       alerts: routeAlerts,
       tileOf: (kpiId) => {
         const solo = solos.find((s) => s.kpi.id === kpiId);

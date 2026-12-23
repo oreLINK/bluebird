@@ -1275,7 +1275,6 @@ def test_invalid_spot_pages_are_rejected(tmp_path: Path, old: str, new: str, mes
             "      kpi: chains_chance\n",
             "duplicate layout 'alerts' family KPI 'chains_chance'",
         ),
-        ("short: { fr: Aval.,", "short: { fr: Avalanche,", "longer than 6 characters"),
     ],
 )
 def test_invalid_alert_families_are_rejected(
