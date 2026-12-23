@@ -58,7 +58,7 @@ read [PROJECT.md](PROJECT.md); AI agents read [AGENTS.md](AGENTS.md) and
   2026, Pyrenees), ranks the resorts on season snowfall, longest snowfall,
   snow on the slopes and off-piste, ideal snow cover days and white days
   (hidden for now, with the Mood filter).
-- **19 Pyrenean resorts**, among them one ski area of two (Grand Tourmalet:
+- **28 Pyrenean resorts** (every French alpine resort), among them one ski area of two (Grand Tourmalet:
   La Mongie and Barèges), navigated by place (continent → massif → ski area)
   and by filter levels (category → sub-category → day →
   time slot).
@@ -356,8 +356,8 @@ Why these formats:
   any later layer can be rebuilt without calling the API again.
 - **Parquet for silver and gold** is typed, columnar and compressed; polars,
   pandas or DuckDB read it (`duckdb -c "select * from 'gold/**/*.parquet'"`).
-- **JSON for diamond** is read directly by the browser (≈ 360 KB per massif
-  with 78 KPI periods, ≈ 16 KB gzipped by Pages).
+- **JSON for diamond** is read directly by the browser (≈ 830 KB for the
+  28 Pyrenean resorts, ≈ 33 KB gzipped by Pages).
 - **YAML for configuration** is comfortable to edit and validated by strict
   schemas.
 - **GeoJSON for reference geography** is standard, readable by any GIS tool
@@ -1721,10 +1721,12 @@ resorts or the search.
   (`tabOf`) and has the header's back button (back to Menu). One section per massif (heading with the resort count, a tap
   folds or unfolds it; every massif starts folded, the unfolded ones are
   remembered, preference
-  `stations`), then its resorts in configuration order, each a link to its
-  page with its flags on the right (`stationFlags`); a ski area takes the
-  place of its first resort, a link to its page ("Domaine · 2 stations")
-  with its resorts listed under it.
+  `stations`), then its resorts and ski areas in alphabetical order of the
+  name shown (`stationSections` of `lib/stationList.ts`, tested: the
+  collation of the site's language, accents and case ignored), each a link
+  to its page with its flags on the right (`stationFlags`); a ski area is a
+  link to its page ("Domaine · 2 stations") with its resorts listed under
+  it, in alphabetical order too.
   No search field: searching is the Search view's job.
 - **Search** (`components/PageSearch.svelte`, `lib/search.ts`, tested): one
   very large field searching as you type in one index of everything:
@@ -2575,14 +2577,14 @@ Merging into `main` deploys the site.
 | Open-Meteo Historical Forecast API (Météo-France AROME HD 1.5 km, archived since late 2022) | Rewind season KPIs (season snowfall, longest snowfall; sunshine, cloud cover and weather code kept for future KPIs) | CC BY 4.0; free API for non-commercial use |
 | Open-Meteo Historical Forecast API (Météo-France AROME: humidity, low cloud, radiation) | Rewind white days (`open_meteo_historical_light`, station and domain points) | CC BY 4.0; free API for non-commercial use |
 | Open-Meteo Historical Forecast API (DWD ICON, `icon_seamless`, ~7 km over the Pyrenees) | Rewind snow depth on the ground (AROME has none in the archive): ideal snow cover days | CC BY 4.0; free API for non-commercial use |
-| Météo-France API DonneesPubliquesBRA (avalanche bulletins, BRA XML) | Avalanche danger (`avalanche_risk`) and the starting depth of the snow on the ground (`snow_depth_base`, `snow_depth_summit`, from the same answer): one request per avalanche massif of the stations (9 in the Pyrenees) | Licence Ouverte Etalab 2.0, source "Météo-France"; free API key from the Météo-France portal |
+| Météo-France API DonneesPubliquesBRA (avalanche bulletins, BRA XML) | Avalanche danger (`avalanche_risk`) and the starting depth of the snow on the ground (`snow_depth_base`, `snow_depth_summit`, from the same answer): one request per avalanche massif of the stations (10 in the Pyrenees) | Licence Ouverte Etalab 2.0, source "Météo-France"; free API key from the Météo-France portal |
 
 - **Quota.** Open-Meteo weighs ensemble requests by member count and counts
   every location of a grouped request. The free tier allows roughly 600
   weighted calls per minute and 10,000 per day. Bluebird sends one grouped
   request per source and refresh (2 HTTP requests, 4 times a day); a full
-  Pyrenees ensemble response (36 locations, 3 days, 91 members) is about 1 MB
-  gzipped. Watch the daily quota when adding massifs or forecast days.
+  Pyrenees ensemble response (56 locations: 28 resorts × 2 bands, 3 days, 91
+  members) is about 1.5 MB gzipped (1 MB for the 36 locations of 18 resorts). Watch the daily quota when adding massifs or forecast days.
   Extractors wait out HTTP 429 and can split requests
   (`max_locations_per_request`). Request only the bands and days the KPIs need.
 - **Long ranges.** Open-Meteo counts a request covering more than two weeks

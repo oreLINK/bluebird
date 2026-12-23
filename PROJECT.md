@@ -109,7 +109,8 @@ hides it.
   **Menu**: one row, **Stations par massif**, with the number of resorts; a
   tap opens the list of every resort, under its mountain range (the Pyrenees for
   now; every range starts folded: tap its name to unfold or fold it,
-  remembered on your device), each with its country's flag. A **ski area** (*domaine*: several
+  remembered on your device), in alphabetical order, each with its
+  country's flag. A **ski area** (*domaine*: several
   resorts sharing a lift pass, like the Grand Tourmalet, La Mongie and
   Barèges) is one entry, "Domaine · 2 stations", with its resorts listed
   under it. Tap one to open its page.
@@ -971,8 +972,11 @@ The state of every feature, published or still hidden, is listed in
 [docs/features/current.md](docs/features/current.md); each one has its own
 page explaining how it works, with screenshots.
 
-- Pyrenees: 19 French resorts, from La Pierre Saint-Martin to Formiguères,
-  among them the ski area Grand Tourmalet (La Mongie and Barèges).
+- Pyrenees: 28 French resorts, from La Pierre Saint-Martin to Cambre d'Aze,
+  among them the ski area Grand Tourmalet (La Mongie and Barèges); the small
+  family resorts included (Hautacam, Goulier, Camurac, Mijanès-Donezan,
+  Bourg-d'Oueil). Cross-country sites and the Spanish and Andorran sides are
+  not covered yet.
 - The Spot page, the home page: the best resorts within reach of a city or
   of where you are, today or tomorrow, with your spot of the day and rows
   of photo cards (see [The Spot page](#the-spot-page)).
@@ -1056,9 +1060,9 @@ page explaining how it works, with screenshots.
   at night (from 8 pm). The browser tab icon and the home-screen icon always
   show the daytime orange lens.
 - Winter photos of the ski areas under free licences, mostly from Wikimedia
-  Commons: 16 of the 19 resorts have two or three; Porté-Puymorens,
-  Ascou-Pailhères and Le Mourtis show an illustration until a free winter
-  photo is found. Each photo is credited in the explanation of its tile and in the
+  Commons and Flickr: every one of the 28 resorts has one to three, most of
+  them in winter (Ascou-Pailhères, Le Mourtis, Mijanès-Donezan,
+  Gavarnie-Gèdre, Goulier and Bourg-d'Oueil only out of season so far). Each photo is credited in the explanation of its tile and in the
   legal notice.
 - A page per resort (see [A page per resort](#a-page-per-resort)): 22
   indicator tiles for the resort alone, swiped through the time slots,

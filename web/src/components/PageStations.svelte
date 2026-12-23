@@ -4,15 +4,16 @@
   leads to Menu): every resort, to
   stroll through and discover others. One section per massif, folded by default
   and unfolded by its heading (the unfolded ones are remembered on the
-  device, preference `stations`), then its resorts in configuration order, each a
+  device, preference `stations`), then its resorts and ski areas in
+  alphabetical order of their shown names (`stationSections` of
+  `lib/stationList.ts`, the collation of the site's language), each a
   link to its station page with its flags on the right (FlagCountry). A ski
-  area (domaine) takes the place of its first station: a link to its page,
-  its stations listed under it. Searching is the Search view's job (AppNav).
+  area (domaine) is a link to its page, its stations listed under it, in
+  alphabetical order too. Searching is the Search view's job (AppNav).
 -->
 <script lang="ts">
   import { slide } from 'svelte/transition';
   import {
-    type SiteSkiArea,
     type SiteStation,
     massifs,
     placeRoute,
@@ -22,6 +23,7 @@
   } from '../lib/config';
   import { i18n } from '../lib/i18n/i18n.svelte';
   import { readPref, writePref } from '../lib/prefs';
+  import { stationName, stationSections } from '../lib/stationList';
   import { router } from '../lib/router.svelte';
   import { motion } from '../lib/transitions';
   import { favorites } from '../lib/favorites.svelte';
@@ -40,24 +42,8 @@
   const stored = readPref('stations') ?? '';
   let opened = $state<string[]>(stored.startsWith(OPEN) ? stored.slice(OPEN.length).split(',').filter(Boolean) : []);
 
-  /** A row of the list: a resort, or a ski area with its resorts. */
-  type Entry = { id: string; station: SiteStation } | { id: string; area: SiteSkiArea; stations: SiteStation[] };
-
-  /** Each massif with its resorts in configuration order, a ski area at the place of its first one. */
-  const sections = massifs
-    .map((massif) => {
-      const stations = siteStations.filter((s) => s.massifId === massif.id);
-      const entries: Entry[] = [];
-      for (const station of stations) {
-        const area = siteSkiAreas.find((a) => a.massifId === massif.id && a.id === station.skiArea);
-        if (!area) entries.push({ id: station.id, station });
-        else if (!entries.some((e) => e.id === area.id)) {
-          entries.push({ id: area.id, area, stations: stations.filter((s) => s.skiArea === area.id) });
-        }
-      }
-      return { massif, count: stations.length, entries };
-    })
-    .filter((s) => s.count > 0);
+  /** Each massif with its resorts and ski areas in alphabetical order (`lib/stationList.ts`). */
+  const sections = $derived(stationSections(massifs, siteStations, siteSkiAreas, i18n.locale));
 
   function toggle(id: string) {
     opened = opened.includes(id) ? opened.filter((m) => m !== id) : [...opened, id];
@@ -70,7 +56,7 @@
 {#snippet row(station: SiteStation)}
   {@const route = routeOf(station.massifId, station.id)}
   <a class="view-row" href={router.href(route)} onclick={(event) => router.follow(event, route)}>
-    <span class="name">{station.shortName ?? station.name ?? station.id}</span>
+    <span class="name">{stationName(station)}</span>
     {#if favorites.has(station.massifId, station.id)}<BadgeFavorite size={15} />{/if}
     <span class="flags">
       {#each stationFlags(station) as country (country)}

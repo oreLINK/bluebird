@@ -23,7 +23,7 @@ apply to every KPI, see [CONTEXT.md](../../../../CONTEXT.md); for the tile axes,
 | Display | `scale`: the level as a number on its European colour; `certified: true` |
 | Tile | `avalanche_risk`, format `full`, visual `photo` (a photo of the leading resort; the `mountain` scene when it has none), icon `alert` before the plain title (styled titles are turned off); a podium swiped from today to tomorrow, a tap opens the expanded tile |
 | Home page | priority 0.9, shown from level 3, full strength at 4, **alert from 4** |
-| Source | Météo-France API *DonneesPubliquesBRA*, one request per avalanche massif (9 for the Pyrenees) |
+| Source | Météo-France API *DonneesPubliquesBRA*, one request per avalanche massif (10 for the Pyrenees) |
 | Secret | `METEOFRANCE_BRA_API_KEY` (GitHub secret, key of type *API Key*, valid one year) |
 | Licence | Licence Ouverte Etalab 2.0, attribution "Météo-France" |
 
@@ -33,7 +33,7 @@ apply to every KPI, see [CONTEXT.md](../../../../CONTEXT.md); for the tile axes,
 flowchart LR
   subgraph CI["refresh.yml (every 6 h)"]
     K[(Secret<br>METEOFRANCE_BRA_API_KEY)] --> B
-    B["bronze<br>ExtractorMeteofranceBra<br>9 × GET /massif/BRA"] -->|raw XML| S
+    B["bronze<br>ExtractorMeteofranceBra<br>10 × GET /massif/BRA"] -->|raw XML| S
     S["silver<br>TransformerMeteofranceBra<br>avalanche_bulletin"] -->|1 row per massif × day| G
     G["gold<br>AggregatorAvalancheRisk<br>1 row per station × period"] --> D
     D["diamond<br>massif payload + status"] --> P[publish → gh-pages]
@@ -45,7 +45,7 @@ flowchart LR
 
 | File | What it holds for this KPI |
 |---|---|
-| `config/stations/pyrenees.yaml` | `avalanche_massif` of each resort: the Météo-France massif number (64 Pays-Basque … 73 Capcir Puymorens). Checked against the official massif outlines (`metadata_massifs.geojson`, data.gouv.fr) with a point-in-polygon test. |
+| `config/stations/pyrenees.yaml` | `avalanche_massif` of each resort: the Météo-France massif number (64 Pays-Basque … 74 Cerdagne Canigou, Cambre d'Aze alone there). Every resort checked on 2026-12-23 against the official massif outlines ("DONNEES_EXPERTISEES_Metadata_massifs.geojson" of the data.gouv.fr dataset "Archive des Bulletins Avalanches") with a point-in-polygon test; that list has no massif 71 (Andorre). |
 | `config/sources.yaml` | Source `meteofrance_bra` (`schedule: daily`, `min_interval_s: 1.5`, `timeout_s: 30`, attribution). |
 | `config/kpis.yaml` | KPI `avalanche_risk`: name, description, `method` (shown in the explanation "?", `{fresh_hours}` filled in), `params.fresh_hours: 24`, `display: scale` with the five `steps` (tone, label, advice), `certified: true`, `certified_source` (the official bulletins page, linked from the back and the official note; `issued_driver: issued_at`, the bulletin's issue time shown in the expanded tiles and the share image), `visibility`, drivers. |
 | `config/tiles.yaml`, `config/layout.yaml`, `config/filters.yaml` | The tile, its place in the layout (after *Lifts in the wind*, before *Wind-blown snow*), its filter group and mood. |

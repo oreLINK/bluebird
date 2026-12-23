@@ -13,7 +13,7 @@ state, never a forecast. **The next feature** (decided 2026-12-21).
 | State | specification: plan decided 2026-12-21 |
 | Feasibility | 🟡/🔴: two free feeds without a key; an official source needs an agreement |
 | New KPIs | `lifts_open`, `pistes_open` (live, today only, filter `access`) |
-| Coverage | ~14 of 18 resorts with the free feeds together |
+| Coverage | ~14 of 18 resorts with the free feeds together (measured before the 2026-12-23 additions; 28 resorts now) |
 | Approval needed | yes: external services (AGENTS.md §4) |
 | Next step | the one-week audit, once the owner approves |
 
@@ -62,7 +62,7 @@ reading wins; not `certified` (relayed by a third party).
 <summary><strong>Plan for reliable figures</strong> (decided 2026-12-21)</summary>
 
 1. **A one-week audit, nothing shown**: log both feeds and the official
-   pages of the 19 stations several times a day; measure coverage,
+   pages of the 28 stations several times a day; measure coverage,
    publication time and disagreement; only show the stations that pass
    (e.g. a reading of the day before 10:00 nine days in ten).
 2. **Official source first**: ask Lumiplan for data access (most French

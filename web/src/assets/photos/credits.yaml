@@ -307,3 +307,120 @@ pyrenees/porte-puymorens/porte-puymorens_2:
   author: "Alan Mattingly"
   license: CC BY-SA 4.0
   url: https://commons.wikimedia.org/wiki/File:Port%C3%A9-Puymorens--Serra-Coll-Roig.jpg
+
+# Resorts added on 2026-12-23 (found on Wikimedia Commons, licences checked on
+# each file page; Goulier's on Flickr, through Openverse).
+
+# Commons, CC BY-SA 3.0 (the ski area of Artouste above Fabrèges, date unknown).
+# Converted (1600 × 1200) to WebP, otherwise unchanged.
+pyrenees/artouste/artouste_1:
+  author: "Jean Michel Etchecolonea"
+  license: CC BY-SA 3.0
+  url: https://commons.wikimedia.org/wiki/File:Fabrege_009.jpg
+
+# Commons, CC0 (the ski area of Cambre d'Aze, February 2024).
+# Resized (3356 × 2497 → 1600 × 1190) and converted to WebP, otherwise unchanged.
+pyrenees/cambre-d-aze/cambre-d-aze_1:
+  author: "Alan Mattingly"
+  license: CC0
+  url: https://commons.wikimedia.org/wiki/File:Cambre-d-Aze--hiver.jpg
+
+# Commons, CC BY-SA 3.0 (the Cambre d'Aze from La Cabanasse, May 2014).
+# Converted (1600 × 1200) to WebP, otherwise unchanged.
+pyrenees/cambre-d-aze/cambre-d-aze_2:
+  author: "Jack ma"
+  license: CC BY-SA 3.0
+  url: https://commons.wikimedia.org/wiki/File:Lacabanasse_cambredaze2.JPG
+
+# Commons, CC BY-SA 4.0 (skiers at Les Monts d'Olmes, February 2016).
+# Resized (5184 × 3456 → 1600 × 1067) and converted to WebP, otherwise unchanged.
+pyrenees/monts-d-olmes/monts-d-olmes_1:
+  author: "COMCCPO"
+  license: CC BY-SA 4.0
+  url: https://commons.wikimedia.org/wiki/File:MDO-Station-2017_9356.jpg
+
+# Commons, CC BY-SA 4.0 (the resort seen from the bois de Montminier, January 2020).
+# Resized (3456 × 2304 → 1600 × 1067) and converted to WebP, otherwise unchanged.
+pyrenees/monts-d-olmes/monts-d-olmes_2:
+  author: "Lucas Destrem"
+  license: CC BY-SA 4.0
+  url: https://commons.wikimedia.org/wiki/File:Les_Monts_d%27Olmes,_depuis_Montminier.jpg
+
+# Commons, CC BY-SA 4.0 (sledging at Camurac, towards the pic de Soularac, March 2016).
+# Resized (3840 × 2160 → 1600 × 900) and converted to WebP, otherwise unchanged.
+pyrenees/camurac/camurac_1:
+  author: "Jcb-caz-11"
+  license: CC BY-SA 4.0
+  url: https://commons.wikimedia.org/wiki/File:Camurac_Station_03-2016_2.jpg
+
+# Commons, CC BY-SA 4.0 (a snowy pine above Camurac, November 2014).
+# Resized (2000 × 1200 → 1600 × 960) and converted to WebP, otherwise unchanged.
+pyrenees/camurac/camurac_2:
+  author: "Sylvain Dossin"
+  license: CC BY-SA 4.0
+  url: https://commons.wikimedia.org/wiki/File:Ski_camurac_05.jpg
+
+# Commons, CC BY-SA 4.0 (Hautacam in winter, January 2018).
+# Resized (4160 × 3120 → 1600 × 1200) and converted to WebP, otherwise unchanged.
+pyrenees/hautacam/hautacam_1:
+  author: "GoldEu"
+  license: CC BY-SA 4.0
+  url: https://commons.wikimedia.org/wiki/File:Tablou_de_iarn%C4%83_01.jpg
+
+# Commons, CC0 (the ski area of Hautacam, December 2010).
+# Resized (2048 × 1536 → 1600 × 1200) and converted to WebP, otherwise unchanged.
+pyrenees/hautacam/hautacam_2:
+  author: "France64160"
+  license: CC0
+  url: https://commons.wikimedia.org/wiki/File:La_station_de_ski_Hautacam_(dep.65).jpg
+
+# Commons, CC BY-SA 4.0 (the ski area of Mijanès in spring, April 2018).
+# Resized (2560 × 1440 → 1600 × 900) and converted to WebP, otherwise unchanged.
+pyrenees/mijanes-donezan/mijanes-donezan_1:
+  author: "Jcb-caz-11"
+  license: CC BY-SA 4.0
+  url: https://commons.wikimedia.org/wiki/File:MIjan%C3%A8s_station_ski_2.jpg
+
+# Commons, CC BY-SA 3.0 (the Col des Tentes above Les Espécières, November 2015).
+# Resized (3264 × 2448 → 1600 × 1200) and converted to WebP, otherwise unchanged.
+pyrenees/gavarnie-gedre/gavarnie-gedre_1:
+  author: "Gilles Guillamot"
+  license: CC BY-SA 3.0
+  url: https://commons.wikimedia.org/wiki/File:Au_col_des_Tentes,_paysage_grandiose_-_panoramio.jpg
+
+# Commons, CC BY-SA 4.0 (the Pic du Midi d'Ossau from the resort, January 2024).
+# Resized (4032 × 3024 → 1600 × 1200) and converted to WebP, otherwise unchanged.
+pyrenees/artouste/artouste_2:
+  author: "LeErnestoGonzalez"
+  license: CC BY-SA 4.0
+  url: https://commons.wikimedia.org/wiki/File:Vue_du_Pic_du_midi_d%E2%80%99Ossau_depuis_la_station_d%E2%80%99Artouste.jpg
+
+# Commons, CC0 (the Pic de la Mina above the resort in winter, April 2018).
+# Resized (3143 × 1854 → 1600 × 944) and converted to WebP, otherwise unchanged.
+pyrenees/porte-puymorens/porte-puymorens_3:
+  author: "Alan Mattingly"
+  license: CC0
+  url: https://commons.wikimedia.org/wiki/File:Pic_de_la_Mina_hivern.jpg
+
+# Commons, CC BY-SA 3.0 (the village, at the foot of the lifts, June 2011).
+# Resized (3264 × 2448 → 1600 × 1200) and converted to WebP, otherwise unchanged.
+pyrenees/bourg-d-oueil/bourg-d-oueil_1:
+  author: "Père Igor"
+  license: CC BY-SA 3.0
+  url: https://commons.wikimedia.org/wiki/File:Bourg-d%27Oueil_village.jpg
+
+# Flickr, CC BY 2.0 ("Goulier Neige", the ski area out of season, snow on
+# the peaks). Converted to WebP (1024 × 768, the largest size offered),
+# otherwise unchanged.
+pyrenees/goulier/goulier_1:
+  author: "09claude"
+  license: CC BY 2.0
+  url: https://www.flickr.com/photos/53442223@N02/42231908005
+
+# Flickr, CC BY 2.0 ("Station de ski de Goulier", the ski area and its
+# reservoir in autumn). Converted to WebP (1024 × 576, the largest size
+# offered), otherwise unchanged.
+pyrenees/goulier/goulier_2:
+  author: "Philippe Garcelon"
+  license: CC BY 2.0
+  url: https://www.flickr.com/photos/78178083@N05/48886019391

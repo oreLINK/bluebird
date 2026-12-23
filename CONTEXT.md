@@ -18,7 +18,8 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   tomorrow (morning, lunchtime, afternoon, evening, night, whole day).
 - A **Python data pipeline** that fetches weather forecasts, computes the
   probabilities, and writes small JSON files the website reads.
-- First massif: Pyrenees, 19 stations, among them the **ski area**
+- First massif: Pyrenees, 28 stations (every French alpine resort open in
+  2026/27; 9 added on 2026-12-23), among them the **ski area**
   (*domaine*) Grand Tourmalet = La Mongie + Barèges (`ski_areas` of the
   stations file; the old `grand-tourmalet` station was split in two on
   2026-12-21, the Rewind 25/26 archive still has it). A ski area is deduced
@@ -329,7 +330,7 @@ mapped by `DisplayerMassifDaily`; filters have
 | `web/src/lib/transitions.ts` | `arrive` / `leave` tile transitions, `rise` for sheets, and `motion()` (reduced-motion aware). |
 | `web/src/lib/photos.ts`, `web/src/assets/photos/` | Banner photos `<massif>/<station_id>/<station_id>_<n>.*` (tile `visual: photo` draws one of the leading station at random per page load; `scene` = none; a ski area falls back to its stations' photos, `pickPhoto(…, fallbackIds)`) and `credits.yaml`. |
 | `web/src/components/AppNav.svelte` | Navigation (README.md "Navigation bar and views"). Phone: a Liquid Glass capsule of three tab links (Spot, KPI, Menu; `TAB_ROUTES`) (312 px at most) and a round search link 8 px after it, the pair centred on the screen; a glass `.lens` under the current tab (`--lens-at`, a third of the capsule each) moved by `bubble` (Web Animations API: lift, stretch along the way, overshoot, settle, `.glint`; the new icon pops; grows in place back from the search, `pop` of the search button), squeezed by `press` on the current tab; a tap leads back to the tab's own view, `tabTap` of `lib/routes.ts` (Spot or KPI page from a station page, Menu from its pages and the list of all resorts), or scrolls smoothly to the top when already there; App draws it outside the inert page (`.nav-layer`), above a Menu page sheet on a phone (`over-sheet`), inert under the expanded tiles; `compact` (from App, like the header's island) shrinks it to the current tab and a smaller search; hidden while typing in the search on a touch screen (`typing`). From 1024 px: a glass rail on the left (search with ⌘K / Ctrl K, the three tabs, a fold button; `narrow` bindable = icons only, `--rail-w` / `--rail-w-narrow`). Tokens `--nav-glass`, `--nav-active`, `--nav-lens-rim`, `--nav-shadow`; still with reduced motion, opaque with reduced transparency. |
-| `web/src/components/PageStations.svelte`, `PageSearch.svelte`, `PageMenu.svelte` | The views of the bar (routes `search/`, `menu/`, and `stations/` and `favorites/`, sub-views of Menu: `tabOf` gives `menu`, header back button to Menu; shared `.view*` classes of `base.css`). Stations ("Toutes les stations"): one foldable section per massif, folded by default (unfolded ids in pref `stations`, `open:a,b`; a value without the prefix, the former folded list, is ignored), resorts in config order, a ski area at the place of its first station (a link to its page, its stations nested under it), rows = links (`placeRoute`) with `stationFlags` (no search). Search: a large field (autocomplete, autocorrect, autocapitalize off, `spellcheck=false`, `enterkeyhint=search`: smallest phone keyboard), focused on mount; the ten recent choices (pref `recent`) when empty, else grouped results with `<mark>`; Enter picks the first; `onchoose(target)` → App `choose`. Menu: first "Toutes les stations" (one row "Stations par massif" with the resort count, a link to `stations/`; the massif names are on that list), "Favoris" (one row with the count, a link to `favorites/`), "Docs" (`menuDocs`: a doc icon, the title, a chevron), then appearance and language segments (`#menu-theme`, `#menu-language`), the `menu.pages` list (a state dot on `status`), the GitHub link. `Flag.svelte`: SVG flags with `--flag-*` tokens (no emoji: Windows shows letters). |
+| `web/src/components/PageStations.svelte`, `PageSearch.svelte`, `PageMenu.svelte` | The views of the bar (routes `search/`, `menu/`, and `stations/` and `favorites/`, sub-views of Menu: `tabOf` gives `menu`, header back button to Menu; shared `.view*` classes of `base.css`). Stations ("Toutes les stations"): one foldable section per massif, folded by default (unfolded ids in pref `stations`, `open:a,b`; a value without the prefix, the former folded list, is ignored), resorts and ski areas in alphabetical order of the name shown (`stationSections` of `lib/stationList.ts`, pure and tested, `Intl.Collator` of the site's language; a ski area a link to its page, its stations nested under it, sorted too), rows = links (`placeRoute`) with `stationFlags` (no search). Search: a large field (autocomplete, autocorrect, autocapitalize off, `spellcheck=false`, `enterkeyhint=search`: smallest phone keyboard), focused on mount; the ten recent choices (pref `recent`) when empty, else grouped results with `<mark>`; Enter picks the first; `onchoose(target)` → App `choose`. Menu: first "Toutes les stations" (one row "Stations par massif" with the resort count, a link to `stations/`; the massif names are on that list), "Favoris" (one row with the count, a link to `favorites/`), "Docs" (`menuDocs`: a doc icon, the title, a chevron), then appearance and language segments (`#menu-theme`, `#menu-language`), the `menu.pages` list (a state dot on `status`), the GitHub link. `Flag.svelte`: SVG flags with `--flag-*` tokens (no emoji: Windows shows letters). |
 | `web/src/lib/lastView.ts` | Pure, tested: the start page and the last view seen. `StartPage` (`spot` default, `kpi`, `last`; pref `start`, `readStartPage`, chosen in `PageMenu`), pref `view` (`{path, tab}`; never the search view nor a page sheet: the view under it). `writeLastView` (App `$effect`), `readLastView`, `startView(current, fresh, last, start)` (only at the home address in a fresh history entry, `history.state == null`: App then `router.go`es the KPI view or the last view over home and restores its tab). Place (`geo`) and filters (`filter`) are separate prefs. |
 | `web/src/lib/spot.ts`, `web/src/components/PageSpot.svelte`, `PickerReach.svelte`, `PickerDay.svelte`, `lib/dayChoice.svelte.ts`, `web/src/tiles/spot/TileSpot.svelte`, `TileSpotHero.svelte` | The Spot page (§1 "Spot", README.md "Spot page"): pure helpers (tested in `spot.test.ts`), the page (controls row, warning band in `data-scale` colours, hero, rows: sideways scroll-snap on every screen, prev / next `.glass-round` arrows from 768 px with a mouse (`edges` per row, disabled at the ends), "Tout voir" = every card in an auto-fill grid of `--tile-spot-w` columns), the starting point menu ("Autour de moi" with its locate icon, then the cities) and the longest drive menu (`radius_options`, pref `drive`), the cards (photo `tilePhoto('leader')` under `--spot-shade`, rank and drive chips on `--podium-glass-solid`, value in the band metal with its photo medal, verdict, dots; an `<a>` to the station page). Config `spot` of `layout.yaml` (`SpotPage`, `_spot_errors` in `config.py`); sizes `--tile-spot-w`, `--tile-spot-h`, `--tile-spot-hero-h`, `--spot-shade(-side)`, `--spot-open-*` (`base.css`). `SiteStation.position` (lat/lon) feeds the drives. |
 | `web/src/lib/alerts.ts`, `web/src/tiles/alerts/AlertSquares.svelte`, `AlertIcons.svelte`, `AlertsExpanded.svelte` | Alerts (README.md "Alerts"): pure, tested `alertQuantity`, `levelOf` (0 none, 1 warning, 2 danger; low reliability lowers a danger), `spotAlerts` (candidates, worst first), `stationAlerts` (a ski area: worst station, `via`), `dangersOf`, `levelCounts`, `alertGauge`; the five squares (`data-alert`, count badge, `onopen(family, rect)`), the danger rounds of the Spot cards, the expanded view (`TileExpanded`; Spot rows → `ongo`, station → `ontile` after the window shrinks; App `goToAlert`, spotlight `{solo}`). Tokens `--alert-*`. |
@@ -692,6 +693,11 @@ npm run dev
   and `overpass.private.coffee` answered an HTML error page with status 200
   (broken database), `maps.mail.ru/osm/tools/overpass/api/interpreter`
   worked on the third try (504 on some stations before).
+  Same on 2026-12-23 (502 and 504 everywhere for an hour, `maps.mail.ru`
+  through on the third run with `timeout_s: 180`, `min_interval_s: 5`).
+  The extractor retries a station only three times within seconds and one
+  failed station fails the whole source: rerun a few minutes apart rather
+  than in a tight loop; test a mirror first with one small query.
 - **Colon in a plain YAML value.** `fr: Vent … créneau : les remontées…`
   is invalid YAML (`: ` starts a mapping); quote such values.
 - **YAML flow mappings.** `{ fr: Neige, scénario haut }` splits on the comma.
@@ -711,6 +717,13 @@ npm run dev
   (the media server returns an HTML error page under load, which then fails
   as an image). The system Python lacks SSL certificates: use `curl`.
   Pick visually from contact sheets; many resorts only have summer photos.
+  Search by position too (`list=geosearch&gsnamespace=6&gscoord=lat|lon`,
+  `gsradius` ≤ 10000, `gslimit` ≤ 100 here): it found the only winter
+  photos of Porté-Puymorens and Artouste, which no category listed. Under
+  load the API answers 200 with `{"error": {"code":
+  "cirrussearch-too-busy-error"}}` (geosearch included): retry on a body
+  without `query`, not only on an HTTP error. A few Openverse queries
+  still work (Flickr, often 1024 px at most: the owner's choice on Flickr).
 - **`backface-visibility` and glass.** Mobile browsers (Safari above all)
   ignore `backface-visibility: hidden` on faces whose content has a
   `backdrop-filter`: turning a tile showed the front text reversed. Tiles
@@ -1202,10 +1215,24 @@ npm run dev
   first item's `left` against a tile's at several widths after any change
   to the row.
 
-- **Avalanche massif outlines.** `metadata_massifs.geojson` (Météo-France
-  on data.gouv.fr) could not be found on 2026-12-21; La Mongie and Barèges
-  were set to massif 66 (Haute-Bigorre) like the former Grand Tourmalet,
-  Luz Ardiden and Cauterets, unchecked by point-in-polygon.
+- **Avalanche massif outlines.** The outlines are the resource
+  "DONNEES_EXPERTISEES_Metadata_massifs.geojson" of the data.gouv.fr dataset
+  "Archive des Bulletins Avalanches" (found through the data.gouv.fr API,
+  `api/1/datasets/archive-des-bulletins-avalanches/`; a web search for
+  `metadata_massifs.geojson` finds nothing). Every resort was checked with a
+  point-in-polygon test on 2026-12-23. That list has no massif 71
+  (Andorre): an Andorran resort gets no bulletin.
+- **Coordinates and elevations of a new resort.** Published figures
+  disagree (Gavarnie 1850–2400 or 1830–2300 m). Take the centre of the
+  resort's `aerialway` ways from Overpass (`around:3500` of its
+  `landuse=winter_sports` area) and the terrain height of their ends from
+  the Open-Meteo elevation API (`/v1/elevation`, 100 points a call), then
+  round against the published figures; leave out access lifts (Artouste's
+  cable car starts at 1150 m, the ski area at 1400 m).
+- **A broken `bluebird` launcher.** `pipeline/.venv/bin/bluebird` keeps the
+  path of the folder the venv was made in (`…/DATA/bluebird`) and fails
+  with "No such file or directory" since the move to `DATA.nosync`; run
+  `PYTHONPATH=src .venv/bin/python3 -m bluebird_pipeline.cli <command>`.
 
 - **A wrapped item under `space-between`.** The "Voir la station" button
   of `TileSpotHero` sat on the right beside the sentence, but once the
@@ -1478,7 +1505,7 @@ For the sunniest resort, use the stored `shortwave_wm2`, not `sunshine_s`
 Rewinds from the public BRA archive (data.gouv.fr, no key, same parser),
 resort opening status (`lifts_open`, `pistes_open`, today only, an
 observed state; feeds without a key open-piste and SkiRadar cover ~14 of
-the 18 stations, docs/features/future.md; owner's approval needed; next
+the 18 stations measured (before the 2026-12-23 additions), docs/features/future.md; owner's approval needed; next
 feature: audit week first, then Lumiplan / N'PY access, same-day and
 consistent readings only, never Lumiplan's undocumented endpoints without
 an agreement), slope/aspect from an IGN or

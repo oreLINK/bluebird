@@ -34,8 +34,14 @@
 #
 # `avalanche_massif` is the number of the Météo-France avalanche massif whose
 # bulletin (BERA) gives the station's avalanche danger (KPI `avalanche_risk`).
-# Checked against the official massif outlines (metadata_massifs.geojson of
-# Météo-France, data.gouv.fr): each resort lies inside its massif.
+# Checked against the official massif outlines (point in polygon, every
+# resort, 2026-12-23): "DONNEES_EXPERTISEES_Metadata_massifs.geojson" of the
+# dataset "Archive des Bulletins Avalanches" (Météo-France, data.gouv.fr).
+# That list has no massif 71 (Andorre): Andorran resorts get no bulletin.
+#
+# Coordinates and elevations of the resorts added on 2026-12-23 come from
+# OpenStreetMap (centre of the lifts, `aerialway`) and the terrain height of
+# their ends (Open-Meteo elevation API), checked against published figures.
 #
 # Times are local (massif timezone), formatted HH:MM.
 #   grooming_end: when piste grooming usually finishes. If it is later than
@@ -56,6 +62,15 @@ stations:
     elevation: { base: 1750, summit: 2213 }
     avalanche_massif: 73
     aspects: [N, NE, E]
+
+  # Eyne and Saint-Pierre-dels-Forcats, the only resort of avalanche massif 74.
+  - id: cambre-d-aze
+    name: Cambre d'Aze
+    lat: 42.474
+    lon: 2.110
+    elevation: { base: 1640, summit: 2400 }
+    avalanche_massif: 74
+    aspects: [N, NW]
 
   - id: les-angles
     name: Les Angles
@@ -97,6 +112,40 @@ stations:
     avalanche_massif: 72
     aspects: [N]
 
+  - id: mijanes-donezan
+    name: Mijanès-Donezan
+    lat: 42.726
+    lon: 2.003
+    elevation: { base: 1530, summit: 2050 }
+    avalanche_massif: 72
+    aspects: [NE, NW]
+
+  # Pays de Sault (Aude), around the Col du Teil.
+  - id: camurac
+    name: Camurac
+    lat: 42.778
+    lon: 1.927
+    elevation: { base: 1320, summit: 1800 }
+    avalanche_massif: 72
+    aspects: [N, NE]
+
+  - id: monts-d-olmes
+    name: Les Monts d'Olmes
+    lat: 42.839
+    lon: 1.744
+    elevation: { base: 1400, summit: 1950 }
+    avalanche_massif: 72
+    aspects: [N, NE]
+
+  # Goulier Neige, on the slopes of the Pique d'Endron (Vicdessos).
+  - id: goulier
+    name: Goulier
+    lat: 42.738
+    lon: 1.516
+    elevation: { base: 1480, summit: 1820 }
+    avalanche_massif: 70
+    aspects: [NW]
+
   - id: guzet
     name: Guzet
     lat: 42.788
@@ -111,6 +160,15 @@ stations:
     lon: 0.770
     elevation: { base: 1380, summit: 1860 }
     avalanche_massif: 69
+    aspects: [N, NE]
+
+  # Three platter lifts, open in the Christmas and February holidays only.
+  - id: bourg-d-oueil
+    name: Bourg-d'Oueil
+    lat: 42.858
+    lon: 0.495
+    elevation: { base: 1330, summit: 1410 }
+    avalanche_massif: 68
     aspects: [N, NE]
 
   - id: peyragudes
@@ -174,6 +232,24 @@ stations:
     avalanche_massif: 66
     aspects: [N, E]
 
+  # Above Argelès-Gazost; a smaller ski area since the late 2010s.
+  - id: hautacam
+    name: Hautacam
+    lat: 42.971
+    lon: -0.002
+    elevation: { base: 1500, summit: 1750 }
+    avalanche_massif: 66
+    aspects: [NW, NE]
+
+  # Les Espécières, above Gavarnie.
+  - id: gavarnie-gedre
+    name: Gavarnie-Gèdre
+    lat: 42.727
+    lon: -0.034
+    elevation: { base: 1850, summit: 2300 }
+    avalanche_massif: 66
+    aspects: [N, NE]
+
   - id: cauterets
     name: Cauterets – Cirque du Lys
     lat: 42.866
@@ -195,6 +271,15 @@ stations:
     elevation: { base: 1400, summit: 2400 }
     avalanche_massif: 65
     aspects: [N, E, W]
+
+  # Artouste-Fabrèges, vallée d'Ossau; the gondola leaves Fabrèges at 1250 m.
+  - id: artouste
+    name: Artouste
+    lat: 42.896
+    lon: -0.391
+    elevation: { base: 1400, summit: 2100 }
+    avalanche_massif: 65
+    aspects: [NE]
 
   - id: la-pierre-saint-martin
     name: La Pierre Saint-Martin

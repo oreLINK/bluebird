@@ -48,7 +48,7 @@ flowchart LR
    `RankItem` (`stationId` = area id, `area {via, members}`) at the place
    of the station picked by the KPI's `domain` (`max`: the best; `min` for a
    nuisance, such as wind or cold).
-2. `stationCount` counts an area as its stations (the "19 stations" lines).
+2. `stationCount` counts an area as its stations (the "28 stations" lines).
 3. `parsePath` cannot tell an area from a station in
    `stations/<massif>/<id>/`: App resolves the id (`skiAreaOf`) and
    replaces any address by the canonical one (`placeRoute`).

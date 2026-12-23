@@ -40,7 +40,7 @@ schedule, request) is described in
 ```mermaid
 flowchart LR
   subgraph CI["refresh.yml (every 6 h)"]
-    B1["bronze<br>ExtractorMeteofranceBra<br>9 × GET /massif/BRA"] -->|raw XML| S1
+    B1["bronze<br>ExtractorMeteofranceBra<br>10 × GET /massif/BRA"] -->|raw XML| S1
     S1["silver<br>TransformerMeteofranceBra<br>avalanche_bulletin + snow_cover"] -->|massif × morning × elevation × side| G
     B2["bronze<br>Open-Meteo ensemble"] --> S2["silver<br>ensemble_hourly"]
     S2 -->|member × hour| G

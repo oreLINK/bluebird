@@ -82,7 +82,10 @@ def test_each_station_gets_the_level_of_its_massif(repo_config: Config, tmp_path
         "luz-ardiden",
         "cauterets",
         "piau-engaly",
+        "hautacam",
+        "gavarnie-gedre",
         "gourette",
+        "artouste",
     }
     assert all(r.period_id == "day" and r.forecast_date == TODAY for r in results.values())
 
