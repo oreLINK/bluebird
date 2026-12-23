@@ -15,7 +15,7 @@ from bluebird_pipeline.context import RunContext
 from bluebird_pipeline.storage import LocalStorage
 
 KEY = "test-key-not-a-secret"
-PYRENEES_MASSIFS = [64, 65, 66, 67, 68, 69, 70, 72, 73]  # of the 18 resorts
+PYRENEES_MASSIFS = [64, 65, 66, 67, 68, 69, 70, 72, 73, 74]  # of the 28 resorts
 
 
 def _extractor(ctx: RunContext, handler):

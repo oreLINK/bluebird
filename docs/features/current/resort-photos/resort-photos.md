@@ -24,9 +24,10 @@ Every photo is credited.
 |---|
 | <img src="../../../kpi/current/avalanche_risk/screenshots/format-full.jpg" width="260" alt="Full tile with the photo of the leading resort behind the podium"> |
 
-- 16 of the 19 resorts have two or three photos; Porté-Puymorens,
-  Ascou-Pailhères and Le Mourtis show an illustration (`TileArt`) until a
-  free winter photo is found.
+- All 28 resorts have one to three photos, most of them in winter
+  (Ascou-Pailhères, Le Mourtis, Mijanès-Donezan, Gavarnie-Gèdre, Goulier
+  and Bourg-d'Oueil only out of season so far); a resort without one would
+  show an illustration (`TileArt`).
 - A ski area falls back to its stations' photos.
 
 ## How it works

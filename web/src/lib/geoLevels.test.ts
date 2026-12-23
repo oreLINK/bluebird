@@ -39,7 +39,7 @@ describe('placeGroups', () => {
 
   it('lists the Pyrenees with every resort of the site', () => {
     const [group] = placeGroups(massifs, siteStations, continents, 'pyrenees');
-    expect(group!.massifs.find((m) => m.id === 'pyrenees')).toMatchObject({ count: 19, chosen: true });
+    expect(group!.massifs.find((m) => m.id === 'pyrenees')).toMatchObject({ count: 28, chosen: true });
   });
 });
 

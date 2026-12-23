@@ -36,9 +36,12 @@ links the webcam's official page from a LIVE badge.
 
 Photos are found with [Openverse](https://openverse.org/fr), the search
 engine of openly licensed images (Wikimedia Commons, Flickr…), or directly
-on Wikimedia Commons, and are free to reuse under their licence. Today 15 of
-the 18 Pyrenean resorts have winter photos; Porté-Puymorens, Ascou-Pailhères
-and Le Mourtis have none yet (only summer photos were found). Openverse lists several licences, so check
+on Wikimedia Commons, and are free to reuse under their licence. Today all 28
+Pyrenean resorts have photos, most of them in winter (Ascou-Pailhères,
+Le Mourtis, Mijanès-Donezan, Gavarnie-Gèdre, Goulier and Bourg-d'Oueil only
+out of season so far). Searching Commons by position (`list=geosearch`
+around the resort, then `prop=imageinfo`) finds files that no category or
+name lists; Flickr through Openverse often offers 1024 px at most. Openverse lists several licences, so check
 each image:
 
 | Licence | Use it? |
