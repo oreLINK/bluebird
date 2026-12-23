@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { type Clock, type CountVars, RETRIES, RETRY_MS, SETTLE_MS, viewCounter } from './analytics';
@@ -85,13 +86,42 @@ describe('viewCounter', () => {
   });
 });
 
+/**
+ * The self-hosted copy of https://gc.zgo.at/count.js, byte for byte. Change
+ * both only with scripts/update-goatcounter.sh, after reading what the new
+ * version sends (the privacy page must still describe it).
+ */
+const COUNT_JS_SHA384 = 'sha384-2UjvVpptg4JlEVgJI2PdscrjOjPcil/4F1ZvIMJ81CShQnEDSlPI+l4PfogvTLYi';
+const COUNT_JS_FETCHED = '2026-12-23';
+
 describe('index.html', () => {
-  it('loads GoatCounter without counting on load', () => {
+  it('loads the self-hosted GoatCounter script without counting on load', () => {
     const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
     const tag = html.match(/<script[^>]*data-goatcounter=[^>]*>/)?.[0] ?? '';
     expect(tag).toContain('https://bluebirdfdtua1uqaxu9bztzgtnge8hr6kv3et67paa6wrk6xt.goatcounter.com/count');
-    expect(tag).toContain('src="https://gc.zgo.at/count.js"');
+    expect(tag).toContain('src="/vendor/goatcounter/count.js"');
     expect(tag).toContain('async');
     expect(tag).toMatch(/data-goatcounter-settings='\{"no_onload":\s*true\}'/);
+    // No script from another origin anywhere in the page.
+    expect(html).not.toMatch(/<script[^>]*src="(https?:)?\/\//);
+  });
+});
+
+describe('count.js copy', () => {
+  const file = readFileSync(new URL('../../public/vendor/goatcounter/count.js', import.meta.url));
+
+  it(`is GoatCounter's file of ${COUNT_JS_FETCHED}, unmodified`, () => {
+    const hash = `sha384-${createHash('sha384').update(file).digest('base64')}`;
+    expect(hash).toBe(COUNT_JS_SHA384);
+  });
+
+  it('keeps its ISC licence header', () => {
+    expect(file.toString('utf8').split('\n').slice(0, 2).join('\n')).toContain('ISC license');
+  });
+
+  it('sends the screen width only, as the privacy page says', () => {
+    const code = file.toString('utf8');
+    expect(code).toContain('window.screen.width');
+    expect(code).not.toMatch(/screen\.height|devicePixelRatio/);
   });
 });

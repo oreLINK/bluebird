@@ -25,12 +25,14 @@
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
-    <!-- Audience measurement (GoatCounter, no cookie): views counted by lib/analytics.ts. -->
+    <!-- Audience measurement (GoatCounter, no cookie): views counted by lib/analytics.ts.
+         count.js is a self-hosted copy (public/vendor/goatcounter/, scripts/update-goatcounter.sh):
+         no third-party script runs on the site, only the counting request leaves it. -->
     <script
       data-goatcounter="https://bluebirdfdtua1uqaxu9bztzgtnge8hr6kv3et67paa6wrk6xt.goatcounter.com/count"
       data-goatcounter-settings='{"no_onload": true}'
       async
-      src="https://gc.zgo.at/count.js"
+      src="/vendor/goatcounter/count.js"
     ></script>
   </head>
   <body>
