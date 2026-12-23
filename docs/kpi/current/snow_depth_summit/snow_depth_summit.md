@@ -35,14 +35,14 @@ differs.
 |---|---|---|
 | `level` | `base` (`elevation.base`) | `summit` (`elevation.summit`) |
 | `band` of the ensemble | `mid` (no base band), brought down with the lapse rate | `summit`, brought to the summit elevation |
-| Bulletin elevation used | often below 1500 m: extrapolated down to the snow limit | above 2500 m (Piau 2600, Saint-Lary 2515 m): the 2500 m value |
+| Bulletin elevation used | often below 1500 m: extrapolated down to the snow limit | above 2500 m (Piau-Engaly 2600, Saint-Lary 2515 m): the 2500 m value |
 | Rain | frequent: hours warmer than `snow_max_c` add no snow | rare |
 | `enough_cm` (probability) | 40 cm | 80 cm |
 | Visibility | 0.6, 30 → 100 cm | 0.55, 60 → 180 cm |
 | Main error | extrapolation below the bulletin | crests scoured by the wind (the value is rather optimistic) |
 | Solo effect | `stake`: the snow stake in the snow | `summit_stake`: the same stake before a crest, colder snow, a stronger wind (faster spindrift, slanted flakes), rimed with ice: feathers grown into the wind, a cap of ice, a few icicles, a shine sliding down (`rime` 0.75, a little less than the iciest drawing) |
 
-The demo ranks the summits 150 cm at the top and Ascou 55 cm at the bottom of
+The demo ranks the summits 150 cm at the top and Ascou-Pailhères 55 cm at the bottom of
 the list.
 
 ## Visuals

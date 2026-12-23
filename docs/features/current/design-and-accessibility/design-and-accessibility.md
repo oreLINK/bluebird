@@ -46,6 +46,7 @@ background, mobile first. And the accessibility rules every part follows.
 |---|---|
 | 2026-11-06 | Design rework (PR #10) |
 | 2026-12-19 | Design "Nuit étoilée", Liquid Glass, Sora everywhere |
+| 2026-12-23 | Full resort names; a name too long scrolls in a loop (`TileMarquee`), still with reduced motion |
 
 ## Code map
 

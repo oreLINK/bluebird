@@ -40,6 +40,7 @@
   import Icon from './Icon.svelte';
   import PickerDay from './PickerDay.svelte';
   import PickerPlace from './PickerPlace.svelte';
+  import TileMarquee from '../tiles/parts/TileMarquee.svelte';
   import { dayChoice } from '../lib/dayChoice.svelte';
 
   let {
@@ -140,7 +141,7 @@
           <span class="identity-massif">{i18n.pick(stationMassif.name)}</span>
           <Icon name="chevron-right" size={13} class="identity-sep" />
         {/if}
-        <span class="identity-name">{station.shortName}</span>
+        <span class="identity-name"><TileMarquee text={station.shortName ?? station.name ?? station.id} /></span>
         {#each flags as country (country)}<FlagCountry {country} width={18} />{/each}
       </span>
     </div>

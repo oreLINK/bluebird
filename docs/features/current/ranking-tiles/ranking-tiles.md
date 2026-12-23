@@ -68,6 +68,7 @@ flowchart LR
 | 2026-10-04 | Banner and ranking tiles (PR #1) |
 | 2026-11-06 | Formats instead of types; time badge (PR #10) |
 | 2026-12-19 | Rework: one component, podium, swiped periods (PR #27); plain titles (PR #28) |
+| 2026-12-23 | Full resort names; a name too long scrolls in a loop (`TileMarquee`), still with reduced motion |
 
 ## Limits and next
 
@@ -83,6 +84,6 @@ flowchart LR
 | Tile | `web/src/tiles/ranking/TileRanking.svelte`, `TileFull.svelte`, `TileBanner.svelte`, `TileCompact.svelte` |
 | Registry | `web/src/tiles/registry.ts` |
 | Model | `web/src/tiles/tileModel.ts`, `summary.ts` |
-| Parts | `web/src/tiles/parts/BadgeTime.svelte`, `BadgeStale.svelte`, `BadgeCertified.svelte`, `BadgeLive.svelte`, `ReliabilityDots.svelte`, `TileValue.svelte`, `tileTrack.svelte.ts`, `TileArrows.svelte` |
+| Parts | `web/src/tiles/parts/BadgeTime.svelte`, `BadgeStale.svelte`, `BadgeCertified.svelte`, `BadgeLive.svelte`, `ReliabilityDots.svelte`, `TileValue.svelte`, `TileMarquee.svelte` (long names), `tileTrack.svelte.ts`, `TileArrows.svelte` |
 | Periods | `web/src/lib/periods.ts` |
 | Docs | [TILES.md](../../../../TILES.md), README.md "Tiles", "Tiles on the site" |

@@ -24,6 +24,7 @@
   import ReliabilityDots from '../parts/ReliabilityDots.svelte';
   import TileMedia from '../parts/TileMedia.svelte';
   import TileValue from '../parts/TileValue.svelte';
+  import TileMarquee from '../parts/TileMarquee.svelte';
 
   let {
     card,
@@ -86,7 +87,7 @@
       </span>
     </div>
     <div class="bottom">
-      <span class="name-line"><span class="name">{name}</span>{#if favorite}<BadgeFavorite size={15} silent />{/if}</span>
+      <span class="name-line"><span class="name"><TileMarquee text={name} /></span>{#if favorite}<BadgeFavorite size={15} silent />{/if}</span>
       <span class="kpi"><Icon name={icon} size={14} />{i18n.pick(kpi.name)}</span>
       <span class="score" data-band={card.item.tone}>
         <span class="value"><TileValue label={value} /></span>

@@ -52,6 +52,7 @@
   import { PODIUM, tileModel } from '../tileModel';
   import TileTitleStyled from './TileTitleStyled.svelte';
   import TileValue from '../parts/TileValue.svelte';
+  import TileMarquee from '../parts/TileMarquee.svelte';
 
   let { format, tile, panels, start = 0, onopen }: TileProps & { format: 'full' | 'banner' | 'compact' } = $props();
 
@@ -131,7 +132,7 @@
     {/if}
     <span class="who">
       <span class="who-name"
-        ><span class="name">{shortName(p.view, item.stationId)}</span
+        ><span class="name"><TileMarquee text={shortName(p.view, item.stationId)} /></span
         >{#if favorites.has(p.view.massifId, item.stationId)}<BadgeFavorite size={15} />{/if}</span
       >
       {#if item.reliability}<ReliabilityDots level={item.reliability} size={7} />{/if}
@@ -145,7 +146,7 @@
       <span class="row">
         <span class="rank tabular">{i + 2}</span>
         {#if item.step}<span class="chip tabular" data-scale={item.step.tone}>{parts(p, item).number}</span>{/if}
-        <span class="name">{shortName(p.view, item.stationId)}</span>
+        <span class="name"><TileMarquee text={shortName(p.view, item.stationId)} /></span>
         {#if favorites.has(p.view.massifId, item.stationId)}<BadgeFavorite size={13} />{/if}
         {#if item.reliability && format !== 'compact'}<ReliabilityDots level={item.reliability} size={6} />{/if}
         <span class="row-value tabular" class:level-name={!!item.step}>{#if item.step}{i18n.pick(item.step.label)}{:else if item.tone}<TileValue label={itemLabel(p.view, item, i18n.locale)} />{:else}{itemLabel(p.view, item, i18n.locale)}{/if}</span>

@@ -317,8 +317,12 @@ it measures, the time window studied, how it is computed, how reliable it
 is today, when it was last updated, where the data comes from and who took
 the photo. **×** closes the window.
 
-Resorts appear under a short name in the tiles (for example "Cauterets" for
-"Cauterets – Cirque du Lys"). All tiles have the same size, so the page stays
+Resorts appear under their full name in the tiles (for example "Cauterets –
+Cirque du Lys", "Font-Romeu Pyrénées 2000"). A name too long for its place
+scrolls gently, like a long song title in a music app: it waits, slides
+slowly, faster, then slowly again until it comes round, and starts over. It
+only moves while it is on screen, and never when the phone asks for reduced
+motion (the name then ends with "…"). All tiles have the same size, so the page stays
 tidy; switching filter brings the matching tiles in with a short animation.
 
 ### Places
