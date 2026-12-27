@@ -11,7 +11,7 @@ written: [README.md](README.md).
 | ![In test](badges/in-test.svg) | On `main` but hidden or turned off: built, kept working, waiting to come back. |
 | ![In development](badges/in-development.svg) | Being built on a short-lived branch, not merged yet. |
 
-As of 2026-12-27: **32** published · **6** in test · **1** in development.
+As of 2026-12-27: **33** published · **6** in test · **0** in development.
 
 ## Contents
 
@@ -46,6 +46,7 @@ Sorted by state, then by date added, newest first. Each name opens the feature's
 | [Resort photos](current/resort-photos/resort-photos.md) | ![Published](badges/published.svg) | Free-licence winter photos, credited | 2026‑10‑04 |
 | [Expanded ranking](current/expanded-ranking/expanded-ranking.md) | ![Published](badges/published.svg) | Whole ranking and the "?" explanation | 2026‑10‑04 |
 | [Ranking tiles](current/ranking-tiles/ranking-tiles.md) | ![Published](badges/published.svg) | Betting-style podium per period | 2026‑10‑04 |
+| [Seven-day forecasts](current/weekend-periods/weekend-periods.md) | ![Published](badges/published.svg) | Seven days, a date menu, capped reliability far ahead | 2026‑10‑04 |
 | [Live indicators](current/live-indicators/live-indicators.md) | ![Published](badges/published.svg) | 22 indicators in six categories | 2026‑10‑03 |
 | [KPI view](current/kpi-view/kpi-view.md) | ![Published](badges/published.svg) | Rankings page and its home feed | 2026‑10‑03 |
 | [Refresh every 6 hours](current/data-refresh/data-refresh.md) | ![Published](badges/published.svg) | The data pipeline, Nov to May | 2026‑10‑03 |
@@ -57,7 +58,6 @@ Sorted by state, then by date added, newest first. Each name opens the feature's
 | [Moods](current/moods/moods.md) | ![In test](badges/in-test.svg) | The wish of the day as a filter, hidden | 2026‑11‑06 |
 | [Visibility score](current/visibility-score/visibility-score.md) | ![In test](badges/in-test.svg) | Home ordered by a score, not selected | 2026‑11‑06 |
 | [Rewind 25/26](current/rewind-25-26/rewind-25-26.md) | ![In test](badges/in-test.svg) | Review of the 2025/26 season, hidden | 2026‑10‑04 |
-| [Seven-day forecasts](current/weekend-periods/weekend-periods.md) | ![In development](badges/in-development.svg) | Seven days, a date menu, capped reliability far ahead | 2026‑10‑04 |
 
 ---
 

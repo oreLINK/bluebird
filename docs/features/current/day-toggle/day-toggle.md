@@ -7,8 +7,8 @@ colour of the day, written like the time badges ("AUJ.", "DEM.",
 "SAM. 16"), opens two weeks
 holding the seven days of the forecast. One choice for the whole visit,
 never stored, shared by the Spot page, the station page and the KPI view.
-It replaced the two-option toggle Auj. / Dem. on the branch
-`feat/weekend-periods` ([Seven-day forecasts](../weekend-periods/weekend-periods.md)).
+It replaced the two-option toggle Auj. / Dem. in PR #53
+([Seven-day forecasts](../weekend-periods/weekend-periods.md)).
 
 ## At a glance
 
@@ -81,8 +81,7 @@ cd web && npx vitest run src/lib/dayCalendar.test.ts src/lib/filterLevels.test.t
 ## History
 
 - 2026-12-22: the two-option toggle Auj. / Dem. (PR #39).
-- 2026-12-27: the calendar of seven days, design M4 of the study (branch
-  `feat/weekend-periods`); then the pill and a foot band filled with the
+- 2026-12-27: the calendar of seven days, design M4 of the study (PR #53); then the pill and a foot band filled with the
   day colour, eased from one day to the next.
 
 ## Limits and next

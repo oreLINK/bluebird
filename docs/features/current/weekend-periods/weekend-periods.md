@@ -1,6 +1,6 @@
 # Feature `weekend-periods` — Seven-day forecasts
 
-> ![In development](../../badges/in-development.svg) &nbsp; Added **2026-10-04** · Branch `feat/weekend-periods` · [All current features](../../current.md)
+> ![Published](../../badges/published.svg) &nbsp; Added **2026-10-04** · PR #53 · [All current features](../../current.md)
 
 Every refresh now publishes **seven ski days**: today and tomorrow with
 their time slots as before, then five more days as whole days only. The
@@ -12,7 +12,7 @@ says so on its tile.
 
 | | |
 |---|---|
-| State | in development, branch `feat/weekend-periods` |
+| State | published (PR #53, 2026-12-27) |
 | Horizon | `horizon_days: 7`, `slot_days: 2` (`config/periods.yaml`) |
 | Data | the Open-Meteo ensemble asks 8 forecast days (`config/sources.yaml`); Météo-France deterministic stays at 3; the avalanche bulletin covers today and tomorrow only |
 | Labels | today, tomorrow from `labels`; later days from `later_label` with `{day}` ("samedi 16", "on Saturday 16", "el sábado 16") |
@@ -86,6 +86,9 @@ cd web && npx vitest run src/lib/periods.test.ts src/lib/stationPage.test.ts src
 - 2026-12-27: built on `feat/weekend-periods` as a 7-day horizon, the
   date menu, the reliability cap and empty panels (owner's choices: no
   rounded values, no "Tendance" wording, a calendar menu).
+- 2026-12-27: published (PR #53), with the date menu tinted by the day
+  colour, the time-slot filter level removed, the filters on the station
+  pages and the flags of the place menu.
 
 ## Limits and next
 

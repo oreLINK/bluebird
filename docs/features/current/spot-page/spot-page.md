@@ -161,7 +161,7 @@ npm run dev        # then open http://localhost:5173/
 | 2026-12-23 | Alerts as a capsule of icons taking turns, no heading; a tap shows that alert alone |
 | 2026-12-23 | The count stays in the corner of the alert in front; the capsule fits narrow phones |
 | 2026-12-24 | Top 10 rows, a big rank number over each card's top left corner, "Tout voir" turned off; row titles in a gradient of their own colour, no icon, more air around the cards and under the spot of the day; an Off-piste row after Fresh powder |
-| 2026-12-27 | The reach and the date menu aligned left with a divider, like the KPI and station pages (branch `feat/weekend-periods`) |
+| 2026-12-27 | The reach and the date menu aligned left with a divider, like the KPI and station pages (PR #53) |
 
 ## Limits and next
 

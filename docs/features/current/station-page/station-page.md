@@ -98,7 +98,7 @@ cd ../pipeline && uv run bluebird validate     # verdict lengths, tile scopes
 | 2026-12-21 | Ski area pages (PR #35) |
 | 2026-12-22 | Alerts, favourite star, thirteen painted scenes |
 | 2026-12-23 | Alerts as the animated capsule of the Spot page, no heading |
-| 2026-12-27 | The date menu and the filter chips of the KPI view in one row, narrowing the solo tiles (branch `feat/weekend-periods`) |
+| 2026-12-27 | The date menu and the filter chips of the KPI view in one row, narrowing the solo tiles (PR #53) |
 
 ## Limits and next
 

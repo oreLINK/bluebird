@@ -60,7 +60,7 @@ its number of resorts.
 |---|---|
 | 2026-10-07 | Places in levels: massif, then ski area (PR #8) |
 | 2026-12-21 | One glass menu of massifs; no ski area or zone level (PR #36) |
-| 2026-12-27 | The flags of each massif's countries after its name (branch `feat/weekend-periods`) |
+| 2026-12-27 | The flags of each massif's countries after its name (PR #53) |
 
 ## Limits and next
 
