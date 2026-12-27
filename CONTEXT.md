@@ -124,7 +124,7 @@ loads both files through `CLAUDE.md`; Codex reads `AGENTS.md` natively.
   phone screen per step, the visitor's phone and browser chosen by
   default, toggles to change them); listed in Menu › Docs
   (`menu.docs`, between Favoris and the settings) and in the search.
-- **Seven-day horizon** (branch `feat/weekend-periods`, in development):
+- **Seven-day horizon** (published, PR #53):
   `horizon_days: 7`, time slots on the first `slot_days: 2` only, the later
   days by whole day (`later_label` with `{day}`, badge `badge_later`: the
   short date, tone `weekend` bronze or `later` slate); the ensemble asks
@@ -1530,7 +1530,7 @@ page follows the layout order (`home.mode: layout`); the visibility score
 (`lib/homeFeed.ts`, `scored` mode) is kept; still to come
 for it: popularity (local preferences only) and novelty (needs the
 day-to-day history).
-The 7-day horizon is built (branch `feat/weekend-periods`: day tones
+The 7-day horizon is published (PR #53: day tones
 `weekend` and `later`, the date menu, reliability caps, empty panels);
 still to come: a weekend mood or a `week` filter level kind, time slots
 after tomorrow if ever useful (`slot_days`).

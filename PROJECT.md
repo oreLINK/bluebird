@@ -1019,8 +1019,12 @@ page explaining how it works, with screenshots.
   family resorts included (Hautacam, Goulier, Camurac, Mijanès-Donezan,
   Bourg-d'Oueil). Cross-country sites and the Spanish and Andorran sides are
   not covered yet.
+- Seven days of forecasts: today and tomorrow time slot by time slot, then
+  five more days by whole day, chosen in a calendar tinted with the colour
+  of the day; far days show a lower reliability, and an indicator without
+  data for a day says so on its tile.
 - The Spot page, the home page: the best resorts within reach of a city or
-  of where you are, today or tomorrow, with your spot of the day and rows
+  of where you are, on any of the seven days of the forecast, with your spot of the day and rows
   of photo cards (see [The Spot page](#the-spot-page)).
 - **Alerts**: five families (avalanche, wind, access, visibility, cold)
   as a capsule of icons on the Spot page and on each resort's page,
@@ -1164,9 +1168,6 @@ idea), the data it needs and what it depends on, is listed in
 [docs/features/future.md](docs/features/future.md), each with its own page. New indicators are in
 [Future indicators](#future-indicators). In short:
 
-- **Being built**: **seven days of forecasts** (today and tomorrow by
-  time slot, then five more days by whole day), chosen in a calendar, with
-  a lower reliability shown for far days.
 - **Specified, next in line**: the **opening status** of the resorts (open
   lifts and pistes today, checked for a week before anything is shown, an
   official source asked first); **Around me** on the KPI page (the resorts
