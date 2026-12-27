@@ -17,6 +17,7 @@
   import { type FamilyAlerts, stationAlerts } from './lib/alerts';
   import { dayChoice } from './lib/dayChoice.svelte';
   import { soloTiles } from './lib/stationPage';
+  import { stationFilterState } from './lib/stationFilter';
   import {
     areaPlace,
     docs,
@@ -57,7 +58,7 @@
   import { filterState, nextPath, readFilterPath, writeFilterPath } from './lib/filterLevels';
   import { groupSkiAreas, viewFor } from './lib/kpiView';
   import { liveWebcam } from './lib/webcams';
-  import { boundaryDelay, isLiveTile, nextBoundary, tileTitle } from './lib/periods';
+  import { boundaryDelay, isLiveTile, nextBoundary, payloadSlots, referenceDay, tileTitle } from './lib/periods';
   import { type RankingPanel, skeletonVariant, tileComponent, tileRows } from './tiles/registry';
   import TileFallback from './tiles/parts/TileFallback.svelte';
   import TileSkeleton from './tiles/parts/TileSkeleton.svelte';
@@ -101,7 +102,7 @@
    * station page the station's (computed here, they follow the day).
    */
   let alertZoom = $state<
-    | { kind: 'spot'; focus: string; from: DOMRect; summary: FamilyAlerts[]; day: SpotDay; scope: string }
+    | { kind: 'spot'; focus: string; from: DOMRect; summary: FamilyAlerts[]; day: SpotDay; skiDay: string; scope: string }
     | { kind: 'station'; focus: string; from: DOMRect }
     | null
   >(null);
@@ -216,9 +217,16 @@
       now,
       { config: layout.home, rankAt },
       undefined,
-      dayChoice.value === 'tomorrow' ? 1 : 0,
+      dayChoice.value,
     ),
   );
+  /** The date menu of the KPI view: offset 0 and the days with a period not over. */
+  const kpiDayRef = $derived(payload ? referenceDay(payload, now) : undefined);
+  const kpiDays = $derived.by(() => {
+    if (!payload) return undefined;
+    const days = new Set(payloadSlots(payload, now).map((s) => s.skiDay));
+    return SPOT_DAYS.filter((d) => days.has(skiDayOf(payload!, d, now)));
+  });
   const visibleTiles = $derived(filtered.tiles);
   /** The Rewind of the chosen filter: its tiles do not depend on the live forecasts. */
   const activeRewind = $derived(filtered.rewind);
@@ -368,7 +376,10 @@
   const dataMassif = $derived(routeStation?.massifId ?? (router.view.kind === 'home' ? spotMassif : massifId));
   const stationTileList = stationTiles();
   const solos = $derived(routeStation ? soloTiles(stationTileList, payload, routeStation.id, now) : []);
-  const zoomed = $derived(zoom ? solos[zoom.tile] : undefined);
+  /** The filter chips of the station pages: kept for the visit, from one resort to the next, never stored. */
+  let stationPath = $state<string[]>([]);
+  const stationView = $derived(stationFilterState(stationPath, filters, solos));
+  const zoomed = $derived(zoom ? stationView.solos[zoom.tile] : undefined);
   /** The days a station page can show (its tiles have panels on them), and the day shown. */
   const stationDays = $derived<SpotDay[]>(
     payload
@@ -379,7 +390,7 @@
       : [...SPOT_DAYS],
   );
   const stationDay = $derived<SpotDay>(
-    stationDays.includes(dayChoice.value) ? dayChoice.value : (stationDays[0] ?? 'today'),
+    stationDays.includes(dayChoice.value) ? dayChoice.value : (stationDays[0] ?? 0),
   );
   const stationSkiDay = $derived(payload ? skiDayOf(payload, stationDay, now) : undefined);
   /** The alerts of the station page: the resort, or the worst station of a ski area. */
@@ -552,6 +563,11 @@
     } else if ('solo' in target) {
       // A family of the alerts: its tile on the station page.
       if (!onStation || status === 'loading') return;
+      // A tile hidden by the station page's filter: show every tile first.
+      if (!stationView.solos.some((s) => s.kpi.id === target.solo) && stationPath.length > 0) {
+        stationPath = [];
+        return;
+      }
       id = solos.find((s) => s.kpi.id === target.solo)?.tile.id;
     } else {
       if (view !== 'kpi' || (showsLive && status === 'loading')) return;
@@ -618,6 +634,8 @@
     overPhoto={onStation}
     station={onStation ? routeStation : null}
     stationShown={onStation && !stationHeading}
+    dayRef={kpiDayRef}
+    dayOptions={kpiDays}
     onback={onStation || view === 'stations' || view === 'favorites' ? () => router.back(TAB_ROUTES[tab]) : undefined}
   />
 
@@ -629,7 +647,9 @@
       station={routeStation}
       area={routeStationArea}
       members={routeMembers}
-      {solos}
+      solos={stationView.solos}
+      chips={stationView.chips}
+      onfilter={(chip) => (stationPath = nextPath(stationView.path, chip))}
       {status}
       alerts={routeAlerts}
       day={stationDay}
@@ -776,6 +796,7 @@
   <AlertsExpanded
     from={alertZoom.from}
     day={alertZoom.day}
+    skiDay={alertZoom.skiDay}
     focus={alertZoom.focus}
     scope={alertZoom.scope}
     nameOf={shortNameOf}
@@ -787,6 +808,7 @@
   <AlertsExpanded
     from={alertZoom.from}
     day={stationDay}
+    skiDay={stationSkiDay}
     focus={alertZoom.focus}
     scope={routeStation.shortName ?? routeStation.id}
     nameOf={shortNameOf}

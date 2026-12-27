@@ -4,7 +4,8 @@
  * are shown once, after them.
  *
  * The payload lists, for each KPI, the periods computed by the last refresh
- * (morning, evening… of today and tomorrow). The page turns every configured
+ * (the time slots of today and tomorrow, the whole days of the 7 days of the
+ * horizon, `config/periods.yaml`). The page turns every configured
  * tile into one tile per period: the title stays the tile's ("Chutes de neige") and the
  * period goes on its time badge (`TileTime`: "Dem. | Matin", "Auj.",
  * "Cette nuit"), coloured by the day and by the moment. A period is hidden as soon as it ends, by the visitor's
@@ -16,7 +17,7 @@ import periodsYaml from '@config/periods.yaml';
 import type { Kpi, ResolvedTile, Tile } from './config';
 import type { MassifDaily } from './data';
 import type { BadgeDay, Localized, Period, PeriodsFile } from './generated/periods';
-import { formatLongDate, formatTime } from './format';
+import { formatBadgeDay, formatLongDate, formatTime, formatWeekday, isWeekend } from './format';
 import { type Locale, localizedFrom, sameInAll } from './i18n/core';
 
 export type { Period };
@@ -48,7 +49,7 @@ export const TONE_ICONS: Record<TimeTone, string> = {
 
 /** What the time badge of a tile instance shows: "Dem. | Matin", "Auj.", "Cette nuit". */
 export interface TileTime {
-  /** Day cell: `badge_days` (or `badge_tonight`) of periods.yaml ("Auj.", "Dem."). */
+  /** Day cell: `badge_days`, `badge_tonight` or `badge_later` of periods.yaml ("Auj.", "Sam. 16"). */
   day: Localized;
   /** Colour of the day cell. */
   when: DayTone;
@@ -56,7 +57,7 @@ export interface TileTime {
   moment: Localized | null;
   /** Colour of the moment cell; `null` without a moment. */
   tone: TimeTone | null;
-  /** Days after the reference day: 0 = today, 1 = tomorrow. */
+  /** Days after the reference day: 0 = today, 1 = tomorrow, up to the horizon. */
   offset: number;
   /** The period written out ("demain matin"): screen readers, tile back. */
   label: Localized;
@@ -158,20 +159,80 @@ export function payloadSlots(
   );
 }
 
-/** Label of a slot ("ce soir", "demain matin"), or `undefined` beyond the labels. */
+/**
+ * A period written out on day `offset` ("ce soir", "demain matin"): its
+ * `labels` on the named days, then its `later_label` with the date
+ * ("samedi 16 soir"); `undefined` before today or without a label.
+ */
+export function periodLabel(period: Period, offset: number, skiDay: string): Localized | undefined {
+  if (offset < 0) return undefined;
+  const named = period.labels[offset];
+  if (named) return named;
+  const later = period.later_label;
+  return later ? localizedFrom((l) => later[l].replace('{day}', formatWeekday(skiDay, l))) : undefined;
+}
+
+/** Label of a slot ("ce soir", "demain matin", "samedi 16"), or `undefined` beyond the labels. */
 export function slotLabel(
   slot: Slot,
   refDay: string,
   periods: Period[] = periodsFile.periods,
 ): Localized | undefined {
-  const offset = daysBetween(refDay, slot.skiDay);
+  const period = periods.find((p) => p.id === slot.periodId);
+  return period ? periodLabel(period, daysBetween(refDay, slot.skiDay), slot.skiDay) : undefined;
+}
+
+/** The day cell of the time badge on a ski day, and the day's name (the date menu). */
+export interface DayBadge {
+  /** "Auj.", "Dem.", then the short date ("Sam. 16"), drawn in capitals. */
+  label: Localized;
+  when: DayTone;
+  /** "Aujourd'hui", "Demain", then the date in words ("samedi 16 janvier"). */
+  name: Localized;
+  /** Days after the reference day. */
+  offset: number;
+}
+
+/**
+ * The day cell of `skiDay`: `badge_days` on the named days (today,
+ * tomorrow), then `badge_later` (the short date, coloured `weekend` on a
+ * Saturday or Sunday); `undefined` before today or without a badge.
+ */
+/**
+ * Highest reliability shown `offset` days ahead (`reliability_caps` of
+ * periods.yaml; the pipeline applies it, the tile back explains it), or
+ * `undefined` without a cap.
+ */
+export function reliabilityCap(
+  offset: number,
+  file: Pick<PeriodsFile, 'reliability_caps'> = periodsFile,
+): 'low' | 'medium' | 'high' | undefined {
+  const caps = (file.reliability_caps ?? []).filter((cap) => cap.from_day <= offset);
+  return caps.length ? caps.reduce((a, b) => (b.from_day > a.from_day ? b : a)).max : undefined;
+}
+
+export function dayBadge(
+  skiDay: string,
+  refDay: string,
+  file: Pick<PeriodsFile, 'badge_days' | 'badge_later' | 'days'> = periodsFile,
+): DayBadge | undefined {
+  const offset = daysBetween(refDay, skiDay);
   if (offset < 0) return undefined;
-  return periods.find((p) => p.id === slot.periodId)?.labels[offset];
+  const named = file.badge_days?.[offset];
+  if (named) return { label: named.label, when: named.tone, name: file.days?.[offset] ?? named.label, offset };
+  const later = file.badge_later;
+  if (!later) return undefined;
+  return {
+    label: localizedFrom((l) => formatBadgeDay(skiDay, l)),
+    when: isWeekend(skiDay) ? later.weekend : later.weekday,
+    name: localizedFrom((l) => formatLongDate(skiDay, l)),
+    offset,
+  };
 }
 
 /**
  * Time badge of a slot, or `undefined` beyond the labels of the horizon:
- * a whole-day period (no `badge`) shows the day alone ("Auj."), today's
+ * a whole-day period (no `badge`) shows the day alone ("Auj.", "Sam. 16"), today's
  * periods of tone `night` show `badge_tonight` alone ("Cette nuit"), the
  * others the day and the moment ("Dem. | Matin").
  */
@@ -179,21 +240,21 @@ export function slotTime(
   slot: Slot,
   refDay: string,
   periods: Period[] = periodsFile.periods,
-  file: Pick<PeriodsFile, 'badge_days' | 'badge_tonight'> = periodsFile,
+  file: Pick<PeriodsFile, 'badge_days' | 'badge_tonight' | 'badge_later' | 'days'> = periodsFile,
 ): TileTime | undefined {
   const offset = daysBetween(refDay, slot.skiDay);
   const period = periods.find((p) => p.id === slot.periodId);
-  const label = offset < 0 ? undefined : period?.labels[offset];
+  const label = period ? periodLabel(period, offset, slot.skiDay) : undefined;
   if (!period || !label) return undefined;
   if (offset === 0 && period.tone === 'night' && file.badge_tonight) {
     const { tone: when, label: day } = file.badge_tonight;
     return { day, when, moment: null, tone: null, offset, label };
   }
-  const badgeDay = file.badge_days?.[offset];
+  const badgeDay = dayBadge(slot.skiDay, refDay, file);
   if (!badgeDay) return undefined;
   const moment = period.badge ?? null;
   const tone = moment ? (period.tone ?? null) : null;
-  return { day: badgeDay.label, when: badgeDay.tone, moment, tone, offset, label };
+  return { day: badgeDay.label, when: badgeDay.when, moment, tone, offset, label };
 }
 
 /** When a slot happens, for the tile back (`TileBack`): dates are `YYYY-MM-DD`, times ISO. */
@@ -289,7 +350,7 @@ export function timeLegend(file: PeriodsFile = periodsFile): {
     if (period.native_window || !period.badge || !period.tone || !today) continue;
     moments.push({
       time: { day: today.label, when: today.tone, moment: period.badge, tone: period.tone, offset: 0, label: period.labels[0] },
-      name: period.chip ?? period.badge,
+      name: period.name ?? period.badge,
       hours: [period.start, period.end],
     });
   }
@@ -387,14 +448,14 @@ export interface TileDeck {
  * (`expandTiles`), day by day, the whole day first, then the time slots by
  * start time. A tile opens on the day of its chosen instance, on the
  * day-grain panel of that day (the whole day, like the solo tiles), so
- * finer periods are a swipe away; with `exact` (a time slot chosen in the
- * filters) it opens on the chosen period itself.
+ * finer periods are a swipe away; with `byClock` (today, no day chosen) on
+ * today's whole day, then tonight, then the first whole day left.
  */
 export function stackTiles(
   chosen: TileInstance[],
   all: TileInstance[],
   periods: Period[] = periodsFile.periods,
-  { exact = false, byClock = false }: { exact?: boolean; byClock?: boolean } = {},
+  { byClock = false }: { byClock?: boolean } = {},
 ): TileDeck[] {
   const dayGrain = new Set(periods.filter((p) => p.native_window).map((p) => p.id));
   const decks = new Map<string, TileDeck>();
@@ -415,9 +476,8 @@ export function stackTiles(
     const whole = (p: DeckPanel) => dayGrain.has(p.slot?.periodId ?? '');
     // Tonight: today's night slot, its badge the day alone ("Cette nuit").
     const tonight = (p: DeckPanel) => !whole(p) && p.time?.offset === 0 && p.time.moment === null;
-    let day = -1;
-    if (exact) day = -1;
-    else if (byClock) {
+    let day: number;
+    if (byClock) {
       day = panels.findIndex((p) => whole(p) && p.time?.offset === 0);
       if (day < 0) day = panels.findIndex(tonight);
       if (day < 0) day = panels.findIndex(whole);

@@ -215,7 +215,8 @@ def great_inputs(repo_config: Config, **overrides: Aggregator) -> dict[str, Aggr
 
 def test_compute_from_the_input_kpis(repo_config: Config, tmp_path) -> None:
     results = stub_run(repo_config, tmp_path, great_inputs(repo_config))
-    assert len(results) == 2 * len(repo_config.station_refs())  # today and tomorrow
+    days = repo_config.periods.horizon_days  # every day of the horizon
+    assert len(results) == days * len(repo_config.station_refs())
     first = results[0]
     assert first.period_id == "day"
     assert first.drivers["rating"] == 100

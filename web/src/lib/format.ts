@@ -54,6 +54,52 @@ export function formatLongDate(isoDate: string, locale: Locale): string {
   }).format(date);
 }
 
+/** Noon UTC of a YYYY-MM-DD date: the same calendar day in every time zone shown. */
+function noonOf(isoDate: string): Date {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1, 12));
+}
+
+/** "samedi 16" / "Saturday 16" / "sábado 16": the `{day}` of a period's `later_label`. */
+export function formatWeekday(isoDate: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { weekday: 'long', day: 'numeric', timeZone: 'UTC' }).format(
+    noonOf(isoDate),
+  );
+}
+
+/** "sam. 16" / "Sat 16" / "sáb 16": the day cell of a later day's time badge (drawn in capitals). */
+export function formatBadgeDay(isoDate: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { weekday: 'short', day: 'numeric', timeZone: 'UTC' }).format(
+    noonOf(isoDate),
+  );
+}
+
+/** "Janvier 2027" / "January 2027" / "Enero de 2027": the heading of the date menu. */
+export function formatMonth(isoDate: string, locale: Locale): string {
+  const text = new Intl.DateTimeFormat(INTL_LOCALE[locale], { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    noonOf(isoDate),
+  );
+  return text.charAt(0).toLocaleUpperCase(INTL_LOCALE[locale]) + text.slice(1);
+}
+
+/** Initials of the weekdays, Monday first ("L M M J V S D"), for the date menu. */
+export function weekdayInitials(locale: Locale): string[] {
+  const format = new Intl.DateTimeFormat(INTL_LOCALE[locale], { weekday: 'narrow', timeZone: 'UTC' });
+  // 2027-01-04 is a Monday.
+  return Array.from({ length: 7 }, (_, i) => format.format(new Date(Date.UTC(2027, 0, 4 + i, 12))));
+}
+
+/** Whether a YYYY-MM-DD date is a Saturday or a Sunday. */
+export function isWeekend(isoDate: string): boolean {
+  const day = noonOf(isoDate).getUTCDay();
+  return day === 0 || day === 6;
+}
+
+/** Day of the week of a YYYY-MM-DD date, Monday = 0 … Sunday = 6. */
+export function weekdayIndex(isoDate: string): number {
+  return (noonOf(isoDate).getUTCDay() + 6) % 7;
+}
+
 /** "Sam. 16 janv." / "Sat 16 Jan" / "Sáb, 16 ene" for a YYYY-MM-DD date (the share image). */
 export function formatShortDate(isoDate: string, locale: Locale): string {
   const text = formatShortDateInline(isoDate, locale);

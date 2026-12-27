@@ -38,7 +38,6 @@ const filters: Filter[] = [
   {
     id: 'snow',
     name: { fr: 'Neige', en: 'Snow', es: 'Snow' },
-    levels: ['slot'],
   },
   {
     id: 'sky',
@@ -125,26 +124,19 @@ describe('filterState', () => {
     expect(layout.home?.limit).toBe(50);
   });
 
-  it('narrows a topic by the time slots of the day of the toggle, slot tiles only at the slot level', () => {
+  it('chooses the whole days of a topic, no time level: the slots are a swipe away', () => {
     const topic = filterState(['snow'], filters, resolved, payload, morning);
-    expect(keys(topic)).toEqual(['1:snow*', '2:morning', '2:evening']);
-    // Day-grain tiles only: one per day, no morning or evening tile yet.
+    expect(keys(topic)).toEqual(['1:snow*']);
+    // Day-grain instances only: one per day, no morning or evening instance.
     expect(ids(topic)).toEqual(['snow_t--day-2026-12-14', 'snow_t--day-2026-12-15']);
-    expect(topic.chips[1]?.name.fr).toBe('Matin');
-
-    const slot = filterState(['snow', 'evening'], filters, resolved, payload, morning);
-    expect(keys(slot)).toEqual(['1:snow*', '2:evening*']);
-    expect(ids(slot)).toEqual(['snow_t--evening-2026-12-14']);
-
-    // Tomorrow: its whole day, and only its slots (no evening tomorrow).
+    // The date menu on tomorrow: its whole day.
     const tomorrow = filterState(['snow'], filters, resolved, payload, morning, {}, undefined, 1);
-    expect(keys(tomorrow)).toEqual(['1:snow*', '2:morning']);
+    expect(keys(tomorrow)).toEqual(['1:snow*']);
     expect(ids(tomorrow)).toEqual(['snow_t--day-2026-12-15']);
-    const tomorrowMorning = filterState(['snow', 'morning'], filters, resolved, payload, morning, {}, undefined, 1);
-    expect(ids(tomorrowMorning)).toEqual(['snow_t--morning-2026-12-15']);
-    expect(filterState(['snow', 'evening'], filters, resolved, payload, morning, {}, undefined, 1).path).toEqual([
-      'snow',
-    ]);
+    // A path stored when the time slot was a level: the slot item is dropped.
+    const stored = filterState(['snow', 'evening'], filters, resolved, payload, morning);
+    expect(stored.path).toEqual(['snow']);
+    expect(ids(stored)).toEqual(ids(topic));
   });
 
   it('shows one tile per configured tile, swiping through all its periods', () => {
@@ -157,19 +149,12 @@ describe('filterState', () => {
     const all = ['day@2026-12-14', 'morning@2026-12-14', 'evening@2026-12-14', 'day@2026-12-15', 'morning@2026-12-15'];
     // The topic chose today's and tomorrow's whole day: one tile, on today's.
     expect(decks(['snow'])).toEqual([['snow_t', all, 0]]);
-    expect(decks(['snow', 'evening'])).toEqual([['snow_t', all, 2]]);
     const tomorrow = filterState(['snow'], filters, resolved, payload, morning, {}, undefined, 1).decks[0];
     expect(tomorrow?.start).toBe(3);
     // By the clock in the evening: today's whole day is over, tomorrow's opens.
     const evening = Date.parse(at(D, '19:00'));
     const late = filterState(['snow'], filters, resolved, payload, evening).decks[0];
     expect(late?.panels[late.start]?.key).toBe('day@2026-12-15');
-  });
-
-  it('only offers the slots that still have tiles', () => {
-    const afternoon = Date.parse(at(D, '13:00'));
-    const today = filterState(['snow'], filters, resolved, payload, afternoon);
-    expect(keys(today)).toEqual(['1:snow*', '2:evening']);
   });
 
   it('drops stale path items and stops after the configured levels', () => {
@@ -213,7 +198,7 @@ describe('sub-categories', () => {
     {
       id: 'snow',
       name: { fr: 'Neige', en: 'Snow', es: 'Snow' },
-      levels: ['subcategory', 'slot'],
+      levels: ['subcategory'],
       subcategories: [
         { id: 'falls', name: { fr: 'Chutes', en: 'Snowfall', es: 'Snowfall' }, kpis: ['snow_k'] },
         { id: 'alerts', name: { fr: 'Alertes', en: 'Alerts', es: 'Alerts' }, kpis: ['alert_k'] },
@@ -222,7 +207,7 @@ describe('sub-categories', () => {
     {
       id: 'sky',
       name: { fr: 'Ciel', en: 'Sky', es: 'Sky' },
-      levels: ['subcategory', 'slot'],
+      levels: ['subcategory'],
       subcategories: [{ id: 'white', name: { fr: 'Visibilité', en: 'Visibility', es: 'Visibility' }, kpis: ['white_k'] }],
     },
   ];
@@ -239,7 +224,7 @@ describe('sub-categories', () => {
     },
   } as MassifDaily;
 
-  it('offers the sub-categories at level 2, then the slot', () => {
+  it('offers the sub-categories at level 2, the last level', () => {
     const topic = filterState(['snow'], grouped, withAlert, alertPayload, morning);
     expect(keys(topic)).toEqual(['1:snow*', '2:falls', '2:alerts']);
     // Day-grain tiles of both groups (a tile without data for a day says so).
@@ -251,17 +236,19 @@ describe('sub-categories', () => {
     ]);
 
     const falls = filterState(['snow', 'falls'], grouped, withAlert, alertPayload, morning);
-    expect(keys(falls)).toEqual(['1:snow*', '2:falls*', '3:morning', '3:evening']);
+    expect(keys(falls)).toEqual(['1:snow*', '2:falls*']);
     expect(falls.tiles.map((t) => t.tile.id)).toEqual(['snow_t']);
+    expect(ids(falls)).toEqual(['snow_t--day-2026-12-14', 'snow_t--day-2026-12-15']);
 
-    const slot = filterState(['snow', 'falls', 'morning'], grouped, withAlert, alertPayload, morning);
-    expect(keys(slot)).toEqual(['1:snow*', '2:falls*', '3:morning*']);
-    expect(ids(slot)).toEqual(['snow_t--morning-2026-12-14']);
+    // A three-level path of the former slot level keeps its sub-category.
+    const stored = filterState(['snow', 'falls', 'morning'], grouped, withAlert, alertPayload, morning);
+    expect(stored.path).toEqual(['snow', 'falls']);
+    expect(ids(stored)).toEqual(ids(falls));
   });
 
   it('skips a level with a single sub-category', () => {
     const sky = filterState(['sky'], grouped, withAlert, alertPayload, morning);
-    // A single sub-category and no time slot: the topic alone.
+    // A single sub-category: the topic alone.
     expect(keys(sky)).toEqual(['1:sky*']);
     const tomorrow = filterState(['sky'], grouped, withAlert, alertPayload, morning, {}, undefined, 1);
     expect(ids(tomorrow)).toEqual(['white_t--day-2026-12-15']);
@@ -335,12 +322,13 @@ describe('the Mood filter', () => {
 });
 
 describe('remembered filter path', () => {
-  it('reads a level-1 id as saved before, and a whole path up to level 4', () => {
+  it('reads a level-1 id as saved before, and a whole path up to level 3', () => {
     expect(readFilterPath(null)).toEqual([]);
     expect(readFilterPath('snow')).toEqual(['snow']);
     expect(readFilterPath('mood/on-site/freerider')).toEqual(['mood', 'on-site', 'freerider']);
-    expect(readFilterPath('a/b/c/d/e')).toEqual(['a', 'b', 'c', 'd']);
-    expect(writeFilterPath(['snow', 'falls', 'd0', 'morning'])).toBe('snow/falls/d0/morning');
+    // A path of the former time level: its fourth item is cut, `filterState` drops a third one.
+    expect(readFilterPath('snow/falls/d0/morning')).toEqual(['snow', 'falls', 'd0']);
+    expect(writeFilterPath(['snow', 'falls', 'morning', 'x'])).toBe('snow/falls/morning');
     expect(writeFilterPath([])).toBe('');
   });
 });

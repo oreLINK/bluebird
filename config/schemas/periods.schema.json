@@ -10,7 +10,9 @@
           "enum": [
             "today",
             "tonight",
-            "tomorrow"
+            "tomorrow",
+            "weekend",
+            "later"
           ],
           "title": "Tone",
           "type": "string"
@@ -24,6 +26,42 @@
         "label"
       ],
       "title": "BadgeDay",
+      "type": "object"
+    },
+    "BadgeLater": {
+      "additionalProperties": false,
+      "description": "Day cell of the time badge on the later days: the short weekday and date ('Sam. 16').",
+      "properties": {
+        "weekday": {
+          "description": "Colour of a later Monday to Friday.",
+          "enum": [
+            "today",
+            "tonight",
+            "tomorrow",
+            "weekend",
+            "later"
+          ],
+          "title": "Weekday",
+          "type": "string"
+        },
+        "weekend": {
+          "description": "Colour of a later Saturday or Sunday.",
+          "enum": [
+            "today",
+            "tonight",
+            "tomorrow",
+            "weekend",
+            "later"
+          ],
+          "title": "Weekend",
+          "type": "string"
+        }
+      },
+      "required": [
+        "weekday",
+        "weekend"
+      ],
+      "title": "BadgeLater",
       "type": "object"
     },
     "Localized": {
@@ -81,7 +119,7 @@
           "type": "boolean"
         },
         "labels": {
-          "description": "Label per day offset: [today, tomorrow, …], where the period is written out (tile back, screen readers, service status).",
+          "description": "Label per named day: [today, tomorrow], where the period is written out (tile back, screen readers, service status).",
           "items": {
             "$ref": "#/$defs/Localized"
           },
@@ -89,7 +127,7 @@
           "title": "Labels",
           "type": "array"
         },
-        "chip": {
+        "later_label": {
           "anyOf": [
             {
               "$ref": "#/$defs/Localized"
@@ -99,7 +137,19 @@
             }
           ],
           "default": null,
-          "description": "Chip of the `slot` filter level (Matin, Soir…); required for time slots."
+          "description": "The period written out on the later days of the horizon (day-grain periods only), with `{day}` for the weekday and day of the month: '{day} soir' gives 'samedi 16 soir'."
+        },
+        "name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The time slot in a word (Matin, Après-midi…), the legend of the moments in the guide; required for time slots."
         },
         "badge": {
           "anyOf": [
@@ -142,6 +192,33 @@
       ],
       "title": "Period",
       "type": "object"
+    },
+    "ReliabilityCap": {
+      "additionalProperties": false,
+      "description": "Highest reliability shown from a day of the horizon on (0 = today).",
+      "properties": {
+        "from_day": {
+          "description": "First day offset the cap applies to.",
+          "minimum": 1,
+          "title": "From Day",
+          "type": "integer"
+        },
+        "max": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Max",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_day",
+        "max"
+      ],
+      "title": "ReliabilityCap",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -156,14 +233,21 @@
     },
     "horizon_days": {
       "default": 2,
-      "description": "Ski days published: 1 = today, 2 = + tomorrow.",
+      "description": "Ski days published: 1 = today, 2 = + tomorrow…",
       "maximum": 7,
       "minimum": 1,
       "title": "Horizon Days",
       "type": "integer"
     },
+    "slot_days": {
+      "default": 2,
+      "description": "Ski days with time slots (today, tomorrow); the later days of the horizon only have the day-grain periods (`native_window`).",
+      "minimum": 1,
+      "title": "Slot Days",
+      "type": "integer"
+    },
     "days": {
-      "description": "Chips of the `day` filter level, one per day of the horizon: [today, …].",
+      "description": "Names of the named days ('Aujourd'hui', 'Demain'): [today, …].",
       "items": {
         "$ref": "#/$defs/Localized"
       },
@@ -171,11 +255,31 @@
       "type": "array"
     },
     "badge_days": {
-      "description": "Day cell of the tile time badge, one per day of the horizon: [today, …].",
+      "description": "Day cell of the tile time badge on the named days: [today, tomorrow].",
       "items": {
         "$ref": "#/$defs/BadgeDay"
       },
       "title": "Badge Days",
+      "type": "array"
+    },
+    "badge_later": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BadgeLater"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Day cell of the time badge beyond the named days: the date written by the site ('Sam. 16') in a colour for weekdays and one for the weekend."
+    },
+    "reliability_caps": {
+      "description": "Reliability shown at most from a day on: far forecasts err more often than their scenarios' agreement says (applied to every live KPI in gold).",
+      "items": {
+        "$ref": "#/$defs/ReliabilityCap"
+      },
+      "title": "Reliability Caps",
       "type": "array"
     },
     "badge_tonight": {

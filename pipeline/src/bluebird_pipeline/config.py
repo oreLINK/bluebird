@@ -10,6 +10,7 @@ them to validate YAML, and the frontend generates its TypeScript types from them
 
 from __future__ import annotations
 
+import itertools
 import re
 from collections import Counter
 from dataclasses import dataclass, field
@@ -47,16 +48,17 @@ Aspect = Literal["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 KpiKind = Literal["live", "season"]
 """live: a probability for today (daily run); season: a value over a past season (Rewind)."""
 
-FilterLevel = Literal["subcategory", "slot", "mood_group", "mood"]
-"""Built-in kinds of the filter levels after level 1: sub-category, time slot, and the
-two levels of the Mood filter (sub-mood such as Sur place, then the mood). The day is
-not a level: the day toggle of the floating row chooses it (README.md "Day toggle")."""
+FilterLevel = Literal["subcategory", "mood_group", "mood"]
+"""Built-in kinds of the filter levels after level 1: sub-category, and the two levels
+of the Mood filter (sub-mood such as Sur place, then the mood). Time is not a level:
+the date menu of the floating row chooses the day and each tile swipes through its
+periods (README.md "Day toggle")."""
 
 MOOD_LEVELS: tuple[FilterLevel, ...] = ("mood_group", "mood")
 """The levels of a filter with `moods`, always both, in this order."""
 
-MAX_FILTER_LEVELS = 4
-"""Depth of the filter bar: the topic chip (level 1) plus at most three levels."""
+MAX_FILTER_LEVELS = 3
+"""Depth of the filter bar: the topic chip (level 1) plus at most two levels."""
 
 HttpUrl = Annotated[str, StringConstraints(pattern=r"^https://\S+$")]
 PageLinkUrl = Annotated[
@@ -118,9 +120,17 @@ BandTone = Literal["gold", "silver", "bronze", "neutral", "wine"]
 """Colours of the named bands of a `value` display: medals, neutral, wine (TILES.md §9)."""
 """Colour of the moment cell of the tile time badge (`--tone-<tone>-*` tokens of the site)."""
 
-DayTone = Literal["today", "tonight", "tomorrow"]
-"""Colour of the day cell of the tile time badge (`--when-<tone>` tokens; week-end, next week
-are planned)."""
+DayTone = Literal["today", "tonight", "tomorrow", "weekend", "later"]
+"""Colour of the day cell of the tile time badge (`--when-<tone>` tokens): today, tonight,
+tomorrow, then the later days of the horizon (a Saturday or Sunday, another day)."""
+
+Reliability = Literal["low", "medium", "high"]
+"""Reliability of a live value, from the lowest (`confidence` in gold)."""
+
+RELIABILITY_RANK: dict[str, int] = {"low": 0, "medium": 1, "high": 2}
+
+#: Placeholder of `later_label`: the weekday and day of the month ("samedi 16").
+LATER_DAY = "day"
 """Absolute https:// URL."""
 
 
@@ -839,13 +849,24 @@ class Period(StrictModel):
     labels: list[Localized] = Field(
         min_length=1,
         description=(
-            "Label per day offset: [today, tomorrow, …], where the period is written out "
+            "Label per named day: [today, tomorrow], where the period is written out "
             "(tile back, screen readers, service status)."
         ),
     )
-    chip: Localized | None = Field(
+    later_label: Localized | None = Field(
         default=None,
-        description="Chip of the `slot` filter level (Matin, Soir…); required for time slots.",
+        description=(
+            "The period written out on the later days of the horizon (day-grain periods "
+            "only), with `{day}` for the weekday and day of the month: '{day} soir' gives "
+            "'samedi 16 soir'."
+        ),
+    )
+    name: Localized | None = Field(
+        default=None,
+        description=(
+            "The time slot in a word (Matin, Après-midi…), the legend of the moments in "
+            "the guide; required for time slots."
+        ),
     )
     badge: Localized | None = Field(
         default=None,
@@ -870,6 +891,20 @@ class BadgeDay(StrictModel):
     label: Localized
 
 
+class BadgeLater(StrictModel):
+    """Day cell of the time badge on the later days: the short weekday and date ('Sam. 16')."""
+
+    weekday: DayTone = Field(description="Colour of a later Monday to Friday.")
+    weekend: DayTone = Field(description="Colour of a later Saturday or Sunday.")
+
+
+class ReliabilityCap(StrictModel):
+    """Highest reliability shown from a day of the horizon on (0 = today)."""
+
+    from_day: int = Field(ge=1, description="First day offset the cap applies to.")
+    max: Reliability
+
+
 class PeriodsFile(StrictModel):
     """Schema of ``config/periods.yaml``."""
 
@@ -878,15 +913,37 @@ class PeriodsFile(StrictModel):
         description="Local time a ski day starts: ski day D runs from D day_start to D+1.",
     )
     horizon_days: int = Field(
-        default=2, ge=1, le=7, description="Ski days published: 1 = today, 2 = + tomorrow."
+        default=2, ge=1, le=7, description="Ski days published: 1 = today, 2 = + tomorrow…"
+    )
+    slot_days: int = Field(
+        default=2,
+        ge=1,
+        description=(
+            "Ski days with time slots (today, tomorrow); the later days of the horizon "
+            "only have the day-grain periods (`native_window`)."
+        ),
     )
     days: list[Localized] = Field(
         default_factory=list,
-        description="Chips of the `day` filter level, one per day of the horizon: [today, …].",
+        description="Names of the named days ('Aujourd'hui', 'Demain'): [today, …].",
     )
     badge_days: list[BadgeDay] = Field(
         default_factory=list,
-        description="Day cell of the tile time badge, one per day of the horizon: [today, …].",
+        description="Day cell of the tile time badge on the named days: [today, tomorrow].",
+    )
+    badge_later: BadgeLater | None = Field(
+        default=None,
+        description=(
+            "Day cell of the time badge beyond the named days: the date written by the "
+            "site ('Sam. 16') in a colour for weekdays and one for the weekend."
+        ),
+    )
+    reliability_caps: list[ReliabilityCap] = Field(
+        default_factory=list,
+        description=(
+            "Reliability shown at most from a day on: far forecasts err more often than "
+            "their scenarios' agreement says (applied to every live KPI in gold)."
+        ),
     )
     badge_tonight: BadgeDay | None = Field(
         default=None,
@@ -909,35 +966,75 @@ class PeriodsFile(StrictModel):
         end = self.minutes_after_day_start(period.end) or 1440
         return start, end
 
+    @property
+    def named_days(self) -> int:
+        """Days of the horizon with a name of their own (today, tomorrow)."""
+        return min(self.horizon_days, len(self.badge_days))
+
+    def has_period(self, period: Period, offset: int) -> bool:
+        """Whether ``period`` is computed on day ``offset``: time slots stop after ``slot_days``."""
+        return period.native_window or offset < self.slot_days
+
+    def reliability_cap(self, offset: int) -> Reliability | None:
+        """Highest reliability shown on day ``offset``, or ``None`` without a cap."""
+        caps = [cap for cap in self.reliability_caps if cap.from_day <= offset]
+        return max(caps, key=lambda cap: cap.from_day).max if caps else None
+
     def errors(self) -> list[str]:
         errors: list[str] = []
         slots: list[tuple[int, int, str]] = []
+        if self.slot_days > self.horizon_days:
+            errors.append(
+                f"`slot_days` ({self.slot_days}) is longer than the horizon ({self.horizon_days})"
+            )
+        if self.slot_days > len(self.badge_days):
+            errors.append("every day with time slots needs its name in `badge_days`")
         for period in self.periods:
             start, end = self.span(period)
             if end <= start:
                 errors.append(f"period '{period.id}' ends before it starts")
-            if len(period.labels) < self.horizon_days:
+            named = min(
+                self.horizon_days, self.slot_days if not period.native_window else self.named_days
+            )
+            if len(period.labels) < named:
                 errors.append(
-                    f"period '{period.id}' needs {self.horizon_days} labels "
-                    f"(one per day of the horizon), has {len(period.labels)}"
+                    f"period '{period.id}' needs {named} labels "
+                    f"(one per named day), has {len(period.labels)}"
                 )
+            later = period.native_window and self.horizon_days > len(period.labels)
+            if later and period.later_label is None:
+                errors.append(
+                    f"period '{period.id}' needs a `later_label` for the days after its labels"
+                )
+            if period.later_label is not None:
+                if not period.native_window:
+                    errors.append(f"time slot '{period.id}' has no later days: drop `later_label`")
+                for lang, text in period.later_label.model_dump().items():
+                    found = _PLACEHOLDER.findall(text)
+                    if found != [LATER_DAY]:
+                        errors.append(
+                            f"period '{period.id}' later_label.{lang} needs '{{{LATER_DAY}}}' "
+                            "once and no other placeholder"
+                        )
             if not period.native_window:
                 slots.append((start, end, period.id))
-                if period.chip is None:
-                    errors.append(f"time slot '{period.id}' needs a `chip` label (filter bar)")
+                if period.name is None:
+                    errors.append(f"time slot '{period.id}' needs a `name`")
             if period.badge is not None and period.tone is None:
                 errors.append(f"period '{period.id}' needs a `tone` for its `badge`")
-        if len(self.badge_days) < self.horizon_days:
-            errors.append(
-                f"`badge_days` needs {self.horizon_days} labels "
-                f"(one per day of the horizon), has {len(self.badge_days)}"
-            )
+        if self.horizon_days > len(self.badge_days) and self.badge_later is None:
+            errors.append("`badge_later` is needed by the days after `badge_days`")
+        steps = [(cap.from_day, RELIABILITY_RANK[cap.max]) for cap in self.reliability_caps]
+        if steps != sorted(steps) or len({d for d, _ in steps}) != len(steps):
+            errors.append("`reliability_caps` must be sorted by `from_day`, one per day")
+        elif any(b[1] > a[1] for a, b in itertools.pairwise(steps)):
+            errors.append("`reliability_caps` cannot raise the reliability on a later day")
         if any(p.tone == "night" for p in self.periods) and self.badge_tonight is None:
             errors.append("`badge_tonight` is needed by the periods of tone `night`")
-        if len(self.days) < self.horizon_days:
+        if len(self.days) < self.named_days:
             errors.append(
-                f"`days` needs {self.horizon_days} chip labels "
-                f"(one per day of the horizon), has {len(self.days)}"
+                f"`days` needs {self.named_days} names (one per day of `badge_days`), "
+                f"has {len(self.days)}"
             )
         cursor = 0
         for start, end, period_id in sorted(slots):
@@ -1216,9 +1313,8 @@ class Filter(StrictModel):
         default_factory=list,
         max_length=MAX_FILTER_LEVELS - 1,
         description=(
-            "Levels offered once this filter is chosen, in order: `subcategory` (its "
-            "`subcategories`), `slot` (morning, evening… of the day chosen by the toggle). "
-            "Live KPIs only."
+            "Levels offered once this filter is chosen: `subcategory` (its "
+            "`subcategories`), or the Mood filter's `mood_group` and `mood`. Live KPIs only."
         ),
     )
 

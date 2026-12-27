@@ -140,6 +140,9 @@ class RunContext:
     ) -> list[PeriodInstance]:
         """Periods of the horizon for ``massif``, sorted by start then config order.
 
+        Time slots are only on the first ``slot_days`` days; the later days of
+        the horizon have their day-grain periods (``native_window``) alone.
+
         ``period_ids`` restricts the periods (e.g. those of a KPI). With
         ``visible_only``, periods already over at ``generated_at`` are dropped.
         """
@@ -152,6 +155,8 @@ class RunContext:
             for period in periods_file.periods:
                 if period_ids is not None and period.id not in period_ids:
                     continue
+                if not periods_file.has_period(period, offset):
+                    continue  # time slots only on the first `slot_days` days
                 start, end = periods_file.span(period)
                 instance = PeriodInstance(
                     period=period,

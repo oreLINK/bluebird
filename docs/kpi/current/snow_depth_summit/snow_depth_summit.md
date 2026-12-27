@@ -6,7 +6,7 @@
 
 How deep the snow on the ground is in the morning at the highest point of
 the resort's slopes (`elevation.summit` of the station, mean of north- and
-south-facing slopes), today and tomorrow. An estimate from the Météo-France
+south-facing slopes), for the seven days of the horizon. An estimate from the Météo-France
 avalanche bulletin's snow depth plus the ensemble's snowfall and melt since:
 **not certified** (no rosette).
 
@@ -21,7 +21,7 @@ differs.
 |---|---|
 | Kind | `live`, refreshed every 6 hours, November to May |
 | Category / filter | Snow (Neige) → group On the ground (Au sol) |
-| Periods | `day` only (today, tomorrow) |
+| Periods | `day` only, the seven days of the horizon (today, tomorrow, then five more days; reliability capped far ahead: medium from J+2, low from J+4) |
 | Display | `value`: median depth in cm (`depth_cm_p50`), likely range p10–p90, tolerance 15 cm |
 | Tiles | `snow_depth_summit` (format `compact`, icon `mountain`, a podium swiped from today to tomorrow); `station_snow_depth_summit` (station page, `solo`, `effect: summit_stake`, `chart: columns`) |
 | KPI page (no filter) | priority 0.55, shown from 60 cm, full strength at 180 cm, no alert |

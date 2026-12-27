@@ -105,6 +105,7 @@
   });
 
   function valueOf(p: SoloPanel): string {
+    if (p.noData) return i18n.t('tile.noRanking');
     return p.item ? itemLabel(p.view, p.item, i18n.locale) : i18n.t('solo.noValue');
   }
 
@@ -229,7 +230,7 @@
             <div class="fact" data-scale={item?.step?.tone}>
               <dt>{valueTitle}</dt>
               <dd class="big tabular">
-                {item ? valueOf(panel) : i18n.t('solo.noValue')}{#if item?.step}<small class="of">/{top}</small>{/if}
+                {item ? valueOf(panel) : i18n.t(panel.noData ? 'tile.noRanking' : 'solo.noValue')}{#if item?.step}<small class="of">/{top}</small>{/if}
               </dd>
               {#if item?.step}
                 <dd class="gauge" aria-hidden="true">

@@ -1,6 +1,7 @@
 <!--
   One row of an AppMenu: an optional `lead` (an icon in a round), the name
-  and a hint under it, a check when chosen (`aria-pressed`).
+  (followed by `badges`, e.g. country flags) and a hint under it, a check
+  when chosen (`aria-pressed`).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -13,6 +14,7 @@
     busy = false,
     dense = false,
     lead,
+    badges,
     onclick,
   }: {
     name: string;
@@ -22,6 +24,8 @@
     /** A shorter row (44 px), for a long list of one-line choices. */
     dense?: boolean;
     lead?: Snippet;
+    /** Drawn right after the name, on its line (the flags of a massif). */
+    badges?: Snippet;
     onclick: () => void;
   } = $props();
 </script>
@@ -29,7 +33,11 @@
 <button type="button" class="option" class:dense aria-pressed={pressed} aria-busy={busy || undefined} {onclick}>
   {#if lead}<span class="lead" class:busy aria-hidden="true">{@render lead()}</span>{/if}
   <span class="labels">
-    <span class="name">{name}</span>
+    {#if badges}
+      <span class="name-line"><span class="name">{name}</span>{@render badges()}</span>
+    {:else}
+      <span class="name">{name}</span>
+    {/if}
     {#if hint}<span class="hint">{hint}</span>{/if}
   </span>
   <span class="mark" aria-hidden="true">{#if pressed}<Icon name="check" size={18} />{/if}</span>
@@ -98,6 +106,14 @@
 
   .name {
     font-weight: 600;
+  }
+
+  .name-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-width: 0;
   }
 
   .hint {

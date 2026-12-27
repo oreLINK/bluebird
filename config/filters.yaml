@@ -17,15 +17,11 @@
 #                     subcategory  sub-categories of the filter
 #                           (`subcategories` below); with a single one the
 #                           level is skipped
-#                     slot  morning, lunchtime, afternoon, evening, night
-#                           of the day chosen by the day toggle (Auj. / Dem.,
-#                           in the floating row, before the chips; not a level)
-#                           (time slots of config/periods.yaml, `chip` labels);
-#                           whole-day tiles are not under any slot.
-#                   Chips only appear for sub-categories and slots that still have
-#                   tiles. Above the `slot` level the page shows the day-grain
-#                   tiles only (periods with `native_window`: today, tonight…);
-#                   the time slot tiles appear once a slot is chosen.
+#                   Chips only appear for sub-categories that still have tiles.
+#                   Time is not a level: the date menu of the floating row
+#                   chooses the day, every tile opens on a whole-day period
+#                   (`native_window`: today, tonight…) and swipes through the
+#                   time slots of its KPI.
 #   subcategories:  id, name {fr, en, es}, kpis (every KPI tagged with the
 #                   filter belongs to exactly one sub-category).
 #   moods:          the Mood filter (`levels: [mood_group, mood]`): sub-moods
@@ -105,7 +101,7 @@ filters:
   - id: snow
     name: { fr: Neige, en: Snow, es: Nieve }
     icon: snowflake
-    levels: [subcategory, slot]
+    levels: [subcategory]
     subcategories:
       - id: snowfall
         name: { fr: Chutes, en: Snowfall, es: Nevadas }
@@ -121,7 +117,7 @@ filters:
   - id: snow-quality
     name: { fr: Glisse, en: Snow quality, es: Calidad de nieve }
     icon: piste
-    levels: [subcategory, slot]
+    levels: [subcategory]
     subcategories:
       - id: powder
         name: { fr: Poudreuse, en: Powder, es: Nieve polvo }
@@ -138,7 +134,7 @@ filters:
   - id: sky
     name: { fr: Ciel, en: Sky, es: Cielo }
     icon: sun
-    levels: [subcategory, slot]
+    levels: [subcategory]
     subcategories:
       - id: sun
         name: { fr: Soleil, en: Sun, es: Sol }
@@ -154,7 +150,7 @@ filters:
   - id: comfort
     name: { fr: Confort, en: Comfort, es: Confort }
     icon: thermometer
-    levels: [subcategory, slot]
+    levels: [subcategory]
     subcategories:
       - id: cold
         name: { fr: Froid, en: Cold, es: Frío }
@@ -167,7 +163,7 @@ filters:
   - id: access
     name: { fr: Accès, en: Getting there, es: Acceso }
     icon: car
-    levels: [subcategory, slot]
+    levels: [subcategory]
     subcategories:
       - id: road
         name: { fr: Route, en: Road, es: Carretera }

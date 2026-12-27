@@ -11,7 +11,7 @@ written: [README.md](README.md).
 | ![In test](badges/in-test.svg) | On `main` but hidden or turned off: built, kept working, waiting to come back. |
 | ![In development](badges/in-development.svg) | Being built on a short-lived branch, not merged yet. |
 
-As of 2026-12-24: **32** published · **6** in test · **0** in development.
+As of 2026-12-27: **32** published · **6** in test · **1** in development.
 
 ## Contents
 
@@ -22,7 +22,7 @@ Sorted by state, then by date added, newest first. Each name opens the feature's
 | [Audience measurement](current/audience-measurement/audience-measurement.md) | ![Published](badges/published.svg) | Anonymous page views, no cookie | 2026‑12‑22 |
 | [Alerts](current/alerts/alerts.md) | ![Published](badges/published.svg) | Five alert families in a capsule of icons | 2026‑12‑22 |
 | [Favourite resorts](current/favourite-resorts/favourite-resorts.md) | ![Published](badges/published.svg) | A star per resort, a Spot row, a page | 2026‑12‑22 |
-| [Day toggle](current/day-toggle/day-toggle.md) | ![Published](badges/published.svg) | Today / Tomorrow on every page | 2026‑12‑22 |
+| [Date menu](current/day-toggle/day-toggle.md) | ![Published](badges/published.svg) | The day of every page, in a 7-day calendar | 2026‑12‑22 |
 | [Docs](current/docs/docs.md) | ![Published](badges/published.svg) | Illustrated guides with the real tiles | 2026‑12‑22 |
 | [Installable web app](current/installable-web-app/installable-web-app.md) | ![Published](badges/published.svg) | Add to the home screen, full screen | 2026‑12‑22 |
 | [Ski areas](current/ski-areas/ski-areas.md) | ![Published](badges/published.svg) | Grand Tourmalet as one row and one page | 2026‑12‑21 |
@@ -40,7 +40,7 @@ Sorted by state, then by date added, newest first. Each name opens the feature's
 | [Live webcam link](current/live-webcam-link/live-webcam-link.md) | ![Published](badges/published.svg) | LIVE badge to the summit webcam | 2026‑11‑06 |
 | [Design and accessibility](current/design-and-accessibility/design-and-accessibility.md) | ![Published](badges/published.svg) | "Nuit étoilée", reduced motion respected | 2026‑11‑06 |
 | [Place menu](current/place-menu/place-menu.md) | ![Published](badges/published.svg) | Choose the massif of the rankings | 2026‑10‑07 |
-| [Filter levels](current/filter-levels/filter-levels.md) | ![Published](badges/published.svg) | Category, sub-category, time slot | 2026‑10‑07 |
+| [Filter levels](current/filter-levels/filter-levels.md) | ![Published](badges/published.svg) | Category, sub-category (time: date menu and swipe) | 2026‑10‑07 |
 | [Service status and fallback](current/service-status/service-status.md) | ![Published](badges/published.svg) | Status page, last values kept | 2026‑10‑04 |
 | [Information pages](current/information-pages/information-pages.md) | ![Published](badges/published.svg) | About, legal notice, privacy | 2026‑10‑04 |
 | [Resort photos](current/resort-photos/resort-photos.md) | ![Published](badges/published.svg) | Free-licence winter photos, credited | 2026‑10‑04 |
@@ -57,6 +57,7 @@ Sorted by state, then by date added, newest first. Each name opens the feature's
 | [Moods](current/moods/moods.md) | ![In test](badges/in-test.svg) | The wish of the day as a filter, hidden | 2026‑11‑06 |
 | [Visibility score](current/visibility-score/visibility-score.md) | ![In test](badges/in-test.svg) | Home ordered by a score, not selected | 2026‑11‑06 |
 | [Rewind 25/26](current/rewind-25-26/rewind-25-26.md) | ![In test](badges/in-test.svg) | Review of the 2025/26 season, hidden | 2026‑10‑04 |
+| [Seven-day forecasts](current/weekend-periods/weekend-periods.md) | ![In development](badges/in-development.svg) | Seven days, a date menu, capped reliability far ahead | 2026‑10‑04 |
 
 ---
 

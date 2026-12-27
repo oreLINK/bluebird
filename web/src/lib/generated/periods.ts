@@ -5,21 +5,42 @@
  */
 export type DayStart = string;
 /**
- * Ski days published: 1 = today, 2 = + tomorrow.
+ * Ski days published: 1 = today, 2 = + tomorrow…
  */
 export type HorizonDays = number;
+/**
+ * Ski days with time slots (today, tomorrow); the later days of the horizon only have the day-grain periods (`native_window`).
+ */
+export type SlotDays = number;
 export type Fr = string;
 export type En = string;
 export type Es = string;
 /**
- * Chips of the `day` filter level, one per day of the horizon: [today, …].
+ * Names of the named days ('Aujourd'hui', 'Demain'): [today, …].
  */
 export type Days = Localized[];
-export type Tone = 'today' | 'tonight' | 'tomorrow';
+export type Tone = 'today' | 'tonight' | 'tomorrow' | 'weekend' | 'later';
 /**
- * Day cell of the tile time badge, one per day of the horizon: [today, …].
+ * Day cell of the tile time badge on the named days: [today, tomorrow].
  */
 export type BadgeDays = BadgeDay[];
+/**
+ * Colour of a later Monday to Friday.
+ */
+export type Weekday = 'today' | 'tonight' | 'tomorrow' | 'weekend' | 'later';
+/**
+ * Colour of a later Saturday or Sunday.
+ */
+export type Weekend = 'today' | 'tonight' | 'tomorrow' | 'weekend' | 'later';
+/**
+ * First day offset the cap applies to.
+ */
+export type FromDay = number;
+export type Max = 'low' | 'medium' | 'high';
+/**
+ * Reliability shown at most from a day on: far forecasts err more often than their scenarios' agreement says (applied to every live KPI in gold).
+ */
+export type ReliabilityCaps = ReliabilityCap[];
 /**
  * @minItems 1
  */
@@ -35,7 +56,7 @@ export type End = string;
  */
 export type NativeWindow = boolean;
 /**
- * Label per day offset: [today, tomorrow, …], where the period is written out (tile back, screen readers, service status).
+ * Label per named day: [today, tomorrow], where the period is written out (tile back, screen readers, service status).
  *
  * @minItems 1
  */
@@ -51,8 +72,14 @@ export type Tone1 = ('morning' | 'midday' | 'afternoon' | 'evening' | 'night') |
 export interface PeriodsFile {
   day_start?: DayStart;
   horizon_days?: HorizonDays;
+  slot_days?: SlotDays;
   days?: Days;
   badge_days?: BadgeDays;
+  /**
+   * Day cell of the time badge beyond the named days: the date written by the site ('Sam. 16') in a colour for weekdays and one for the weekend.
+   */
+  badge_later?: BadgeLater | null;
+  reliability_caps?: ReliabilityCaps;
   /**
    * Replaces today + a `night` moment on the time badge, in one cell ('Cette nuit').
    */
@@ -75,6 +102,20 @@ export interface BadgeDay {
   label: Localized;
 }
 /**
+ * Day cell of the time badge on the later days: the short weekday and date ('Sam. 16').
+ */
+export interface BadgeLater {
+  weekday: Weekday;
+  weekend: Weekend;
+}
+/**
+ * Highest reliability shown from a day of the horizon on (0 = today).
+ */
+export interface ReliabilityCap {
+  from_day: FromDay;
+  max: Max;
+}
+/**
  * A time slot of the ski day a KPI is computed for (morning, evening…).
  */
 export interface Period {
@@ -84,9 +125,13 @@ export interface Period {
   native_window?: NativeWindow;
   labels: Labels;
   /**
-   * Chip of the `slot` filter level (Matin, Soir…); required for time slots.
+   * The period written out on the later days of the horizon (day-grain periods only), with `{day}` for the weekday and day of the month: '{day} soir' gives 'samedi 16 soir'.
    */
-  chip?: Localized | null;
+  later_label?: Localized | null;
+  /**
+   * The time slot in a word (Matin, Après-midi…), the legend of the moments in the guide; required for time slots.
+   */
+  name?: Localized | null;
   /**
    * Short moment cell of the tile time badge, beside the day ('Matin', 'PM'); none for a whole-day period, whose badge shows the day alone.
    */

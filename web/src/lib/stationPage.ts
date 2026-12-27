@@ -20,6 +20,7 @@ import {
   type Period,
   type Slot,
   type TileTime,
+  payloadSlots,
   periodsFile,
   referenceDay,
   slotTime,
@@ -44,6 +45,11 @@ export interface SoloPanel {
   verdict: Localized | undefined;
   /** Band of the value among the verdicts (or scale steps): it sets the strength of the effect. */
   band: Band | undefined;
+  /**
+   * The KPI publishes nothing for this period (a day past the avalanche
+   * bulletin): the tile says "Pas de données pour cette période".
+   */
+  noData: boolean;
 }
 
 /**
@@ -348,6 +354,20 @@ export function soloPanels(
         Number(!dayGrain.has(a.periodId)) - Number(!dayGrain.has(b.periodId)) ||
         Date.parse(a.start) - Date.parse(b.start),
     );
+  // Days of the horizon the KPI does not cover (other KPIs do): one empty
+  // whole-day panel each, so every tile swipes through the same days.
+  const covered = new Set(slots.map((s) => s.skiDay));
+  const own = new Set(slots.map((s) => s.key));
+  const missing = payloadSlots(payload, now, periods).filter(
+    (s) => wanted.has(s.periodId) && dayGrain.has(s.periodId) && !covered.has(s.skiDay),
+  );
+  for (const slot of missing) slots.push(slot);
+  slots.sort(
+    (a, b) =>
+      a.skiDay.localeCompare(b.skiDay) ||
+      Number(!dayGrain.has(a.periodId)) - Number(!dayGrain.has(b.periodId)) ||
+      Date.parse(a.start) - Date.parse(b.start),
+  );
   const panels: SoloPanel[] = [];
   for (const slot of slots) {
     const time = slotTime(slot, refDay, periods);
@@ -367,6 +387,7 @@ export function soloPanels(
       count: view.items.length,
       verdict: verdictOf(kpi, item),
       band: bandOf(kpi, item),
+      noData: !own.has(slot.key),
     });
   }
   return panels;

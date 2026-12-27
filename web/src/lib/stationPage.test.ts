@@ -86,6 +86,31 @@ describe('station page', () => {
     expect(panels[3]?.time.offset).toBe(1);
   });
 
+  it('adds an empty whole day for the days other KPIs cover and the KPI does not', () => {
+    const now = Date.parse('2026-12-16T07:00:00Z');
+    const later = {
+      ...payload,
+      kpis: {
+        ...payload.kpis,
+        other: {
+          kpi_id: 'other',
+          periods: [period('day', '2026-12-18', '2026-12-18T05:00:00Z', '2026-12-19T05:00:00Z')],
+        },
+      },
+    } as unknown as MassifDaily;
+    const panels = soloPanels(tile, snow, later, 'b', now);
+    expect(panels.map((p) => [p.key, p.noData])).toEqual([
+      ['day@2026-12-16', false],
+      ['morning@2026-12-16', false],
+      ['afternoon@2026-12-16', false],
+      ['day@2026-12-17', false],
+      ['morning@2026-12-17', false],
+      ['day@2026-12-18', true],
+    ]);
+    expect(panels[5]?.item).toBeUndefined();
+    expect(panels[5]?.time.offset).toBe(2);
+  });
+
   it('shows a ski area the value of its best station, ranked as one place', () => {
     const now = Date.parse('2026-12-16T07:00:00Z');
     const ranking = [entry('la-mongie', 12), entry('cauterets', 6), entry('bareges', 3)];

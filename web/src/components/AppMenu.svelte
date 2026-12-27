@@ -5,8 +5,13 @@
   Escape closes it, focus back to the pill) in Liquid Glass (--menu-* tokens),
   grown out of the pill just under it, left edges aligned (menuPosition of
   lib/shareImage.ts); scrolling or resizing the window closes it. The pill
-  holds `pill` and a chevron turning up while open; the menu a heading, then
-  `children` (AppMenuOption rows, given `close`), then `foot` (also given `close`).
+  holds `pill` and a chevron turning up while open; the menu a heading (or
+  `head`, drawn in its place: the month of the date menu), then `children`
+  (AppMenuOption rows, given `close`), then `foot` (also given `close`). On
+  opening, the focus goes to the `.option[aria-pressed="true"]`, else the
+  first `.option`. With `tint` (a CSS colour: the date menu's day colour,
+  --when-*) the pill is filled with it, text in --when-ink, and passes to a
+  new tint in 0.45 s.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -18,7 +23,9 @@
     heading,
     width = 272,
     size = 'small',
+    tint,
     pill,
+    head,
     children,
     foot,
   }: {
@@ -30,7 +37,11 @@
     width?: number;
     /** `small`: the header's floating row (2.25rem); `medium`: the Spot page (2.5rem). */
     size?: 'small' | 'medium';
+    /** Fill of the pill (a CSS colour, white text on it); glass when absent. */
+    tint?: string;
     pill: Snippet;
+    /** Drawn in place of the heading line (which stays the menu's name for screen readers). */
+    head?: Snippet;
     children: Snippet<[() => void]>;
     foot?: Snippet<[() => void]>;
   } = $props();
@@ -92,6 +103,8 @@
   type="button"
   class="menu-pill {size}"
   class:open
+  class:tinted={!!tint}
+  style:--pill-tint={tint}
   bind:this={button}
   popovertarget={menuId}
   aria-label={label}
@@ -101,7 +114,12 @@
 </button>
 
 <div class="menu" id={menuId} popover="auto" bind:this={menu} style:width="{width}px" aria-labelledby="{menuId}-heading">
-  <p class="heading" id="{menuId}-heading">{heading}</p>
+  {#if head}
+    <p class="visually-hidden" id="{menuId}-heading">{heading}</p>
+    {@render head()}
+  {:else}
+    <p class="heading" id="{menuId}-heading">{heading}</p>
+  {/if}
   {@render children(close)}
   {@render foot?.(close)}
 </div>
@@ -129,6 +147,26 @@
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
+  }
+
+  /* Filled with the day colour of the date menu (exact token, no glass). */
+  .menu-pill.tinted {
+    border-color: transparent;
+    background: var(--pill-tint);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--float-shadow);
+    color: var(--when-ink);
+    transition: background-color 0.45s ease;
+  }
+
+  .menu-pill.tinted :global(.chevron) {
+    color: currentColor;
+    opacity: 0.85;
+  }
+
+  .menu-pill.tinted:focus-visible {
+    outline-color: var(--focus);
   }
 
   .menu-pill.medium {
@@ -187,6 +225,8 @@
 
   .menu:popover-open {
     display: grid;
+    /* An implicit auto column would grow to its content (the date grid). */
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
     opacity: 1;
     transform: none;
@@ -227,11 +267,16 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+
+    .menu-pill.tinted {
+      background: var(--pill-tint);
+    }
   }
 
   /* Reduced motion: a plain fade, no growth. */
   @media (prefers-reduced-motion: reduce) {
-    .menu-pill :global(.chevron) {
+    .menu-pill :global(.chevron),
+    .menu-pill.tinted {
       transition: none;
     }
 

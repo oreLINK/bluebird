@@ -96,7 +96,8 @@ describe('kpiLeader', () => {
 describe('spotSample', () => {
   it('draws the Spot page from the first starting city', () => {
     const sample = spotSample(demo, NOW);
-    expect(sample?.day).toBe('today');
+    expect(sample?.day).toBe(0); // today, a falsy offset
+    expect(sample?.skiDay).toBe('2027-01-15');
     expect(sample?.hero?.card.stationId).toBeTruthy();
     expect(sample?.alerts.length).toBeGreaterThan(0);
     expect(spotSample(null, NOW)).toBeNull();

@@ -205,12 +205,12 @@ export function spotSample(
   now: number,
   kpis: readonly Kpi[] = allKpis,
   stations: readonly SiteStation[] = siteStations,
-): { hero: SpotHeroCard | null; alerts: FamilyAlerts[]; day: SpotDay; far: boolean } | null {
+): { hero: SpotHeroCard | null; alerts: FamilyAlerts[]; day: SpotDay; skiDay: string; far: boolean } | null {
   const spot = layout.spot;
   const origin = spot?.origins[0];
   if (!spot || !origin || !payload) return null;
   const day = spotDays(payload, spot, now)[0];
-  if (!day) return null;
+  if (day === undefined) return null; // day 0 (today) is falsy
   const reach = reachOf(stations, payload.massif_id, { lat: origin.lat, lon: origin.lon }, spot);
   const skiDay = skiDayOf(payload, day, now);
   const ids = reach.within.map((r) => r.station.id);
@@ -218,6 +218,7 @@ export function spotSample(
     hero: spotHero(spot, kpis, payload, skiDay, now, reach.within),
     alerts: spotAlerts(layout.alerts?.families ?? [], kpis, payload, skiDay, now, ids),
     day,
+    skiDay,
     far: reach.far,
   };
 }

@@ -9,9 +9,10 @@
     - on the KPI view, a row of floating Liquid Glass pills, fixed under the
       logo (it follows the island up when the page scrolls down): the place
       pill (PickerPlace.svelte: pin, the massif shown, chevron; a tap opens
-      the place menu under it), the day toggle (PickerDay.svelte, Auj. /
-      Dem., lib/dayChoice.svelte.ts: the day of every tile, in place of a
-      day filter level), then the filter chips
+      the place menu under it), the date menu (PickerDay.svelte: the
+      time badge of the day, a calendar of the 7 days;
+      lib/dayChoice.svelte.ts: the day of every tile, in place of a day
+      filter level), then the filter chips
       (ChipBar.svelte; a chosen chip fills, with a ×, and hides the others,
       then its next levels follow in the same row). The page starts below it.
   Only transforms and opacity move (smooth on phones); all still with reduced
@@ -54,6 +55,8 @@
     overPhoto = false,
     station = null,
     stationShown = false,
+    dayRef,
+    dayOptions,
     onback,
   }: {
     filters: FilterChip[];
@@ -75,6 +78,10 @@
     station?: SiteStation | null;
     /** Its name has gone up under the logo: show the island. */
     stationShown?: boolean;
+    /** Ski day of offset 0 of the date menu (the payload's reference day). */
+    dayRef?: string;
+    /** Days the date menu offers (those with data, not over). */
+    dayOptions?: readonly number[];
     /** Shows the back button (a station page); called on a tap. */
     onback?: () => void;
   } = $props();
@@ -88,7 +95,12 @@
 
 {#snippet placePill()}
   <PickerPlace {massifId} onchoose={onplace} />
-  <PickerDay value={dayChoice.value} floating onchange={(day) => (dayChoice.value = day)} />
+  <PickerDay
+    value={dayChoice.value}
+    refDay={dayRef}
+    available={dayOptions}
+    onchange={(day) => (dayChoice.value = day)}
+  />
   <span class="divider" aria-hidden="true"></span>
 {/snippet}
 

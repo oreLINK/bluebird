@@ -42,7 +42,9 @@ sources:
         - shortwave_radiation
       bands: [mid, summit]
       past_days: 2          # covers the 36 h off-piste lookback
-      forecast_days: 3      # the 18:00 refresh shows periods up to the day after tomorrow 06:00
+      # The 7 ski days of the horizon (config/periods.yaml) end at 06:00 after
+      # the last one, and the 00:00 refresh belongs to the day before: 8 UTC days.
+      forecast_days: 8
     attribution:
       name: Open-Meteo (ECMWF IFS ENS, DWD ICON-EPS)
       url: https://open-meteo.com/
@@ -66,6 +68,8 @@ sources:
         - cloud_cover
       bands: [base, mid, summit]
       past_days: 2
+      # AROME runs about 2 days, ARPEGE about 4: further days would be empty.
+      # Only snowfall_chance reads it (optional), the ensemble covers the rest.
       forecast_days: 3
     attribution:
       name: Open-Meteo (Météo-France AROME / ARPEGE)

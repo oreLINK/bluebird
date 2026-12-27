@@ -44,17 +44,16 @@
           "type": "string"
         },
         "levels": {
-          "description": "Levels offered once this filter is chosen, in order: `subcategory` (its `subcategories`), `slot` (morning, evening… of the day chosen by the toggle). Live KPIs only.",
+          "description": "Levels offered once this filter is chosen: `subcategory` (its `subcategories`), or the Mood filter's `mood_group` and `mood`. Live KPIs only.",
           "items": {
             "enum": [
               "subcategory",
-              "slot",
               "mood_group",
               "mood"
             ],
             "type": "string"
           },
-          "maxItems": 3,
+          "maxItems": 2,
           "title": "Levels",
           "type": "array"
         },

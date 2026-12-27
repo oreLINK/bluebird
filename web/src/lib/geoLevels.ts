@@ -25,6 +25,8 @@ export interface PlaceOption {
   name: Localized;
   /** Its number of resorts. */
   count: number;
+  /** Countries of its resorts (ISO alpha-2), the most resorts first. */
+  countries: string[];
   chosen: boolean;
 }
 
@@ -32,6 +34,21 @@ export interface PlaceOption {
 export interface PlaceGroup {
   continent: Continent | null;
   massifs: PlaceOption[];
+}
+
+/**
+ * Countries of a massif's resorts (ISO alpha-2): each resort's `country`
+ * (FR by default) and the other countries of a cross-border ski area
+ * (`countries`), ordered by number of resorts, then by first appearance.
+ */
+export function massifCountries(massifId: string, stations: SiteStation[]): string[] {
+  const counts = new Map<string, number>();
+  for (const s of stations) {
+    if (s.massifId !== massifId) continue;
+    for (const c of new Set([s.country ?? HOME_COUNTRY, ...(s.countries ?? [])])) counts.set(c, (counts.get(c) ?? 0) + 1);
+  }
+  // Map keeps first appearance; a stable sort keeps it among equal counts.
+  return [...counts].sort((a, b) => b[1] - a[1]).map(([c]) => c);
 }
 
 /**
@@ -49,6 +66,7 @@ export function placeGroups(
     id: m.id,
     name: m.name,
     count: stations.filter((s) => s.massifId === m.id).length,
+    countries: massifCountries(m.id, stations),
     chosen: m.id === chosen,
   });
   const groups = continents

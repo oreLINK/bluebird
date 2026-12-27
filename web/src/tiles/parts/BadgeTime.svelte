@@ -2,7 +2,8 @@
   Time badge of a tile of live KPIs (TILES.md §5 and §9): a small
   rectangular ticket, "Dem. | Matin".
     - Day cell: short label of the day in its dark colour (`when`: today,
-      tonight, tomorrow), white text.
+      tonight, tomorrow; then the short date, "Sam. 16", weekend or later),
+      white text.
     - Moment cell, soft: the colour of the period `tone` at 24 % over the
       card with its text colour, or at 42 % over dark glass on an image with
       white text; an icon repeats the colour.
@@ -57,6 +58,12 @@
   }
   [data-when='tomorrow'] {
     --w: var(--when-tomorrow);
+  }
+  [data-when='weekend'] {
+    --w: var(--when-weekend);
+  }
+  [data-when='later'] {
+    --w: var(--when-later);
   }
 
   [data-tone='morning'] {

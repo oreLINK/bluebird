@@ -2,8 +2,9 @@
   The place of the KPI view: the place pill of the header's floating row
   (pin, the massif shown) and its menu (AppMenu.svelte): the massifs
   (placeGroups of lib/geoLevels.ts: under a continent heading from two
-  continents with massifs), each with its number of resorts, the one shown
-  checked; one tap chooses it and folds the menu back. The place stops at
+  continents with massifs), each with the flags of its resorts' countries
+  after its name (massifCountries: the most resorts first) and its number
+  of resorts, the one shown checked; one tap chooses it and folds the menu back. The place stops at
   the massif: ski areas and resorts are in the rankings and their pages.
 -->
 <script lang="ts">
@@ -12,6 +13,7 @@
   import { i18n } from '../lib/i18n/i18n.svelte';
   import AppMenu from './AppMenu.svelte';
   import AppMenuOption from './AppMenuOption.svelte';
+  import FlagCountry from './FlagCountry.svelte';
   import Icon from './Icon.svelte';
 
   let {
@@ -47,7 +49,13 @@
             if (option.id !== massifId) onchoose(option.id);
             close();
           }}
-        />
+        >
+          {#snippet badges()}
+            <span class="flags">
+              {#each option.countries as country (country)}<FlagCountry {country} width={18} />{/each}
+            </span>
+          {/snippet}
+        </AppMenuOption>
       {/each}
     {/each}
   {/snippet}
@@ -66,6 +74,13 @@
   :global(.place-pin) {
     flex: none;
     color: var(--prob-high);
+  }
+
+  .flags {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
   }
 
   .continent {

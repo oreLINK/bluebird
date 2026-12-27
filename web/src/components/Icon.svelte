@@ -33,6 +33,9 @@
     <path d="M4 7.5h3.5M17.5 11H21" />
   {:else if name === 'chevron'}
     <path d="m6 9 6 6 6-6" />
+  {:else if name === 'calendar'}
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+    <path d="M3.5 10h17M8 3v4M16 3v4" />
   {:else if name === 'compass'}
     <circle cx="12" cy="12" r="9" />
     <path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1Z" />

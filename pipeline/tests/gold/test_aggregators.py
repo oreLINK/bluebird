@@ -178,3 +178,20 @@ def test_stations_without_data_are_skipped(ctx: RunContext) -> None:
 )
 def test_confidence_level(probability: float, members: int, expected: str) -> None:
     assert confidence_level(probability, members) == expected
+
+
+@pytest.mark.parametrize(
+    ("confidence", "cap", "expected"),
+    [
+        ("high", None, "high"),
+        ("high", "medium", "medium"),
+        ("high", "low", "low"),
+        ("medium", "low", "low"),
+        ("low", "medium", "low"),  # a cap never raises
+        ("medium", "medium", "medium"),
+    ],
+)
+def test_far_days_cap_the_reliability(confidence, cap, expected) -> None:
+    from bluebird_pipeline.gold.base import capped_confidence
+
+    assert capped_confidence(confidence, cap) == expected

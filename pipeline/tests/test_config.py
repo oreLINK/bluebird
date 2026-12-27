@@ -188,20 +188,20 @@ def test_kpi_filters_must_exist_and_every_filter_must_match_a_kpi(tmp_path: Path
         (
             "filters.yaml",
             "levels: [subcategory]\n",
-            "levels: [slot]\n",
+            "levels: []\n",
             "`subcategory` level and `subcategories`",
         ),
         (
             "periods.yaml",
-            "    chip: { fr: Nuit, en: Night, es: De madrugada }\n",
+            "    name: { fr: Nuit, en: Night, es: De madrugada }\n",
             "",
-            "'night' needs a `chip`",
+            "'night' needs a `name`",
         ),
         (
             "periods.yaml",
             "  - { fr: Demain, en: Tomorrow, es: Mañana }\n",
             "",
-            "`days` needs 2 chip labels",
+            "`days` needs 2 names",
         ),
     ],
 )
@@ -219,12 +219,12 @@ def test_invalid_filter_levels_and_home_tiles_are_rejected(
 def test_filters_have_at_most_four_levels(repo_config: Config) -> None:
     from bluebird_pipeline.config import MAX_FILTER_LEVELS, Filter
 
-    with pytest.raises(ValueError, match="at most 3"):
+    with pytest.raises(ValueError, match="at most 2"):
         Filter.model_validate(
             {
                 "id": "x",
                 "name": {"fr": "x", "en": "x", "es": "x"},
-                "levels": ["day", "slot", "day", "slot"],
+                "levels": ["subcategory", "mood_group", "mood"],
             }
         )
     assert all(1 + len(f.levels) <= MAX_FILTER_LEVELS for f in repo_config.filters)
@@ -448,7 +448,62 @@ def test_periods_need_a_day_badge_per_day(tmp_path: Path) -> None:
         "  - { tone: tomorrow, label: { fr: Dem., en: Tmrw, es: Mañana } }\n",
         "",
     )
-    with pytest.raises(ConfigError, match="`badge_days` needs 2 labels"):
+    with pytest.raises(ConfigError, match="every day with time slots needs its name"):
+        load_config(config_dir)
+
+
+def test_repository_horizon_has_slots_on_two_days_only(repo_config: Config) -> None:
+    periods = repo_config.periods
+    assert (periods.horizon_days, periods.slot_days) == (7, 2)
+    day = next(p for p in periods.periods if p.id == "day")
+    slot = next(p for p in periods.periods if not p.native_window)
+    assert periods.has_period(day, 6)
+    assert periods.has_period(slot, 1)
+    assert not periods.has_period(slot, 2)
+    assert [periods.reliability_cap(d) for d in range(7)] == [
+        None,
+        None,
+        "medium",
+        "medium",
+        "low",
+        "low",
+        "low",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("slot_days: 2\n", "slot_days: 8\n", "`slot_days` \\(8\\) is longer than the horizon"),
+        ("badge_later: { weekday: later, weekend: weekend }\n", "", "`badge_later` is needed"),
+        (
+            '    later_label: { fr: "{day}", en: "on {day}", es: "el {day}" }\n',
+            "",
+            "period 'day' needs a `later_label`",
+        ),
+        (
+            '    later_label: { fr: "{day}", en: "on {day}", es: "el {day}" }\n',
+            '    later_label: { fr: "{day} {day}", en: "on {day}", es: "el {day}" }\n',
+            "later_label.fr needs '\\{day\\}' once",
+        ),
+        (
+            "  - { from_day: 4, max: low }\n",
+            "  - { from_day: 4, max: high }\n",
+            "cannot raise the reliability",
+        ),
+        (
+            "  - { from_day: 4, max: low }\n",
+            "  - { from_day: 1, max: low }\n",
+            "must be sorted by `from_day`",
+        ),
+    ],
+)
+def test_later_days_need_their_labels_badge_and_sorted_caps(
+    tmp_path: Path, old: str, new: str, message: str
+) -> None:
+    config_dir = tiny_config_dir(tmp_path)
+    _edit(config_dir, "periods.yaml", old, new)
+    with pytest.raises(ConfigError, match=message):
         load_config(config_dir)
 
 
@@ -494,7 +549,7 @@ def test_tile_periods_default_to_those_of_its_kpis(repo_config: Config) -> None:
         (
             "filters.yaml",
             "    theme: rewind\n",
-            "    theme: rewind\n    levels: [slot]\n",
+            "    theme: rewind\n    levels: [subcategory]\n",
             "filter 'rewind-2025-26' cannot have levels",
         ),
         ("rewinds.yaml", "    end: 2026-05-01", "    end: 2025-11-01", "end must be after start"),
@@ -869,7 +924,7 @@ def test_mood_sits_between_rewind_and_snow(repo_config: Config) -> None:
         ),
         (
             "    levels: [mood_group, mood]\n",
-            "    levels: [subcategory, slot]\n",
+            "    levels: [subcategory]\n",
             "exactly the levels",
         ),
     ],

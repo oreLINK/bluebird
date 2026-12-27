@@ -4,9 +4,10 @@
 
   On top, one row of controls: the reach (PickerReach.svelte: one glass
   pill "Toulouse · ≤ 3 h" and one menu, the starting point then the longest
-  drive, `spot.radius_options`, 3 h by default, preference `drive`) and the
-  day toggle (PickerDay.svelte, shared with the station and KPI pages; today
-  leaves once its whole day is over). Then the alert capsule (no heading;
+  drive, `spot.radius_options`, 3 h by default, preference `drive`), a
+  divider, then the date menu (PickerDay.svelte, shared with the station and
+  KPI pages; today leaves once its whole day is over), aligned left like
+  the rows of the KPI and station pages. Then the alert capsule (no heading;
   AlertCapsule.svelte, lib/alerts.ts: the raised families in front in
   turn) of the resorts within reach (a tap opens the alerts window on that
   family alone,
@@ -34,6 +35,9 @@
     driveParts,
     reachOf,
     readSpotRadius,
+    SPOT_DAYS,
+    type SpotDay,
+    heroEyebrow,
     skiDayOf,
     spotDays,
     spotFavorites,
@@ -90,7 +94,8 @@
       focus: string;
       from: DOMRect;
       summary: FamilyAlerts[];
-      day: 'today' | 'tomorrow';
+      day: SpotDay;
+      skiDay: string;
       scope: string;
     }) => void;
   } = $props();
@@ -210,10 +215,12 @@
       {onorigin}
       onradius={chooseRadius}
     />
+    <span class="divider" aria-hidden="true"></span>
     <PickerDay
       value={day}
-      available={payload ? days : ['today', 'tomorrow']}
-      floating
+      refDay={payload ? skiDayOf(payload, 0, now) : undefined}
+      available={payload ? days : SPOT_DAYS}
+      size="medium"
       onchange={(d) => (dayChoice.value = d)}
     />
   </div>
@@ -256,7 +263,7 @@
         <AlertCapsule
           items={alerts.map((a) => ({ family: a.family, level: a.level, count: a.rows.length }))}
           label={i18n.t('alerts.title')}
-          onopen={(focus, from) => onalerts({ focus, from, summary: alerts, day, scope })}
+          onopen={(focus, from) => onalerts({ focus, from, summary: alerts, day, skiDay, scope })}
         />
       </section>
     {/if}
@@ -264,7 +271,7 @@
     {#if hero}
       <TileSpotHero
         {hero}
-        eyebrow={i18n.t(day === 'today' ? 'spot.heroToday' : 'spot.heroTomorrow')}
+        eyebrow={heroEyebrow(day, skiDay, i18n.locale, i18n.t)}
         why={reach.far ? i18n.t('spot.heroWhyFar') : i18n.t('spot.heroWhy', { time: radius })}
         drive={driveText(hero.card.minutes)}
         {iconOf}
@@ -421,13 +428,28 @@
     padding-top: 14px;
   }
 
-  /* Glass controls, like the floating row of the KPI page. */
+  /* Glass controls, aligned left like the floating row of the KPI page. */
   .controls {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 8px;
+    min-width: 0;
+  }
+
+  /* The reach pill gives way first on a narrow screen (its text ends with an ellipsis). */
+  .controls > :global(.menu-pill:first-child) {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  /* Between the place and the day, as in the KPI view's floating row. */
+  .divider {
+    flex: none;
+    align-self: stretch;
+    width: 1px;
+    margin: 8px 2px;
+    background: var(--line);
   }
 
   .see-all:focus-visible {

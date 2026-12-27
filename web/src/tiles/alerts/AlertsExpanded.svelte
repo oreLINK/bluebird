@@ -31,13 +31,16 @@
   import type { AlertFamily } from '../../lib/generated/layout';
   import { i18n } from '../../lib/i18n/i18n.svelte';
   import { displayOf } from '../../lib/kpiView';
-  import { periodsFile } from '../../lib/periods';
+  import { addDays, dayBadge } from '../../lib/periods';
+  import BadgeTime from '../parts/BadgeTime.svelte';
   import type { SpotDay } from '../../lib/spot';
   import TileExpanded from '../parts/TileExpanded.svelte';
 
   type Props = {
     from: DOMRect | null;
     day: SpotDay;
+    /** The ski day shown (YYYY-MM-DD): its time badge. */
+    skiDay?: string;
     /** The family tapped: the only one shown. */
     focus: string;
     /** What the window covers ("Stations à moins de 3 h de Toulouse", the resort's name). */
@@ -80,7 +83,7 @@
       ? { family: f.family, level: f.level, rows: f.rows, alert: null }
       : { family: f.family, level: f.level, rows: null, alert: f.alert };
   });
-  const dayLabel = $derived(i18n.pick(periodsFile.badge_days?.[props.day === 'today' ? 0 : 1]?.label) || '');
+  const badge = $derived(props.skiDay ? dayBadge(props.skiDay, addDays(props.skiDay, -props.day)) : undefined);
   const title = $derived(card ? i18n.pick(card.family.name) : i18n.t('alerts.title'));
 
   const valueOf = (alert: StationAlert) => alertValue(alert, i18n.locale);
@@ -124,7 +127,9 @@
   <div class="alerts">
     <h2 id="{uid}-title" class="title" data-fade>{title}</h2>
     <p class="meta" data-fade>
-      <span class="ticket" data-when={props.day}>{dayLabel}</span>
+      {#if badge}
+        <BadgeTime time={{ day: badge.label, when: badge.when, moment: null, tone: null, offset: badge.offset, label: badge.name }} />
+      {/if}
       <span>{props.scope}</span>
     </p>
 
@@ -227,26 +232,6 @@
     color: var(--ink-soft);
     font-size: 0.8125rem;
     font-weight: 500;
-  }
-
-  /* The day as the day cell of a time badge (BadgeTime.svelte). */
-  .ticket {
-    display: inline-flex;
-    align-items: center;
-    height: 1.375rem;
-    padding: 0 6px;
-    border-radius: 5px;
-    background: var(--when-today);
-    color: var(--when-ink);
-    font-size: 0.625rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    line-height: 1.3;
-    text-transform: uppercase;
-  }
-
-  .ticket[data-when='tomorrow'] {
-    background: var(--when-tomorrow);
   }
 
   .dot {

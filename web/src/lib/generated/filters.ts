@@ -18,19 +18,14 @@ export type Enabled = boolean;
  */
 export type Theme = 'default' | 'rewind' | 'mood';
 /**
- * Levels offered once this filter is chosen, in order: `subcategory` (its `subcategories`), `slot` (morning, evening… of the day chosen by the toggle). Live KPIs only.
+ * Levels offered once this filter is chosen: `subcategory` (its `subcategories`), or the Mood filter's `mood_group` and `mood`. Live KPIs only.
  *
- * @maxItems 3
+ * @maxItems 2
  */
 export type Levels =
   | []
-  | ['subcategory' | 'slot' | 'mood_group' | 'mood']
-  | ['subcategory' | 'slot' | 'mood_group' | 'mood', 'subcategory' | 'slot' | 'mood_group' | 'mood']
-  | [
-      'subcategory' | 'slot' | 'mood_group' | 'mood',
-      'subcategory' | 'slot' | 'mood_group' | 'mood',
-      'subcategory' | 'slot' | 'mood_group' | 'mood'
-    ];
+  | ['subcategory' | 'mood_group' | 'mood']
+  | ['subcategory' | 'mood_group' | 'mood', 'subcategory' | 'mood_group' | 'mood'];
 export type Id1 = string;
 export type Icon1 = string | null;
 /**
