@@ -160,6 +160,7 @@
   });
 
   function valueOf(p: SoloPanel): string {
+    if (p.noData) return i18n.t('tile.noRanking');
     return p.item ? itemLabel(p.view, p.item, i18n.locale) : i18n.t('solo.noValue');
   }
 
@@ -237,8 +238,11 @@
     {:else}
       <div class="track" bind:this={track.el} onscroll={track.measure}>
         {#each solo.panels as p, i (p.key)}
-          <button type="button" class="panel" aria-label={label(p)} onclick={() => open(i)}>
-            {#if isScale && p.item?.step}
+          <button type="button" class="panel" class:void={p.noData} aria-label={label(p)} onclick={() => open(i)}>
+            {#if p.noData}
+              <!-- A day the KPI does not cover: the message alone, centred under the head. -->
+              <span class="no-data" aria-hidden="true">{i18n.t('tile.noRanking')}</span>
+            {:else if isScale && p.item?.step}
               <!-- A level of the scale: the number at the size of the other values, out of the top level, its name beside it. -->
               <span class="level" aria-hidden="true">
                 <span class="value tabular">{valueOf(p)}<small class="of">/{top}</small></span>
@@ -369,6 +373,21 @@
 
   .track::-webkit-scrollbar {
     display: none;
+  }
+
+  /* A period without data: the message centred in the room under the head, faint. */
+  .panel.void {
+    grid-template-rows: auto;
+    place-content: center;
+    justify-items: center;
+    padding-bottom: 20px;
+    text-align: center;
+  }
+
+  .no-data {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    opacity: 0.6;
   }
 
   .panel {

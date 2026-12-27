@@ -27,7 +27,7 @@ exist ([`snow_depth_base`](../snow_depth_base/snow_depth_base.md),
 |---|---|
 | Kind | `live`, refreshed every 6 hours (00:00, 06:00, 12:00, 18:00 Paris), November to May |
 | Category / filter | none for now: shown on the KPI page with no filter only (pinned first) |
-| Periods | `day` only (today, tomorrow) |
+| Periods | `day` only, the seven days of the horizon (from J+2 without the avalanche input, which is optional: no cap from the bulletin; its reliability capped far ahead like every KPI, medium from J+2, low from J+4) |
 | Display | `value`: `rating` out of 100, a whole number from `rating_floor` 50 (`value: {unit: /100, decimals: 0, max: 100}`), likely range `rating_low`–`rating_high`, `bands` = the five crus |
 | Tiles | `millesime` (format `full`, `visual: photo`, icon `glass`); `station_millesime` (format `solo`, first on the station page, option `breakdown`) |
 | KPI page (no filter) | pinned first (`home.pinned`), then the bluebird day and the avalanche danger (`home.mode: layout`); visibility priority 1.0, floor 75, strong 93 (used by `scored` mode only) |

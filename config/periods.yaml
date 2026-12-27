@@ -11,26 +11,39 @@
 #   day_start:    local time a "ski day" starts. Ski day D runs from D 06:00 to
 #                 D+1 06:00, so "cette nuit" (00:00-06:00) belongs to the evening
 #                 before, and a refresh at 00:00 still describes the same ski day.
-#   horizon_days: ski days published by each refresh (2 = today and tomorrow).
+#   horizon_days: ski days published by each refresh (7 = today and the next 6).
+#   slot_days:    ski days with time slots (2 = today and tomorrow); the later
+#                 days of the horizon only have the day-grain periods
+#                 (`native_window`: day, sunset, overnight).
 #   periods:
 #     start, end:    local HH:MM. The time slots (periods without native_window)
 #                    must cover the ski day exactly once, without gap or overlap.
 #     native_window: the KPI uses its own window (e.g. 08:00-17:00 for snowfall,
 #                    lifts opening for powder); start/end then only decide when
 #                    the period is shown.
-#     labels:        one per day of the horizon: [today, tomorrow]; the period
-#                    written out (tile back, screen readers, service status).
-#     chip:          label of the time slot in the `slot` filter level
-#                    (config/filters.yaml); required for time slots.
+#     labels:        one per named day: [today, tomorrow]; the period written
+#                    out (tile back, screen readers, service status).
+#     later_label:   the same on the later days (day-grain periods only), with
+#                    `{day}` for the weekday and date the site writes
+#                    ("{day} soir" → "samedi 16 soir").
+#     name:          the time slot in a word ("Matin", "Après-midi"): the
+#                    legend of the moments in the guide "Lire une tuile";
+#                    required for time slots.
 #     badge:         short moment cell of the time badge ("Matin", "PM");
 #                    none for a whole-day period (the day alone).
 #     tone:          colour of the moment cell, required with `badge`: morning,
 #                    midday, afternoon, evening or night (--tone-<tone>-* tokens
 #                    in web/src/styles/tokens.css).
-#   days:            chips of the `day` filter level, one per day of the horizon.
-#   badge_days:      day cell of the time badge, one per day of the horizon:
-#                    short label and colour (today, tomorrow; --when-<tone>).
+#   days:            names of the named days (date menu, guide legend).
+#   badge_days:      day cell of the time badge on the named days: short label
+#                    and colour (today, tomorrow; --when-<tone>).
+#   badge_later:     day cell on the later days: the short date the site writes
+#                    ("Sam. 16"), coloured `weekday` (Monday to Friday) or
+#                    `weekend` (Saturday, Sunday).
 #   badge_tonight:   replaces today + a `night` moment, in one cell.
+#   reliability_caps: highest reliability shown from a day on (0 = today): far
+#                    forecasts err more often than their scenarios' agreement
+#                    says. Applied to every live KPI in gold.
 #
 # A period is published and displayed until its end: after 12:00 "ce matin" is
 # gone, after 18:00 "ce midi" and "cet après-midi" are gone. The site also hides
@@ -38,13 +51,18 @@
 #
 # KPIs choose their periods with `periods: [...]` in config/kpis.yaml.
 day_start: "06:00"
-horizon_days: 2
+horizon_days: 7
+slot_days: 2
 days:
   - { fr: Aujourd'hui, en: Today, es: Hoy }
   - { fr: Demain, en: Tomorrow, es: Mañana }
 badge_days:
   - { tone: today, label: { fr: Auj., en: Today, es: Hoy } }
   - { tone: tomorrow, label: { fr: Dem., en: Tmrw, es: Mañana } }
+badge_later: { weekday: later, weekend: weekend }
+reliability_caps:
+  - { from_day: 2, max: medium }
+  - { from_day: 4, max: low }
 badge_tonight: { tone: tonight, label: { fr: Cette nuit, en: Tonight, es: Esta noche } }
 periods:
   - id: day
@@ -54,6 +72,7 @@ periods:
     labels:
       - { fr: aujourd'hui, en: today, es: hoy }
       - { fr: demain, en: tomorrow, es: mañana }
+    later_label: { fr: "{day}", en: "on {day}", es: "el {day}" }
 
   # The sunset of the day (sunset_chance KPI): its own window, computed for each
   # resort; shown until 22:00 since spring sunsets come after 18:00.
@@ -66,6 +85,7 @@ periods:
     labels:
       - { fr: ce soir, en: tonight, es: esta tarde }
       - { fr: demain soir, en: tomorrow evening, es: mañana por la tarde }
+    later_label: { fr: "{day} soir", en: "on {day} evening", es: "el {day} por la tarde" }
 
   # The night of the ski day as a whole (snowmaking KPI): day-grain version of
   # the `night` slot, shown all day until the night ends (06:00 the next day).
@@ -78,13 +98,14 @@ periods:
     labels:
       - { fr: cette nuit, en: tonight, es: esta noche }
       - { fr: la nuit de demain, en: tomorrow night, es: mañana por la noche }
+    later_label: { fr: "la nuit de {day}", en: "on {day} night", es: "la noche del {day}" }
 
   - id: morning
     start: "06:00"
     end: "12:00"
+    name: { fr: Matin, en: Morning, es: Por la mañana }
     badge: { fr: Matin, en: AM, es: Mañ. }
     tone: morning
-    chip: { fr: Matin, en: Morning, es: Por la mañana }
     labels:
       - { fr: ce matin, en: this morning, es: esta mañana }
       - { fr: demain matin, en: tomorrow morning, es: mañana por la mañana }
@@ -92,9 +113,9 @@ periods:
   - id: midday
     start: "12:00"
     end: "14:00"
+    name: { fr: Midi, en: Lunchtime, es: A mediodía }
     badge: { fr: Midi, en: Noon, es: Mediod. }
     tone: midday
-    chip: { fr: Midi, en: Lunchtime, es: A mediodía }
     labels:
       - { fr: ce midi, en: at lunchtime, es: a mediodía }
       - { fr: demain midi, en: tomorrow lunchtime, es: mañana a mediodía }
@@ -102,9 +123,9 @@ periods:
   - id: afternoon
     start: "14:00"
     end: "18:00"
+    name: { fr: Après-midi, en: Afternoon, es: Por la tarde }
     badge: { fr: Aprèm, en: PM, es: Tarde }
     tone: afternoon
-    chip: { fr: Après-midi, en: Afternoon, es: Por la tarde }
     labels:
       - { fr: cet après-midi, en: this afternoon, es: esta tarde }
       - { fr: demain après-midi, en: tomorrow afternoon, es: mañana por la tarde }
@@ -112,9 +133,9 @@ periods:
   - id: evening
     start: "18:00"
     end: "00:00"
+    name: { fr: Soir, en: Evening, es: Por la noche }
     badge: { fr: Soir, en: Eve, es: Noche }
     tone: evening
-    chip: { fr: Soir, en: Evening, es: Por la noche }
     labels:
       - { fr: ce soir, en: this evening, es: esta noche }
       - { fr: demain soir, en: tomorrow evening, es: mañana por la noche }
@@ -122,9 +143,9 @@ periods:
   - id: night
     start: "00:00"
     end: "06:00"
+    name: { fr: Nuit, en: Night, es: De madrugada }
     badge: { fr: Nuit, en: Night, es: Madrug. }
     tone: night
-    chip: { fr: Nuit, en: Night, es: De madrugada }
     labels:
       - { fr: cette nuit, en: tonight, es: esta madrugada }
       - { fr: la nuit de demain, en: tomorrow night, es: la madrugada de mañana }

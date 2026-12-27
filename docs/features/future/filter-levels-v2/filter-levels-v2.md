@@ -26,7 +26,8 @@ activity.
 2. **Category** (level 2): the six categories, today the level-1 filters;
 3. **Terrain**, for alpine skiing: easy pistes (green, blue), steeper
    pistes (red, black), off-piste; no skier level;
-4. **Day**; 5. **Time slot**.
+The day (date menu) and the time slot (the swipe of each tile) stay out of
+the filter levels.
 
 A level with a single choice is applied on its own and skipped (built).
 
@@ -39,12 +40,12 @@ A level with a single choice is applied on its own and skipped (built).
   `FilterLevel` (`config.py`).
 - Piste difficulty is already in `domain_features`
   (`piste_km_by_difficulty`): KPIs sampled along the pistes of each
-  difficulty, a `terrain` level kind, `MAX_FILTER_LEVELS` 4 → 5.
+  difficulty, a `terrain` level kind, `MAX_FILTER_LEVELS` 3 → 4.
 
 ## Open questions
 
-- The day moved to the day toggle (2026-12-22): a level again, or the
-  toggle only.
+- Time stays out of the filters: the day moved to the date menu
+  (2026-12-22) and the time slot to the swipe of each tile (2026-12-27).
 
 ## Next step
 

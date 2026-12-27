@@ -375,7 +375,12 @@
   --when-today: #0b3b66;
   --when-tonight: #2e1a6b;
   --when-tomorrow: #0f4c45;
+  /* The later days of the horizon: a Saturday or Sunday (bronze), another day (slate). */
+  --when-weekend: #7a4a1c;
+  --when-later: #3b465e;
   --when-ink: #ffffff;
+  /* Weekend initials of the date menu, as text on the menu glass. */
+  --when-weekend-ink: #7a4a1c;
   --tone-morning-bg: #f9a8d4;
   --tone-morning-text: #be185d;
   --tone-morning-vivid: #f9a8d4;
@@ -645,6 +650,9 @@
     --when-today: #1b5c99;
     --when-tonight: #4a3699;
     --when-tomorrow: #17706a;
+    --when-weekend: #8c5a26;
+    --when-later: #4a5672;
+    --when-weekend-ink: #f0b98e;
     --tone-morning-text: #f9a8d4;
     --tone-midday-text: #fde047;
     --tone-afternoon-text: #fbbf24;
@@ -877,6 +885,9 @@
   --when-today: #1b5c99;
   --when-tonight: #4a3699;
   --when-tomorrow: #17706a;
+  --when-weekend: #8c5a26;
+  --when-later: #4a5672;
+  --when-weekend-ink: #f0b98e;
   --tone-morning-text: #f9a8d4;
   --tone-midday-text: #fde047;
   --tone-afternoon-text: #fbbf24;

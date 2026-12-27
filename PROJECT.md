@@ -55,10 +55,18 @@ tomorrow, from where I am?
   saved (only the words "Autour de moi" are remembered, so it is asked
   again next time). If it is refused, the page goes back to a city and says
   so. The same button and menu hold the **longest drive**: 3 hours by
-  default, from 1 to 8 hours, remembered on your device. Beside it, the
-  **Auj. / Dem.** toggle chooses today or tomorrow, drawn like the time
-  badges of the tiles (today leaves once the ski day is over); the choice
-  follows you to the resort pages and the indicators page during the visit.
+  default, from 1 to 8 hours, remembered on your device. Beside it, after a
+  thin line (the row starts on the left, like the other pages), the
+  **date menu** chooses the day among the seven days of the forecast: its
+  button takes the colour of the day, like the time badges of the tiles
+  (blue today, green tomorrow, bronze on the weekend, slate after), and
+  writes it the same way ("AUJ.", "DEM.", "SAM. 16"); it opens a calendar
+  of two weeks where each day of the forecast has a bar in its colour,
+  today ringed, the chosen day filled, and a band of the day's colour at
+  the bottom names the day chosen, with a button back to today when
+  another day is chosen; choosing a day turns the colours smoothly
+  (today leaves once the ski day is over); the choice follows you to the
+  resort pages and the indicators page during the visit.
 - **Alerts**: a capsule of five icons, one per danger (avalanche, wind,
   access, visibility, cold), grey when there is nothing to report, a round
   in yellow for a warning or red for a danger, with the number of resorts
@@ -157,6 +165,15 @@ has one. Ski areas are found the same way.
   came from (the list of resorts, the search or the ranking, where you
   left it); from a link opened outside the site, it leads to the home page
   or the list of resorts, the tab lit in the bottom bar.
+- Under the photo, one row of buttons like the indicators page: the
+  **date menu** (the day shown by every tile), a thin line, then the
+  **filters** of the indicators page: a category (Snow, Snow quality,
+  Sky, Comfort, Getting there, Safety), then one of its sub-categories
+  (for Snow: Snowfall, Snow cannons, On the ground). The tiles below
+  narrow to the chosen ones; tap a chosen button (with its **×**) to go
+  back. The choice follows you from one resort page to the next during
+  the visit, and is not kept for the next one. With no filter, every tile
+  shows, the Millésime first.
 - Then one tile per indicator, like a weather widget, all the same size:
   the Millésime first (the rating of the day, tinted with its cru), then
   bluebird day and avalanche danger, then by category as on the home page:
@@ -284,8 +301,10 @@ a light one, from dawn to night, so you recognise them at a glance:
 An icon (sun rising, sun high, sun setting, moon) repeats the colour of the
 moment. The title of the tile stays short ("Snowfall", "Bluebird") since the
 badge already says when, and the enlarged tile repeats the badge with the
-exact date and hours ("Saturday 16 January, 06:00 to 12:00"). Later, the
-week-end and next week will get their own colours too.
+exact date and hours ("Saturday 16 January, 06:00 to 12:00"). From the day
+after tomorrow the badge shows the short date in capitals ("SAT 16"; in
+French "SAM. 16"), in **bronze** on a Saturday or Sunday and **slate** on
+another day; those days have the whole day only.
 
 There is **one tile per indicator**: swipe it sideways (or use its thin
 arrows, which flash briefly every few seconds) to go through its moments,
@@ -336,7 +355,10 @@ tidy; switching filter brings the matching tiles in with a short animation.
 ### Places
 
 Tap the place button (the pin): a small glass menu opens just under it and
-lists the **mountain ranges**, each with its number of resorts, the one shown
+lists the **mountain ranges**, each with the flags of the countries of its
+resorts right after its name (the country with the most resorts first:
+France alone today, France, Spain and Andorra once resorts of those
+countries join the Pyrenees) and its number of resorts, the one shown
 ticked. One tap picks a mountain range and closes the menu (a tap outside
 closes it too). Only the Pyrenees for now; the Alps and others will come
 later, grouped by continent once there are two. The place stops at the
@@ -397,8 +419,8 @@ not become favourites with it.
 
 ### Alerts
 
-Five dangers are watched for each resort, on the whole day chosen with the
-**Auj. / Dem.** toggle:
+Five dangers are watched for each resort, on the whole day chosen in the
+**date menu** (any of the seven days):
 
 | Alert | Indicator | Warning (yellow) | Danger (red) |
 |---|---|---|---|
@@ -412,7 +434,7 @@ When a forecast is not reliable, a danger is shown as a warning. They
 appear on the Spot page (the resorts within reach: a capsule of icons
 whose alerts take turns showing their name; a tap shows that danger alone)
 and on each resort page (the same capsule under the photo, after the
-day toggle, which also moves every tile of the page to that day; each
+date menu, which also moves every tile of the page to that day; each
 alert shows its name in turn; a ski area shows the worst of its resorts,
 with the number of its resorts concerned in the corner, as on the Spot
 page). A tap opens the detail of that danger alone: for a resort its
@@ -437,21 +459,18 @@ The filters work like those of a music app on the phone, one level at a time:
    categories disappear, and the page shows one tile per indicator **for the
    whole day**, today and tomorrow. Next to it appear its **sub-categories**:
    **Powder**, **Snow condition**, **Beginners**.
-3. Tap a sub-category: it joins the row the same way. The **Auj. / Dem.**
-   toggle after the place button chooses the day (today, or tomorrow).
-4. The time slots of that day still to come appear: **Morning**, **Lunchtime**, **Afternoon**,
-   **Evening**, **Night** (only those the indicators have).
-5. Tap a slot: the page shows the tiles of that slot only ("powder on piste
-   this morning").
+3. Tap a sub-category: it joins the row the same way. This is the last
+   level.
 
-The time-slot tiles only appear at this last level, so the page stays short:
-above it, each indicator has a single whole-day tile per day ("today",
-"tonight" for the snow cannons, "this evening" for the sunset and the starry
-night), and today's tiles give way to tomorrow's once the day is over. Tap a
-chosen button (the one with the **×**) to remove it and the ones after it.
-**Safety** has a single sub-category, so it goes straight to Today/Tomorrow,
-and stops there (wind-blown snow is computed for the whole day); **Rewind
-25/26** has no further level. Your filter is remembered on your device,
+Time is not a filter. The **date menu** after the place button chooses the
+day (today, tomorrow, or one of the five days after), and each tile opens
+on the whole day ("today", "tonight" for the snow cannons, "this evening"
+for the sunset and the starry night): swipe it for its time slots
+(**morning**, **lunchtime**, **afternoon**, **evening**, **night**, today
+and tomorrow only) and the next days. Today's tiles give way to tomorrow's
+once the day is over. Tap a chosen button (the one with the **×**) to
+remove it and the ones after it. **Safety** has a single sub-category, so
+it stops at the category; **Rewind 25/26** has no further level. Your filter is remembered on your device,
 down to its last level (for example Mood, On site, Freerider): next time the
 site opens straight on it.
 
@@ -626,8 +645,12 @@ and weights per mood.
 
 ### Every 6 hours (live)
 
-Probabilities for each time slot of today and tomorrow (see [Time
-slots](#time-slots)), refreshed every 6 hours, with reliability dots.
+Probabilities for each time slot of today and tomorrow, then for the whole
+day of the five days after (seven days in all; see [Time
+slots](#time-slots)), refreshed every 6 hours, with reliability dots. The
+avalanche bulletin only covers today and tomorrow: after that its tile says
+"Pas de données pour cette période" (no data for this period), as does any
+indicator without a value for the day chosen.
 
 Indicators are grouped by **category**, which is also their filter on the
 site (see [Categories](#categories)). Each one is shown in the most telling
@@ -848,6 +871,13 @@ they split half and half, it is low. The explanation of each tile (its **?**) al
 **reliability index** for the slot: the average reliability of all resorts
 for that indicator (high counts fully, medium half, low not at all).
 
+**Far days are capped.** Even when the scenarios agree, a forecast several
+days ahead goes wrong more often than that agreement suggests. So the
+reliability shown is at most **medium** from the day after tomorrow and
+**low** from the fourth day on (the values themselves are never rounded or
+changed); the tile's explanation says so for those days. Alerts follow the
+same rule, so a far danger shows as a warning.
+
 The high-resolution Météo-France model (AROME) is also read for snow, as a
 second opinion kept with the data (the resort details that would show it are
 turned off for now).
@@ -1037,9 +1067,9 @@ page explaining how it works, with screenshots.
   webcams: Cauterets.
 - Enlarged tiles: the full ranking, the exact date and hours of the moment, and a **?** that explains the indicator and the reliability for that moment.
 - Filters in levels, like a music app: category of indicator (Snow, Snow
-  quality, Sky, Comfort, Getting there, Safety), then sub-category, then time
-  slot of the day chosen with the Today / Tomorrow toggle (the only level
-  showing time-slot tiles); **Moods** for the wish of
+  quality, Sky, Comfort, Getting there, Safety), then sub-category; the day
+  comes from the date menu and the time slots from a swipe on each tile;
+  **Moods** for the wish of
   the day (On site: Freerider, Carver, Dolce vita, Snowplough, Little ones;
   On the way: heading up or down tomorrow; hidden for now); with no filter chosen, the Millésime, the
   bluebird day and the avalanche danger first, then every other indicator
@@ -1134,6 +1164,9 @@ idea), the data it needs and what it depends on, is listed in
 [docs/features/future.md](docs/features/future.md), each with its own page. New indicators are in
 [Future indicators](#future-indicators). In short:
 
+- **Being built**: **seven days of forecasts** (today and tomorrow by
+  time slot, then five more days by whole day), chosen in a calendar, with
+  a lower reliability shown for far days.
 - **Specified, next in line**: the **opening status** of the resorts (open
   lifts and pistes today, checked for a week before anything is shown, an
   official source asked first); **Around me** on the KPI page (the resorts
@@ -1146,7 +1179,7 @@ idea), the data it needs and what it depends on, is listed in
   every indicator, an offline mode, yesterday's verdict and better
   percentages over time, odds that move, calendar alerts, sharing a ranking
   and a link to the same view, a better sunset, more mountain ranges (the
-  Alps, Spain and Andorra), weekend and week-long slots, new filter levels
+  Alps, Spain and Andorra), new filter levels
   (activity, terrain), more moods, more on the resort pages, a phrase of the
   day, stories for your place, days of high avalanche danger in the season
   reviews, a home page that learns what you open most.

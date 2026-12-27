@@ -33,7 +33,7 @@
   } from '../../lib/format';
   import { i18n } from '../../lib/i18n/i18n.svelte';
   import { type BandRange, bandRanges, displayOf, type KpiView } from '../../lib/kpiView';
-  import { slotWhen, type TileTime } from '../../lib/periods';
+  import { reliabilityCap, slotWhen, type TileTime } from '../../lib/periods';
   import type { Photo } from '../../lib/photos';
   import BadgeTime from './BadgeTime.svelte';
   import { reliability, sharedWindow } from '../../lib/ranking';
@@ -56,6 +56,8 @@
   const today = $derived(reliability(ranking));
   const timeWindow = $derived(sharedWindow(ranking));
   const certified = $derived(Boolean(kpi.certified));
+  /** Far days: the pipeline caps the reliability (periods.yaml `reliability_caps`). */
+  const cap = $derived(time && !certified ? reliabilityCap(time.offset) : undefined);
   const steps = $derived(view.kind === 'live' && displayOf(kpi).kind === 'scale' ? (kpi.display?.steps ?? []) : []);
   const bands = $derived(view.kind === 'live' ? bandRanges(kpi) : []);
 
@@ -202,6 +204,11 @@
       <p class="help">
         {i18n.t(certified ? 'back.reliabilityHelpOfficial' : 'back.reliabilityHelp')}
       </p>
+      {#if cap && time}
+        <p class="help">
+          {i18n.t('back.reliabilityCap', { days: String(time.offset), level: i18n.t(`reliability.${cap}`) })}
+        </p>
+      {/if}
       <ul>
         <li>{i18n.t('back.breakdown', today.counts)}</li>
         {#if today.members > 0}

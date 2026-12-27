@@ -9,13 +9,16 @@ import {
   MAX_TIMER_MS,
   addDays,
   boundaryDelay,
+  dayBadge,
   daysBetween,
   expandTiles,
   instanceTitle,
   nextBoundary,
   payloadSlots,
+  periodLabel,
   periodsFile,
   referenceDay,
+  reliabilityCap,
   skiDayAt,
   slotLabel,
   slotDates,
@@ -279,8 +282,6 @@ describe('periods', () => {
     ]);
     // It opens on tomorrow's whole day, the morning a swipe away…
     expect(snow.start).toBe(2);
-    // …or on the morning itself when a time slot was chosen in the filters.
-    expect(stackTiles(chosen, all, undefined, { exact: true })[0]?.start).toBe(3);
     // By the clock (no day chosen): today's whole day is over at 18:30, so
     // tonight ("Cette nuit") comes before tomorrow.
     const byClock = stackTiles(chosen, all, undefined, { byClock: true })[0]!;
@@ -319,8 +320,52 @@ describe('periods', () => {
   });
 
   it('bundles periods that cover the ski day with a label for each day', () => {
+    const slotDays = periodsFile.slot_days ?? 2;
     for (const p of periodsFile.periods) {
-      expect(p.labels.length).toBeGreaterThanOrEqual(periodsFile.horizon_days ?? 2);
+      // A time slot only exists on the first `slot_days` days; a whole-day
+      // period has its labels on the named days, then its `later_label`.
+      expect(p.labels.length).toBeGreaterThanOrEqual(slotDays);
+      if (p.native_window) expect(p.later_label?.fr).toContain('{day}');
     }
+  });
+});
+
+describe('later days of the horizon', () => {
+  const day = periodsFile.periods.find((p) => p.id === 'day')!;
+  const sunset = periodsFile.periods.find((p) => p.id === 'sunset')!;
+
+  it('names today and tomorrow, then writes the date', () => {
+    expect(dayBadge('2027-01-15', '2027-01-15')?.when).toBe('today');
+    expect(dayBadge('2027-01-16', '2027-01-15')?.when).toBe('tomorrow');
+    const saturday = dayBadge('2027-01-16', '2027-01-14')!;
+    expect([saturday.when, saturday.offset, saturday.label.fr]).toEqual(['weekend', 2, 'sam. 16']);
+    expect(saturday.name.fr).toBe('samedi 16 janvier');
+    const tuesday = dayBadge('2027-01-19', '2027-01-15')!;
+    expect([tuesday.when, tuesday.label.en, tuesday.label.es]).toEqual(['later', 'Tue 19', 'mar 19']);
+    expect(dayBadge('2027-01-14', '2027-01-15')).toBeUndefined();
+  });
+
+  it('writes the whole-day labels of the later days from their date', () => {
+    expect(periodLabel(day, 3, '2027-01-18')?.fr).toBe('lundi 18');
+    expect(periodLabel(day, 3, '2027-01-18')?.en).toBe('on Monday 18');
+    expect(periodLabel(sunset, 2, '2027-01-17')?.es).toBe('el domingo 17 por la tarde');
+  });
+
+  it('draws the badge of a later whole day as its date alone', () => {
+    const time = slotTime({ periodId: 'day', skiDay: '2027-01-16' } as never, '2027-01-14')!;
+    expect([time.when, time.day.fr, time.moment]).toEqual(['weekend', 'sam. 16', null]);
+  });
+});
+
+describe('reliabilityCap', () => {
+  it('caps the far days as the pipeline does', () => {
+    expect([0, 1, 2, 3, 4, 6].map((d) => reliabilityCap(d))).toEqual([
+      undefined,
+      undefined,
+      'medium',
+      'medium',
+      'low',
+      'low',
+    ]);
   });
 });

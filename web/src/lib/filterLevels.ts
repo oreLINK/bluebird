@@ -1,26 +1,24 @@
 /**
  * Filter levels of the filter bar, Spotify-style (unit-tested).
  *
- * The selection is a path: `[]` (home), `['snow']`, `['snow', 'snowfall']`,
- * `['snow', 'snowfall', 'morning']`. Level 1 is a filter of
- * config/filters.yaml; the next levels are the `levels` of that filter,
- * built-in kinds:
+ * The selection is a path: `[]` (home), `['snow']`, `['snow', 'snowfall']`.
+ * Level 1 is a filter of config/filters.yaml; the next levels are the
+ * `levels` of that filter, built-in kinds:
  *   subcategory  sub-category of the filter (its `subcategories`); skipped
  *         (no chip, no path item) when fewer than two have tiles
- *   slot  time slot of the tile (periods without `native_window`, `chip`
- *         labels) on the day of the toggle; whole-day tiles are under no slot.
- * The day is not a level: the day toggle of the floating row (`day`, 0 today,
- * 1 tomorrow; components/PickerDay.svelte) chooses it. Today keeps the clock
- * (today's whole day, then tonight, then tomorrow's once today's is over);
- * tomorrow opens every tile on tomorrow's whole day (or the same period
- * tomorrow on the home and mood pages).
  *   mood_group, mood  the two levels of the Mood filter (`moods`): a
  *         sub-mood (Sur place, En route) then a mood (Freerider…). The page
  *         shows every KPI of the chosen mood(s), ordered by the visibility
- *         score (`moodFeed` of lib/homeFeed.ts); no day or slot level.
- * Grain rule: until a slot is chosen, the page only shows day-grain tiles
- * (periods with `native_window`: today, tonight…) and Rewind tiles; the time
- * slot tiles appear at the slot level only, so the page stays short.
+ *         score (`moodFeed` of lib/homeFeed.ts).
+ * Time is not a level: the date menu of the floating row (`day`, days after
+ * today, 0 … 6; components/PickerDay.svelte) chooses the day, and each tile
+ * swipes through the periods of its KPI (time slots included). Today keeps
+ * the clock (today's whole day, then tonight, then tomorrow's once today's
+ * is over); a later day opens every tile on that day's whole day (or the
+ * same period that day on the home and mood pages).
+ * Grain rule: the page only chooses day-grain instances (periods with
+ * `native_window`: today, tonight…) and Rewind tiles, one tile per KPI; the
+ * time slots are panels of those tiles.
  * The bar shows the chosen chips (pressed, removable), then the options of the
  * next level, only those that still have tiles. With nothing chosen it shows
  * every level-1 filter and the page shows the home feed (lib/homeFeed.ts):
@@ -61,7 +59,7 @@ export type MoodLevelKind = 'mood_group' | 'mood';
 export interface FilterChip {
   /** Unique in the bar: `<level>:<id>`. */
   key: string;
-  /** Path item: filter id, `d0`, `morning`… */
+  /** Path item: filter id, sub-category id, sub-mood or mood id. */
   id: string;
   /** 1 = topic (config/filters.yaml), 2.. = its levels. */
   level: number;
@@ -90,8 +88,6 @@ export interface FilterState {
 }
 
 interface LevelContext {
-  refDay: string;
-  periods: Period[];
   subcategories: NonNullable<Filter['subcategories']>;
 }
 
@@ -102,32 +98,21 @@ interface LevelOption {
 
 interface LevelKindSpec {
   /** Options offered for these tiles, in display order. */
-  options: (instances: TileInstance[], ctx: LevelContext) => LevelOption[];
+  options: (tiles: ResolvedTile[], ctx: LevelContext) => LevelOption[];
   match: (instance: TileInstance, optionId: string, ctx: LevelContext) => boolean;
 }
-
-const dayId = (instance: TileInstance, ctx: LevelContext): string | null =>
-  instance.slot ? `d${daysBetween(ctx.refDay, instance.slot.skiDay)}` : null;
 
 const kpiOf = (instance: TileInstance): string | undefined => instance.kpis[0]?.id;
 
 export const LEVEL_KINDS: Record<Exclude<LevelKind, MoodLevelKind>, LevelKindSpec> = {
+  // Groups are known from the configuration: they narrow the tiles even while live data loads.
   subcategory: {
-    options: (instances, ctx) =>
+    options: (tiles, ctx) =>
       ctx.subcategories.flatMap((g) =>
-        instances.some((i) => g.kpis.includes(kpiOf(i) ?? '')) ? [{ id: g.id, name: g.name }] : [],
+        tiles.some((t) => g.kpis.includes(t.kpis[0]?.id ?? '')) ? [{ id: g.id, name: g.name }] : [],
       ),
     match: (instance, id, ctx) =>
       ctx.subcategories.find((g) => g.id === id)?.kpis.includes(kpiOf(instance) ?? '') ?? false,
-  },
-  slot: {
-    options: (instances, ctx) =>
-      ctx.periods.flatMap((p) =>
-        !p.native_window && p.chip && instances.some((i) => i.slot?.periodId === p.id)
-          ? [{ id: p.id, name: p.chip }]
-          : [],
-      ),
-    match: (instance, id) => instance.slot?.periodId === id,
   },
 };
 
@@ -141,8 +126,8 @@ const chip = (filter: Filter, pressed: boolean): FilterChip => ({
   pressed,
 });
 
-/** The day of the toggle: 0 today, 1 tomorrow. */
-export type DayOffset = 0 | 1;
+/** The day of the date menu: days after today, 0 … 6. */
+export type DayOffset = number;
 
 /** What the filter bar and the page show for a selection path, on the day of the toggle. */
 export function filterState(
@@ -159,17 +144,16 @@ export function filterState(
   const all = expandTiles(resolved, payload, now, periods);
   const refDay = payload ? referenceDay(payload, now) : '';
   const state =
-    day === 1 && payload ? { ...selection, instances: onDay(selection.instances, all, refDay, day, periods) } : selection;
-  // A time slot chosen in the bar: the tiles open on it. Tomorrow chosen (the
-  // toggle, or a sub-mood for tomorrow only): on tomorrow's whole day.
-  // Otherwise by the clock: today's whole day, then tonight, then tomorrow.
+    day > 0 && payload ? { ...selection, instances: onDay(selection.instances, all, refDay, day, periods) } : selection;
+  // A later day chosen (the date menu, or a sub-mood for tomorrow only): on
+  // that day's whole day. Otherwise by the clock: today's whole day, then
+  // tonight, then tomorrow.
   const pressed = (id: string) => state.chips.some((c) => c.pressed && c.id === id);
-  const exact = periods.some((p) => !p.native_window && pressed(p.id));
   const dayChosen =
-    day === 1 || filters.some((f) => (f.moods ?? []).some((g) => g.tomorrow_only && pressed(g.id)));
+    day > 0 || filters.some((f) => (f.moods ?? []).some((g) => g.tomorrow_only && pressed(g.id)));
   return {
     ...state,
-    decks: stackTiles(state.instances, all, periods, { exact, byClock: !dayChosen }),
+    decks: stackTiles(state.instances, all, periods, { byClock: !dayChosen }),
   };
 }
 
@@ -217,25 +201,16 @@ function filterSelection(
 
   let tiles = filterTiles(resolved, topic);
   let instances = expandTiles(tiles, payload, now, periods);
-  const ctx: LevelContext = {
-    refDay: payload ? referenceDay(payload, now) : '',
-    periods,
-    subcategories: topic.subcategories ?? [],
-  };
-  // Tomorrow: the tiles of tomorrow only. Today: today's time slots at the slot
-  // level, but the whole days of both (the clock opens tomorrow's once today's is over).
-  const onTheDay = (i: TileInstance) => !i.slot || dayId(i, ctx) === `d${day}`;
-  if (day === 1) instances = instances.filter(onTheDay);
+  const ctx: LevelContext = { subcategories: topic.subcategories ?? [] };
+  // A later day: the tiles of that day only (the whole days of every day
+  // otherwise: the clock opens tomorrow's once today's is over).
+  const refDay = payload ? referenceDay(payload, now) : '';
+  if (day > 0) instances = instances.filter((i) => !i.slot || daysBetween(refDay, i.slot.skiDay) === day);
   const kept = [topic.id];
   const chips = [chip(topic, true)];
-  let slotChosen = false;
   for (const kind of (topic.levels ?? []) as Exclude<LevelKind, MoodLevelKind>[]) {
     const spec = LEVEL_KINDS[kind];
-    // Groups are known from the configuration: they narrow the tiles even while live data loads.
-    const options =
-      kind === 'subcategory'
-        ? ctx.subcategories.filter((g) => tiles.some((t) => g.kpis.includes(t.kpis[0]?.id ?? '')))
-        : spec.options(instances.filter(onTheDay), ctx);
+    const options = spec.options(tiles, ctx);
     if (kind === 'subcategory' && options.length < 2) continue; // a single sub-category: skipped
     const level = kept.length + 1;
     const chosen = options.find((o) => o.id === path[kept.length]);
@@ -245,17 +220,16 @@ function filterSelection(
       );
       break;
     }
-    instances = instances.filter((i) => spec.match(i, chosen.id, ctx) && (kind !== 'slot' || onTheDay(i)));
+    instances = instances.filter((i) => spec.match(i, chosen.id, ctx));
     if (kind === 'subcategory') {
       const subcategory = ctx.subcategories.find((g) => g.id === chosen.id);
       tiles = tiles.filter((t) => subcategory?.kpis.includes(t.kpis[0]?.id ?? ''));
     }
-    slotChosen ||= kind === 'slot';
     kept.push(chosen.id);
     const { id, name } = chosen;
     chips.push({ key: `${level}:${id}`, id, name, level, pressed: true });
   }
-  if (!slotChosen) instances = instances.filter((i) => isDayGrain(i, periods));
+  instances = instances.filter((i) => isDayGrain(i, periods));
   return { path: kept, chips, tiles, instances, rewind: rewindOfFilter(topic.id) };
 }
 
@@ -317,14 +291,15 @@ export function isDayGrain(instance: TileInstance, periods: Period[] = periodsFi
   return periods.find((p) => p.id === instance.slot?.periodId)?.native_window === true;
 }
 
-/** Deepest filter path remembered: the topic plus three levels (`MAX_FILTER_LEVELS` of config.py). */
-export const MAX_FILTER_LEVELS = 4;
+/** Deepest filter path remembered: the topic plus two levels (`MAX_FILTER_LEVELS` of config.py). */
+export const MAX_FILTER_LEVELS = 3;
 
 /**
  * The filter path stored in `localStorage` (`filter`): `snow`, or every level
  * joined with `/` (`mood/on-site/freerider`). Values saved before the whole
- * path was kept are a level-1 id, read the same way. Unknown or stale items
- * (a slot already over) are dropped by `filterState`.
+ * path was kept are a level-1 id, read the same way. Unknown items (a time
+ * slot of the former slot level, `snow/snowfall/morning`) are dropped by
+ * `filterState`.
  */
 export function readFilterPath(value: string | null): string[] {
   return (value ?? '').split('/').filter(Boolean).slice(0, MAX_FILTER_LEVELS);

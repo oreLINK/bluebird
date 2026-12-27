@@ -2,7 +2,9 @@
 
 Each test builds a synthetic ensemble where the first members meet the KPI's
 condition and the others do not, so the probability is a known share. Run
-date 2026-12-14 (Europe/Paris, UTC+1): the frame covers 12-16 December.
+date 2026-12-14 (Europe/Paris, UTC+1): the frame covers 12-16 December, so
+the shares are checked on today and tomorrow (the later days of the horizon
+have day-grain periods only, see ``test_later_days_are_day_grain_and_capped``).
 """
 
 from __future__ import annotations
@@ -22,6 +24,8 @@ from bluebird_pipeline.gold.base import KpiResult
 PARIS = ZoneInfo("Europe/Paris")
 START = datetime(2026, 12, 12, 0, tzinfo=UTC)
 HOURS = 120  # to 17 December: tomorrow's 36-hour snow window ends on the 16th, 17:00 UTC
+
+TOMORROW = date(2026, 12, 15)
 
 Values = Callable[[int, datetime], dict[str, float]]
 
@@ -211,9 +215,20 @@ def test_probability_is_the_share_of_scenarios_meeting_the_condition(
     if kpi_id in DAY_GRAIN:
         period, probability = DAY_GRAIN[kpi_id]
         expected = expected | {f"{period}@2026-12-1{d}": {probability} for d in (4, 5)}
-    results = run(ctx, kpi_id, values)
+    results = [r for r in run(ctx, kpi_id, values) if r.forecast_date <= TOMORROW]
     assert probabilities(results) == expected
     assert all(r.members == 10 for r in results)
+
+
+def test_later_days_are_day_grain_and_capped(ctx: RunContext) -> None:
+    # Past tomorrow only day-grain periods are computed, and the reliability
+    # never goes above the cap of its lead time (medium from J+2).
+    results = run(ctx, "lift_wind_chance", lambda m, w: {"wind_speed_kmh": 20.0})
+    later = [r for r in results if r.forecast_date > TOMORROW]
+    assert later, "the 7-day horizon computes the day after tomorrow"
+    assert {r.period_id for r in later} == {"day"}
+    assert {r.confidence for r in later} <= {"low", "medium"}
+    assert {r.period_id for r in results if r.forecast_date <= TOMORROW} > {"day"}
 
 
 def test_sunset_reports_its_time_and_window(ctx: RunContext) -> None:

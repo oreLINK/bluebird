@@ -38,8 +38,11 @@ screen. The rules that apply everywhere are in
 
 1. **Controls**: one glass pill "Toulouse · ≤ 3 h" opens a menu with the
    starting point ("Autour de moi" first, then the cities), a grid of
-   longest drives (1 h to 8 h) and "Voir N stations"; beside it, the
-   [day toggle](../day-toggle/day-toggle.md).
+   longest drives (1 h to 8 h) and "Voir N stations"; then a thin divider
+   and the [date menu](../day-toggle/day-toggle.md). The row is aligned
+   left on one line, like the KPI and station pages (a long city name ends
+   with an ellipsis on a narrow phone).
+   <br><img src="screenshots/spot-controls-dark-fr.jpg" width="240" alt="Spot page in dark mode: the pill Toulouse ≤ 3 h, a thin divider and the AUJ. date menu, aligned left above the alert capsule">
 2. **Alerts**: no heading, a capsule of icons for the resorts within
    reach, the raised alerts taking turns to show their name, the count in
    a badge in the corner
@@ -158,6 +161,7 @@ npm run dev        # then open http://localhost:5173/
 | 2026-12-23 | Alerts as a capsule of icons taking turns, no heading; a tap shows that alert alone |
 | 2026-12-23 | The count stays in the corner of the alert in front; the capsule fits narrow phones |
 | 2026-12-24 | Top 10 rows, a big rank number over each card's top left corner, "Tout voir" turned off; row titles in a gradient of their own colour, no icon, more air around the cards and under the spot of the day; an Off-piste row after Fresh powder |
+| 2026-12-27 | The reach and the date menu aligned left with a divider, like the KPI and station pages (branch `feat/weekend-periods`) |
 
 ## Limits and next
 

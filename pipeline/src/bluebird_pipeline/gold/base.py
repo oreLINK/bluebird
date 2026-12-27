@@ -73,6 +73,16 @@ def confidence_level(probability: float, members: int) -> Confidence:
     return "low"
 
 
+_RANK: dict[str, int] = {"low": 0, "medium": 1, "high": 2}
+
+
+def capped_confidence(confidence: Confidence, cap: Confidence | None) -> Confidence:
+    """``confidence``, lowered to ``cap`` when it is higher (``None``: no cap)."""
+    if cap is None or _RANK[confidence] <= _RANK[cap]:
+        return confidence
+    return cap
+
+
 def spread_confidence(
     low: DriverValue, high: DriverValue, tolerance: float, members: int
 ) -> Confidence:
@@ -188,6 +198,9 @@ class Aggregator(ABC):
         Reliability is the agreement of the scenarios on the probability, or,
         for a KPI shown as a value, the spread of its ``range`` drivers. A KPI
         without scenarios (an official bulletin) passes its own ``confidence``.
+        Either way it is then capped by the day of the period
+        (``reliability_caps`` of ``config/periods.yaml``): far forecasts err more
+        often than their scenarios' agreement says.
         """
         probability = min(1.0, max(0.0, float(probability)))
         display = self.kpi.display
@@ -197,6 +210,9 @@ class Aggregator(ABC):
                 confidence = spread_confidence(low, high, display.tolerance, members)
             else:
                 confidence = confidence_level(probability, members)
+        confidence = capped_confidence(
+            confidence, ctx.config.periods.reliability_cap(period.day_offset)
+        )
         return KpiResult(
             kpi_id=self.kpi.id,
             station_id=ref.station.id,

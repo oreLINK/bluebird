@@ -53,8 +53,10 @@ def test_all_layers_produce_a_valid_diamond_payload(ctx: RunContext) -> None:
         "wind_slab_chance",
     }
     periods = payload.kpis["snowfall_chance"].periods
-    # Run at 05:30 local: every period of the 14th and the 15th, in time order.
-    assert len(periods) == 12
+    # Run at 05:30 local: every period of the 14th and the 15th, in time order,
+    # then the whole day of the five later days of the horizon (no time slots).
+    assert len(periods) == 12 + 5
+    assert {p.period_id for p in periods[12:]} == {"day"}
     assert [p.key for p in periods[:3]] == [
         "day@2026-12-14",
         "morning@2026-12-14",
@@ -65,8 +67,9 @@ def test_all_layers_produce_a_valid_diamond_payload(ctx: RunContext) -> None:
     assert all(entry.probability == 1.0 for entry in snowfall)
     assert snowfall[0].members == 91
     assert snowfall[0].drivers["deterministic_snow_cm"] == 3.6  # 9 h x 0.4 cm
-    # Whole day (day-grain) and three time slots, today and tomorrow.
-    assert len(payload.kpis["onpiste_powder_chance"].periods) == 8
+    # Whole day (day-grain) and three time slots, today and tomorrow, then the
+    # whole day only.
+    assert len(payload.kpis["onpiste_powder_chance"].periods) == 8 + 5
 
     # One HTTP request per source, and the status says everything is fresh.
     assert [s.message for s in report.steps if s.layer == "bronze"] == ["1 request(s)"] * 2
@@ -160,14 +163,16 @@ def check_millesime_matches_its_inputs(config, payload) -> None:
     roles = params.inputs.roles()
 
     def entries(kpi_id: str, key: str) -> dict:
-        period = next(p for p in payload.kpis[kpi_id].periods if p.key == key)
-        return {e.station_id: e for e in period.ranking}
+        # An optional input (the avalanche bulletin covers two days) may miss a day.
+        period = next((p for p in payload.kpis[kpi_id].periods if p.key == key), None)
+        return {e.station_id: e for e in period.ranking} if period else {}
 
     checked = 0
     for period in payload.kpis["millesime"].periods:
         inputs = {role: entries(kpi_id, period.key) for role, kpi_id in roles.items()}
         for entry in period.ranking:
-            got = {role: rows[entry.station_id] for role, rows in inputs.items()}
+            got = {role: rows.get(entry.station_id) for role, rows in inputs.items()}
+            avalanche = got["avalanche"]
             day = DayInputs(
                 depth_base_cm=got["depth_base"].drivers["depth_cm_p50"],
                 depth_summit_cm=got["depth_summit"].drivers["depth_cm_p50"],
@@ -180,7 +185,7 @@ def check_millesime_matches_its_inputs(config, payload) -> None:
                 lift_wind=got["lift_wind"].probability,
                 wind_chill=got["wind_chill"].probability,
                 mild=got["mild"].probability,
-                avalanche_level=got["avalanche"].drivers["level"],
+                avalanche_level=avalanche.drivers["level"] if avalanche else None,
             )
             assert entry.drivers["rating"] == rate_day(day, params).rating, entry.station_id
             checked += 1

@@ -19,7 +19,7 @@ apply to every KPI, see [CONTEXT.md](../../../../CONTEXT.md); for the tile axes,
 |---|---|
 | Kind | `live`, refreshed every 6 hours (00:00, 06:00, 12:00, 18:00 Paris), November to May |
 | Category / filter | Safety (Sécurité) → group Off-piste; Mood → Sur place → Freerider |
-| Periods | `day` only (today, tomorrow), whole day |
+| Periods | `day` only (today, tomorrow), whole day; the bulletin covers no later day, so from J+2 its tiles show "Pas de données pour cette période" (an empty panel, same height) while the other KPIs run to J+6 |
 | Display | `scale`: the level as a number on its European colour; `certified: true` |
 | Tile | `avalanche_risk`, format `full`, visual `photo` (a photo of the leading resort; the `mountain` scene when it has none), icon `alert` before the plain title (styled titles are turned off); a podium swiped from today to tomorrow, a tap opens the expanded tile |
 | Home page | priority 0.9, shown from level 3, full strength at 4, **alert from 4** |

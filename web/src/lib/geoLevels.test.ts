@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Continent, type Massif, type SiteStation, continents, massifs, siteStations } from './config';
-import { flagOf, placeGroups, readGeoMassif } from './geoLevels';
+import { flagOf, massifCountries, placeGroups, readGeoMassif } from './geoLevels';
 
 const name = (fr: string) => ({ fr, en: fr, es: fr });
 const massif = (id: string, continent: string): Massif =>
@@ -22,8 +22,8 @@ describe('placeGroups', () => {
       {
         continent: null,
         massifs: [
-          { id: 'alpes-du-nord', name: alps.name, count: 2, chosen: false },
-          { id: 'jura', name: jura.name, count: 1, chosen: true },
+          { id: 'alpes-du-nord', name: alps.name, count: 2, countries: ['FR'], chosen: false },
+          { id: 'jura', name: jura.name, count: 1, countries: ['FR'], chosen: true },
         ],
       },
     ]);
@@ -40,6 +40,41 @@ describe('placeGroups', () => {
   it('lists the Pyrenees with every resort of the site', () => {
     const [group] = placeGroups(massifs, siteStations, continents, 'pyrenees');
     expect(group!.massifs.find((m) => m.id === 'pyrenees')).toMatchObject({ count: 28, chosen: true });
+  });
+});
+
+describe('massifCountries', () => {
+  const resort = (id: string, country: string, countries: string[] = []): SiteStation => ({
+    id,
+    massifId: 'pyrenees',
+    country,
+    countries,
+  });
+
+  it('lists the countries of the resorts, the most resorts first', () => {
+    const list = [
+      resort('baqueira', 'ES'),
+      resort('font-romeu', 'FR'),
+      resort('grandvalira', 'AD'),
+      resort('cauterets', 'FR'),
+      resort('formigal', 'ES'),
+      resort('piau', 'FR'),
+      st('other', 'alpes-du-nord'),
+    ];
+    expect(massifCountries('pyrenees', list)).toEqual(['FR', 'ES', 'AD']);
+  });
+
+  it('counts the other countries of a cross-border area, France by default', () => {
+    expect(massifCountries('pyrenees', [{ id: 'a', massifId: 'pyrenees' }, resort('b', 'AD', ['FR', 'ES'])])).toEqual([
+      'FR',
+      'AD',
+      'ES',
+    ]);
+    expect(massifCountries('jura', [])).toEqual([]);
+  });
+
+  it('gives the Pyrenees of the site their flags', () => {
+    expect(massifCountries('pyrenees', siteStations)).toContain('FR');
   });
 });
 

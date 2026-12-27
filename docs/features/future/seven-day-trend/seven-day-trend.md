@@ -9,11 +9,11 @@ A tile with the trend of the coming week.
 | | |
 |---|---|
 | State | idea: not studied yet |
-| Depends on | [Weekend and week periods](../weekend-periods/weekend-periods.md) |
+| Depends on | [Seven-day forecasts](../../current/weekend-periods/weekend-periods.md) |
 
 ## Data and approach
 
-- More forecast days, like [Weekend and week periods](../weekend-periods/weekend-periods.md);
+- More forecast days, like [Seven-day forecasts](../../current/weekend-periods/weekend-periods.md);
   a small chart per KPI, reliability falling with the lead time.
 
 ## Next step

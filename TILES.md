@@ -117,8 +117,14 @@ of the solo tiles:
   `lib/filterLevels.ts`): by the clock, today's whole-day panel, like the
   solo tiles, then tonight's ("Cette nuit", a night slot of today) once
   today's day is over, then tomorrow's whole day; the chosen day's whole
-  day when the day toggle says tomorrow (or the tomorrow-only sub-mood is chosen); the time
-  slot itself once a slot chip is chosen (`stackTiles(…, { exact, byClock })`); a Rewind tile has one panel;
+  day when the date menu names a later day (or the tomorrow-only sub-mood is chosen)
+  (`stackTiles(…, { byClock })`); time slots are never a filter level, always a swipe away; a Rewind tile has one panel;
+  a period its KPI does not publish while others do (the avalanche danger
+  after tomorrow) is a panel that only says "Pas de données pour cette
+  période", centred in the room under the head at 60 % opacity (85 % with
+  the image shadow on a photo), the card keeping its height, title and
+  time badge (`.panel.void`); a solo tile gets the same empty whole day
+  (`noData` of `soloPanels`);
 - the **head**: the title on the left (its icon and the plain title on
   every format, styled titles being turned off; the rosette of a certified
   KPI), the badges on the right:
@@ -187,7 +193,10 @@ flip, no "see all" and no station details any more (the options `top`,
 
 **`solo`** — `TileSolo.svelte`, drawn by the station page (`PageStation.svelte`),
 not by the registry (`STATION_FORMATS` in `registry.ts`). One KPI of one
-resort, in the manner of a weather widget:
+resort, in the manner of a weather widget. The page narrows them with the
+filter chips of the KPI view (category, then sub-category, by the KPI's
+`filters`; `lib/stationFilter.ts`), in the row of the date menu; the
+Millésime, in no filter, shows when none is chosen:
 
 - every solo tile has the **same height** (`--tile-solo-h`), whatever its
   text;
@@ -619,7 +628,10 @@ old values on its left), then LIVE or Rewind (LIVE only on `full` and
 (`config/periods.yaml`):
 
 - day cell, in the dark colour of the day (`badge_days`: "Auj." / "Today" /
-  "Hoy", "Dem." / "Tmrw" / "Mañana"), white text;
+  "Hoy", "Dem." / "Tmrw" / "Mañana"; from the day after tomorrow
+  `badge_later`: the short date the site writes, "Sam. 16" / "Sat 16" /
+  "Sáb 16", bronze on a Saturday or Sunday, slate otherwise), white text;
+  the later days only have whole-day periods, so their badge is the day alone;
 - moment cell, soft, in the colour of the period `tone` with its icon
   (`badge`: "Matin" / "AM" / "Mañ.", "Aprèm" / "PM" / "Tarde"…);
 - a whole day shows the day alone ("Auj."); today's night (periods of tone
@@ -782,7 +794,7 @@ Totals: 52 tiles — 5 `full`, 7 `banner`, 17 `compact`, 23 `solo`; 46 live, 6 s
 
 | Part | File | Content |
 |---|---|---|
-| Capsule | `web/src/tiles/alerts/AlertCapsule.svelte` | the Spot page and the station page (under the hero, after the day toggle), no heading on either: one Liquid Glass capsule (`--nav-glass`, `--glass-edge`, `--float-shadow`; `--surface` with reduced transparency) aligned left, a 2.25rem round per family in config order: `data-alert` colour for a warning or a danger, the icon alone in `--ink-faint` with no alert. The raised families come in front in turn, 5 s each (`ALERT_FRONT_MS`): the round widens in 0.9 s (`cubic-bezier(0.25, 0.8, 0.25, 1)`) to the full name alone ("Avalanche"), 0.8125rem 700, a 2 px line in `currentColor` at 55 % fills under it. Over several resorts (the Spot page, a ski area page) the count of resorts concerned is a badge (`--ink` on `--bg`) in the round's corner, kept while in front; a station page has none. Below 390 px: gap 3 px, padding 4 px 5 px, rounds not in front 2rem, text 0.75rem; the capsule never leaves its box, the family in front shrinks and its text ends with an ellipsis once widened. On screen only, still with reduced motion. A `<button>` each (44 px touch target), opening the window on that family. |
+| Capsule | `web/src/tiles/alerts/AlertCapsule.svelte` | the Spot page and the station page (under the hero, after the row of the date menu and the filter chips), no heading on either: one Liquid Glass capsule (`--nav-glass`, `--glass-edge`, `--float-shadow`; `--surface` with reduced transparency) aligned left, a 2.25rem round per family in config order: `data-alert` colour for a warning or a danger, the icon alone in `--ink-faint` with no alert. The raised families come in front in turn, 5 s each (`ALERT_FRONT_MS`): the round widens in 0.9 s (`cubic-bezier(0.25, 0.8, 0.25, 1)`) to the full name alone ("Avalanche"), 0.8125rem 700, a 2 px line in `currentColor` at 55 % fills under it. Over several resorts (the Spot page, a ski area page) the count of resorts concerned is a badge (`--ink` on `--bg`) in the round's corner, kept while in front; a station page has none. Below 390 px: gap 3 px, padding 4 px 5 px, rounds not in front 2rem, text 0.75rem; the capsule never leaves its box, the family in front shrinks and its text ends with an ellipsis once widened. On screen only, still with reduced motion. A `<button>` each (44 px touch target), opening the window on that family. |
 | Window | `web/src/tiles/alerts/AlertsExpanded.svelte` | in `TileExpanded`, the tapped family alone on both pages: its name as the heading, the time badge and the place under it, one card at any level. Spot page: count of resorts, level chip, sentence, the resorts as links to the station page, outlining that tile. Station page: the value, level chip, sentence, then the gauge with the warning and danger marks, the low-reliability note and "Aller à la tuile". Ski area page: as the Spot page (count of its stations concerned, their rows with their values), then "Aller à la tuile". |
 
 ### Favourite mark
@@ -944,7 +956,16 @@ an image.
 | `today` | Auj. · Today · Hoy | `#0b3b66` | `#1b5c99` |
 | `tonight` | Cette nuit · Tonight · Esta noche | `#2e1a6b` | `#4a3699` |
 | `tomorrow` | Dem. · Tmrw · Mañana | `#0f4c45` | `#17706a` |
-| planned: week-end, next week | Week-end · Sem. proch. | bronze, slate | — |
+| `weekend` (a Saturday or Sunday after tomorrow) | Sam. 16 · Sat 16 · Sáb 16 | `#7a4a1c` | `#8c5a26` |
+| `later` (another day after tomorrow) | Lun. 18 · Mon 18 · Lun 18 | `#3b465e` | `#4a5672` |
+
+The date menu writes the weekend initials in `--when-weekend-ink`
+(`#7a4a1c` light, `#f0b98e` dark) and draws each day's bar in its day
+colour. Its pill and the band at the foot of its menu are filled with the
+exact day colour of the chosen day (the table above, no mix, no glass),
+text and focus ring in `--when-ink`; the colour passes to another day's in
+0.45 s (none under reduced motion). White on every day colour stays at
+4.5:1 or more (`dayCalendar.test.ts`).
 
 **Moment colours** (`--tone-<tone>-*`, the moment cell): one hue per moment
 of the ski day, like the lenses of the logo, always soft: `-bg` at 24 % over

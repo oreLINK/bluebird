@@ -9,7 +9,7 @@
  * the "closest" row (`sort: drive`), which ranks them all by time. When no
  * resort is within reach, every resort of the massif is a candidate (`far`).
  *
- * Rows read the whole-day period (`day`) of today or tomorrow of their KPI,
+ * Rows read the whole-day period (`day`) of the chosen day of their KPI,
  * through the same `liveView` as the tiles (values, bands, reliability), so a
  * card shows what the tiles show.
  */
@@ -18,17 +18,20 @@ import type { SiteStation } from './config';
 import type { Kpi, Localized } from './generated/kpis';
 import type { SpotDrive, SpotPage, SpotSection } from './generated/layout';
 import { type LiveView, type RankItem, displayOf, groupSkiAreas, liveView } from './kpiView';
-import { type Slot, addDays, referenceDay } from './periods';
+import { type Slot, addDays, periodsFile, referenceDay } from './periods';
 import { verdictOf } from './stationPage';
+import { formatWeekday } from './format';
+import type { Locale } from './i18n/core';
 
 export interface LatLon {
   lat: number;
   lon: number;
 }
 
-/** The two days the page can show. */
-export type SpotDay = 'today' | 'tomorrow';
-export const SPOT_DAYS: readonly SpotDay[] = ['today', 'tomorrow'];
+/** A day the pages can show: days after today (0 today, 1 tomorrow… up to the horizon). */
+export type SpotDay = number;
+/** Every day of the horizon (`horizon_days` of config/periods.yaml): 0 … 6. */
+export const SPOT_DAYS: readonly SpotDay[] = Array.from({ length: periodsFile.horizon_days ?? 2 }, (_, i) => i);
 
 const EARTH_KM = 6371;
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -88,10 +91,21 @@ export function reachOf(
   return within.length > 0 ? { within, all, far: false } : { within: all, all, far: true };
 }
 
-/** The ski day shown for `day` (the payload's reference day, or the day after). */
+/** The ski day shown for `day`: the payload's reference day plus `day` days. */
+/** The eyebrow of the Spot hero: today, tomorrow, then "Ton spot de samedi 16". */
+export function heroEyebrow(
+  day: SpotDay,
+  skiDay: string,
+  locale: Locale,
+  t: (key: 'spot.heroToday' | 'spot.heroTomorrow' | 'spot.heroLater', vars?: Record<string, string>) => string,
+): string {
+  if (day === 0) return t('spot.heroToday');
+  if (day === 1) return t('spot.heroTomorrow');
+  return t('spot.heroLater', { day: formatWeekday(skiDay, locale) });
+}
+
 export function skiDayOf(payload: MassifDaily, day: SpotDay, now: number): string {
-  const today = referenceDay(payload, now);
-  return day === 'today' ? today : addDays(today, 1);
+  return addDays(referenceDay(payload, now), day);
 }
 
 /** The whole-day period of a KPI on a ski day, if published and not over at `now`. */

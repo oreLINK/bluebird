@@ -17,7 +17,7 @@ variable (no key) · 🟡 new open, free source (open data, API without key) ·
 🔴 API key, scraping or agreement needed (the owner's approval first,
 [AGENTS.md](../../AGENTS.md) §4; scraping must respect the site's terms).
 
-As of 2026-12-22: **7** specified · **19** in framing · **10** ideas.
+As of 2026-12-27: **7** specified · **18** in framing · **10** ideas.
 
 ## Contents
 
@@ -48,7 +48,6 @@ Sorted by state, then by date added, newest first. Each name opens the feature's
 | [Place stories](future/place-stories/place-stories.md) | ![Framing](badges/framing.svg) | Full-screen highlights of the day | 2026‑11‑05 |
 | [Alps and cross-border resorts](future/alps-and-cross-border/alps-and-cross-border.md) | ![Framing](badges/framing.svg) | More massifs, Spain and Andorra | 2026‑10‑07 |
 | [Planned filter levels](future/filter-levels-v2/filter-levels-v2.md) | ![Framing](badges/framing.svg) | Activity, category, terrain | 2026‑10‑07 |
-| [Weekend and week periods](future/weekend-periods/weekend-periods.md) | ![Framing](badges/framing.svg) | Forecasts for the weekend and the week | 2026‑10‑04 |
 | [Probability calibration](future/probability-calibration/probability-calibration.md) | ![Framing](badges/framing.svg) | Our success rate, better percentages | 2026‑10‑04 |
 | [Home page ordering v2](future/home-ordering-v2/home-ordering-v2.md) | ![Framing](badges/framing.svg) | Popularity and novelty in the score | 2026‑10‑04 |
 | [Drag the lens across the tabs](future/drag-the-lens/drag-the-lens.md) | ![Idea](badges/idea.svg) | Drag the bar's lens, like iOS | 2026‑12‑19 |

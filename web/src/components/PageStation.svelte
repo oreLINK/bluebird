@@ -11,9 +11,13 @@
   the page, its short name large and centred, its flag(s) (its country,
   then `countries` of a cross-border area) and one line with its massif
   (first, on the left) and its base and summit elevations as two arrows.
-  Under the photo, the alerts (lib/alerts.ts), with no heading: the day
-  toggle (PickerDay.svelte: it moves the capsule and every tile to that
-  day), then the alert capsule (AlertCapsule.svelte: the raised families in front in
+  Under the photo, one row like the KPI view's: the date menu
+  (PickerDay.svelte: it moves the capsule and every tile to that day), a
+  divider, then the filter chips (ChipBar.svelte, `chips` of
+  lib/stationFilter.ts: the categories, then their sub-categories, as on the
+  KPI view; a tap calls `onfilter`, App keeps the path for the visit) that
+  narrow the solo tiles below. Then the alerts (lib/alerts.ts), with no
+  heading: the alert capsule (AlertCapsule.svelte: the raised families in front in
   turn with their name; a ski area takes the worst of its stations, the
   number of its stations concerned in the corner, as on the Spot page); a tap opens the alerts window (`onalerts`, drawn by App).
   Then its `solo` tiles (TileSolo.svelte, order in
@@ -31,8 +35,11 @@
   import { tilePhoto } from '../lib/photos';
   import { router } from '../lib/router.svelte';
   import type { FamilyAlert } from '../lib/alerts';
-  import type { SpotDay } from '../lib/spot';
+  import { SPOT_DAYS, type SpotDay } from '../lib/spot';
+  import { addDays } from '../lib/periods';
   import type { SoloTile } from '../lib/stationPage';
+  import type { FilterChip } from '../lib/filterLevels';
+  import ChipBar from './ChipBar.svelte';
   import AlertCapsule from '../tiles/alerts/AlertCapsule.svelte';
   import PickerDay from './PickerDay.svelte';
   import TileSkeleton from '../tiles/parts/TileSkeleton.svelte';
@@ -48,10 +55,12 @@
     area,
     members = [],
     solos,
+    chips = [],
+    onfilter,
     status,
     alerts = [],
-    day = 'today',
-    days = ['today', 'tomorrow'],
+    day = 0,
+    days = SPOT_DAYS,
     skiDay,
     ondaychange,
     onalerts,
@@ -64,7 +73,12 @@
     area?: SiteSkiArea;
     /** On a ski area's page, its stations (a row of cards above the tiles). */
     members?: SiteStation[];
+    /** The solo tiles of the chosen filters. */
     solos: SoloTile[];
+    /** The filter chips (lib/stationFilter.ts), after the date menu. */
+    chips?: FilterChip[];
+    /** A chip tapped. */
+    onfilter?: (chip: FilterChip) => void;
     status: 'loading' | 'ready' | 'empty' | 'error';
     /** One per alert family, for the day shown (none while loading). */
     alerts?: FamilyAlert[];
@@ -116,7 +130,21 @@
   const massif = $derived(massifs.find((m) => m.id === station.massifId));
   const areaRoute = $derived(area ? placeRoute(area.massifId, area.id) : null);
   const metres = (value: number) => `${formatNumber(value, i18n.locale)} m`;
+  const barOptions = $derived(chips.map((c) => ({ ...c, removable: c.pressed })));
 </script>
+
+{#snippet dayPill()}
+  {#if ondaychange}
+    <PickerDay
+      value={day}
+      refDay={skiDay ? addDays(skiDay, -day) : undefined}
+      available={days}
+      size="medium"
+      onchange={ondaychange}
+    />
+    {#if barOptions.length > 0}<span class="divider" aria-hidden="true"></span>{/if}
+  {/if}
+{/snippet}
 
 <header class="hero" class:art={!photo}>
   {#if photo}
@@ -171,17 +199,30 @@
   {/if}
 </header>
 
-{#if alerts.length > 0 && status === 'ready'}
-  <section class="container alerts" aria-label={i18n.t('alerts.title')}>
-    {#if ondaychange}
-      <div class="alerts-day"><PickerDay value={day} available={days} onchange={ondaychange} /></div>
+{#if status === 'ready' && (ondaychange || barOptions.length > 0 || alerts.length > 0)}
+  <div class="container alerts">
+    {#if ondaychange || barOptions.length > 0}
+      <ChipBar
+        options={barOptions}
+        onselect={(key) => {
+          const chip = chips.find((c) => c.key === key);
+          if (chip) onfilter?.(chip);
+        }}
+        resetScroll
+        lead={dayPill}
+        label={i18n.t('filters.label')}
+      />
     {/if}
-    <AlertCapsule
-      items={alerts.map((a) => ({ family: a.family, level: a.level, count: a.rows?.length }))}
-      label={i18n.t('alerts.title')}
-      onopen={(familyId, from) => onalerts?.(familyId, from)}
-    />
-  </section>
+    {#if alerts.length > 0}
+      <section class="capsule" aria-label={i18n.t('alerts.title')}>
+        <AlertCapsule
+          items={alerts.map((a) => ({ family: a.family, level: a.level, count: a.rows?.length }))}
+          label={i18n.t('alerts.title')}
+          onopen={(familyId, from) => onalerts?.(familyId, from)}
+        />
+      </section>
+    {/if}
+  </div>
 {/if}
 
 {#if members.length > 0}
@@ -228,14 +269,24 @@
 <style>
   .alerts {
     display: grid;
-    /* The capsule never widens the column past the screen. */
+    /* The capsule and the chip row never widen the column past the screen. */
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     margin: 6px auto 14px;
   }
 
-  .alerts-day {
-    display: flex;
+  .capsule {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Between the date menu and the chips, as in the KPI view's floating row. */
+  .divider {
+    flex: none;
+    align-self: stretch;
+    width: 1px;
+    margin: 8px 2px;
+    background: var(--line);
   }
 
   .hero {

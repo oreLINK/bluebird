@@ -44,7 +44,7 @@
   import { parseFavoriteKey } from '../lib/favorites';
   import { bandRanges, itemLabel } from '../lib/kpiView';
   import { dangersOf } from '../lib/alerts';
-  import { driveParts } from '../lib/spot';
+  import { driveParts, heroEyebrow } from '../lib/spot';
   import { TILE_COMPONENTS } from '../tiles/registry';
   import TileSolo from '../tiles/solo/TileSolo.svelte';
   import TileSpotHero from '../tiles/spot/TileSpotHero.svelte';
@@ -199,7 +199,7 @@
         {/if}
         <TileSpotHero
           hero={spot.hero}
-          eyebrow={i18n.t(spot.day === 'today' ? 'spot.heroToday' : 'spot.heroTomorrow')}
+          eyebrow={heroEyebrow(spot.day, spot.skiDay, i18n.locale, i18n.t)}
           why={i18n.t('docs.spotWhy')}
           drive={driveText(spot.hero.card.minutes)}
           {iconOf}

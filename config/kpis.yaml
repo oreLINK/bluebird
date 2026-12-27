@@ -163,7 +163,7 @@ kpis:
       melt_south_extra_cm: 0.4
       lapse_c_per_km: 6.5
       snow_max_c: 1.0
-      max_anchor_age_days: 3
+      max_anchor_age_days: 7  # the 7 days of the horizon from one morning bulletin
       round_cm: 5
       enough_cm: 40
     display: { kind: value, driver: depth_cm_p50, range: [depth_cm_p10, depth_cm_p90], tolerance: 15 }
@@ -239,7 +239,7 @@ kpis:
       melt_south_extra_cm: 0.4
       lapse_c_per_km: 6.5
       snow_max_c: 1.0
-      max_anchor_age_days: 3
+      max_anchor_age_days: 7  # the 7 days of the horizon from one morning bulletin
       round_cm: 5
       enough_cm: 80
     display: { kind: value, driver: depth_cm_p50, range: [depth_cm_p10, depth_cm_p90], tolerance: 15 }

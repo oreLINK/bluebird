@@ -4,6 +4,7 @@ import type { MassifDaily } from './data';
 import type { SpotPage } from './generated/layout';
 import {
   daySlot,
+  heroEyebrow,
   distanceKm,
   driveMinutes,
   driveParts,
@@ -131,9 +132,10 @@ describe('driving times', () => {
 
 describe('days', () => {
   it('offers today and tomorrow while today lasts, then tomorrow only', () => {
-    expect(spotDays(payload, spot, MORNING)).toEqual(['today', 'tomorrow']);
-    expect(spotDays(payload, spot, Date.parse('2026-12-16T17:00:00Z'))).toEqual(['tomorrow']);
-    expect(skiDayOf(payload, 'tomorrow', MORNING)).toBe('2026-12-17');
+    expect(spotDays(payload, spot, MORNING)).toEqual([0, 1]);
+    expect(spotDays(payload, spot, Date.parse('2026-12-16T17:00:00Z'))).toEqual([1]);
+    expect(skiDayOf(payload, 1, MORNING)).toBe('2026-12-17');
+    expect(skiDayOf(payload, 5, MORNING)).toBe('2026-12-21');
     expect(daySlot(payload, 'powder', '2026-12-17', MORNING)).toBeNull();
   });
 });
@@ -173,7 +175,7 @@ describe('the favourites row', () => {
   ];
 
   it('ranks every favourite with a value, beyond the longest drive too', () => {
-    const cards = spotFavorites(spot, KPIS, { pyrenees: payload }, 'today', MORNING, TOULOUSE, places);
+    const cards = spotFavorites(spot, KPIS, { pyrenees: payload }, 0, MORNING, TOULOUSE, places);
     expect(cards.map((c) => [c.rank, c.stationId, c.item.value])).toEqual([
       [1, 'far', 99],
       [2, 'near', 80],
@@ -182,9 +184,9 @@ describe('the favourites row', () => {
   });
 
   it('reads the day shown and has no card without the KPI', () => {
-    const tomorrow = spotFavorites(spot, KPIS, { pyrenees: payload }, 'tomorrow', MORNING, TOULOUSE, places);
+    const tomorrow = spotFavorites(spot, KPIS, { pyrenees: payload }, 1, MORNING, TOULOUSE, places);
     expect(tomorrow.map((c) => c.stationId)).toEqual(['near', 'far']);
-    expect(spotFavorites(spot, [powder], { pyrenees: payload }, 'today', MORNING, TOULOUSE, places)).toEqual([]);
+    expect(spotFavorites(spot, [powder], { pyrenees: payload }, 0, MORNING, TOULOUSE, places)).toEqual([]);
   });
 });
 
@@ -263,5 +265,14 @@ describe('Spot row titles', () => {
     const tones = (layout.spot?.sections ?? []).map((s) => s.tone);
     expect(tones.every((t) => t && t !== 'gold')).toBe(true);
     expect(new Set(tones).size).toBe(tones.length);
+  });
+});
+
+describe('heroEyebrow', () => {
+  const t = (key: string, vars?: Record<string, string>) => `${key}${vars?.day ? `:${vars.day}` : ''}`;
+  it('names today, tomorrow, then the weekday', () => {
+    expect(heroEyebrow(0, '2027-01-15', 'fr', t)).toBe('spot.heroToday');
+    expect(heroEyebrow(1, '2027-01-16', 'fr', t)).toBe('spot.heroTomorrow');
+    expect(heroEyebrow(2, '2027-01-16', 'fr', t)).toBe('spot.heroLater:samedi 16');
   });
 });

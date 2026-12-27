@@ -49,8 +49,9 @@ read [PROJECT.md](PROJECT.md); AI agents read [AGENTS.md](AGENTS.md) and
 - **Millésime**, a rating of the ski day out of 100, from 50 like a wine (grand cru to piquette)
   built from the live indicators below, pinned first on the KPI page.
 - **22 live indicators** in six categories (snow, snow quality, sky, comfort,
-  getting there, safety), each computed for today and tomorrow, per time slot
-  (morning, lunchtime, afternoon, evening, night) and for the whole day; the
+  getting there, safety), each computed for seven days: today and tomorrow
+  per time slot (morning, lunchtime, afternoon, evening, night) and for the
+  whole day, then the whole day of the five days after; the
   avalanche danger is relayed as is from the Météo-France bulletin, and the
   snow on the ground at the bottom and the top of the slopes starts from the
   bulletin's snow depth and adds the ensemble's snowfall and melt since.
@@ -61,8 +62,8 @@ read [PROJECT.md](PROJECT.md); AI agents read [AGENTS.md](AGENTS.md) and
   (hidden for now, with the Mood filter).
 - **28 Pyrenean resorts** (every French alpine resort), among them one ski area of two (Grand Tourmalet:
   La Mongie and Barèges), navigated by place (continent → massif → ski area)
-  and by filter levels (category → sub-category → day →
-  time slot).
+  and by filter levels (category → sub-category); the day is chosen in the
+  date menu and each tile swipes through its time slots.
 - **A navigation bar** at the bottom (a side rail on a computer): Spot, KPI,
   Stations (every resort, massif by massif), Search (everything: resorts,
   KPIs, pages, settings) and Menu (appearance, language, pages).
@@ -283,7 +284,7 @@ file lists read as families:
 | `Badge<Kind>` | A small mark on a tile | `BadgeTime`, `BadgeCertified`, `BadgeLive`, `BadgeRewind`, `BadgeStale`, `BadgeValue` |
 | `Chart<Kind>` | A chart of the expanded solo tile | `ChartForecast` (dispatcher), `ChartValue`, `ChartTimeline`, `ChartRings`, `ChartProfile` |
 | `Page<Name>` | A full page, a view of the navigation or the content of a page block | `PageStation`, `PageStations`, `PageSearch`, `PageMenu`, `PageInfo`, `PageDoc`, `PageStatus`, `PagePrivacyData`, `PagePrivacyCount` |
-| `Picker<Name>` | A view to choose something | `PickerPlace` (the place pill and its menu), `PickerReach` (starting point and longest drive), `PickerDay` (the day toggle) |
+| `Picker<Name>` | A view to choose something | `PickerPlace` (the place pill and its menu), `PickerReach` (starting point and longest drive), `PickerDay` (the date menu) |
 | `App<Name>` | The frame of the site | `AppHeader`, `AppNav` (bottom bar and side rail), `AppLogo`, `AppLogoMark`, `AppSheet`, `AppMessage` |
 
 Plain TypeScript modules of a component family start with its name in
@@ -402,7 +403,15 @@ missing, and a test fails if a station has no piste or lift.
   14–18, evening 18–00), plus day-grain periods with `native_window: true`
   (`day`, shown 06:00–18:00; `sunset`, 06:00–22:00, since spring sunsets come
   after 18:00; `overnight`, 06:00 to 06:00 the next day). Each period has one
-  label per day of the horizon (`horizon_days: 2`: today and tomorrow).
+  label per named day (`labels`: today, tomorrow). The horizon is
+  `horizon_days: 7` ski days; time slots exist on the first `slot_days: 2`
+  only, so the five later days have their day-grain periods alone, labelled
+  by `later_label` (`{day}` = the weekday and date the site writes:
+  "samedi 16", "on Saturday 16", "el sábado 16"). Far forecasts err more
+  often than their scenarios agree: `reliability_caps` lowers the
+  reliability from a lead time on (medium from J+2, low from J+4;
+  `PeriodsFile.reliability_cap`, applied by `Aggregator.result` through
+  `capped_confidence`, so alerts and the Millésime read the capped value).
 - Each KPI lists its `periods` in `kpis.yaml`. Its aggregator implements
   `compute(ctx, station, period)`; the base class loops over every station and
   every period **not over yet** at the run time (`ctx.period_instances()`).
@@ -513,9 +522,11 @@ and low cloud ≥ `low_cloud_min_pct`, total cloud for ICON members, which lack
 low cloud), under ≥ `snowfall_min_cm_h` of snow, or in flat light (global
 radiation below `clear_sky_index_max` × the clear-sky radiation from the sun
 position, Haurwitz model); a day is white from `min_white_hours` white hours.
-All thresholds are KPI `params`. The ensemble source fetches today and
-tomorrow (`forecast_days: 2`) with humidity, cloud cover, low cloud and
-radiation for this.
+All thresholds are KPI `params`. The ensemble source fetches the seven
+days of the horizon (`forecast_days: 8`, one more for the 00:00 refresh,
+which belongs to the previous ski day) with humidity, cloud cover, low
+cloud and radiation for this; the Météo-France deterministic source stays
+at 3 days.
 
 `gold/aggregator_bluebird_day_chance.py` (whole-day period only) counts, per
 ensemble scenario at `band`, the snow of the `lookback_hours` before
@@ -672,8 +683,8 @@ User-facing labels are `{fr, en, es}` objects; every language is required.
 | `massifs.yaml` | Continents and mountain ranges of the place levels (place pill of the header) | `continents[]` (`id`, `name {fr,en,es}`; a level of its own once there are two), `massifs[]`: `id`, `name {fr,en,es}`, `continent`, `timezone`, `enabled`, `order`, `bbox`, `skyline` |
 | `stations/<massif>.yaml` | Resorts of one massif | `defaults {grooming_end, lifts_open}`, `stations[]`: `id`, `name`, `short_name?` (≤ 20 chars, would replace `name` in tiles; none set: full names, scrolling when too long), `lat`, `lon`, `elevation {base, summit, mid?}`, `aspects`, `grooming_end?`, `lifts_open?`, `website?`, `enabled`, `country` (ISO alpha-2, default FR: the flag of a resort abroad), `ski_area?` (its ski area), `webcams?[]` (`id`, `name`, `position` `summit` / `slopes` / `village` / `nordic`, `elevation?`, `provider` `skaping`, `url` of the official page), `countries?[]` (other countries of a cross-border area, ISO alpha-2: extra flags on the station page and in the search); `ski_areas[]` (ski areas, *domaines*: `id`, `name`, `short_name?`; two enabled stations or more, an id that no station of the massif has, since both share `stations/<massif>/<id>/`) |
 | `kpis.yaml` | KPI registry | `id`, `aggregator`, `kind` (`live` / `season`), `display` (live: `percent` default, optional `note` driver (any display: fills `{note}` of the verdicts, a time as is, a number rounded with its unit, "−3 °C", "45 km/h"); `value` with `driver`, `range` [p10, p90], `tolerance`, `bands`; `levels` by probability; `scale` with `driver` and `steps {value, tone, label, advice?, verdict?}`; `verdict` is the advice condensed to two lines for the station page, needed on every step of a KPI with a station tile), `certified` (official value relayed as is: rosette), `certified_source {url, label}` (certified only: link on the back, new tab), `domain` (`max` default / `min`: the value of a ski area is that of its best station for an asset or the worst danger, `min` the lowest value for a nuisance such as whiteout, wind or chains), `order` (`desc` / `asc`: lowest value first, e.g. fewest white days, coldest felt temperature), `value {unit, unit_label, unit_label_one, decimals, scale, max}` (season; `unit_label` when the unit depends on the language, e.g. jours / days / días, `unit_label_one` its singular, chosen with the language's plural rules; `scale` converts the aggregator's unit, e.g. `0.01` for cm → m; `max` is the value of a full bar, e.g. `100` for a percentage, default the best value), `name`, `description`, `method?` (`{param}` placeholders, shown on the tile back), `params`, `drivers {key: {label, unit, decimals}}`, `filters[]`, `periods[]` (live KPIs; default `[day]`), `visibility` (live, required by the scored home page: `priority`, `measure?`, `floor`, `strong`, `alert?`, `slots? {floor, strong}`; see [Home page visibility score](#home-page-visibility-score)), `verdicts?[] {max?, text}` (live KPIs of the station page: one sentence per band of the value shown, increasing `max`, the last without; not needed with a `scale` display, whose steps carry their `verdict`), `verdict_driver?` (a driver of the KPI, rounded, that picks the verdict band instead of the value shown), `enabled` |
-| `periods.yaml` | Time slots of the ski day | `day_start`, `horizon_days`, `days[]` (chips of the `day` filter level: today, tomorrow), `badge_days[]` (day cell of the tile time badge, one per day: `tone` today / tomorrow and a short `label`, "Auj."), `badge_tonight` (replaces today + a night moment: "Cette nuit"), `periods[]` (time slots, and day-grain periods with `native_window`: `day`, `sunset`, `overnight`): `id`, `start`, `end`, `native_window?`, `labels[]` (one per day: today, tomorrow; the period written out on the tile back, for screen readers and on the status page), `chip` (chip of the `slot` filter level, required for time slots), `badge?` (short moment cell of the tile time badge, "Matin" / "AM" / "Mañ."; none for the whole day), `tone?` (`morning`, `midday`, `afternoon`, `evening`, `night`: colour of the moment cell, required with `badge`) |
-| `filters.yaml` | Level-1 chips of the filter bar, in order | `id`, `name`, `icon?`, `enabled?` (`false` hides the chip and everything under it; Rewind 25/26 and Mood are hidden for now), `theme?` (`default` / `rewind` / `mood`: moving multicolour chip), `levels?[]` (next levels, at most 3: `subcategory`, `day`, `slot`, or exactly `[mood_group, mood]`; live KPIs only), `subcategories?[]` (`id`, `name`, `kpis[]`), `moods?[]` (sub-moods: `id`, `name`, `icon?`, `tomorrow_only?`, `moods[] {id, name, icon?, kpis[]}`; see [Moods](#moods)) |
+| `periods.yaml` | Time slots of the ski day | `day_start`, `horizon_days` (7: ski days published), `slot_days` (2: days with time slots), `days[]` (names of the named days: today, tomorrow), `badge_later` (day cell of the later days: tone `weekday` / `weekend`, the label is the short date the site writes), `reliability_caps[]` (`from_day`, `max`: the highest reliability from a lead time on), `badge_days[]` (day cell of the tile time badge, one per day: `tone` today / tomorrow and a short `label`, "Auj."), `badge_tonight` (replaces today + a night moment: "Cette nuit"), `periods[]` (time slots, and day-grain periods with `native_window`: `day`, `sunset`, `overnight`): `id`, `start`, `end`, `native_window?`, `labels[]` (one per named day: today, tomorrow; `later_label` with `{day}` for the later days of day-grain periods; the period written out on the tile back, for screen readers and on the status page), `name` (the time slot in a word, "Matin" / "Afternoon": the legend of the moments in the guide, required for time slots), `badge?` (short moment cell of the tile time badge, "Matin" / "AM" / "Mañ."; none for the whole day), `tone?` (`morning`, `midday`, `afternoon`, `evening`, `night`: colour of the moment cell, required with `badge`) |
+| `filters.yaml` | Level-1 chips of the filter bar, in order | `id`, `name`, `icon?`, `enabled?` (`false` hides the chip and everything under it; Rewind 25/26 and Mood are hidden for now), `theme?` (`default` / `rewind` / `mood`: moving multicolour chip), `levels?[]` (next levels, at most 2: `[subcategory]`, or exactly `[mood_group, mood]`; live KPIs only; time is not a level), `subcategories?[]` (`id`, `name`, `kpis[]`), `moods?[]` (sub-moods: `id`, `name`, `icon?`, `tomorrow_only?`, `moods[] {id, name, icon?, kpis[]}`; see [Moods](#moods)) |
 | `tiles.yaml` | KPI containers; a live tile swipes through its periods | `id`, `scope` (`ranking`, default; `station`: the station page, with `format: solo`), `format` (`full` / `banner` / `compact` / `solo`), `visual` (`scene` default / `photo`; not on `compact` or `solo`), `webcam?` (`positions[]`, `min_probability` default 0.6; live `full`/`banner` only), `kpis[]`, `title?` (never the period: `{period}` is refused; live tiles show a time badge), `title_style?` (`full` or `banner`: `sunrise` or `danger_sign`, an editorial title on `full`, an emblem and an edge on `banner`), `periods?[]` (live), `icon?`, `options` (`scene`, `theme`; `effect` on `solo`: `snow` / `sun` / `bluebird` / `wind` / `cold` / `stake` / `summit_stake` / `bubbles` / `sunset`, a painted scene `spruce` / `snow_gun` / `corduroy` / `fresh_tracks` / `corn` / `hoarfrost` / `wet_snow` / `piste_totem` / `whiteout` / `milky_way` / `deckchair` / `chains` / `spindrift`, or `none`) |
 | `layout.yaml` | Home page and tile order | `home` (`mode` `layout` / `scored` / `fixed`, `limit` (50), `top` (3), `pinned[] {tile, period}`, `fallback[] {tile, period}`, `relevance {slots, today, tomorrow, early_alerts}`, `reliability`, `diversity`; see [Home page visibility score](#home-page-visibility-score)), `default[]`, `overrides {massif: [tiles]}`, `station[]` (solo tiles of every station page, in order) |
 | `sources.yaml` | Data sources | `id`, `extractor`, `transformer`, `schedule` (`daily` / `on_demand` / `reference` / `season`), `params`, `attribution` |
@@ -979,7 +990,7 @@ levels are always `[mood_group, mood]` (3 levels with the chip):
   priority. Nothing is hidden, nothing is pinned (the bluebird day is ranked
   like the others), no category rule. The time of day counts as on the home
   page; a `tomorrow_only` sub-mood keeps tomorrow's periods alone, at any hour.
-  No day or slot level: the score picks the moment.
+  No time level: the score picks the moment.
 - **Chip**: text and border slide through the `--mood-*` colours from left to
   right (4 s loop), filled with `--mood-fill-*` and white text when chosen
   static with reduced motion.
@@ -989,9 +1000,11 @@ levels are always `[mood_group, mood]` (3 levels with the chip):
 
 ### Add a kind of filter level
 
-Levels after level 1 are built-in kinds (`subcategory`, `day`, `slot`, and the
-Mood filter's `mood_group` and `mood`, handled by `moodState`). A new kind
-(a 4th level at most, `MAX_FILTER_LEVELS`) is one value of `FilterLevel` in
+Levels after level 1 are built-in kinds (`subcategory`, and the Mood
+filter's `mood_group` and `mood`, handled by `moodState`). Time is not a
+level: the date menu chooses the day and the tiles swipe through their
+periods (the `day` and then `slot` kinds were removed). A new kind (a 3rd
+level at most, `MAX_FILTER_LEVELS` 3) is one value of `FilterLevel` in
 `pipeline/.../config.py` and one entry of `LEVEL_KINDS` in
 `web/src/lib/filterLevels.ts` (`options` offered for the current tiles,
 `match` of a tile), plus its chip labels in config (`{fr, en, es}`) and tests;
@@ -1250,8 +1263,11 @@ by `components/PageSpot.svelte`:
   Glass, shared with the KPI view's `PickerPlace`; rows are
   `AppMenuOption.svelte`): one pill "Toulouse · ≤ 3 h"
   (`components/PickerReach.svelte`) whose menu holds the starting point,
-  then a grid of longest drives, then "Voir N stations"; then the day
-  toggle (`PickerDay`, see "Day toggle").
+  then a grid of longest drives, then "Voir N stations"; a 1 px divider;
+  then the date menu (`PickerDay`, see "Day toggle"). The row is aligned
+  left, on one line (`.controls`, no wrap: the reach pill shrinks first,
+  its city ending with an ellipsis), like the rows of the KPI and station
+  pages.
 - **Starting point** (`spot.origins`, preference `spot`,
   `PickerReach`): a city, or "Autour de moi", the first
   row of the menu (locate icon, "Position de l'appareil, jamais
@@ -1349,7 +1365,8 @@ a `day` period per family, thresholds that are steps of a `scale`, in
 - **Spot page**: over the candidates within reach (`spotAlerts`), the
   badge = the number of resorts concerned (`rows.length`). Danger icons on
   the cards (`AlertIcons.svelte`, `dangersOf`).
-- **Station page**: under the hero, the day toggle, then the capsule of
+- **Station page**: under the hero, the row of the date menu and the
+  filter chips, then the capsule of
   the resort (`stationAlerts`), no badge. A ski area takes its worst
   station for the level, and its badge is the number of its stations at
   a warning or a danger (`rows` of its `FamilyAlert`), as on the Spot page.
@@ -1406,14 +1423,34 @@ not). Unknown ids (a removed station) are dropped when read.
 
 ### Day toggle
 
-`components/PickerDay.svelte`: a two-option segmented toggle (radiogroup,
-arrow keys) in the type of the time badges ("Auj." / "Dem.", `badge_days`).
-One choice for the whole visit (`lib/dayChoice.svelte.ts`, never stored),
+The date menu, `components/PickerDay.svelte` (in `AppMenu.svelte`): a
+pill filled with the day colour of the chosen day (`AppMenu` prop `tint` =
+`dayTint(when)` of `lib/dayCalendar.ts`, the exact `--when-today`,
+`-tomorrow`, `-weekend` or `-later` of the time badge's day cell, text in
+`--when-ink`), a calendar icon and the badge's short label in capitals
+("AUJ.", "DEM.", "SAM. 16"), opening a calendar of two weeks,
+Monday first, holding the `horizon_days` days (`lib/dayCalendar.ts`:
+`calendarCells`, `calendarTitle` "Janvier – février 2027", `calendarStep`
+for the arrow keys): weekday initials (weekend in `--when-weekend-ink`),
+one button per day with a bar in its day colour (`dayBadge`), today
+ringed, the chosen day filled, a day over disabled. The foot is a band of
+the same colour along the menu's bottom edge: the chosen day written once
+in words ("Dimanche 17 janvier"), and "Aujourd'hui" only when another day
+is chosen. A tap on another day turns the pill, the band and the cell to
+its colour in 0.45 s, then folds the menu (`CLOSE_AFTER_MS` 320; at once
+and without transition under reduced motion). `dayCalendar.test.ts`
+checks that white text keeps 4.5:1 on every day colour, light and dark.
+`AppMenu` takes a `head` snippet for the month line. One choice for the whole visit (`lib/dayChoice.svelte.ts`, an
+offset 0 … 6, never stored; day 0 is falsy, compare with `=== undefined`),
 shown on the Spot page (beside the reach pill), on the station page (above
 the alerts: it also moves every solo tile to that day, `TileSolo` prop
-`day`) and in the KPI view's floating row after the place pill, where it
-replaces the former `day` filter level (`filterState(…, day)`: tomorrow
-remaps each instance to the same period tomorrow).
+`day`) and in the KPI view's floating row after the place pill
+(`AppHeader` `dayRef`, `dayOptions` from App: `referenceDay` and the days
+of `payloadSlots`), where it replaces the former `day` filter level
+(`filterState(…, day)`: a later day remaps each instance to the same
+period that day). A tile whose KPI has no data for the day chosen shows
+"Pas de données pour cette période" (`tile.noRanking`) centred under its
+head, at the same height.
 
 ### Station page
 
@@ -1451,6 +1488,21 @@ resort's massif, `dataMassif`). The chip bars are hidden (`AppHeader` `bars`).
   pill), which follows the logo up when the page scrolls down (`compact`)
   and leaves when the name comes back into view. Decorative
   (`aria-hidden`): the hero keeps the page's heading.
+- **Date menu and filters**: under the hero (above a ski area's station
+  cards), one row like the KPI view's floating row (`ChipBar` with the
+  `lead` snippet: `PickerDay` `medium`, a 1 px divider, then the chips):
+  the filter levels of the KPI view applied to the solo tiles
+  (`stationFilterState` of `lib/stationFilter.ts`, unit-tested): level 1 =
+  the filters of `filters.yaml` with at least one solo tile (by the KPI's
+  `filters`, `filterTiles`), level 2 = their `subcategories` with a solo
+  tile (skipped below two); nothing chosen = every solo tile (the Millésime
+  is in no filter: shown only then, as on the KPI view). The Mood filter
+  (own levels) and the Rewind (no solo tile) are not offered. A tap goes
+  through `nextPath` of `lib/filterLevels.ts`; App keeps the path
+  (`stationPath`) for the visit, from one resort to the next, never
+  stored. The expanded tile indexes the filtered list
+  (`stationView.solos`); an alert's "Aller à la tuile" whose tile is
+  filtered out clears the filters first. Then the alert capsule.
 - **Back button**: a round Liquid Glass button (chevron, `header.back`:
   Retour / Back / Volver) on the left of the logo, level with it, a little
   smaller and higher when the logo shrinks into its island (`onback` of
@@ -1597,8 +1649,8 @@ order; the filters and the home feed choose among these instances, then
 `stackTiles` gathers them back into one tile per configured tile
 (`TileDeck`: every period of the tile as a panel, day by day, the whole day
 first, opening by the clock on today's whole day, then tonight, then
-tomorrow's; on the chosen day when the day toggle says tomorrow, on the chosen time
-slot when a slot chip is chosen). The
+tomorrow's; on the chosen day's whole day when the date menu names a later
+day). The
 title stays the tile's ("Chutes de neige"); each instance gets a `TileTime` (`slotTime`)
 for its time badge: the day (`badge_days`: "Auj.", "Dem.", or `badge_tonight`:
 "Cette nuit") and its colour, the moment (`badge`: "Matin", none for a whole
@@ -1802,8 +1854,12 @@ resorts or the search.
   pill, `menuPosition` of `lib/shareImage.ts`; a tap outside, Escape, a
   scroll or a resize closes it, the focus goes back to the pill): "Choisir
   un massif", then the massifs (`placeGroups` of `lib/geoLevels.ts`, under a
-  continent heading once two continents have massifs), each a row with its
-  number of resorts, the one shown checked; one tap chooses it and folds
+  continent heading once two continents have massifs), each a row with the
+  flags of its resorts' countries right after its name (`massifCountries`:
+  each resort's `country` and a cross-border area's `countries`, the most
+  resorts first; `FlagCountry`, named for screen readers; the French flag
+  too, unlike the resort rows) and its number of resorts, the one shown
+  checked; one tap chooses it and folds
   the menu back; "D'autres massifs arriveront bientôt." closes the list.
   The place stops at the **massif** (since 2026-12-21): the page shows one
   massif's payload and ranks all its stations; ski areas are folded rows of
@@ -1815,8 +1871,7 @@ resorts or the search.
   with the accent colour and a × (toggle buttons with `aria-pressed`), hides
   its siblings and is followed by the chips of its next level in the same row.
   `lib/filterLevels.ts` (`filterState`, `nextPath`, unit-tested) turns the
-  chosen path (`[]`, `['snow']`, `['snow', 'snowfall']`,
-  `['snow', 'snowfall', 'd0']`, `['snow', 'snowfall', 'd0', 'morning']`) into
+  chosen path (`[]`, `['snow']`, `['snow', 'snowfall']`) into
   chips and tiles. With nothing chosen, the bar shows the level-1 filters of
   `config/filters.yaml` and the page the home feed of `lib/homeFeed.ts`
   (`homeFeed`, unit-tested): pinned tiles, then the live tiles in the
@@ -1824,15 +1879,16 @@ resorts or the search.
   [visibility score](#home-page-visibility-score) in `scored` mode), at most
   50, never Rewind tiles. Choosing a level-1 filter offers its `levels` as chips: `subcategory` (its
   `subcategories`; skipped, without chip nor path item, when fewer than two
-  have tiles), `day` (`days` of `periods.yaml`) then `slot` (`chip` of
-  the time slots), only those that still have tiles. **Grain rule**: until a
-  slot is chosen, only day-grain tiles (periods with `native_window`: `day`,
-  `sunset`, `overnight`) and Rewind tiles are shown (`isDayGrain`); time-slot
-  tiles appear at the slot level only. Each choice joins the row and the bar
+  have tiles), only those that still have tiles. Time is not a level: the
+  date menu chooses the day. **Grain rule**: only day-grain instances
+  (periods with `native_window`: `day`, `sunset`, `overnight`) and Rewind
+  tiles are chosen (`isDayGrain`); the time slots are panels of their tile,
+  a swipe away. Each choice joins the row and the bar
   scrolls back to its start, as far as the last chosen chip stays visible;
   tapping a chosen chip removes it and the levels after it. Unknown or ended
-  path items are dropped. The whole path is remembered in `localStorage`
-  (`filter`, levels joined with `/`, up to level 4: `readFilterPath` /
+  path items are dropped (a time slot or a `d0` stored by the former levels).
+  The whole path is remembered in `localStorage`
+  (`filter`, levels joined with `/`, up to level 3: `readFilterPath` /
   `writeFilterPath`; a value saved before, a level-1 id, reads the same), so
   a remembered mood opens directly. The Mood filter has its own levels
   (sub-mood, mood; see [Moods](#moods)).
@@ -2225,10 +2281,10 @@ The home page (no filter) shows `millesime`, `bluebird_day` and
 `avalanche_risk` first (pinned), then every other live tile in the order of
 the table above (`home.mode: layout`: Snow, Snow quality, Sky, Comfort,
 Access, Safety), each on its first day-grain period not over. Under a filter, live tiles show once
-per day-grain period of today and tomorrow not over yet ("aujourd'hui",
-"cette nuit", "ce soir"), narrowed by the sub-category chips and the day toggle; the
-time-slot instances ("ce matin", "demain midi"…) only once a slot chip is
-chosen. Under the Mood filter, every tile of the chosen mood shows once (its
+per configured tile, on its day-grain period ("aujourd'hui", "cette nuit",
+"ce soir") of the day of the date menu, narrowed by the sub-category chips;
+the time slots ("ce matin", "demain midi"…) are swiped through on the
+tile. Under the Mood filter, every tile of the chosen mood shows once (its
 best period), ordered by the visibility score (see [Moods](#moods)). Rewind
 tiles only show under their Rewind filter, once, in the Rewind theme with a
 "REWIND 25/26" badge.
@@ -2618,8 +2674,12 @@ Merging into `main` deploys the site.
   every location of a grouped request. The free tier allows roughly 600
   weighted calls per minute and 10,000 per day. Bluebird sends one grouped
   request per source and refresh (2 HTTP requests, 4 times a day); a full
-  Pyrenees ensemble response (56 locations: 28 resorts × 2 bands, 3 days, 91
-  members) is about 1.5 MB gzipped (1 MB for the 36 locations of 18 resorts). Watch the daily quota when adding massifs or forecast days.
+  Pyrenees ensemble response (56 locations: 28 resorts × 2 bands, 8 days
+  since the 7-day horizon, 91 members) is about 4 MB gzipped (1.5 MB at
+  3 days). ICON's ensemble stops after about 7.5 days: the last hours of
+  the seventh day only keep ECMWF's 51 members (fewer scenarios, a lower
+  reliability). The diamond payload doubled with the horizon (demo:
+  0.83 → 1.66 MB raw, 56 kB gzipped). Watch the daily quota when adding massifs or forecast days.
   Extractors wait out HTTP 429 and can split requests
   (`max_locations_per_request`). Request only the bands and days the KPIs need.
 - **Long ranges.** Open-Meteo counts a request covering more than two weeks

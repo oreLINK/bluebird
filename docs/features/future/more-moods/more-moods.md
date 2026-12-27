@@ -12,7 +12,7 @@ Two more moods and thresholds of their own for the
 | State | framing: the need is clear, the approach is being chosen |
 | Feasibility | 🟢 for thresholds, 🟡 for the village weather (a base band) |
 | Builds on | [Moods](../../current/moods/moods.md) (hidden) |
-| Depends on | the Mood filter shown again; [Weekend and week periods](../weekend-periods/weekend-periods.md) for the weekend mood |
+| Depends on | the Mood filter shown again; [Seven-day forecasts](../../current/weekend-periods/weekend-periods.md) for the weekend mood |
 | Next step | decide on the Mood filter |
 
 ## Why

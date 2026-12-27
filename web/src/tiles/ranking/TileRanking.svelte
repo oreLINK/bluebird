@@ -210,7 +210,7 @@
     <div class="track" bind:this={track.el} onscroll={track.measure}>
       {#each panels as p, i (p.key)}
         {@const items = p.view.items.slice(0, PODIUM)}
-        <button type="button" class="panel" aria-label={label(p)} onclick={() => open(i)}>
+        <button type="button" class="panel" class:void={!items[0]} aria-label={label(p)} onclick={() => open(i)}>
           {#if items[0]}
             {#if format === 'banner'}
               <span class="band">{@render lead(p, items[0])}</span>
@@ -727,10 +727,29 @@
     text-transform: uppercase;
   }
 
+  /* A period without data ("Pas de données pour cette période", a day past
+     the bulletin): the message centred in the room under the head, faint.
+     The card keeps its height, so a swipe between days never moves the page. */
+  .panel.void,
+  .banner .panel.void {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 26px 18px;
+    text-align: center;
+  }
+
   .empty {
     font-size: 0.9375rem;
     font-weight: 600;
+    opacity: 0.6;
+  }
+
+  /* On a photo the faint ink would vanish: less faint, with the image shadow. */
+  .full .empty,
+  .banner .empty {
     opacity: 0.85;
+    text-shadow: var(--image-text-shadow);
   }
 
   /* Arrows on the image are white; below the band of a `banner`, in ink. */

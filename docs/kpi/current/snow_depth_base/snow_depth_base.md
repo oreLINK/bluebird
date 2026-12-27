@@ -28,7 +28,7 @@ schedule, request) is described in
 |---|---|
 | Kind | `live`, refreshed every 6 hours (00:00, 06:00, 12:00, 18:00 Paris), November to May |
 | Category / filter | Snow (Neige) → group On the ground (Au sol) |
-| Periods | `day` only (today, tomorrow): the depth on the morning of the ski day (06:00 local) |
+| Periods | `day` only, the seven days of the horizon (reliability capped far ahead: medium from J+2, low from J+4): the depth on the morning of the ski day (06:00 local) |
 | Display | `value`: median depth in cm (`depth_cm_p50`), likely range p10–p90, tolerance 15 cm |
 | Tiles | `snow_depth_base` (format `compact`, icon `mountain`, a podium swiped from today to tomorrow); `station_snow_depth_base` (station page, `solo`, `effect: stake`, `chart: columns`) |
 | Home page | priority 0.6, shown from 30 cm, full strength at 100 cm, no alert |
@@ -89,7 +89,7 @@ current one and the seven-day history of `ENNEIGEMENTS`):
 `level: base`:
 
 1. **Anchor**: the latest morning ≤ the ski day of the resort's massif, at
-   most `max_anchor_age_days` (3) old; none → no row (out of season, or a
+   most `max_anchor_age_days` (7) old, so one morning bulletin carries the seven days of the horizon; none → no row (out of season, or a
    resort without `avalanche_massif`).
 2. **Elevation**: `depth_at` brings each side's three values to the base of
    the resort: linear between 1500, 2000 and 2500 m, the 2500 m value
@@ -174,6 +174,7 @@ ranked by `depth_cm_p50`. `kpi_source_ids` reads the aggregator's datasets
 |---|---|---|
 | 00:00, 06:00, 12:00 | Yesterday's morning depth (bulletin issued yesterday at 16:00) + one day of forecast snow and melt | the same anchor + two days |
 | 18:00 | Today's morning depth from the bulletin issued at 16:00, as is (reliability high) | that anchor + one day |
+| Any refresh, J+2 to J+6 | — | the same anchor + the forecast snow and melt up to that morning (at most medium reliability from J+2, low from J+4) |
 | Out of season | No tile, status OK | No tile |
 
 ## Visuals
