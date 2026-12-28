@@ -72,7 +72,7 @@ jobs:
             fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.gate.outputs.run == 'true'
         with:
           ref: main
@@ -105,7 +105,7 @@ jobs:
       matrix:
         source: ${{ fromJSON(needs.plan.outputs.sources) }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
@@ -122,7 +122,7 @@ jobs:
             --report "$RUNNER_TEMP/report/bronze-$SOURCE.json" --export "$RUNNER_TEMP/export"
       - name: Keep the report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: report-bronze-${{ matrix.source }}
           path: ${{ runner.temp }}/report
@@ -130,7 +130,7 @@ jobs:
           if-no-files-found: ignore
       - name: Keep the raw data for 7 days
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: data-bronze-${{ matrix.source }}
           path: ${{ runner.temp }}/export
@@ -148,14 +148,14 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.silver) }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
       - uses: ./.github/actions/setup-pipeline
       - name: Get the raw data of the source
         continue-on-error: true # a failed source has none: the report says so
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: data-bronze-${{ matrix.source }}
           path: ${{ env.BLUEBIRD_DATA_DIR }}
@@ -169,7 +169,7 @@ jobs:
             --report "$RUNNER_TEMP/report/silver-$SOURCE.json" --export "$RUNNER_TEMP/export"
       - name: Keep the report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: report-silver-${{ matrix.source }}
           path: ${{ runner.temp }}/report
@@ -177,7 +177,7 @@ jobs:
           if-no-files-found: ignore
       - name: Keep the dataset for 7 days
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: data-silver-${{ matrix.dataset }}
           path: ${{ runner.temp }}/export
@@ -195,7 +195,7 @@ jobs:
       matrix:
         kpi: ${{ fromJSON(needs.plan.outputs.kpis) }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
@@ -203,7 +203,7 @@ jobs:
       - name: Restore the published data (last valid values)
         run: scripts/ci/fetch-gh-pages-data.sh "$BLUEBIRD_DATA_DIR"
       - name: Get every silver dataset
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: data-silver-*
           merge-multiple: true
@@ -218,7 +218,7 @@ jobs:
             --report "$RUNNER_TEMP/report/gold-$KPI.json" --export "$RUNNER_TEMP/export"
       - name: Keep the report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: report-gold-${{ matrix.kpi }}
           path: ${{ runner.temp }}/report
@@ -226,7 +226,7 @@ jobs:
           if-no-files-found: ignore
       - name: Keep the KPI file
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: data-gold-${{ matrix.kpi }}
           path: ${{ runner.temp }}/export
@@ -244,7 +244,7 @@ jobs:
       matrix:
         massif: ${{ fromJSON(needs.plan.outputs.massifs) }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
@@ -252,7 +252,7 @@ jobs:
       - name: Restore the published data (KPIs whose job failed)
         run: scripts/ci/fetch-gh-pages-data.sh "$BLUEBIRD_DATA_DIR"
       - name: Get the KPI files of this refresh
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: data-gold-*
           merge-multiple: true
@@ -267,7 +267,7 @@ jobs:
             --report "$RUNNER_TEMP/report/diamond-$MASSIF.json" --export "$RUNNER_TEMP/export"
       - name: Keep the report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: report-diamond-${{ matrix.massif }}
           path: ${{ runner.temp }}/report
@@ -275,7 +275,7 @@ jobs:
           if-no-files-found: ignore
       - name: Keep the site JSON
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: data-diamond-${{ matrix.massif }}
           path: ${{ runner.temp }}/export
@@ -289,7 +289,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
@@ -297,19 +297,19 @@ jobs:
       - name: Restore the published data
         run: scripts/ci/fetch-gh-pages-data.sh "$BLUEBIRD_DATA_DIR"
       - name: Get the KPI files of this refresh
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: data-gold-*
           merge-multiple: true
           path: ${{ env.BLUEBIRD_DATA_DIR }}
       - name: Get the site JSON of this refresh
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: data-diamond-*
           merge-multiple: true
           path: ${{ env.BLUEBIRD_DATA_DIR }}
       - name: Get the step reports
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: report-*
           merge-multiple: true
@@ -322,7 +322,7 @@ jobs:
           uv run bluebird status --run-id "$RUN_ID" --reports "$RUNNER_TEMP/reports" \
             --summary "$GITHUB_STEP_SUMMARY" --export "$RUNNER_TEMP/export"
       - name: Keep the status
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: data-status
           path: ${{ runner.temp }}/export
@@ -343,24 +343,24 @@ jobs:
             echo "::error::Secret GH_PAGES_DEPLOY_KEY is missing. Run scripts/setup-github.sh (see README)."
             exit 1
           fi
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           ssh-key: ${{ secrets.GH_PAGES_DEPLOY_KEY }}
       - name: Get the KPI files
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: data-gold-*
           merge-multiple: true
           path: ${{ runner.temp }}/publish
       - name: Get the site JSON
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: data-diamond-*
           merge-multiple: true
           path: ${{ runner.temp }}/publish
       - name: Get the status
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: data-status
           path: ${{ runner.temp }}/publish
